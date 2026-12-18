@@ -1,0 +1,43 @@
+{
+  "$comment": "FICTITIOUS JSON Resume (https://jsonresume.org/schema) used by tests. Every name and URL is invented.",
+  "basics": {
+    "name": "Rui Exemplo Fictício",
+    "label": "QA Engineer",
+    "email": "rui.exemplo@example.org",
+    "phone": "+1 555 0199",
+    "summary": "QA engineer focused on API testing and accessibility.",
+    "location": { "city": "Porto", "countryCode": "PT" },
+    "profiles": [{ "network": "GitHub", "username": "rui-exemplo", "url": "https://example.org/rui-exemplo" }]
+  },
+  "work": [
+    {
+      "name": "Exemplo Software Lda",
+      "position": "QA Engineer",
+      "startDate": "2022-03-01",
+      "highlights": ["Automated the API regression suite", "Introduced accessibility audits"]
+    },
+    {
+      "name": "Demo Labs",
+      "position": "Junior Tester",
+      "startDate": "2019-09",
+      "endDate": "2022-02",
+      "highlights": ["Executed manual test cycles"]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Universidade Exemplo",
+      "area": "Informatics",
+      "studyType": "BSc",
+      "startDate": "2015",
+      "endDate": "2019"
+    }
+  ],
+  "skills": [
+    { "name": "API Testing", "level": "Advanced" },
+    { "name": "Accessibility", "level": "Intermediate" }
+  ],
+  "languages": [{ "language": "Portuguese", "fluency": "Native" }],
+  "certificates": [{ "name": "ISTQB Foundation Level", "issuer": "Example Board", "date": "2020-05-01" }],
+  "meta": { "language": "en" }
+}

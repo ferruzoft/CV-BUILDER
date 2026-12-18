@@ -35,12 +35,16 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
     cvApi: 'object',
     cvApiKeys: [
       'createEmptyProject',
+      'exportCv',
       'getAppInfo',
       'importProject',
+      'listThemes',
       'loadProject',
       'onFlushRequest',
       'openExternal',
+      'renderPreview',
       'revealDataFolder',
+      'revealExport',
       'saveProject',
     ],
   });
@@ -48,7 +52,7 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
 
 test('web preferences are hardened', async () => {
   const prefs = await ctx.app.evaluate(({ BrowserWindow }) => {
-    const [win] = BrowserWindow.getAllWindows();
+    const win = BrowserWindow.getAllWindows().find((w) => w.isVisible());
     if (!win) throw new Error('no window');
     // Internal (untyped) Electron API that reports the effective preferences of a WebContents.
     const contents = win.webContents as unknown as {

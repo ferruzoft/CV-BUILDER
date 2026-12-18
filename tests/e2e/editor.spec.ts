@@ -28,7 +28,7 @@ test('first launch offers the seed and imports it into the editor', async () => 
 
     await expect(window.locator(profileField('name'))).toHaveValue('Ana Lucía Ejemplo Núñez');
     await expect(window.getByTestId('tree-experience')).toBeVisible();
-    await expect(window.getByTestId('translation-panel')).toContainText(/./);
+    await expect(window.getByTestId('preview')).toBeVisible();
 
     const saved = ctx.readProject();
     expect(saved.schemaVersion).toBe(2);
@@ -108,6 +108,7 @@ test('adding a content language lists pending translations and jumps to them', a
   const ctx = await launchWithFixtureProject();
   try {
     const { window } = ctx;
+    await window.getByTestId('aside-tab-translations').click();
     const panel = window.getByTestId('translation-panel');
     await expect(panel.getByTestId('gap-profile-headline')).toHaveCount(0);
 
