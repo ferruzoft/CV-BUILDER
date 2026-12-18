@@ -1,0 +1,78 @@
+/* C · Minimal ATS — one column, no graphics, subtle red accent. Tokens come from manifest.json. */
+
+.cv-header {
+  padding-bottom: 5pt;
+  border-bottom: 2px solid var(--cv-accent);
+  margin-bottom: 2pt;
+}
+.cv-name {
+  font-size: 2.45em;
+  line-height: 1.05;
+  font-weight: 700;
+  color: var(--cv-heading);
+}
+.cv-headline {
+  font-size: 1.2em;
+  font-weight: 700;
+  color: var(--cv-accent);
+  margin-top: 1pt;
+}
+.cv-contact {
+  font-size: 0.9em;
+  color: var(--cv-muted);
+  margin-top: 2pt;
+}
+.cv-contact a {
+  color: var(--cv-link);
+}
+
+.cv-section {
+  margin-top: 10pt;
+}
+.cv-section__title {
+  font-size: 1.1em;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.cv-paragraph {
+  text-align: justify;
+}
+
+.cv-levels__row {
+  margin-top: 1.5pt;
+}
+.cv-levels__label {
+  color: var(--cv-accent);
+}
+
+.cv-entry__org {
+  font-weight: 700;
+}
+.cv-entry__title {
+  font-weight: 700;
+  font-style: italic;
+  color: var(--cv-accent);
+}
+.cv-entry__title-inline {
+  font-style: italic;
+  color: var(--cv-accent);
+}
+.cv-entry--compact .cv-entry__org {
+  font-weight: 700;
+}
+.cv-display--detailed.cv-section--education .cv-entry__title {
+  font-weight: 400;
+  font-style: normal;
+  color: var(--cv-text);
+}
+.cv-entry__tags {
+  color: var(--cv-muted);
+  margin-top: 1pt;
+}
+.cv-entry__tags strong {
+  color: var(--cv-text);
+}
+.cv-list {
+  margin-top: 2pt;
+}

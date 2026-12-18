@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "minimal-ats",
+  "name": { "en": "C · Minimal ATS", "es": "C · Minimal ATS", "pt": "C · Minimal ATS" },
+  "description": {
+    "en": "One column, no graphics, skill levels as text, subtle red accent. The safe choice for job portals.",
+    "es": "Una columna, sin gráficos, niveles de habilidad en texto y acento rojo sutil. La opción segura para portales de empleo.",
+    "pt": "Uma coluna, sem gráficos, níveis de habilidade em texto e acento vermelho sutil. A opção segura para portais de emprego."
+  },
+  "version": "1.0.0",
+  "layout": "single-column",
+  "ratingStyle": "text",
+  "font": "Arimo",
+  "tokens": {
+    "fontSize": 10.5,
+    "lineHeight": 1.2,
+    "colors": {
+      "text": "#1a1a1a",
+      "muted": "#555555",
+      "accent": "#c62a35",
+      "heading": "#222222",
+      "rule": "#c62a35",
+      "link": "#444444",
+      "star": "#c62a35",
+      "starEmpty": "#d0d0d0"
+    },
+    "margins": { "top": 15, "right": 19, "bottom": 15, "left": 19 }
+  },
+  "header": { "contactSeparator": " • ", "splitHeadline": false },
+  "headings": { "uppercase": true, "rule": "below" },
+  "pageBreaks": { "avoidInsideEntries": true, "keepHeadingWithContent": true },
+  "sections": {
+    "summary": { "display": "paragraph" },
+    "skills": {
+      "display": "levels",
+      "titleAlias": { "en": "Core Competencies", "es": "Competencias clave", "pt": "Competências principais" }
+    },
+    "languages": { "display": "inline" },
+    "experience": { "display": "detailed" },
+    "earlierExperience": { "display": "compact" },
+    "education": { "display": "detailed", "hideRoles": ["location"] },
+    "certifications": { "display": "bullets" },
+    "achievements": { "display": "bullets" }
+  },
+  "stylesheet": "theme.css"
+}
