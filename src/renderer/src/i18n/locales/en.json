@@ -1,0 +1,28 @@
+{
+  "app": {
+    "name": "CV Builder",
+    "tagline": "Your CV as structured data"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "editor": "Editor",
+    "variants": "Variants",
+    "themes": "Themes",
+    "export": "Export",
+    "settings": "Settings"
+  },
+  "placeholder": {
+    "comingIn": "This screen arrives in phase {{phase}}."
+  },
+  "settings": {
+    "uiLanguage": "Interface language",
+    "about": "About",
+    "version": "Version {{version}}",
+    "runtime": "Electron {{electron}} · Chromium {{chrome}} · Node {{node}}"
+  },
+  "languages": {
+    "es": "Español",
+    "pt": "Português",
+    "en": "English"
+  }
+}
