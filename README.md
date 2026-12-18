@@ -6,7 +6,8 @@ tailored per job application through **variants**.
 
 No accounts, no servers, no telemetry: everything stays on your machine.
 
-> Status: **Phase 0** (foundation). See [docs/PLAN.md](docs/PLAN.md) for the roadmap.
+> Status: **Phase 1** done (generic data model, seed import, persistence, multilingual editor).
+> See [docs/PLAN.md](docs/PLAN.md) for the roadmap.
 
 ## Requirements
 
@@ -20,8 +21,21 @@ npm ci
 npm run dev          # app with hot reload
 ```
 
-Your real CV seed (`cv-seed.json`) is **git-ignored**. Place it in the project root; it is only read at runtime
-(first launch / manual import). Tests use `fixtures/cv-fixture.json` (fictitious data).
+Your real CV seed (`cv-seed.json`) is **git-ignored**. Place it in the project root; on first launch the app
+offers to import it (or pick any JSON with "Import JSON file…"). In an installed app, put it in the app's data
+folder or point `CV_BUILDER_SEED` at it. Tests use `fixtures/cv-fixture.json` (fictitious data) and never
+auto-detect the real seed.
+
+### Where your data lives
+
+| OS      | Folder                                           |
+| ------- | ------------------------------------------------ |
+| Windows | `%APPDATA%\CV Builder\data\`                     |
+| macOS   | `~/Library/Application Support/CV Builder/data/` |
+| Linux   | `~/.config/CV Builder/data/`                     |
+
+`cv.json` is the project (readable JSON, safe to keep in git or a backup); `backups/` holds automatic copies made
+before migrations, imports and "start empty". Settings → "Open data folder" opens it.
 
 ## Scripts
 

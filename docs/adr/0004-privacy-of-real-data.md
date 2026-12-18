@@ -20,6 +20,13 @@ The repository, its tests and snapshots must never contain them.
 4. The seed is only read **at runtime**: on first launch (copied into the user's data folder) or via manual import.
 5. E2E tests run with `CV_BUILDER_USER_DATA` pointing to a temporary folder, never the real profile.
 6. The app sends nothing over the network (no telemetry; remote requests are cancelled at the session level).
+7. E2E tests set `CV_BUILDER_SEED_AUTODETECT=0`, so the app under test can never discover the real seed in the
+   project root (added in Phase 1, see ADR 0007).
+8. **`npm run check:privacy`** (first step of `npm run verify`): if a local `cv-seed.json` exists, it extracts
+   identifying strings from it (name, contact, profile URLs, companies, institutions, issuers) and fails if any
+   appears in a file git would version. The strings are never printed or stored. On machines without the seed
+   the check is skipped. Added in Phase 1 after a real company name slipped into a code comment and a test title
+   (caught before committing).
 
 ## Consequences
 

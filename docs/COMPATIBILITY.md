@@ -29,9 +29,8 @@ All versions are pinned **exactly** in `package.json` (`save-exact=true` in `.np
 | vitest / @vitest/coverage-v8         | 5.1.2                  | peer `vite ^6.4 \|\| ^7 \|\| ^8` ✔, `@types/node ^22 \|\| >=24` ✔                         |
 | @playwright/test                     | 1.66.1                 | `_electron.launch` verified against dev build **and** packaged `win-unpacked` app ✔       |
 | electron-builder                     | 26.18.0                | Fuses (`electronFuses`) supported; packaged app passes the E2E suite ✔                    |
-| zod                                  | 4.6.7                  | `@hookform/resolvers 7.0.22` peer `zod ^3.25 \|\| ^4` ✔                                   |
+| zod                                  | 4.6.7                  | Also used to build validators from field definitions at runtime (ADR 0006)                |
 | zustand                              | 5.1.0                  |                                                                                           |
-| react-hook-form                      | 7.93.0                 |                                                                                           |
 | i18next / react-i18next              | 27.2.15 / 18.0.3       | peer `i18next >= 27.0.1`, `typescript ^5 \|\| ^6 \|\| ^7` ✔                               |
 | radix-ui                             | 1.9.1                  | peer React ^19 ✔                                                                          |
 | @dnd-kit/core · sortable · utilities | 6.3.1 · 10.0.0 · 3.2.2 |                                                                                           |
@@ -63,6 +62,11 @@ This is required for the preload: with `sandbox: true` it must be a single self-
 | Font  | License                                                                                                                     | Source                                       | Status                                                                                                                                                           |
 | ----- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Arimo | SIL Open Font License 1.1 (verified 2026-12-18 in `googlefonts/Arimo/OFL.txt`; `@fontsource/arimo` also declares `OFL-1.1`) | Static TTFs in `googlefonts/Arimo/fonts/ttf` | Metric-compatible with Arial/Helvetica. Bundled in Phase 2. OFL allows embedding in PDF/DOCX and redistribution with the app (license file must ship alongside). |
+
+### Removed
+
+- `react-hook-form` and `@hookform/resolvers` (Phase 1): the editor is generated from field definitions at runtime
+  and autosaves on every change; see ADR 0007.
 
 ## Upgrades deliberately NOT taken
 
