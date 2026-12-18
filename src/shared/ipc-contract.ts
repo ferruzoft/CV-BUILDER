@@ -1,5 +1,8 @@
 import { z } from 'zod';
-import { cvDocumentSchema, localeCodeSchema } from '@core/model/schema';
+import { EXPORT_FORMATS } from '@core/export/formats';
+import { cvDocumentSchema, localeCodeSchema, localizedTextSchema } from '@core/model/schema';
+import { LAYOUTS } from '@core/themes/manifest';
+import { RATING_STYLES, variantSchema } from '@core/variants/schema';
 import { IpcChannel } from './ipc-channels';
 
 /**
@@ -47,6 +50,7 @@ const importResponse = z.discriminatedUnion('status', [
     status: z.literal('imported'),
     document: cvDocumentSchema,
     fromVersion: z.number(),
+    format: z.enum(['cvBuilder', 'jsonResume']),
     backupFile: z.string().nullable(),
   }),
   z.object({ status: z.literal('cancelled') }),
@@ -55,6 +59,51 @@ const importResponse = z.discriminatedUnion('status', [
     reason: z.enum(['tooLarge', 'corrupt', 'invalid', 'newerVersion', 'io', 'noCandidate']),
     message: z.string(),
   }),
+]);
+
+const themeSummary = z.object({
+  id: z.string(),
+  name: localizedTextSchema,
+  description: localizedTextSchema.optional(),
+  source: z.enum(['builtin', 'user']),
+  layout: z.enum(LAYOUTS),
+  ratingStyle: z.enum(RATING_STYLES),
+});
+
+const pdfRead = z.object({
+  title: z.string(),
+  author: z.string(),
+  subject: z.string(),
+  keywords: z.string(),
+  creator: z.string(),
+  producer: z.string(),
+  creationDate: z.string().nullable(),
+  modificationDate: z.string().nullable(),
+  language: z.string(),
+  customProperties: z.array(z.object({ key: z.string(), value: z.string() })),
+  hasXmp: z.boolean(),
+  xmpTitle: z.string(),
+  tagged: z.boolean(),
+  pageCount: z.number(),
+});
+
+const exportResponse = z.discriminatedUnion('status', [
+  z.object({
+    status: z.literal('saved'),
+    path: z.string(),
+    fileName: z.string(),
+    size: z.number(),
+    pageCount: z.number().nullable(),
+    verification: z.object({
+      ok: z.boolean(),
+      mismatches: z.array(z.object({ field: z.string(), expected: z.string(), actual: z.string() })),
+      pdf: pdfRead.nullable(),
+    }),
+    skippedProperties: z.array(z.string()),
+    missingTranslations: z.number(),
+  }),
+  z.object({ status: z.literal('cancelled') }),
+  z.object({ status: z.literal('error'), message: z.string() }),
 ]);
 
 export const ipcContract = {
@@ -97,6 +146,36 @@ export const ipcContract = {
   },
   [IpcChannel.ProjectRevealDataFolder]: {
     request: z.undefined(),
+    response: z.object({ ok: z.boolean() }),
+  },
+  [IpcChannel.ThemesList]: {
+    request: z.undefined(),
+    response: z.object({
+      themes: z.array(themeSummary),
+      errors: z.array(z.object({ folder: z.string(), message: z.string() })),
+    }),
+  },
+  [IpcChannel.PreviewRender]: {
+    request: z.strictObject({ document: cvDocumentSchema, variant: variantSchema }),
+    response: z.object({
+      pdf: z.instanceof(Uint8Array),
+      pageCount: z.number(),
+      missingTranslations: z.number(),
+    }),
+  },
+  [IpcChannel.ExportRun]: {
+    request: z.strictObject({
+      document: cvDocumentSchema,
+      variant: variantSchema,
+      format: z.enum(EXPORT_FORMATS),
+      /** A bare file name proposed by the renderer; main never accepts a directory from it. */
+      fileName: z.string().min(1).max(255),
+    }),
+    response: exportResponse,
+  },
+  [IpcChannel.ExportReveal]: {
+    /** Only paths exported in this session can be revealed. */
+    request: z.strictObject({ path: z.string().min(1).max(4096) }),
     response: z.object({ ok: z.boolean() }),
   },
 } as const satisfies Record<IpcChannel, { request: z.ZodType; response: z.ZodType }>;

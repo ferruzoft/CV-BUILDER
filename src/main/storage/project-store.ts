@@ -8,6 +8,8 @@
  */
 import { copyFile, mkdir, readFile, rename, stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import { z } from 'zod';
+import { fromJsonResume, jsonResumeSchema, looksLikeJsonResume } from '@core/export/json-resume';
 import { migrateToCurrent } from '@core/migrations';
 import { createEmptyDocument } from '@core/project/empty';
 import type { CvDocument } from '@core/model/schema';
@@ -22,7 +24,14 @@ export type LoadResult =
   | { status: 'error'; reason: 'corrupt' | 'invalid' | 'newerVersion' | 'io'; message: string };
 
 export type ImportResult =
-  | { status: 'imported'; document: CvDocument; fromVersion: number; backupFile: string | null }
+  | {
+      status: 'imported';
+      document: CvDocument;
+      /** Source schemaVersion (0 for JSON Resume). */
+      fromVersion: number;
+      format: 'cvBuilder' | 'jsonResume';
+      backupFile: string | null;
+    }
   | { status: 'error'; reason: 'tooLarge' | 'corrupt' | 'invalid' | 'newerVersion' | 'io'; message: string };
 
 function errorMessage(error: unknown): string {
@@ -125,6 +134,17 @@ export class ProjectStore {
       return { status: 'error', reason: 'corrupt', message: errorMessage(error) };
     }
 
+    if (looksLikeJsonResume(json)) {
+      const parsed = jsonResumeSchema.safeParse(json);
+      if (!parsed.success) {
+        return { status: 'error', reason: 'invalid', message: z.prettifyError(parsed.error) };
+      }
+      const { document } = fromJsonResume(parsed.data);
+      const backupFile = await this.backupCurrent('before-import');
+      await this.save(document);
+      return { status: 'imported', document, fromVersion: 0, format: 'jsonResume', backupFile };
+    }
+
     const migrated = migrateToCurrent(json);
     if (!migrated.ok) {
       return {
@@ -135,7 +155,13 @@ export class ProjectStore {
     }
     const backupFile = await this.backupCurrent('before-import');
     await this.save(migrated.document);
-    return { status: 'imported', document: migrated.document, fromVersion: migrated.fromVersion, backupFile };
+    return {
+      status: 'imported',
+      document: migrated.document,
+      fromVersion: migrated.fromVersion,
+      format: 'cvBuilder',
+      backupFile,
+    };
   }
 
   /** Starts a blank project. An existing (possibly unreadable) cv.json is moved to backups/, never deleted. */

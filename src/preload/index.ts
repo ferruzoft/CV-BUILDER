@@ -17,6 +17,11 @@ const api: CvApi = {
     ipcRenderer.invoke(IpcChannel.ProjectCreateEmpty, locales === undefined ? {} : { locales }),
   revealDataFolder: () => ipcRenderer.invoke(IpcChannel.ProjectRevealDataFolder),
 
+  listThemes: () => ipcRenderer.invoke(IpcChannel.ThemesList),
+  renderPreview: (document, variant) => ipcRenderer.invoke(IpcChannel.PreviewRender, { document, variant }),
+  exportCv: (request) => ipcRenderer.invoke(IpcChannel.ExportRun, request),
+  revealExport: (path) => ipcRenderer.invoke(IpcChannel.ExportReveal, { path }),
+
   onFlushRequest: (callback) => {
     const listener = (): void => {
       void callback()

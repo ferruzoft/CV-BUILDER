@@ -11,6 +11,10 @@ export const IpcChannel = {
   ProjectImport: 'project:import',
   ProjectCreateEmpty: 'project:create-empty',
   ProjectRevealDataFolder: 'project:reveal-data-folder',
+  ThemesList: 'themes:list',
+  PreviewRender: 'preview:render',
+  ExportRun: 'export:run',
+  ExportReveal: 'export:reveal',
 } as const;
 
 export type IpcChannel = (typeof IpcChannel)[keyof typeof IpcChannel];

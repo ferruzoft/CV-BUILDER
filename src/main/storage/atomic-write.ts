@@ -14,13 +14,13 @@ function sleep(ms: number): Promise<void> {
  * never a half-written one. On Windows, antivirus/indexers can briefly lock the target,
  * so the rename is retried with backoff.
  */
-export async function atomicWriteFile(filePath: string, data: string): Promise<void> {
+export async function atomicWriteFile(filePath: string, data: string | Uint8Array): Promise<void> {
   const dir = dirname(filePath);
   await mkdir(dir, { recursive: true });
   const tmp = join(dir, `.${basename(filePath)}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`);
   const handle = await open(tmp, 'w');
   try {
-    await handle.writeFile(data, 'utf8');
+    await handle.writeFile(data);
     await handle.sync();
   } finally {
     await handle.close();

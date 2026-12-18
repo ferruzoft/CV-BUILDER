@@ -5,7 +5,9 @@ import { APP_ORIGIN } from '@shared/url-policy';
 import { handleAppScheme, registerAppSchemeAsPrivileged } from './app-protocol';
 import { createIpcRegistrar } from './ipc';
 import { buildApplicationMenuTemplate } from './menu';
+import { registerExportHandlers } from './export/export-handlers';
 import { registerProjectHandlers } from './project-handlers';
+import { fontsDir } from './resources';
 import { applySessionSecurity, hardenAllWebContents, openExternalSafely } from './security';
 
 const devServerUrl = app.isPackaged ? undefined : process.env.ELECTRON_RENDERER_URL;
@@ -86,6 +88,19 @@ function guardCloseWithFlush(window: BrowserWindow): void {
   });
 }
 
+let mainWindow: BrowserWindow | null = null;
+let exportHandlers: { dispose(): void } | null = null;
+
+function openMainWindow(): void {
+  const window = createMainWindow();
+  mainWindow = window;
+  window.on('closed', () => {
+    mainWindow = null;
+    // The hidden print window would otherwise keep the app alive (window-all-closed never fires).
+    exportHandlers?.dispose();
+  });
+}
+
 function registerIpcHandlers(): void {
   const handle = createIpcRegistrar(devServerUrl);
 
@@ -95,6 +110,7 @@ function registerIpcHandlers(): void {
   });
 
   registerProjectHandlers(handle);
+  exportHandlers = registerExportHandlers(handle);
 
   handle(IpcChannel.AppGetInfo, () => ({
     name: app.getName(),
@@ -116,22 +132,21 @@ if (!gotLock) {
   app.quit();
 } else {
   app.on('second-instance', () => {
-    const [existing] = BrowserWindow.getAllWindows();
-    if (existing) {
-      if (existing.isMinimized()) existing.restore();
-      existing.focus();
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
     }
   });
 
   void app.whenReady().then(() => {
     applySessionSecurity(devServerUrl);
-    handleAppScheme(join(__dirname, '../renderer'));
+    handleAppScheme(join(__dirname, '../renderer'), fontsDir());
     Menu.setApplicationMenu(Menu.buildFromTemplate(buildApplicationMenuTemplate(!app.isPackaged)));
     registerIpcHandlers();
-    createMainWindow();
+    openMainWindow();
 
     app.on('activate', () => {
-      if (BrowserWindow.getAllWindows().length === 0) createMainWindow();
+      if (mainWindow === null) openMainWindow();
     });
   });
 

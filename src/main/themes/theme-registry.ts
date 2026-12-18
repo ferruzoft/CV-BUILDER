@@ -1,0 +1,67 @@
+/**
+ * Discovers themes: built-in (shipped with the app) and user themes (<userData>/themes).
+ * Each theme is a folder with manifest.json + stylesheet. Invalid folders are reported, not fatal.
+ * Pure Node (no Electron) so it can be unit-tested.
+ */
+import { readdir, readFile, stat } from 'node:fs/promises';
+import { join } from 'node:path';
+import { z } from 'zod';
+import { findFont } from '@core/themes/fonts';
+import { themeManifestSchema, type Theme } from '@core/themes/manifest';
+
+export const MAX_STYLESHEET_BYTES = 256 * 1024;
+
+export interface ThemeLoadError {
+  folder: string;
+  message: string;
+}
+
+export interface ThemeRegistryResult {
+  themes: Theme[];
+  errors: ThemeLoadError[];
+}
+
+async function loadThemeFolder(dir: string, source: Theme['source']): Promise<Theme> {
+  const manifestJson: unknown = JSON.parse(
+    (await readFile(join(dir, 'manifest.json'), 'utf8')).replace(/^\uFEFF/, ''),
+  );
+  const parsed = themeManifestSchema.safeParse(manifestJson);
+  if (!parsed.success) throw new Error(z.prettifyError(parsed.error));
+  const manifest = parsed.data;
+  if (!findFont(manifest.font)) throw new Error(`Font "${manifest.font}" is not bundled with the app.`);
+  const cssPath = join(dir, manifest.stylesheet);
+  if ((await stat(cssPath)).size > MAX_STYLESHEET_BYTES) throw new Error('Stylesheet is too large.');
+  return { manifest, css: await readFile(cssPath, 'utf8'), source };
+}
+
+async function listFolders(dir: string): Promise<string[]> {
+  try {
+    const entries = await readdir(dir, { withFileTypes: true });
+    return entries.filter((e) => e.isDirectory()).map((e) => join(dir, e.name));
+  } catch {
+    return [];
+  }
+}
+
+export async function loadThemes(builtinDir: string, userDir: string): Promise<ThemeRegistryResult> {
+  const themes: Theme[] = [];
+  const errors: ThemeLoadError[] = [];
+  for (const [dir, source] of [
+    [builtinDir, 'builtin'],
+    [userDir, 'user'],
+  ] as const) {
+    for (const folder of await listFolders(dir)) {
+      try {
+        const theme = await loadThemeFolder(folder, source);
+        if (themes.some((t) => t.manifest.id === theme.manifest.id)) {
+          errors.push({ folder, message: `A theme with id "${theme.manifest.id}" already exists.` });
+          continue;
+        }
+        themes.push(theme);
+      } catch (error) {
+        errors.push({ folder, message: error instanceof Error ? error.message : String(error) });
+      }
+    }
+  }
+  return { themes, errors };
+}
