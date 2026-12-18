@@ -59,9 +59,9 @@ This is required for the preload: with `sandbox: true` it must be a single self-
 
 ## Fonts
 
-| Font  | License                                                                                                                     | Source                                       | Status                                                                                                                                                           |
-| ----- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Arimo | SIL Open Font License 1.1 (verified 2026-12-18 in `googlefonts/Arimo/OFL.txt`; `@fontsource/arimo` also declares `OFL-1.1`) | Static TTFs in `googlefonts/Arimo/fonts/ttf` | Metric-compatible with Arial/Helvetica. Bundled in Phase 2. OFL allows embedding in PDF/DOCX and redistribution with the app (license file must ship alongside). |
+| Font       | License                                                                        | Source                                                                                                                         | Status                                                                                                                                                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Arimo 1.33 | SIL Open Font License 1.1 (verified 2026-12-18 in `googlefonts/Arimo/OFL.txt`) | Static TTFs (Regular, Bold, Italic, BoldItalic) from `googlefonts/Arimo/fonts/ttf`, in `resources/fonts/arimo/` with `OFL.txt` | **Bundled since Phase 2.** Metric-compatible with Arial/Helvetica (the reference designs). Embedded (subset) in PDFs by Chromium; embedded as data: URIs in the HTML export; shipped next to the app via `extraResources` with its license. |
 
 ### Removed
 

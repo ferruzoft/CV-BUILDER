@@ -6,7 +6,7 @@ Approved on 2026-12-18. Each phase ends with: summary, how to test, decisions (A
 | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | 0     | Version research + `COMPATIBILITY.md`, git + `.gitignore`, scaffolding, security baseline, `npm run verify`, `check:compat`, fictitious fixture                                     | ✅ done |
 | 1     | Generic section/field schema (data → Zod at runtime), seed import, JSON persistence (atomic writes, `schemaVersion`, migrations), basic multilingual editor with translation status | ✅ done |
-| 2     | Resolver (data + variant + locale → resolved model), theme C, paginated live preview, PDF export with metadata (verify pdf-lib/tagging/XMP risks first)                             | ⏳      |
+| 2     | Resolver (data + variant + locale → resolved model), theme C, paginated live preview, PDF export with metadata (verify pdf-lib/tagging/XMP risks first)                             | ✅ done |
 | 3     | Themes A and B + theme editor (colors, fonts, size, margins, A4/Letter, rating style)                                                                                               | ⏳      |
 | 4     | DOCX with visual parity and metadata (stars as images with alt text, embedded font)                                                                                                 | ⏳      |
 | 5     | Variants, batch export queue, pre-export metadata panel + post-export verification, ATS panel, parser view, job-offer matching                                                      | ⏳      |
@@ -18,6 +18,11 @@ Approved on 2026-12-18. Each phase ends with: summary, how to test, decisions (A
 - **Phase 1**: JSON Resume import/export moves to Phase 2 (together with the JSON renderer, which shares the
   mapping). Section/field _definition_ editing (rename, add fields, change type) is Phase 6 as planned; in
   Phase 1 the editor edits content, section titles, visibility, order and content languages.
+
+- **Phase 2**: besides PDF, the HTML (self-contained), Markdown, ATS text, JSON and JSON Resume exports
+  (and JSON Resume import) were delivered, since they share the resolved model. The full pre-export metadata
+  panel with editing and custom properties stays in Phase 5; Phase 2 shows the automatic proposal read-only and
+  verifies the written file.
 
 ## Folder structure
 

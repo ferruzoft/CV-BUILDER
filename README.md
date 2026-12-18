@@ -6,7 +6,8 @@ tailored per job application through **variants**.
 
 No accounts, no servers, no telemetry: everything stays on your machine.
 
-> Status: **Phase 1** done (generic data model, seed import, persistence, multilingual editor).
+> Status: **Phase 2** done (resolver, theme C, live paginated preview, PDF/HTML/Markdown/text/JSON/JSON Resume
+> export with verified metadata).
 > See [docs/PLAN.md](docs/PLAN.md) for the roadmap.
 
 ## Requirements
