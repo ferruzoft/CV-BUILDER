@@ -1,0 +1,576 @@
+{
+  "$comment": "FICTITIOUS test data. Same structure as the private cv-seed.json (which is never committed). Every person, company, phone, e-mail and URL here is invented; URLs use example.com/example.org.",
+  "schemaVersion": 1,
+  "defaultLocale": "en",
+  "locales": ["en", "es", "pt"],
+  "person": {
+    "name": "Ana Lucía Ejemplo Núñez",
+    "headline": {
+      "en": "Senior QA Engineer · Test Automation (QA)",
+      "es": "Senior QA Engineer · Automatización de pruebas (QA)",
+      "pt": "Senior QA Engineer · Automação de testes (QA)"
+    },
+    "location": {
+      "en": "Cusco, Peru",
+      "es": "Cusco, Perú",
+      "pt": "Cusco, Peru"
+    },
+    "phone": "+1 555 0100",
+    "email": "ana.ejemplo@example.com",
+    "links": [
+      {
+        "label": "LinkedIn",
+        "url": "https://www.example.com/in/ana-ejemplo"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://example.org/ana-ejemplo"
+      }
+    ]
+  },
+  "summary": {
+    "en": "QA engineer with 9+ years of experience in software testing and 6+ in test automation, currently Senior QA Engineer. Has designed regression strategies, coached junior testers and built API and UI suites for retail and logistics clients.",
+    "es": "Ingeniera de QA con más de 9 años de experiencia en pruebas de software y más de 6 en automatización, actualmente Senior QA Engineer. Ha diseñado estrategias de regresión, acompañado a testers junior y construido suites de API e interfaz para clientes de retail y logística.",
+    "pt": "Engenheira de QA com mais de 9 anos de experiência em testes de software e mais de 6 em automação, atualmente Senior QA Engineer. Desenhou estratégias de regressão, orientou testadores júnior e construiu suítes de API e interface para clientes de varejo e logística."
+  },
+  "metadata": {
+    "title": {
+      "en": "Ana Lucía Ejemplo Núñez – Senior QA Engineer | Test Automation – CV",
+      "es": "Ana Lucía Ejemplo Núñez – Senior QA Engineer | Automatización de pruebas – CV",
+      "pt": "Ana Lucía Ejemplo Núñez – Senior QA Engineer | Automação de testes – CV"
+    },
+    "subject": {
+      "en": "Resume / CV – Senior QA and Test Automation Engineer",
+      "es": "Currículum / CV – Senior QA e ingeniera de automatización de pruebas",
+      "pt": "Currículo / CV – Senior QA e engenheira de automação de testes"
+    },
+    "author": "Ana Lucía Ejemplo Núñez",
+    "keywords": {
+      "en": [
+        "Senior QA",
+        "Test Automation",
+        "Cypress",
+        "Selenium",
+        "API testing",
+        "Python",
+        "pytest",
+        "CI/CD",
+        "Scrum",
+        "ISTQB",
+        "Cusco Peru",
+        "remote"
+      ],
+      "es": [
+        "Senior QA",
+        "Automatización de pruebas",
+        "Cypress",
+        "Selenium",
+        "pruebas de API",
+        "Python",
+        "pytest",
+        "CI/CD",
+        "Scrum",
+        "ISTQB",
+        "Cusco Perú",
+        "remoto"
+      ],
+      "pt": [
+        "Senior QA",
+        "Automação de testes",
+        "Cypress",
+        "Selenium",
+        "testes de API",
+        "Python",
+        "pytest",
+        "CI/CD",
+        "Scrum",
+        "ISTQB",
+        "Cusco Peru",
+        "remoto"
+      ]
+    },
+    "description": {
+      "en": "QA engineer with 9+ years of experience and 6+ in test automation. Based in Cusco, Peru; open to remote roles.",
+      "es": "Ingeniera de QA con más de 9 años de experiencia y más de 6 en automatización de pruebas. Radicada en Cusco, Perú; abierta a posiciones remotas.",
+      "pt": "Engenheira de QA com mais de 9 anos de experiência e mais de 6 em automação de testes. Baseada em Cusco, Peru; aberta a posições remotas."
+    },
+    "customProperties": [
+      {
+        "key": "LinkedIn",
+        "value": "https://www.example.com/in/ana-ejemplo"
+      },
+      {
+        "key": "GitHub",
+        "value": "https://example.org/ana-ejemplo"
+      },
+      {
+        "key": "Location",
+        "value": {
+          "en": "Cusco, Peru",
+          "es": "Cusco, Perú",
+          "pt": "Cusco, Peru"
+        }
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "cypress",
+      "name": { "en": "Cypress", "es": "Cypress", "pt": "Cypress" },
+      "rating": 5,
+      "max": 5,
+      "visible": true
+    },
+    {
+      "id": "python-pytest",
+      "name": { "en": "Python / pytest", "es": "Python / pytest", "pt": "Python / pytest" },
+      "rating": 5,
+      "max": 5,
+      "visible": true
+    },
+    {
+      "id": "regression-strategy",
+      "name": {
+        "en": "Regression Strategy",
+        "es": "Estrategia de regresión",
+        "pt": "Estratégia de regressão"
+      },
+      "rating": 4.5,
+      "max": 5,
+      "visible": true
+    },
+    {
+      "id": "api-testing",
+      "name": {
+        "en": "API Testing (REST)",
+        "es": "Pruebas de API (REST)",
+        "pt": "Testes de API (REST)"
+      },
+      "rating": 4,
+      "max": 5,
+      "visible": true
+    },
+    {
+      "id": "sql",
+      "name": { "en": "SQL", "es": "SQL", "pt": "SQL" },
+      "rating": 4,
+      "max": 5,
+      "visible": true
+    },
+    {
+      "id": "coaching",
+      "name": {
+        "en": "Coaching & Mentoring",
+        "es": "Acompañamiento y mentoría",
+        "pt": "Acompanhamento e mentoria"
+      },
+      "rating": 3.5,
+      "max": 5,
+      "visible": true
+    },
+    {
+      "id": "ci-gitlab",
+      "name": { "en": "CI/CD (GitLab CI)", "es": "CI/CD (GitLab CI)", "pt": "CI/CD (GitLab CI)" },
+      "rating": 3,
+      "max": 5,
+      "visible": true
+    },
+    {
+      "id": "selenium",
+      "name": { "en": "Selenium", "es": "Selenium", "pt": "Selenium" },
+      "rating": 3,
+      "max": 5,
+      "visible": true
+    },
+    {
+      "id": "accessibility-testing",
+      "name": {
+        "en": "Accessibility Testing",
+        "es": "Pruebas de accesibilidad",
+        "pt": "Testes de acessibilidade"
+      },
+      "rating": 2.5,
+      "max": 5,
+      "visible": true
+    },
+    {
+      "id": "performance-jmeter",
+      "name": {
+        "en": "Performance (JMeter)",
+        "es": "Rendimiento (JMeter)",
+        "pt": "Desempenho (JMeter)"
+      },
+      "rating": 2.5,
+      "max": 5,
+      "visible": true
+    },
+    {
+      "id": "mobile-espresso",
+      "name": { "en": "Espresso (mobile)", "es": "Espresso (móvil)", "pt": "Espresso (mobile)" },
+      "rating": 2,
+      "max": 5,
+      "visible": true
+    },
+    {
+      "id": "hidden-skill",
+      "name": { "en": "COBOL", "es": "COBOL", "pt": "COBOL" },
+      "rating": 1,
+      "max": 5,
+      "visible": false
+    }
+  ],
+  "skillsExtra": {
+    "en": "Also: Postman, Jira, Xray, Zephyr, Docker and GCP (user level)",
+    "es": "También: Postman, Jira, Xray, Zephyr, Docker y GCP (nivel usuario)",
+    "pt": "Também: Postman, Jira, Xray, Zephyr, Docker e GCP (nível usuário)"
+  },
+  "languages": [
+    {
+      "id": "spanish",
+      "name": { "en": "Spanish", "es": "Español", "pt": "Espanhol" },
+      "level": { "en": "native", "es": "nativo", "pt": "nativo" },
+      "rating": 5
+    },
+    {
+      "id": "quechua",
+      "name": { "en": "Quechua", "es": "Quechua", "pt": "Quíchua" },
+      "level": { "en": "conversational", "es": "conversacional", "pt": "conversação" },
+      "rating": 3.5
+    },
+    {
+      "id": "english",
+      "name": { "en": "English", "es": "Inglés", "pt": "Inglês" },
+      "level": { "en": "C1", "es": "C1", "pt": "C1" },
+      "rating": 4.5
+    }
+  ],
+  "experience": [
+    {
+      "id": "northwind-current",
+      "company": {
+        "en": "Northwind Logistics",
+        "es": "Northwind Logistics",
+        "pt": "Northwind Logistics"
+      },
+      "role": {
+        "en": "Senior QA Engineer",
+        "es": "Senior QA Engineer",
+        "pt": "Senior QA Engineer"
+      },
+      "location": { "en": "Remote, Peru", "es": "Remoto, Perú", "pt": "Remoto, Peru" },
+      "start": "2024-03",
+      "end": null,
+      "bullets": [
+        {
+          "en": "Designed the regression strategy for the warehouse management platform",
+          "es": "Diseñó la estrategia de regresión de la plataforma de gestión de almacenes",
+          "pt": "Desenhou a estratégia de regressão da plataforma de gestão de armazéns"
+        },
+        {
+          "en": "Built API and UI suites with Cypress and pytest running in GitLab CI",
+          "es": "Construyó suites de API e interfaz con Cypress y pytest ejecutadas en GitLab CI",
+          "pt": "Construiu suítes de API e interface com Cypress e pytest executadas no GitLab CI"
+        },
+        {
+          "en": "Coached three junior testers on exploratory testing techniques",
+          "es": "Acompañó a tres testers junior en técnicas de pruebas exploratorias",
+          "pt": "Orientou três testadores júnior em técnicas de testes exploratórios"
+        },
+        {
+          "en": "Reduced flaky tests from 12% to 2% of the nightly run",
+          "es": "Redujo las pruebas inestables del 12% al 2% de la ejecución nocturna",
+          "pt": "Reduziu os testes instáveis de 12% para 2% da execução noturna"
+        },
+        {
+          "en": "Introduced contract testing between the ordering and billing services",
+          "es": "Introdujo pruebas de contrato entre los servicios de pedidos y facturación",
+          "pt": "Introduziu testes de contrato entre os serviços de pedidos e faturamento"
+        },
+        {
+          "en": "Ran monthly quality reviews with the product and engineering leads",
+          "es": "Condujo revisiones mensuales de calidad con los líderes de producto e ingeniería",
+          "pt": "Conduziu revisões mensais de qualidade com os líderes de produto e engenharia"
+        }
+      ],
+      "stack": ["Cypress", "Python", "pytest", "GitLab CI", "GCP"]
+    },
+    {
+      "id": "contoso-retail",
+      "company": { "en": "Contoso Retail", "es": "Contoso Retail", "pt": "Contoso Retail" },
+      "role": {
+        "en": "QA Automation Engineer",
+        "es": "QA Automation Engineer",
+        "pt": "QA Automation Engineer"
+      },
+      "location": { "en": "Remote", "es": "Remoto", "pt": "Remoto" },
+      "start": "2021-08",
+      "end": "2024-02",
+      "bullets": [
+        {
+          "en": "Automated checkout and returns flows for the e-commerce site with Selenium and Python",
+          "es": "Automatizó los flujos de compra y devoluciones del comercio electrónico con Selenium y Python",
+          "pt": "Automatizou os fluxos de compra e devoluções do e-commerce com Selenium e Python"
+        },
+        {
+          "en": "Ran load tests with JMeter before seasonal sales campaigns",
+          "es": "Ejecutó pruebas de carga con JMeter antes de las campañas de temporada",
+          "pt": "Executou testes de carga com JMeter antes das campanhas sazonais"
+        }
+      ],
+      "stack": ["Python", "Selenium", "JMeter", "Jira"]
+    },
+    {
+      "id": "fabrikam-freelance",
+      "company": { "en": "Fabrikam Studio", "es": "Fabrikam Studio", "pt": "Fabrikam Studio" },
+      "role": {
+        "en": "Accessibility Tester (freelance)",
+        "es": "Tester de accesibilidad (freelance)",
+        "pt": "Testadora de acessibilidade (freelancer)"
+      },
+      "location": { "en": "Remote", "es": "Remoto", "pt": "Remoto" },
+      "start": "2021-01",
+      "end": "2021-06",
+      "bullets": [
+        {
+          "en": "Audited public websites against WCAG 2.1 AA and reported findings to designers",
+          "es": "Auditó sitios públicos según WCAG 2.1 AA y reportó hallazgos a los diseñadores",
+          "pt": "Auditou sites públicos segundo a WCAG 2.1 AA e relatou achados aos designers"
+        }
+      ],
+      "stack": []
+    },
+    {
+      "id": "tailspin-long",
+      "company": { "en": "Tailspin Travel", "es": "Tailspin Travel", "pt": "Tailspin Travel" },
+      "role": { "en": "QA Engineer", "es": "QA Engineer", "pt": "QA Engineer" },
+      "location": { "en": "Lima, Peru", "es": "Lima, Perú", "pt": "Lima, Peru" },
+      "start": "2019-02",
+      "end": "2020-12",
+      "bullets": [
+        {
+          "en": "Tested the booking engine and partner APIs; wrote the first automated smoke suite",
+          "es": "Probó el motor de reservas y las API de socios; escribió la primera suite smoke automatizada",
+          "pt": "Testou o motor de reservas e as APIs de parceiros; escreveu a primeira suíte smoke automatizada"
+        },
+        {
+          "en": "Documented test cases in Xray and kept the regression checklist up to date",
+          "es": "Documentó casos de prueba en Xray y mantuvo actualizada la lista de regresión",
+          "pt": "Documentou casos de teste no Xray e manteve atualizada a lista de regressão"
+        }
+      ],
+      "stack": ["Postman", "Xray", "SQL"]
+    },
+    {
+      "id": "adventure-short",
+      "company": {
+        "en": "Adventure Works (part-time)",
+        "es": "Adventure Works (medio tiempo)",
+        "pt": "Adventure Works (meio período)"
+      },
+      "role": { "en": "QA Engineer", "es": "QA Engineer", "pt": "QA Engineer" },
+      "location": { "en": "Remote", "es": "Remoto", "pt": "Remoto" },
+      "start": "2020-03",
+      "end": "2020-08",
+      "bullets": [
+        {
+          "en": "Tested the Android app with Espresso for a fitness tracking startup",
+          "es": "Probó la aplicación Android con Espresso para una startup de seguimiento deportivo",
+          "pt": "Testou o aplicativo Android com Espresso para uma startup de acompanhamento esportivo"
+        }
+      ],
+      "stack": ["Kotlin", "Espresso"]
+    },
+    {
+      "id": "same-end-tie",
+      "company": { "en": "Litware Labs", "es": "Litware Labs", "pt": "Litware Labs" },
+      "role": {
+        "en": "Junior QA Analyst",
+        "es": "Analista QA junior",
+        "pt": "Analista de QA júnior"
+      },
+      "location": { "en": "Lima, Peru", "es": "Lima, Perú", "pt": "Lima, Peru" },
+      "start": "2018-06",
+      "end": "2020-12",
+      "bullets": [
+        {
+          "en": "Executed manual regression cycles and logged defects with clear reproduction steps",
+          "es": "Ejecutó ciclos de regresión manual y registró defectos con pasos de reproducción claros",
+          "pt": "Executou ciclos de regressão manual e registrou defeitos com passos de reprodução claros"
+        }
+      ],
+      "stack": []
+    }
+  ],
+  "earlierExperience": [
+    {
+      "id": "proseware-intern",
+      "company": { "en": "Proseware", "es": "Proseware", "pt": "Proseware" },
+      "role": { "en": "QA Intern", "es": "Practicante de QA", "pt": "Estagiária de QA" },
+      "location": { "en": "Arequipa, Peru", "es": "Arequipa, Perú", "pt": "Arequipa, Peru" },
+      "start": "2017-01",
+      "end": "2018-01",
+      "bullets": [
+        {
+          "en": "Wrote test cases for an accounting module and cut regression time by 15%",
+          "es": "Escribió casos de prueba de un módulo contable y redujo el tiempo de regresión en un 15%",
+          "pt": "Escreveu casos de teste de um módulo contábil e reduziu o tempo de regressão em 15%"
+        }
+      ],
+      "stack": []
+    },
+    {
+      "id": "year-only-dates",
+      "company": { "en": "Wingtip Toys", "es": "Wingtip Toys", "pt": "Wingtip Toys" },
+      "role": { "en": "Support Analyst", "es": "Analista de soporte", "pt": "Analista de suporte" },
+      "location": { "en": "Arequipa, Peru", "es": "Arequipa, Perú", "pt": "Arequipa, Peru" },
+      "start": "2015",
+      "end": "2016",
+      "bullets": [
+        {
+          "en": "Reproduced customer issues and handed them to the development team",
+          "es": "Reprodujo incidencias de clientes y las derivó al equipo de desarrollo",
+          "pt": "Reproduziu incidentes de clientes e os encaminhou à equipe de desenvolvimento"
+        }
+      ],
+      "stack": []
+    }
+  ],
+  "education": [
+    {
+      "id": "uni-ficticia",
+      "institution": {
+        "en": "Universidad Ficticia del Sur (UFS)",
+        "es": "Universidad Ficticia del Sur (UFS)",
+        "pt": "Universidad Ficticia del Sur (UFS)"
+      },
+      "degree": {
+        "en": "Software Engineering",
+        "es": "Ingeniería de Software",
+        "pt": "Engenharia de Software"
+      },
+      "location": { "en": "Arequipa, Peru", "es": "Arequipa, Perú", "pt": "Arequipa, Peru" },
+      "start": "2013",
+      "end": "2018"
+    },
+    {
+      "id": "instituto-ejemplo",
+      "institution": {
+        "en": "Instituto Técnico Ejemplo",
+        "es": "Instituto Técnico Ejemplo",
+        "pt": "Instituto Técnico Ejemplo"
+      },
+      "degree": {
+        "en": "Diploma in Information Systems",
+        "es": "Diploma en Sistemas de Información",
+        "pt": "Diploma em Sistemas de Informação"
+      },
+      "location": { "en": "Arequipa, Peru", "es": "Arequipa, Perú", "pt": "Arequipa, Peru" },
+      "start": "2011",
+      "end": "2013"
+    }
+  ],
+  "certifications": [
+    {
+      "id": "data-quality-program",
+      "title": {
+        "en": "Data Quality Engineering – Example Institute (Oct 2026 – Mar 2027, in progress)",
+        "es": "Data Quality Engineering – Example Institute (oct 2026 – mar 2027, en curso)",
+        "pt": "Data Quality Engineering – Example Institute (out 2026 – mar 2027, em andamento)"
+      },
+      "issuer": "Example Institute",
+      "start": "2026-10",
+      "end": "2027-03",
+      "status": "inProgress",
+      "shortTitle": {
+        "en": "Data Quality Engineering (in progress)",
+        "es": "Data Quality Engineering (en curso)",
+        "pt": "Data Quality Engineering (em andamento)"
+      }
+    },
+    {
+      "id": "leadership-course",
+      "title": {
+        "en": "Team Leadership Essentials (completed May 2025)",
+        "es": "Team Leadership Essentials (culminado may 2025)",
+        "pt": "Team Leadership Essentials (concluído em mai 2025)"
+      },
+      "date": "2025-05",
+      "status": "completed",
+      "shortTitle": {
+        "en": "Team Leadership Essentials (May 2025)",
+        "es": "Team Leadership Essentials (may 2025)",
+        "pt": "Team Leadership Essentials (mai 2025)"
+      }
+    },
+    {
+      "id": "istqb-foundation",
+      "title": {
+        "en": "ISTQB Foundation Level (2019)",
+        "es": "ISTQB Foundation Level (2019)",
+        "pt": "ISTQB Foundation Level (2019)"
+      },
+      "date": "2019",
+      "status": "completed",
+      "shortTitle": {
+        "en": "ISTQB Foundation Level",
+        "es": "ISTQB Foundation Level",
+        "pt": "ISTQB Foundation Level"
+      }
+    },
+    {
+      "id": "cypress-cert",
+      "title": {
+        "en": "Certified Cypress Practitioner – Example Academy (2023)",
+        "es": "Certified Cypress Practitioner – Example Academy (2023)",
+        "pt": "Certified Cypress Practitioner – Example Academy (2023)"
+      },
+      "issuer": "Example Academy",
+      "date": "2023",
+      "status": "completed",
+      "shortTitle": {
+        "en": "Certified Cypress Practitioner",
+        "es": "Certified Cypress Practitioner",
+        "pt": "Certified Cypress Practitioner"
+      }
+    },
+    {
+      "id": "no-short-title",
+      "title": {
+        "en": "Exploratory Testing in Practice (2022)",
+        "es": "Exploratory Testing in Practice (2022)",
+        "pt": "Exploratory Testing in Practice (2022)"
+      },
+      "date": "2022",
+      "status": "completed"
+    },
+    {
+      "id": "scrum-basics",
+      "title": {
+        "en": "Scrum Basics Certified (2017)",
+        "es": "Scrum Basics Certified (2017)",
+        "pt": "Scrum Basics Certified (2017)"
+      },
+      "date": "2017",
+      "status": "completed",
+      "shortTitle": { "en": "Scrum Basics", "es": "Scrum Basics", "pt": "Scrum Basics" }
+    }
+  ],
+  "achievements": [
+    {
+      "id": "ach-1",
+      "text": {
+        "en": "Second place in a regional chess tournament (amateur category), validated by the local chess club",
+        "es": "Segundo puesto en un torneo regional de ajedrez (categoría amateur), validado por el club de ajedrez local",
+        "pt": "Segundo lugar em um torneio regional de xadrez (categoria amador), validado pelo clube de xadrez local"
+      }
+    },
+    {
+      "id": "ach-2",
+      "text": {
+        "en": "Volunteer: reading tutor for children at a community library (Biblioteca Ñawpa)",
+        "es": "Voluntariado: tutora de lectura para niños en una biblioteca comunitaria (Biblioteca Ñawpa)",
+        "pt": "Voluntariado: tutora de leitura para crianças em uma biblioteca comunitária (Biblioteca Ñawpa)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+import { expect, test } from '@playwright/test';
+import { launchApp, type LaunchedApp } from './helpers/launch';
+
+let ctx: LaunchedApp;
+
+test.beforeAll(async () => {
+  ctx = await launchApp();
+});
+
+test.afterAll(async () => {
+  await ctx.close();
+});
+
+test('opens the main window from the app:// origin', async () => {
+  expect(await ctx.window.title()).toBe('CV Builder');
+  expect(ctx.window.url()).toBe('app://cv-builder/index.html');
+  await expect(ctx.window.getByTestId('nav-editor')).toBeVisible();
+});
+
+test('renderer has no Node.js access and only the typed bridge', async () => {
+  const globals = await ctx.window.evaluate(() => {
+    const w = window as unknown as Record<string, unknown>;
+    return {
+      require: typeof w.require,
+      process: typeof w.process,
+      module: typeof w.module,
+      cvApi: typeof w.cvApi,
+      cvApiKeys: Object.keys(w.cvApi as object).sort(),
+    };
+  });
+  expect(globals).toEqual({
+    require: 'undefined',
+    process: 'undefined',
+    module: 'undefined',
+    cvApi: 'object',
+    cvApiKeys: ['getAppInfo', 'openExternal'],
+  });
+});
+
+test('web preferences are hardened', async () => {
+  const prefs = await ctx.app.evaluate(({ BrowserWindow }) => {
+    const [win] = BrowserWindow.getAllWindows();
+    if (!win) throw new Error('no window');
+    // Internal (untyped) Electron API that reports the effective preferences of a WebContents.
+    const contents = win.webContents as unknown as {
+      getLastWebPreferences?: () => Record<string, unknown> | null;
+    };
+    if (typeof contents.getLastWebPreferences !== 'function') throw new Error('API unavailable');
+    const p = contents.getLastWebPreferences();
+    return {
+      contextIsolation: p?.contextIsolation,
+      sandbox: p?.sandbox,
+      nodeIntegration: p?.nodeIntegration,
+      webSecurity: p?.webSecurity,
+      webviewTag: p?.webviewTag,
+    };
+  });
+  expect(prefs).toEqual({
+    contextIsolation: true,
+    sandbox: true,
+    nodeIntegration: false,
+    webSecurity: true,
+    webviewTag: false,
+  });
+});
+
+test('a strict CSP is enforced (inline scripts are blocked)', async () => {
+  const ran = await ctx.window.evaluate(() => {
+    const flag = '__inlineRan';
+    const script = document.createElement('script');
+    script.textContent = `window.${flag} = true;`;
+    document.body.appendChild(script);
+    script.remove();
+    return (window as unknown as Record<string, unknown>)[flag] === true;
+  });
+  expect(ran).toBe(false);
+});
+
+test('remote network requests are cancelled', async () => {
+  const result = await ctx.window.evaluate(async () => {
+    try {
+      await fetch('https://example.com/');
+      return 'loaded';
+    } catch {
+      return 'blocked';
+    }
+  });
+  expect(result).toBe('blocked');
+});
+
+test('IPC rejects invalid payloads and disallowed URLs', async () => {
+  const outcome = await ctx.window.evaluate(async () => {
+    const api = window.cvApi;
+    const fileUrl = await api.openExternal('file:///C:/Windows/System32/calc.exe');
+    const jsUrl = await api.openExternal('javascript:alert(1)');
+    let invalidPayload = 'accepted';
+    try {
+      // Bypass the TS signature on purpose to simulate a compromised renderer.
+      await (api.openExternal as unknown as (u: unknown) => Promise<unknown>)({ not: 'a string' });
+    } catch {
+      invalidPayload = 'rejected';
+    }
+    return { fileUrl: fileUrl.opened, jsUrl: jsUrl.opened, invalidPayload };
+  });
+  expect(outcome).toEqual({ fileUrl: false, jsUrl: false, invalidPayload: 'rejected' });
+});
+
+test('settings shows runtime versions and switches UI language', async () => {
+  const { window } = ctx;
+  await window.getByTestId('nav-settings').click();
+  await expect(window.getByTestId('app-version')).toBeVisible();
+
+  await window.getByTestId('ui-language').selectOption('en');
+  await expect(window.getByTestId('nav-settings')).toHaveText('Settings');
+  expect(await window.evaluate(() => document.documentElement.lang)).toBe('en');
+
+  await window.getByTestId('ui-language').selectOption('pt');
+  await expect(window.getByTestId('nav-settings')).toHaveText('Configurações');
+
+  await window.getByTestId('ui-language').selectOption('es');
+  await expect(window.getByTestId('nav-settings')).toHaveText('Ajustes');
+});
