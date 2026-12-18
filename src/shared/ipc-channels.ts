@@ -4,7 +4,19 @@
  */
 export const IpcChannel = {
   AppGetInfo: 'app:get-info',
+  AppFlushDone: 'app:flush-done',
   ShellOpenExternal: 'shell:open-external',
+  ProjectLoad: 'project:load',
+  ProjectSave: 'project:save',
+  ProjectImport: 'project:import',
+  ProjectCreateEmpty: 'project:create-empty',
+  ProjectRevealDataFolder: 'project:reveal-data-folder',
 } as const;
 
 export type IpcChannel = (typeof IpcChannel)[keyof typeof IpcChannel];
+
+/** Events pushed from main to renderer (no response). */
+export const IpcEvent = {
+  /** The window is about to close: save pending changes, then invoke AppFlushDone. */
+  FlushRequest: 'app:flush-request',
+} as const;

@@ -1,11 +1,23 @@
+import type { CvDocument } from '@core/model/schema';
 import type { IpcChannel } from './ipc-channels';
 import type { IpcResponse } from './ipc-contract';
+
+type R<C extends IpcChannel> = Promise<IpcResponse<C>>;
 
 /**
  * The only surface the renderer can use to talk to the main process.
  * Exposed by the preload as `window.cvApi` through contextBridge.
  */
 export interface CvApi {
-  getAppInfo(): Promise<IpcResponse<typeof IpcChannel.AppGetInfo>>;
-  openExternal(url: string): Promise<IpcResponse<typeof IpcChannel.ShellOpenExternal>>;
+  getAppInfo(): R<typeof IpcChannel.AppGetInfo>;
+  openExternal(url: string): R<typeof IpcChannel.ShellOpenExternal>;
+
+  loadProject(): R<typeof IpcChannel.ProjectLoad>;
+  saveProject(document: CvDocument): R<typeof IpcChannel.ProjectSave>;
+  importProject(source: 'dialog' | 'seedCandidate'): R<typeof IpcChannel.ProjectImport>;
+  createEmptyProject(locales?: string[]): R<typeof IpcChannel.ProjectCreateEmpty>;
+  revealDataFolder(): R<typeof IpcChannel.ProjectRevealDataFolder>;
+
+  /** Called when the window is closing; the callback must save and resolve. Returns an unsubscribe. */
+  onFlushRequest(callback: () => Promise<void>): () => void;
 }
