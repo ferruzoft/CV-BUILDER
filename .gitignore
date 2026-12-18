@@ -1,0 +1,32 @@
+# --- Personal data: NEVER commit (see docs/adr/0004-privacy-of-real-data.md) ---
+cv-seed.json
+reference/
+PROMPT_Claude_Code_CV_Builder_Electron.md
+*.seed.json
+user-data/
+
+# --- Dependencies & build output ---
+node_modules/
+out/
+dist/
+release/
+coverage/
+*.tsbuildinfo
+
+# --- Test artifacts ---
+test-results/
+playwright-report/
+tests/**/__output__/
+tests/visual/__snapshots__/**/*.diff.png
+tests/visual/__snapshots__/**/*.actual.png
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
+.env
+.env.*
