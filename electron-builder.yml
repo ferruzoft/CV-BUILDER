@@ -13,6 +13,13 @@ files:
   - package.json
   - '!**/*.map'
 
+extraResources:
+  # Built-in themes (users add more in <userData>/themes) and bundled fonts with their licenses.
+  - from: themes
+    to: themes
+  - from: resources/fonts
+    to: fonts
+
 asar: true
 publish: null
 
