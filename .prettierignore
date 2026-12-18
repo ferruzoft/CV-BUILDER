@@ -1,0 +1,12 @@
+node_modules/
+out/
+dist/
+release/
+coverage/
+test-results/
+playwright-report/
+package-lock.json
+# Personal data and the original brief (git-ignored, never reformatted)
+cv-seed.json
+reference/
+PROMPT_Claude_Code_CV_Builder_Electron.md
