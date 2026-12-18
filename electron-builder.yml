@@ -1,0 +1,72 @@
+# electron-builder configuration. See docs/adr/0002-packager-electron-builder.md
+# and "Packaging" in README.md for which OS can build which target.
+appId: local.cvbuilder.app
+productName: CV Builder
+copyright: Copyright © 2026
+
+directories:
+  output: release/${version}
+  buildResources: build
+
+files:
+  - out/**
+  - package.json
+  - '!**/*.map'
+
+asar: true
+publish: null
+
+# Electron Fuses: compile-time switches baked into the binary.
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  # Kept enabled ON PURPOSE: Playwright drives the packaged app through the inspector
+  # (E2E acceptance criterion). Trade-off documented in docs/adr/0005-electron-security-baseline.md.
+  enableNodeCliInspectArguments: true
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  loadBrowserProcessSpecificV8Snapshot: false
+  grantFileProtocolExtraPrivileges: false
+
+# ---------- Windows (primary platform) ----------
+win:
+  target:
+    - target: nsis
+      arch: [x64, arm64]
+    - target: portable
+      arch: [x64]
+  # Code signing is optional: set CSC_LINK / CSC_KEY_PASSWORD (see docs/PACKAGING.md).
+  signAndEditExecutable: true
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  artifactName: CV-Builder-${version}-setup-${arch}.${ext}
+
+portable:
+  artifactName: CV-Builder-${version}-portable-${arch}.${ext}
+
+# ---------- macOS (must be built on macOS) ----------
+mac:
+  target:
+    - target: dmg
+      arch: [universal]
+    - target: zip
+      arch: [universal]
+  category: public.app-category.productivity
+  hardenedRuntime: true
+  # Notarization is optional: requires an Apple Developer account (see docs/PACKAGING.md).
+  notarize: false
+
+dmg:
+  artifactName: CV-Builder-${version}-${arch}.${ext}
+
+# ---------- Linux (build on Linux, WSL2 or Docker) ----------
+linux:
+  target: [AppImage, deb, rpm]
+  category: Office
+  maintainer: CV Builder maintainers <maintainers@cv-builder.invalid>
+  artifactName: CV-Builder-${version}-${arch}.${ext}
