@@ -1,7 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SettingsScreen } from './screens/SettingsScreen';
+import { SaveIndicator } from './editor/SaveIndicator';
+import { EditorScreen } from './screens/EditorScreen';
+import { NoticeBanner } from './screens/NoticeBanner';
 import { PlaceholderScreen } from './screens/PlaceholderScreen';
+import { SettingsScreen } from './screens/SettingsScreen';
+import { WelcomeScreen } from './screens/WelcomeScreen';
+import { useProjectStore } from './store/project-store';
 
 const SCREENS = [
   { id: 'editor', phase: 1 },
@@ -16,6 +21,16 @@ type ScreenId = (typeof SCREENS)[number]['id'];
 export function App() {
   const { t } = useTranslation();
   const [active, setActive] = useState<ScreenId>('editor');
+  const phase = useProjectStore((s) => s.phase);
+
+  useEffect(() => {
+    void useProjectStore.getState().init();
+    // Save pending changes before the window closes.
+    return window.cvApi.onFlushRequest(() => useProjectStore.getState().flush());
+  }, []);
+
+  if (phase !== 'ready') return <WelcomeScreen />;
+
   const current = SCREENS.find((s) => s.id === active) ?? SCREENS[0];
 
   return (
@@ -42,10 +57,20 @@ export function App() {
             </li>
           ))}
         </ul>
+        <div className="app-nav__footer">
+          <SaveIndicator />
+        </div>
       </nav>
       <main className="app-main" id="main" tabIndex={-1}>
         <h1 className="app-main__title">{t(`nav.${current.id}`)}</h1>
-        {current.id === 'settings' ? <SettingsScreen /> : <PlaceholderScreen phase={current.phase} />}
+        <NoticeBanner />
+        {current.id === 'editor' ? (
+          <EditorScreen />
+        ) : current.id === 'settings' ? (
+          <SettingsScreen />
+        ) : (
+          <PlaceholderScreen phase={current.phase} />
+        )}
       </main>
     </div>
   );

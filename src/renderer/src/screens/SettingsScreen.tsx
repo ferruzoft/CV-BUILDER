@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CvApi } from '@shared/api';
 import { changeUiLanguage, isUiLanguage, UI_LANGUAGES } from '../i18n';
+import { useProjectStore } from '../store/project-store';
 
 type AppInfo = Awaited<ReturnType<CvApi['getAppInfo']>>;
 
@@ -9,6 +10,7 @@ export function SettingsScreen() {
   const { t, i18n } = useTranslation();
   const selectId = useId();
   const [info, setInfo] = useState<AppInfo | null>(null);
+  const importProject = useProjectStore((s) => s.importProject);
 
   useEffect(() => {
     let cancelled = false;
@@ -41,6 +43,19 @@ export function SettingsScreen() {
             </option>
           ))}
         </select>
+      </section>
+
+      <section className="card" aria-labelledby={`${selectId}-data`}>
+        <h2 id={`${selectId}-data`}>{t('settings.data')}</h2>
+        <p className="muted">{t('settings.dataHint')}</p>
+        <div className="button-row">
+          <button type="button" className="button" onClick={() => void window.cvApi.revealDataFolder()}>
+            {t('settings.openDataFolder')}
+          </button>
+          <button type="button" className="button" onClick={() => void importProject('dialog')}>
+            {t('settings.importAnother')}
+          </button>
+        </div>
       </section>
 
       <section className="card" aria-labelledby={`${selectId}-about`}>

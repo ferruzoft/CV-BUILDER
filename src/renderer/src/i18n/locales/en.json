@@ -18,11 +18,153 @@
     "uiLanguage": "Interface language",
     "about": "About",
     "version": "Version {{version}}",
-    "runtime": "Electron {{electron}} · Chromium {{chrome}} · Node {{node}}"
+    "runtime": "Electron {{electron}} · Chromium {{chrome}} · Node {{node}}",
+    "data": "Data",
+    "dataHint": "Your CV is stored as readable JSON files in the app's data folder, with automatic backups before every major change.",
+    "openDataFolder": "Open data folder",
+    "importAnother": "Import another file…"
   },
   "languages": {
     "es": "Español",
     "pt": "Português",
     "en": "English"
+  },
+  "welcome": {
+    "title": "Welcome to CV Builder",
+    "intro": "Keep your CV as structured data and export it in different designs, formats and languages. Everything stays on your computer.",
+    "importCandidate": "Import {{file}}",
+    "candidateHint": "This seed file was found.",
+    "importFile": "Import JSON file…",
+    "importFileHint": "A seed (cv-seed.json) or a project exported from CV Builder.",
+    "startEmpty": "Start with an empty CV",
+    "errorTitle": "Your project could not be opened",
+    "errorHint": "The file has not been modified. You can import another file or start over: the current file will be moved to the backups folder.",
+    "loading": "Loading…"
+  },
+  "loadError": {
+    "corrupt": "The project file is not valid JSON.",
+    "invalid": "The project file does not have the expected format.",
+    "newerVersion": "The project was created with a newer version of the app.",
+    "io": "The project file could not be read."
+  },
+  "importError": {
+    "tooLarge": "The file is too large.",
+    "corrupt": "The file is not valid JSON.",
+    "invalid": "The file does not have the expected format: {{message}}",
+    "newerVersion": "The file was created with a newer version of the app.",
+    "io": "The file could not be read.",
+    "noCandidate": "The seed file can no longer be found."
+  },
+  "notice": {
+    "migrated": "Your project was upgraded from format v{{from}}. Copy of the original: backups/{{file}}",
+    "imported": "Data imported.",
+    "importedWithBackup": "Data imported. The previous project was saved to backups/{{file}}",
+    "newWithBackup": "New CV created. The previous project was saved to backups/{{file}}",
+    "dismiss": "Dismiss notice"
+  },
+  "save": {
+    "saved": "Saved",
+    "pending": "Unsaved changes",
+    "saving": "Saving…",
+    "error": "Save failed"
+  },
+  "editor": {
+    "contentLanguage": "Content language",
+    "defaultBadge": "main",
+    "addLanguage": "Add language",
+    "languageCode": "Language code",
+    "languageCodeHint": "For example: fr, de, pt-BR",
+    "add": "Add",
+    "cancel": "Cancel",
+    "makeDefault": "Use as main language",
+    "removeLanguage": "Remove language {{locale}}",
+    "removeLanguageConfirm": "Remove “{{locale}}” from the CV languages? Its texts are kept and come back if you add it again.",
+    "localeError": {
+      "invalidCode": "Invalid code. Use for example fr, de or pt-BR.",
+      "alreadyExists": "That language is already in the list.",
+      "isDefault": "You cannot remove the main language.",
+      "lastLocale": "The CV needs at least one language.",
+      "notFound": "That language is not in the list."
+    },
+    "structure": "CV structure",
+    "profile": "Profile",
+    "sections": "Sections",
+    "sectionType": {
+      "text": "Text",
+      "list": "List",
+      "entries": "Entries",
+      "ratedList": "Rated",
+      "tags": "Tags",
+      "keyValue": "Key-value",
+      "links": "Links"
+    },
+    "visibleInCv": "Visible in the CV",
+    "hiddenBadge": "hidden",
+    "sectionTitle": "Section title",
+    "footnote": "Note at the end of the section",
+    "sortMode": "Item order",
+    "sortAuto": "Automatic (end and start date, most recent first)",
+    "sortManual": "Manual",
+    "items": "Items",
+    "addItem": "Add item",
+    "removeItem": "Delete",
+    "removeItemConfirm": "Delete “{{name}}”? This cannot be undone yet.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "itemVisible": "Visible",
+    "untitled": "(untitled)",
+    "noItems": "This section has no items yet.",
+    "reference": "Reference ({{locale}})",
+    "missingIn": "Missing: {{locales}}",
+    "required": "required",
+    "current": "Current",
+    "start": "Start",
+    "end": "End",
+    "datePlaceholder": "YYYY or YYYY-MM",
+    "invalidDate": "Use the format YYYY or YYYY-MM.",
+    "invalidValue": "Invalid value.",
+    "rangeIncomplete": "Enter an end date or tick “Current”.",
+    "ratingValue": "{{value}} of {{max}}",
+    "addBullet": "Add bullet",
+    "removeBullet": "Remove bullet {{n}}",
+    "bulletN": "Bullet {{n}}",
+    "tagsHint": "Separate values with commas.",
+    "noOption": "—",
+    "translationOnlyHint": "You are editing in {{locale}}. Language-independent fields (dates, levels, URLs) are shared by all languages.",
+    "issues": "{{count}} validation warnings",
+    "profileFields": {
+      "name": "Full name",
+      "headline": "Headline",
+      "location": "Location",
+      "phone": "Phone",
+      "email": "Email",
+      "links": "Links",
+      "linkLabel": "Label",
+      "linkUrl": "URL",
+      "addLink": "Add link",
+      "removeLink": "Remove link {{label}}"
+    }
+  },
+  "pending": {
+    "title": "Pending translations",
+    "allDone": "All content is translated in every language.",
+    "summary": "{{locale}}: {{count}}",
+    "goTo": "Go to translation",
+    "laterPhase": "Edited in a later phase",
+    "area": {
+      "profile": "Profile",
+      "metadata": "Metadata",
+      "customProperty": "Custom property",
+      "ratingLevel": "Level label",
+      "sectionTitle": "Title",
+      "sectionFootnote": "Note",
+      "fieldLabel": "Field label",
+      "optionLabel": "Option",
+      "item": "Item"
+    }
+  },
+  "preview": {
+    "title": "Preview",
+    "comingIn": "The paginated preview arrives in phase 2."
   }
 }

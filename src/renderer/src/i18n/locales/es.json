@@ -18,11 +18,153 @@
     "uiLanguage": "Idioma de la interfaz",
     "about": "Acerca de",
     "version": "Versión {{version}}",
-    "runtime": "Electron {{electron}} · Chromium {{chrome}} · Node {{node}}"
+    "runtime": "Electron {{electron}} · Chromium {{chrome}} · Node {{node}}",
+    "data": "Datos",
+    "dataHint": "Tu CV se guarda como archivos JSON legibles en la carpeta de datos de la aplicación, con copias de seguridad automáticas antes de cada cambio importante.",
+    "openDataFolder": "Abrir carpeta de datos",
+    "importAnother": "Importar otro archivo…"
   },
   "languages": {
     "es": "Español",
     "pt": "Português",
     "en": "English"
+  },
+  "welcome": {
+    "title": "Bienvenido a CV Builder",
+    "intro": "Mantén tu CV como datos estructurados y expórtalo en distintos diseños, formatos e idiomas. Todo se queda en tu equipo.",
+    "importCandidate": "Importar {{file}}",
+    "candidateHint": "Se encontró este archivo de datos iniciales.",
+    "importFile": "Importar archivo JSON…",
+    "importFileHint": "Semilla (cv-seed.json) o un proyecto exportado de CV Builder.",
+    "startEmpty": "Empezar con un CV vacío",
+    "errorTitle": "No se pudo abrir tu proyecto",
+    "errorHint": "El archivo no se ha modificado. Puedes importar otro archivo o empezar de cero: el archivo actual se moverá a la carpeta de copias de seguridad.",
+    "loading": "Cargando…"
+  },
+  "loadError": {
+    "corrupt": "El archivo del proyecto no es un JSON válido.",
+    "invalid": "El archivo del proyecto no tiene el formato esperado.",
+    "newerVersion": "El proyecto se creó con una versión más reciente de la aplicación.",
+    "io": "No se pudo leer el archivo del proyecto."
+  },
+  "importError": {
+    "tooLarge": "El archivo es demasiado grande.",
+    "corrupt": "El archivo no es un JSON válido.",
+    "invalid": "El archivo no tiene el formato esperado: {{message}}",
+    "newerVersion": "El archivo se creó con una versión más reciente de la aplicación.",
+    "io": "No se pudo leer el archivo.",
+    "noCandidate": "Ya no se encuentra el archivo de datos iniciales."
+  },
+  "notice": {
+    "migrated": "Tu proyecto se actualizó desde el formato v{{from}}. Copia del original: backups/{{file}}",
+    "imported": "Datos importados.",
+    "importedWithBackup": "Datos importados. El proyecto anterior se guardó en backups/{{file}}",
+    "newWithBackup": "Nuevo CV creado. El proyecto anterior se guardó en backups/{{file}}",
+    "dismiss": "Cerrar aviso"
+  },
+  "save": {
+    "saved": "Guardado",
+    "pending": "Cambios sin guardar",
+    "saving": "Guardando…",
+    "error": "Error al guardar"
+  },
+  "editor": {
+    "contentLanguage": "Idioma del contenido",
+    "defaultBadge": "principal",
+    "addLanguage": "Añadir idioma",
+    "languageCode": "Código de idioma",
+    "languageCodeHint": "Por ejemplo: fr, de, pt-BR",
+    "add": "Añadir",
+    "cancel": "Cancelar",
+    "makeDefault": "Usar como idioma principal",
+    "removeLanguage": "Quitar idioma {{locale}}",
+    "removeLanguageConfirm": "¿Quitar «{{locale}}» de los idiomas del CV? Los textos se conservan y reaparecen si lo vuelves a añadir.",
+    "localeError": {
+      "invalidCode": "Código no válido. Usa por ejemplo fr, de o pt-BR.",
+      "alreadyExists": "Ese idioma ya está en la lista.",
+      "isDefault": "No puedes quitar el idioma principal.",
+      "lastLocale": "El CV necesita al menos un idioma.",
+      "notFound": "Ese idioma no está en la lista."
+    },
+    "structure": "Estructura del CV",
+    "profile": "Perfil",
+    "sections": "Secciones",
+    "sectionType": {
+      "text": "Texto",
+      "list": "Lista",
+      "entries": "Entradas",
+      "ratedList": "Con nivel",
+      "tags": "Etiquetas",
+      "keyValue": "Clave-valor",
+      "links": "Enlaces"
+    },
+    "visibleInCv": "Visible en el CV",
+    "hiddenBadge": "oculta",
+    "sectionTitle": "Título de la sección",
+    "footnote": "Nota al final de la sección",
+    "sortMode": "Orden de los elementos",
+    "sortAuto": "Automático (fecha de fin y de inicio, más recientes primero)",
+    "sortManual": "Manual",
+    "items": "Elementos",
+    "addItem": "Añadir elemento",
+    "removeItem": "Eliminar",
+    "removeItemConfirm": "¿Eliminar «{{name}}»? Esta acción no se puede deshacer todavía.",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "itemVisible": "Visible",
+    "untitled": "(sin título)",
+    "noItems": "Esta sección todavía no tiene elementos.",
+    "reference": "Referencia ({{locale}})",
+    "missingIn": "Falta: {{locales}}",
+    "required": "obligatorio",
+    "current": "Actual",
+    "start": "Inicio",
+    "end": "Fin",
+    "datePlaceholder": "AAAA o AAAA-MM",
+    "invalidDate": "Usa el formato AAAA o AAAA-MM.",
+    "invalidValue": "Valor no válido.",
+    "rangeIncomplete": "Indica la fecha de fin o marca «Actual».",
+    "ratingValue": "{{value}} de {{max}}",
+    "addBullet": "Añadir viñeta",
+    "removeBullet": "Quitar viñeta {{n}}",
+    "bulletN": "Viñeta {{n}}",
+    "tagsHint": "Separa los valores con comas.",
+    "noOption": "—",
+    "translationOnlyHint": "Estás editando en {{locale}}. Los campos que no dependen del idioma (fechas, niveles, URLs) son comunes a todos los idiomas.",
+    "issues": "{{count}} avisos de validación",
+    "profileFields": {
+      "name": "Nombre completo",
+      "headline": "Titular",
+      "location": "Ubicación",
+      "phone": "Teléfono",
+      "email": "Correo electrónico",
+      "links": "Enlaces",
+      "linkLabel": "Etiqueta",
+      "linkUrl": "URL",
+      "addLink": "Añadir enlace",
+      "removeLink": "Quitar enlace {{label}}"
+    }
+  },
+  "pending": {
+    "title": "Traducciones pendientes",
+    "allDone": "Todo el contenido está traducido en todos los idiomas.",
+    "summary": "{{locale}}: {{count}}",
+    "goTo": "Ir a la traducción",
+    "laterPhase": "Se edita en una fase posterior",
+    "area": {
+      "profile": "Perfil",
+      "metadata": "Metadatos",
+      "customProperty": "Propiedad personalizada",
+      "ratingLevel": "Etiqueta de nivel",
+      "sectionTitle": "Título",
+      "sectionFootnote": "Nota",
+      "fieldLabel": "Etiqueta del campo",
+      "optionLabel": "Opción",
+      "item": "Elemento"
+    }
+  },
+  "preview": {
+    "title": "Vista previa",
+    "comingIn": "La vista previa paginada llega en la fase 2."
   }
 }
