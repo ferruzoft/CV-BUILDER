@@ -319,3 +319,10 @@ export const STANDARD_SECTION_ORDER: readonly SectionPresetId[] = [
   'certifications',
   'achievements',
 ];
+
+/** Default (preset) title of each standard role. Themes may replace a title only while it is still this default. */
+export function presetTitleForRole(role: string | undefined): LocalizedText | undefined {
+  if (role === undefined) return undefined;
+  const id = STANDARD_SECTION_ORDER.find((presetId) => sectionPresets[presetId]().role === role);
+  return id === undefined ? undefined : sectionPresets[id]().title;
+}
