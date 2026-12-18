@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { gapsPerLocale, translationGaps } from '@core/i18n/translation-status';
 import { validateContent } from '@core/model/validate';
@@ -7,6 +7,7 @@ import { ProfileForm } from '../editor/ProfileForm';
 import { SectionForm } from '../editor/SectionForm';
 import { SectionTree } from '../editor/SectionTree';
 import { TranslationPanel } from '../editor/TranslationPanel';
+import { PreviewPane } from '../preview/PreviewPane';
 import { fieldDomId, useProjectStore } from '../store/project-store';
 
 export function EditorScreen() {
@@ -15,6 +16,8 @@ export function EditorScreen() {
   const selection = useProjectStore((s) => s.selection);
   const editLocale = useProjectStore((s) => s.editLocale);
   const focus = useProjectStore((s) => s.focus);
+  const [asideTab, setAsideTab] = useState<'preview' | 'translations'>('preview');
+  // Jumping to a field from the translations panel keeps that panel open.
 
   const gaps = useMemo(() => (doc ? translationGaps(doc) : []), [doc]);
   const perLocale = useMemo(() => (doc ? gapsPerLocale(gaps, doc.locales.available) : {}), [doc, gaps]);
@@ -66,11 +69,44 @@ export function EditorScreen() {
           {section ? <SectionForm key={section.id} section={section} /> : <ProfileForm />}
         </div>
         <aside className="editor__aside">
-          <TranslationPanel gaps={gaps} />
-          <section className="preview-placeholder" aria-labelledby="preview-title">
-            <h2 id="preview-title">{t('preview.title')}</h2>
-            <p className="muted">{t('preview.comingIn')}</p>
-          </section>
+          <div role="tablist" aria-label={t('preview.title')} className="aside-tabs">
+            {(['preview', 'translations'] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                id={`aside-tab-${tab}`}
+                aria-selected={asideTab === tab}
+                aria-controls={`aside-panel-${tab}`}
+                className="aside-tabs__tab"
+                data-testid={`aside-tab-${tab}`}
+                onClick={() => {
+                  setAsideTab(tab);
+                }}
+              >
+                {t(`aside.${tab}`)}
+                {tab === 'translations' && gaps.length > 0 && (
+                  <span className="badge badge--warning">{gaps.length}</span>
+                )}
+              </button>
+            ))}
+          </div>
+          <div
+            role="tabpanel"
+            id="aside-panel-preview"
+            aria-labelledby="aside-tab-preview"
+            hidden={asideTab !== 'preview'}
+          >
+            <PreviewPane locale={editLocale} hideTitle />
+          </div>
+          <div
+            role="tabpanel"
+            id="aside-panel-translations"
+            aria-labelledby="aside-tab-translations"
+            hidden={asideTab !== 'translations'}
+          >
+            <TranslationPanel gaps={gaps} />
+          </div>
         </aside>
       </div>
     </div>

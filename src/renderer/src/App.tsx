@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SaveIndicator } from './editor/SaveIndicator';
 import { EditorScreen } from './screens/EditorScreen';
+import { ExportScreen } from './screens/ExportScreen';
 import { NoticeBanner } from './screens/NoticeBanner';
 import { PlaceholderScreen } from './screens/PlaceholderScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
+import { useOutputSettings } from './store/output-settings';
 import { useProjectStore } from './store/project-store';
 
 const SCREENS = [
@@ -25,6 +27,7 @@ export function App() {
 
   useEffect(() => {
     void useProjectStore.getState().init();
+    void useOutputSettings.getState().loadThemes();
     // Save pending changes before the window closes.
     return window.cvApi.onFlushRequest(() => useProjectStore.getState().flush());
   }, []);
@@ -66,6 +69,8 @@ export function App() {
         <NoticeBanner />
         {current.id === 'editor' ? (
           <EditorScreen />
+        ) : current.id === 'export' ? (
+          <ExportScreen />
         ) : current.id === 'settings' ? (
           <SettingsScreen />
         ) : (

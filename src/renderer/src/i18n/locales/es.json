@@ -165,6 +165,73 @@
   },
   "preview": {
     "title": "Vista previa",
-    "comingIn": "La vista previa paginada llega en la fase 2."
+    "rendering": "Generando…",
+    "error": "No se pudo generar la vista previa.",
+    "pages": "Páginas: {{count}}",
+    "missing": "{{count}} textos sin traducir a «{{locale}}»: se usa el idioma principal."
+  },
+  "aside": {
+    "preview": "Vista previa",
+    "translations": "Traducciones"
+  },
+  "export": {
+    "what": "Qué exportar",
+    "language": "Idioma del CV",
+    "theme": "Tema",
+    "pageSize": "Tamaño de página",
+    "format": "Formato",
+    "formats": {
+      "pdf": {
+        "name": "PDF",
+        "hint": "texto real seleccionable, etiquetado y con metadatos"
+      },
+      "html": {
+        "name": "HTML",
+        "hint": "una sola página autocontenida, con fuentes incluidas"
+      },
+      "md": {
+        "name": "Markdown",
+        "hint": "texto con formato ligero"
+      },
+      "txt": {
+        "name": "Texto ATS",
+        "hint": "texto plano para portales de empleo"
+      },
+      "json": {
+        "name": "JSON (CV Builder)",
+        "hint": "todos tus datos, en todos los idiomas"
+      },
+      "jsonresume": {
+        "name": "JSON Resume",
+        "hint": "estándar abierto, en el idioma elegido"
+      }
+    },
+    "filenameTemplate": "Plantilla del nombre de archivo",
+    "filenameHelp": "Marcadores: {nombre}, {variante}, {idioma}, {tema}, {fecha}, {ext}.",
+    "filenameResult": "Nombre final:",
+    "metadataTitle": "Metadatos que se escribirán",
+    "metadataHint": "Propuesta automática a partir de tus datos. La edición por variante y por archivo llega en la fase 5.",
+    "meta": {
+      "title": "Título",
+      "author": "Autor",
+      "subject": "Asunto",
+      "keywords": "Palabras clave",
+      "language": "Idioma",
+      "creator": "Aplicación"
+    },
+    "empty": "vacío",
+    "run": "Exportar {{format}}…",
+    "exporting": "Exportando…",
+    "cancelled": "Exportación cancelada.",
+    "failed": "No se pudo exportar: {{message}}",
+    "saved": "Archivo guardado",
+    "verifyOk": "Verificado: el archivo contiene exactamente los metadatos mostrados.",
+    "verifyFail": "Atención: {{count}} valores del archivo no coinciden con lo esperado.",
+    "expected": "esperado",
+    "found": "encontrado",
+    "readBack": "Metadatos leídos del archivo",
+    "tagged": "PDF etiquetado",
+    "skipped": "Propiedades omitidas (nombre reservado o vacío): {{keys}}",
+    "reveal": "Mostrar en la carpeta"
   }
 }

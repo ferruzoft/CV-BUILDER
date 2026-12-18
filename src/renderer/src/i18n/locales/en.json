@@ -165,6 +165,73 @@
   },
   "preview": {
     "title": "Preview",
-    "comingIn": "The paginated preview arrives in phase 2."
+    "rendering": "Rendering…",
+    "error": "The preview could not be generated.",
+    "pages": "Pages: {{count}}",
+    "missing": "{{count}} texts not translated to “{{locale}}”: the main language is used."
+  },
+  "aside": {
+    "preview": "Preview",
+    "translations": "Translations"
+  },
+  "export": {
+    "what": "What to export",
+    "language": "CV language",
+    "theme": "Theme",
+    "pageSize": "Page size",
+    "format": "Format",
+    "formats": {
+      "pdf": {
+        "name": "PDF",
+        "hint": "real selectable text, tagged, with metadata"
+      },
+      "html": {
+        "name": "HTML",
+        "hint": "a single self-contained page with fonts included"
+      },
+      "md": {
+        "name": "Markdown",
+        "hint": "lightweight formatted text"
+      },
+      "txt": {
+        "name": "ATS text",
+        "hint": "plain text for job portals"
+      },
+      "json": {
+        "name": "JSON (CV Builder)",
+        "hint": "all your data, in every language"
+      },
+      "jsonresume": {
+        "name": "JSON Resume",
+        "hint": "open standard, in the chosen language"
+      }
+    },
+    "filenameTemplate": "File name template",
+    "filenameHelp": "Placeholders: {name}, {variant}, {locale}, {theme}, {date}, {ext}.",
+    "filenameResult": "Final name:",
+    "metadataTitle": "Metadata that will be written",
+    "metadataHint": "Automatic proposal from your data. Per-variant and per-file editing arrives in phase 5.",
+    "meta": {
+      "title": "Title",
+      "author": "Author",
+      "subject": "Subject",
+      "keywords": "Keywords",
+      "language": "Language",
+      "creator": "Application"
+    },
+    "empty": "empty",
+    "run": "Export {{format}}…",
+    "exporting": "Exporting…",
+    "cancelled": "Export cancelled.",
+    "failed": "Export failed: {{message}}",
+    "saved": "File saved",
+    "verifyOk": "Verified: the file contains exactly the metadata shown.",
+    "verifyFail": "Warning: {{count}} values in the file do not match what was expected.",
+    "expected": "expected",
+    "found": "found",
+    "readBack": "Metadata read from the file",
+    "tagged": "Tagged PDF",
+    "skipped": "Properties skipped (reserved or empty name): {{keys}}",
+    "reveal": "Show in folder"
   }
 }

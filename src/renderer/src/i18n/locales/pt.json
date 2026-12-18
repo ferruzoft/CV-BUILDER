@@ -165,6 +165,73 @@
   },
   "preview": {
     "title": "Pré-visualização",
-    "comingIn": "A pré-visualização paginada chega na fase 2."
+    "rendering": "Gerando…",
+    "error": "Não foi possível gerar a pré-visualização.",
+    "pages": "Páginas: {{count}}",
+    "missing": "{{count}} textos sem tradução para “{{locale}}”: o idioma principal é usado."
+  },
+  "aside": {
+    "preview": "Pré-visualização",
+    "translations": "Traduções"
+  },
+  "export": {
+    "what": "O que exportar",
+    "language": "Idioma do currículo",
+    "theme": "Tema",
+    "pageSize": "Tamanho da página",
+    "format": "Formato",
+    "formats": {
+      "pdf": {
+        "name": "PDF",
+        "hint": "texto real selecionável, marcado e com metadados"
+      },
+      "html": {
+        "name": "HTML",
+        "hint": "uma página autocontida, com fontes incluídas"
+      },
+      "md": {
+        "name": "Markdown",
+        "hint": "texto com formatação leve"
+      },
+      "txt": {
+        "name": "Texto ATS",
+        "hint": "texto simples para portais de emprego"
+      },
+      "json": {
+        "name": "JSON (CV Builder)",
+        "hint": "todos os seus dados, em todos os idiomas"
+      },
+      "jsonresume": {
+        "name": "JSON Resume",
+        "hint": "padrão aberto, no idioma escolhido"
+      }
+    },
+    "filenameTemplate": "Modelo do nome do arquivo",
+    "filenameHelp": "Marcadores: {nombre}, {variante}, {idioma}, {tema}, {fecha}, {ext}.",
+    "filenameResult": "Nome final:",
+    "metadataTitle": "Metadados que serão gravados",
+    "metadataHint": "Proposta automática a partir dos seus dados. A edição por variante e por arquivo chega na fase 5.",
+    "meta": {
+      "title": "Título",
+      "author": "Autor",
+      "subject": "Assunto",
+      "keywords": "Palavras-chave",
+      "language": "Idioma",
+      "creator": "Aplicativo"
+    },
+    "empty": "vazio",
+    "run": "Exportar {{format}}…",
+    "exporting": "Exportando…",
+    "cancelled": "Exportação cancelada.",
+    "failed": "Não foi possível exportar: {{message}}",
+    "saved": "Arquivo salvo",
+    "verifyOk": "Verificado: o arquivo contém exatamente os metadados mostrados.",
+    "verifyFail": "Atenção: {{count}} valores do arquivo não correspondem ao esperado.",
+    "expected": "esperado",
+    "found": "encontrado",
+    "readBack": "Metadados lidos do arquivo",
+    "tagged": "PDF marcado",
+    "skipped": "Propriedades omitidas (nome reservado ou vazio): {{keys}}",
+    "reveal": "Mostrar na pasta"
   }
 }
