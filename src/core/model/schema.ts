@@ -1,0 +1,260 @@
+/**
+ * Generic CV document model (schemaVersion 2).
+ *
+ * The CV is NOT hard-coded as "experience", "education"… Instead it is a list of
+ * SECTIONS, each with a TYPE and user-defined FIELDS. Field definitions are data,
+ * stored in the document, and turned into Zod validators at runtime
+ * (see ./field-values.ts). See docs/adr/0006-generic-section-model.md.
+ */
+import { z } from 'zod';
+import { LOCALE_CODE_PATTERN } from '../i18n/locales';
+import { PARTIAL_DATE_PATTERN } from '../dates/partial-date';
+
+export const CURRENT_SCHEMA_VERSION = 2;
+
+// ---------------------------------------------------------------- primitives
+
+export const localeCodeSchema = z.string().regex(LOCALE_CODE_PATTERN, 'Invalid locale code');
+export const localizedTextSchema = z.record(localeCodeSchema, z.string());
+export const localizedListSchema = z.record(localeCodeSchema, z.array(z.string()));
+export const partialDateSchema = z.string().regex(PARTIAL_DATE_PATTERN, 'Expected yyyy or yyyy-mm');
+export const dateRangeSchema = z.strictObject({
+  start: partialDateSchema.nullable(),
+  end: partialDateSchema.nullable(),
+});
+
+/** Readable, git-friendly ids: `experience`, `northwind-logistics`, `item-k3f9x2`. */
+export const idSchema = z
+  .string()
+  .min(1)
+  .max(80)
+  .regex(/^[a-z0-9][a-z0-9-]*$/, 'Ids use lowercase letters, digits and dashes');
+
+// ---------------------------------------------------------------- fields
+
+export const FIELD_TYPES = [
+  'text',
+  'longText',
+  'date',
+  'dateRange',
+  'url',
+  'number',
+  'rating',
+  'tags',
+  'list',
+  'select',
+] as const;
+export type FieldType = (typeof FIELD_TYPES)[number];
+
+/** Field types whose value can differ per language. */
+export const TRANSLATABLE_FIELD_TYPES: readonly FieldType[] = ['text', 'longText', 'tags', 'list'];
+
+/**
+ * Semantic hint telling themes what a field means, so a user-defined section can be laid
+ * out without code: e.g. a "Projects" section with fields (name: title, repo: url, period: period).
+ */
+export const FIELD_ROLES = [
+  'title',
+  'subtitle',
+  'organization',
+  'location',
+  'date',
+  'period',
+  'body',
+  'bullets',
+  'tags',
+  'rating',
+  'level',
+  'url',
+  'label',
+  'status',
+  'shortTitle',
+  'detail',
+] as const;
+export type FieldRole = (typeof FIELD_ROLES)[number];
+
+export const selectOptionSchema = z.strictObject({
+  id: idSchema,
+  label: localizedTextSchema,
+});
+
+export const fieldDefinitionSchema = z
+  .strictObject({
+    id: idSchema,
+    label: localizedTextSchema,
+    type: z.enum(FIELD_TYPES),
+    translatable: z.boolean(),
+    required: z.boolean(),
+    /** Hidden fields are kept (no data loss) but never rendered in exports. */
+    visible: z.boolean(),
+    role: z.enum(FIELD_ROLES).optional(),
+    /** Value given to new items. Validated against the field type at runtime. */
+    defaultValue: z.unknown().optional(),
+    /** `select` only. */
+    options: z.array(selectOptionSchema).optional(),
+    /** `rating` only (default 5). */
+    max: z.number().int().min(1).max(10).optional(),
+  })
+  .superRefine((field, ctx) => {
+    if (field.translatable && !TRANSLATABLE_FIELD_TYPES.includes(field.type)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['translatable'],
+        message: `Type "${field.type}" cannot be translatable`,
+      });
+    }
+    if (field.type === 'select' && (field.options === undefined || field.options.length === 0)) {
+      ctx.addIssue({ code: 'custom', path: ['options'], message: 'Select fields need at least one option' });
+    }
+  });
+export type FieldDefinition = z.infer<typeof fieldDefinitionSchema>;
+
+// ---------------------------------------------------------------- sections
+
+export const SECTION_TYPES = ['text', 'list', 'entries', 'ratedList', 'tags', 'keyValue', 'links'] as const;
+export type SectionType = (typeof SECTION_TYPES)[number];
+
+/** Well-known section roles. Themes use them for placement (e.g. sidebar); any other slug is a custom section. */
+export const KNOWN_SECTION_ROLES = [
+  'summary',
+  'skills',
+  'languages',
+  'experience',
+  'earlierExperience',
+  'education',
+  'certifications',
+  'achievements',
+] as const;
+
+export const sectionItemSchema = z.strictObject({
+  id: idSchema,
+  visible: z.boolean(),
+  /** fieldId → value. The shape of each value depends on its field definition. */
+  values: z.record(z.string(), z.unknown()),
+});
+export type SectionItem = z.infer<typeof sectionItemSchema>;
+
+export const sectionSchema = z
+  .strictObject({
+    id: idSchema,
+    title: localizedTextSchema,
+    type: z.enum(SECTION_TYPES),
+    role: z
+      .string()
+      .regex(/^[a-zA-Z][a-zA-Z0-9-]*$/)
+      .optional(),
+    /** Visible by default (variants can override in Phase 5). */
+    visible: z.boolean(),
+    /** `auto`: by end date desc, then start date desc. `manual`: array order. */
+    sortMode: z.enum(['auto', 'manual']),
+    fields: z.array(fieldDefinitionSchema).min(1),
+    items: z.array(sectionItemSchema),
+    /** Optional closing line, e.g. "Also: WebdriverIO, Cucumber…". */
+    footnote: localizedTextSchema.optional(),
+  })
+  .superRefine((section, ctx) => {
+    const fieldIds = new Set<string>();
+    section.fields.forEach((f, i) => {
+      if (fieldIds.has(f.id)) {
+        ctx.addIssue({ code: 'custom', path: ['fields', i, 'id'], message: `Duplicate field id "${f.id}"` });
+      }
+      fieldIds.add(f.id);
+    });
+    const itemIds = new Set<string>();
+    section.items.forEach((item, i) => {
+      if (itemIds.has(item.id)) {
+        ctx.addIssue({ code: 'custom', path: ['items', i, 'id'], message: `Duplicate item id "${item.id}"` });
+      }
+      itemIds.add(item.id);
+    });
+    if (section.type === 'ratedList' && !section.fields.some((f) => f.type === 'rating')) {
+      ctx.addIssue({ code: 'custom', path: ['fields'], message: 'A ratedList section needs a rating field' });
+    }
+    if (section.type === 'links' && !section.fields.some((f) => f.type === 'url')) {
+      ctx.addIssue({ code: 'custom', path: ['fields'], message: 'A links section needs a url field' });
+    }
+  });
+export type Section = z.infer<typeof sectionSchema>;
+
+// ---------------------------------------------------------------- profile & metadata
+
+export const profileLinkSchema = z.strictObject({
+  id: idSchema,
+  label: z.string(),
+  url: z.string(),
+});
+
+export const profileSchema = z.strictObject({
+  name: z.string(),
+  headline: localizedTextSchema,
+  location: localizedTextSchema,
+  phone: z.string(),
+  email: z.string(),
+  links: z.array(profileLinkSchema),
+});
+export type Profile = z.infer<typeof profileSchema>;
+
+export const customPropertySchema = z.strictObject({
+  id: idSchema,
+  key: z.string().min(1),
+  /** Plain text, or text per language. */
+  value: z.union([z.string(), localizedTextSchema]),
+});
+export type CustomProperty = z.infer<typeof customPropertySchema>;
+
+export const documentMetadataSchema = z.strictObject({
+  title: localizedTextSchema,
+  subject: localizedTextSchema,
+  author: z.string(),
+  keywords: localizedListSchema,
+  description: localizedTextSchema,
+  customProperties: z.array(customPropertySchema),
+});
+export type DocumentMetadata = z.infer<typeof documentMetadataSchema>;
+
+export const ratingLevelSchema = z.strictObject({
+  id: idSchema,
+  min: z.number().min(0).max(5),
+  label: localizedTextSchema,
+});
+
+// ---------------------------------------------------------------- document
+
+export const cvDocumentSchema = z
+  .strictObject({
+    schemaVersion: z.literal(CURRENT_SCHEMA_VERSION),
+    locales: z.strictObject({
+      available: z.array(localeCodeSchema).min(1),
+      default: localeCodeSchema,
+    }),
+    profile: profileSchema,
+    metadata: documentMetadataSchema,
+    /** Text labels for the "text" rating style (editable, translatable thresholds). */
+    ratingLevels: z.array(ratingLevelSchema).min(1),
+    sections: z.array(sectionSchema),
+  })
+  .superRefine((doc, ctx) => {
+    const available = doc.locales.available;
+    if (new Set(available).size !== available.length) {
+      ctx.addIssue({ code: 'custom', path: ['locales', 'available'], message: 'Duplicate locale' });
+    }
+    if (!available.includes(doc.locales.default)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['locales', 'default'],
+        message: 'Default locale is not available',
+      });
+    }
+    const sectionIds = new Set<string>();
+    doc.sections.forEach((s, i) => {
+      if (sectionIds.has(s.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['sections', i, 'id'],
+          message: `Duplicate section id "${s.id}"`,
+        });
+      }
+      sectionIds.add(s.id);
+    });
+  });
+export type CvDocument = z.infer<typeof cvDocumentSchema>;
