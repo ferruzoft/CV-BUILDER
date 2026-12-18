@@ -14,7 +14,9 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/core/**', 'src/shared/**'],
-      reporter: ['text', 'html'],
+      reporter: ['text-summary', 'html'],
+      // `npm run verify` fails if coverage of the data/export layers drops below these.
+      thresholds: { statements: 80, lines: 80, functions: 80, branches: 65 },
     },
   },
 });

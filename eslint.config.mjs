@@ -57,6 +57,15 @@ export default tseslint.config(
     rules: { ...reactHooks.configs.recommended.rules },
   },
   {
+    // Tests: non-null assertions after explicit checks and asymmetric matchers (expect.any…) are fine.
+    files: ['tests/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-non-null-assertion': 'off',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-argument': 'off',
+    },
+  },
+  {
     // The core layer must stay free of Electron, Node-only and UI dependencies.
     files: ['src/core/**/*.ts'],
     rules: {

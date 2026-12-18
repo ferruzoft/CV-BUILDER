@@ -6,5 +6,5 @@
     "types": ["node"],
     "tsBuildInfoFile": "./node_modules/.cache/tsconfig.e2e.tsbuildinfo"
   },
-  "include": ["tests/e2e/**/*", "src/shared/**/*"]
+  "include": ["tests/e2e/**/*", "src/shared/**/*", "src/core/**/*"]
 }
