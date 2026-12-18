@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { launchApp, type LaunchedApp } from './helpers/launch';
+import { launchWithFixtureProject, type LaunchedApp } from './helpers/launch';
 
 let ctx: LaunchedApp;
 
 test.beforeAll(async () => {
-  ctx = await launchApp();
+  ctx = await launchWithFixtureProject();
 });
 
 test.afterAll(async () => {
-  await ctx.close();
+  await ctx.dispose();
 });
 
 test('opens the main window from the app:// origin', async () => {
@@ -33,7 +33,16 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
     process: 'undefined',
     module: 'undefined',
     cvApi: 'object',
-    cvApiKeys: ['getAppInfo', 'openExternal'],
+    cvApiKeys: [
+      'createEmptyProject',
+      'getAppInfo',
+      'importProject',
+      'loadProject',
+      'onFlushRequest',
+      'openExternal',
+      'revealDataFolder',
+      'saveProject',
+    ],
   });
 });
 

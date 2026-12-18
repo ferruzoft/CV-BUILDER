@@ -1,41 +1,90 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { _electron as electron, type ElectronApplication, type Page } from '@playwright/test';
+import { _electron as electron, expect, type ElectronApplication, type Page } from '@playwright/test';
+
+export const ROOT = resolve(__dirname, '../../..');
+export const FIXTURE_PATH = join(ROOT, 'fixtures', 'cv-fixture.json');
+
+export interface LaunchOptions {
+  /** Reuse a userData folder (to test persistence across restarts). Default: a new temp folder. */
+  userDataDir?: string;
+  /** Seed offered on first launch (CV_BUILDER_SEED). Default: the fictitious fixture. `null` = none. */
+  seed?: string | null;
+}
+
+export interface CvJson {
+  schemaVersion: number;
+  locales: { available: string[]; default: string };
+  profile: { name: string; headline: Record<string, string> };
+  sections: { id: string; items: { id: string; values: Record<string, unknown> }[] }[];
+}
 
 export interface LaunchedApp {
   app: ElectronApplication;
   window: Page;
   userDataDir: string;
+  /** Closes the app (pending changes are flushed by the app itself). */
   close(): Promise<void>;
+  /** Closes the app and deletes its temp userData folder. */
+  dispose(): Promise<void>;
+  /** Reads the persisted project file. */
+  readProject(): CvJson;
 }
 
 /**
- * Launches the app with an isolated, throw-away userData folder so tests never
- * touch real data. Uses the packaged executable when CV_BUILDER_E2E_EXECUTABLE is set.
+ * Launches the app with an isolated userData folder so tests never touch real data.
+ * Uses the packaged executable when CV_BUILDER_E2E_EXECUTABLE is set.
  */
-export async function launchApp(): Promise<LaunchedApp> {
-  const userDataDir = mkdtempSync(join(tmpdir(), 'cv-builder-e2e-'));
+export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedApp> {
+  const userDataDir = options.userDataDir ?? mkdtempSync(join(tmpdir(), 'cv-builder-e2e-'));
   const executablePath = process.env.CV_BUILDER_E2E_EXECUTABLE;
   const env = { ...process.env, CV_BUILDER_USER_DATA: userDataDir } as Record<string, string>;
-  // The renderer must load the built files, not a dev server.
-  delete env.ELECTRON_RENDERER_URL;
+  delete env.ELECTRON_RENDERER_URL; // load the built renderer, never a dev server
+  delete env.CV_BUILDER_SEED;
+  // Never auto-detect a seed: the developer's REAL cv-seed.json lives in the project root.
+  env.CV_BUILDER_SEED_AUTODETECT = '0';
+  const seed = options.seed === undefined ? FIXTURE_PATH : options.seed;
+  if (seed !== null) env.CV_BUILDER_SEED = seed;
 
   const app =
     executablePath !== undefined && executablePath !== ''
       ? await electron.launch({ executablePath, env })
-      : await electron.launch({ args: [resolve(__dirname, '../../..')], env });
+      : await electron.launch({ args: [ROOT], env });
 
   const window = await app.firstWindow();
   await window.waitForLoadState('domcontentloaded');
 
+  let closed = false;
+  const close = async (): Promise<void> => {
+    if (closed) return;
+    closed = true;
+    await app.close();
+  };
   return {
     app,
     window,
     userDataDir,
-    async close() {
-      await app.close();
+    close,
+    async dispose() {
+      await close();
       rmSync(userDataDir, { recursive: true, force: true });
     },
+    readProject() {
+      return JSON.parse(readFileSync(join(userDataDir, 'data', 'cv.json'), 'utf8')) as CvJson;
+    },
   };
+}
+
+/** Launches and imports the fixture through the welcome screen, ending in the editor. */
+export async function launchWithFixtureProject(options: LaunchOptions = {}): Promise<LaunchedApp> {
+  const ctx = await launchApp(options);
+  await ctx.window.getByTestId('welcome-import-candidate').click();
+  await expect(ctx.window.getByTestId('nav-editor')).toBeVisible();
+  return ctx;
+}
+
+/** Waits until the autosave indicator reports "saved". */
+export async function waitForSaved(window: Page): Promise<void> {
+  await expect(window.getByTestId('save-status')).toHaveAttribute('data-status', 'saved');
 }

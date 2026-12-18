@@ -3,16 +3,16 @@
  * for a navigation that never completes, which would disturb other tests.
  */
 import { expect, test } from '@playwright/test';
-import { launchApp, type LaunchedApp } from './helpers/launch';
+import { launchWithFixtureProject, type LaunchedApp } from './helpers/launch';
 
 let ctx: LaunchedApp;
 
 test.beforeAll(async () => {
-  ctx = await launchApp();
+  ctx = await launchWithFixtureProject();
 });
 
 test.afterAll(async () => {
-  await ctx.close();
+  await ctx.dispose();
 });
 
 test('window.open is denied and opens no new window', async () => {
