@@ -1,0 +1,99 @@
+# Compatibility & versions
+
+Last review: **2026-12-18** (Phase 0). Re-run `npm run check:compat` before upgrading anything.
+
+All versions are pinned **exactly** in `package.json` (`save-exact=true` in `.npmrc`) and locked in
+`package-lock.json`. The full tree installs **without** `--force` or `--legacy-peer-deps`.
+
+## Runtime
+
+| Component          | Version                        | Notes                                                                                                                |
+| ------------------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Electron           | **45.8.2**                     | Latest stable (released 2026-12-18). Supported majors on that date: 45, 44, 43 → within the security support window. |
+| ↳ bundled Node     | 24.24.0                        | Main-process code targets Node 24 APIs (`@types/node` pinned to 24.x to match).                                      |
+| ↳ bundled Chromium | 156.0.8078.159                 | Renderer, `printToPDF` and PDF tagging come from this Chromium.                                                      |
+| Node (tooling)     | ≥ 22.12 (dev machine: 24.14.0) | Required by Vitest 5 and electron-vite 6.                                                                            |
+
+## Build, UI and tests
+
+| Package                              | Version                | Compatibility checked                                                                     |
+| ------------------------------------ | ---------------------- | ----------------------------------------------------------------------------------------- |
+| electron-vite                        | 6.0.0                  | peer `vite ^6 \|\| ^7 \|\| ^8` ✔; Node ≥ 22.12 ✔                                          |
+| vite                                 | 8.4.4                  | Uses Rolldown (`build.rolldownOptions`)                                                   |
+| @vitejs/plugin-react                 | 6.3.1                  | peer `vite ^8` ✔ (Babel/React-Compiler peers are optional, not installed)                 |
+| react / react-dom                    | 19.3.1                 | radix-ui, react-hook-form, react-i18next, zustand all accept React 19 ✔                   |
+| typescript                           | **6.0.3**              | **Not 7.1.2**: typescript-eslint 8.76 requires `typescript >=4.8.4 <6.1.0` (see ADR 0001) |
+| eslint / typescript-eslint           | 10.17.0 / 8.76.0       | peer `eslint ^8.57 \|\| ^9 \|\| ^10` ✔                                                    |
+| eslint-plugin-react-hooks            | 7.1.1                  | peer accepts eslint 10 ✔                                                                  |
+| prettier                             | 3.10.3                 |                                                                                           |
+| vitest / @vitest/coverage-v8         | 5.1.2                  | peer `vite ^6.4 \|\| ^7 \|\| ^8` ✔, `@types/node ^22 \|\| >=24` ✔                         |
+| @playwright/test                     | 1.66.1                 | `_electron.launch` verified against dev build **and** packaged `win-unpacked` app ✔       |
+| electron-builder                     | 26.18.0                | Fuses (`electronFuses`) supported; packaged app passes the E2E suite ✔                    |
+| zod                                  | 4.6.7                  | `@hookform/resolvers 7.0.22` peer `zod ^3.25 \|\| ^4` ✔                                   |
+| zustand                              | 5.1.0                  |                                                                                           |
+| react-hook-form                      | 7.93.0                 |                                                                                           |
+| i18next / react-i18next              | 27.2.15 / 18.0.3       | peer `i18next >= 27.0.1`, `typescript ^5 \|\| ^6 \|\| ^7` ✔                               |
+| radix-ui                             | 1.9.1                  | peer React ^19 ✔                                                                          |
+| @dnd-kit/core · sortable · utilities | 6.3.1 · 10.0.0 · 3.2.2 |                                                                                           |
+
+## Export libraries
+
+| Package            | Version       | Notes                                                                                                         |
+| ------------------ | ------------- | ------------------------------------------------------------------------------------------------------------- |
+| docx               | 9.18.0        | Native DOCX generation; supports embedding TTF fonts. Pure JS.                                                |
+| @cantoo/pdf-lib    | 2.11.1        | Maintained fork of `pdf-lib` (original last published 2022). Pure JS. See ADR 0003.                           |
+| pdfjs-dist         | 6.5.438       | Text extraction ("what the parser sees") and visual regression. **devDependency**: bundled into the renderer. |
+| jszip              | 3.10.2        | Project zip export/import; reading `docProps/*.xml` when verifying DOCX metadata.                             |
+| pixelmatch / pngjs | 8.0.0 / 7.0.0 | Visual regression tests only.                                                                                 |
+
+### Native modules
+
+None in the shipped app. `pdfjs-dist` declares `@napi-rs/canvas` as an **optional** native dependency for
+Node; it is only installed as a dev dependency and is **not** packaged (the renderer has a real canvas).
+`electron-builder` reports "installing native dependencies" but there is nothing to rebuild.
+
+### ESM / CJS
+
+`package.json` has no `"type": "module"`, so electron-vite emits **CJS** for main and preload.
+This is required for the preload: with `sandbox: true` it must be a single self-contained CJS bundle
+(`externalizeDeps: false` in the preload config). The renderer is ESM, bundled by Vite.
+
+## Fonts
+
+| Font  | License                                                                                                                     | Source                                       | Status                                                                                                                                                           |
+| ----- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Arimo | SIL Open Font License 1.1 (verified 2026-12-18 in `googlefonts/Arimo/OFL.txt`; `@fontsource/arimo` also declares `OFL-1.1`) | Static TTFs in `googlefonts/Arimo/fonts/ttf` | Metric-compatible with Arial/Helvetica. Bundled in Phase 2. OFL allows embedding in PDF/DOCX and redistribution with the app (license file must ship alongside). |
+
+## Upgrades deliberately NOT taken
+
+| Package     | Pinned  | Latest  | Reason                                                                                                  |
+| ----------- | ------- | ------- | ------------------------------------------------------------------------------------------------------- |
+| typescript  | 6.0.3   | 7.1.2   | Blocked by typescript-eslint peer range `<6.1.0`. Revisit when typescript-eslint supports 7.            |
+| @types/node | 24.19.5 | 26.6.12 | Must match Node 24 bundled in Electron 45; newer typings would allow APIs that do not exist at runtime. |
+
+## Accepted audit findings
+
+`npm audit --omit=dev` (what ships in the app): **0 vulnerabilities**.
+
+`npm audit` (all, 2026-12-18): 12 moderate + 1 high, **0 critical**. All of them are transitive dependencies of
+**electron-builder** (`app-builder-lib`, `@electron/asar`, `@electron/universal`, `dmg-builder`,
+`electron-winstaller`, `glob`, `minimatch`, `semver`, `rimraf`, `temp`, `tar`), used only on the developer's machine
+while packaging. None is shipped in the app.
+
+- **tar (high)**: archive-extraction issues. electron-builder only extracts archives it downloads itself (Electron
+  zips with checksum verification) or produces itself. We have no native modules, so `@electron/rebuild`/`node-gyp`
+  extract nothing. Risk accepted.
+- **glob / minimatch / semver (moderate)**: ReDoS / pattern-matching issues triggered by attacker-controlled patterns.
+  Patterns come from our own `electron-builder.yml`. Risk accepted.
+- `npm audit fix` (without `--force`) cannot resolve them; the "fix" npm proposes is a **downgrade** of
+  electron-builder to 26.0.20, which is worse. Forcing transitive `overrides` could break packaging and is not done.
+
+`npm run check:compat` fails on: any **critical** finding, any **high** in production dependencies, or an Electron
+major outside the support window.
+
+## How to upgrade
+
+1. `npm run check:compat` and read release notes of what you upgrade (Electron: also check its Node/Chromium).
+2. `npm install -E <pkg>@<version>` (never `--force` / `--legacy-peer-deps`).
+3. `npm run verify` (+ package and run E2E against the packaged app, see README).
+4. Update this file and, if the decision is non-trivial, add an ADR.

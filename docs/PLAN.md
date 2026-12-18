@@ -1,0 +1,33 @@
+# Plan by phases
+
+Approved on 2026-12-18. Each phase ends with: summary, how to test, decisions (ADRs) and pending risks.
+
+| Phase | Scope                                                                                                                                                                               | Status  |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 0     | Version research + `COMPATIBILITY.md`, git + `.gitignore`, scaffolding, security baseline, `npm run verify`, `check:compat`, fictitious fixture                                     | ✅ done |
+| 1     | Generic section/field schema (data → Zod at runtime), seed import, JSON persistence (atomic writes, `schemaVersion`, migrations), basic multilingual editor with translation status | ⏳      |
+| 2     | Resolver (data + variant + locale → resolved model), theme C, paginated live preview, PDF export with metadata (verify pdf-lib/tagging/XMP risks first)                             | ⏳      |
+| 3     | Themes A and B + theme editor (colors, fonts, size, margins, A4/Letter, rating style)                                                                                               | ⏳      |
+| 4     | DOCX with visual parity and metadata (stars as images with alt text, embedded font)                                                                                                 | ⏳      |
+| 5     | Variants, batch export queue, pre-export metadata panel + post-export verification, ATS panel, parser view, job-offer matching                                                      | ⏳      |
+| 6     | Custom sections/fields from the UI (type change without data loss, preview + undo), undo/redo, backups, project zip                                                                 | ⏳      |
+| 7     | Packaging (`dist:*`), full E2E on the packaged app, visual regression, docs (README, user guide, new theme, extending the schema)                                                   | ⏳      |
+
+## Folder structure
+
+```
+src/
+  core/        Pure TS (no Electron/React/Node built-ins): schema, migrations, seed import, resolver,
+               formatting (dates, ordering, ratings), renderers (html, docx, md, txt, json),
+               metadata, ATS rules, filename templates
+  shared/      Types and policies shared by main/preload/renderer (IPC contract, CSP, URL policy)
+  main/        Windows, security, app:// protocol, IPC handlers, persistence, printToPDF, backups
+  preload/     contextBridge → window.cvApi (minimal typed API)
+  renderer/    React UI: Editor, Variants, Themes, Export, Settings; i18n es/pt/en
+themes/        One folder per theme: manifest.json, template.css, docx.json (copy a folder to add a theme)
+resources/     Bundled fonts (+ licenses)
+fixtures/      cv-fixture.json — fictitious data, same structure as the private seed
+tests/         unit/ (Vitest), e2e/ (Playwright _electron), visual/ (PDF → PNG snapshots, Windows)
+docs/          COMPATIBILITY.md, PACKAGING.md, PLAN.md, adr/
+scripts/       check-compat.mjs
+```
