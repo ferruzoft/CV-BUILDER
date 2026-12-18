@@ -1,0 +1,392 @@
+/**
+ * JSON Resume (https://jsonresume.org/schema, v1.0.0) import/export.
+ *
+ * Export works from the ResolvedCv (one language, filtered by the variant). Import maps a JSON
+ * Resume document into the generic section model. Nothing is invented: unknown ratings stay empty.
+ */
+import { z } from 'zod';
+import { isPartialDate } from '../dates/partial-date';
+import { slugify, uniqueId } from '../model/ids';
+import { sectionPresets } from '../model/presets';
+import type { CvDocument, Section, SectionItem } from '../model/schema';
+import { createEmptyDocument } from '../project/empty';
+import type { ResolvedCv, ResolvedItem, ResolvedSection } from '../resolver/types';
+
+export const JSON_RESUME_SCHEMA_URL =
+  'https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json';
+
+// ---------------------------------------------------------------- export
+
+function dates(item: ResolvedItem): { startDate?: string; endDate?: string } {
+  if (item.period) {
+    return {
+      ...(item.period.start ? { startDate: item.period.start } : {}),
+      // JSON Resume convention: no endDate = current.
+      ...(item.period.end ? { endDate: item.period.end } : {}),
+    };
+  }
+  return item.date ? { endDate: item.date } : {};
+}
+
+function byRole(cv: ResolvedCv, ...roles: string[]): ResolvedSection[] {
+  return cv.sections.filter((s) => roles.includes(s.role));
+}
+
+export function toJsonResume(cv: ResolvedCv): Record<string, unknown> {
+  const p = cv.profile;
+  const summary = byRole(cv, 'summary')
+    .flatMap((s) => s.items.map((i) => i.body))
+    .join('\n\n');
+  const standard = new Set([
+    'summary',
+    'skills',
+    'languages',
+    'experience',
+    'earlierExperience',
+    'education',
+    'certifications',
+    'achievements',
+  ]);
+
+  const work = byRole(cv, 'experience', 'earlierExperience').flatMap((s) =>
+    s.items.map((i) => ({
+      name: i.organization,
+      position: i.title,
+      ...(i.location ? { location: i.location } : {}),
+      ...dates(i),
+      ...(i.body ? { summary: i.body } : {}),
+      highlights: i.bullets,
+    })),
+  );
+
+  return {
+    $schema: JSON_RESUME_SCHEMA_URL,
+    basics: {
+      name: p.name,
+      label: p.headline,
+      email: p.email,
+      phone: p.phone,
+      summary,
+      location: { city: p.location },
+      profiles: p.links.map((l) => ({
+        network: l.label,
+        url: l.url,
+        username: l.url.replace(/\/+$/, '').split('/').pop() ?? '',
+      })),
+    },
+    work,
+    education: byRole(cv, 'education').flatMap((s) =>
+      s.items.map((i) => ({ institution: i.organization, area: i.title, studyType: '', ...dates(i) })),
+    ),
+    skills: byRole(cv, 'skills').flatMap((s) =>
+      s.items.map((i) => ({ name: i.title, level: i.rating?.levelLabel ?? '', keywords: [] as string[] })),
+    ),
+    languages: byRole(cv, 'languages').flatMap((s) =>
+      s.items.map((i) => ({ language: i.title, fluency: i.level || (i.rating?.levelLabel ?? '') })),
+    ),
+    certificates: byRole(cv, 'certifications').flatMap((s) =>
+      s.items.map((i) => ({
+        name: i.title,
+        ...(i.organization ? { issuer: i.organization } : {}),
+        ...(i.date ? { date: i.date } : i.period?.start ? { date: i.period.start } : {}),
+      })),
+    ),
+    awards: byRole(cv, 'achievements').flatMap((s) => s.items.map((i) => ({ title: i.body || i.title }))),
+    projects: cv.sections
+      .filter((s) => !standard.has(s.role))
+      .flatMap((s) =>
+        s.items.map((i) => ({
+          name: i.title || i.organization || i.body,
+          ...(i.body ? { description: i.body } : {}),
+          highlights: i.bullets,
+          ...(i.url ? { url: i.url.url } : {}),
+          ...dates(i),
+          keywords: i.tags.flatMap((t) => t.values),
+          type: s.title,
+        })),
+      ),
+    meta: { language: cv.locale, generator: 'CV Builder' },
+  };
+}
+
+// ---------------------------------------------------------------- import
+
+const str = z.string().optional();
+const dateish = z.string().optional();
+
+export const jsonResumeSchema = z.looseObject({
+  basics: z
+    .looseObject({
+      name: str,
+      label: str,
+      email: str,
+      phone: str,
+      url: str,
+      summary: str,
+      location: z.looseObject({ address: str, city: str, region: str, countryCode: str }).optional(),
+      profiles: z.array(z.looseObject({ network: str, url: str, username: str })).optional(),
+    })
+    .optional(),
+  work: z
+    .array(
+      z.looseObject({
+        name: str,
+        position: str,
+        location: str,
+        startDate: dateish,
+        endDate: dateish,
+        summary: str,
+        highlights: z.array(z.string()).optional(),
+      }),
+    )
+    .optional(),
+  volunteer: z
+    .array(
+      z.looseObject({
+        organization: str,
+        position: str,
+        startDate: dateish,
+        endDate: dateish,
+        summary: str,
+        highlights: z.array(z.string()).optional(),
+      }),
+    )
+    .optional(),
+  education: z
+    .array(
+      z.looseObject({ institution: str, area: str, studyType: str, startDate: dateish, endDate: dateish }),
+    )
+    .optional(),
+  skills: z
+    .array(z.looseObject({ name: str, level: str, keywords: z.array(z.string()).optional() }))
+    .optional(),
+  languages: z.array(z.looseObject({ language: str, fluency: str })).optional(),
+  certificates: z.array(z.looseObject({ name: str, issuer: str, date: dateish, url: str })).optional(),
+  awards: z.array(z.looseObject({ title: str, awarder: str, date: dateish, summary: str })).optional(),
+  projects: z
+    .array(
+      z.looseObject({
+        name: str,
+        description: str,
+        url: str,
+        startDate: dateish,
+        endDate: dateish,
+        highlights: z.array(z.string()).optional(),
+      }),
+    )
+    .optional(),
+  meta: z.looseObject({ language: str }).optional(),
+});
+export type JsonResume = z.infer<typeof jsonResumeSchema>;
+
+export function looksLikeJsonResume(json: unknown): boolean {
+  return typeof json === 'object' && json !== null && !('schemaVersion' in json) && 'basics' in json;
+}
+
+/** `2014-06-01` → `2014-06`; `2014` stays; anything else → null. */
+export function toPartialDate(value: string | undefined): string | null {
+  if (value === undefined) return null;
+  const v = value.trim().slice(0, 7);
+  if (isPartialDate(v)) return v;
+  const year = value.trim().slice(0, 4);
+  return isPartialDate(year) ? year : null;
+}
+
+/** Only unambiguous level words map to a rating; anything else stays unrated (never invented). */
+const SKILL_LEVELS: Record<string, number> = {
+  master: 5,
+  expert: 5,
+  advanced: 4,
+  intermediate: 3,
+  beginner: 2,
+  basic: 2,
+};
+
+export function fromJsonResume(json: JsonResume): { document: CvDocument; skipped: string[] } {
+  const locale = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(json.meta?.language ?? '')
+    ? (json.meta?.language ?? 'en')
+    : 'en';
+  const doc = createEmptyDocument([locale], locale);
+  const L = (text: string | undefined) =>
+    text && text.trim() !== '' ? { [locale]: text.trim() } : undefined;
+  const b = json.basics ?? {};
+  const skipped: string[] = [];
+
+  const loc = b.location;
+  doc.profile = {
+    name: b.name?.trim() ?? '',
+    headline: L(b.label) ?? {},
+    location:
+      L([loc?.city, loc?.region, loc?.countryCode].filter((x) => x && x.trim() !== '').join(', ')) ?? {},
+    phone: b.phone?.trim() ?? '',
+    email: b.email?.trim() ?? '',
+    links: [],
+  };
+  const linkIds = new Set<string>();
+  const addLink = (label: string, url: string | undefined) => {
+    if (!url || url.trim() === '') return;
+    const id = uniqueId(slugify(label || 'link'), linkIds);
+    linkIds.add(id);
+    doc.profile.links.push({ id, label, url: url.trim() });
+  };
+  if (b.url) addLink('Website', b.url);
+  for (const prof of b.profiles ?? []) addLink(prof.network ?? 'Profile', prof.url);
+  doc.metadata.author = doc.profile.name;
+
+  const makeIds = () => {
+    const taken = new Set<string>();
+    return (text: string | undefined) => {
+      const id = uniqueId(slugify(text ?? 'item'), taken);
+      taken.add(id);
+      return id;
+    };
+  };
+  const range = (start: string | undefined, end: string | undefined) => {
+    const s = toPartialDate(start);
+    const e = toPartialDate(end);
+    if (s === null && e === null) return undefined;
+    return { start: s, end: e }; // no end date = current (JSON Resume convention)
+  };
+  const compact = (values: Record<string, unknown>) =>
+    Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined));
+  const fill = (id: string, items: SectionItem[]) => {
+    const section = doc.sections.find((s) => s.id === id);
+    if (section) section.items = items;
+  };
+  const bullets = (summary: string | undefined, highlights: string[] | undefined) =>
+    [summary, ...(highlights ?? [])]
+      .filter((t): t is string => !!t && t.trim() !== '')
+      .map((t) => ({ [locale]: t.trim() }));
+
+  if (b.summary)
+    fill('summary', [{ id: 'summary', visible: true, values: { text: { [locale]: b.summary.trim() } } }]);
+
+  const workId = makeIds();
+  fill(
+    'experience',
+    (json.work ?? []).map((w) => ({
+      id: workId(w.name),
+      visible: true,
+      values: compact({
+        company: L(w.name) ?? {},
+        role: L(w.position) ?? {},
+        location: L(w.location),
+        period: range(w.startDate, w.endDate),
+        bullets: bullets(w.summary, w.highlights),
+        stack: [],
+      }),
+    })),
+  );
+
+  const eduId = makeIds();
+  fill(
+    'education',
+    (json.education ?? []).map((e) => ({
+      id: eduId(e.institution),
+      visible: true,
+      values: compact({
+        institution: L(e.institution) ?? {},
+        degree: L([e.studyType, e.area].filter((x) => x && x.trim() !== '').join(' – ')),
+        period: range(e.startDate, e.endDate),
+      }),
+    })),
+  );
+
+  const skillId = makeIds();
+  fill(
+    'skills',
+    (json.skills ?? []).map((s) => ({
+      id: skillId(s.name),
+      visible: true,
+      values: compact({ name: L(s.name) ?? {}, rating: SKILL_LEVELS[(s.level ?? '').trim().toLowerCase()] }),
+    })),
+  );
+
+  const langId = makeIds();
+  fill(
+    'languages',
+    (json.languages ?? []).map((l) => ({
+      id: langId(l.language),
+      visible: true,
+      values: compact({ name: L(l.language) ?? {}, level: L(l.fluency) }),
+    })),
+  );
+
+  const certId = makeIds();
+  fill(
+    'certifications',
+    (json.certificates ?? []).map((c) => ({
+      id: certId(c.name),
+      visible: true,
+      values: compact({
+        title: L(c.name) ?? {},
+        issuer: c.issuer?.trim() || undefined,
+        date: toPartialDate(c.date) ?? undefined,
+        status: 'completed',
+      }),
+    })),
+  );
+
+  const awardId = makeIds();
+  fill(
+    'achievements',
+    (json.awards ?? []).map((a) => ({
+      id: awardId(a.title),
+      visible: true,
+      values: {
+        text: {
+          [locale]: [a.title, a.awarder, toPartialDate(a.date), a.summary]
+            .filter((x) => x && x.trim() !== '')
+            .join(' – '),
+        },
+      },
+    })),
+  );
+
+  const extraSection = (id: string, role: string, title: Section['title'], items: SectionItem[]) => {
+    if (items.length === 0) return;
+    const base = sectionPresets.experience();
+    doc.sections.push({ ...base, id, role, title, items });
+  };
+  const volId = makeIds();
+  extraSection(
+    'volunteer',
+    'volunteer',
+    { en: 'Volunteering', es: 'Voluntariado', pt: 'Voluntariado' },
+    (json.volunteer ?? []).map((v) => ({
+      id: volId(v.organization),
+      visible: true,
+      values: compact({
+        company: L(v.organization) ?? {},
+        role: L(v.position) ?? {},
+        period: range(v.startDate, v.endDate),
+        bullets: bullets(v.summary, v.highlights),
+        stack: [],
+      }),
+    })),
+  );
+  const projId = makeIds();
+  extraSection(
+    'projects',
+    'projects',
+    { en: 'Projects', es: 'Proyectos', pt: 'Projetos' },
+    (json.projects ?? []).map((p) => ({
+      id: projId(p.name),
+      visible: true,
+      values: compact({
+        company: L(p.name) ?? {},
+        role: {},
+        period: range(p.startDate, p.endDate),
+        bullets: bullets(p.description, p.highlights),
+        stack: [],
+      }),
+    })),
+  );
+
+  for (const key of ['interests', 'references', 'publications']) {
+    const value = (json as Record<string, unknown>)[key];
+    if (Array.isArray(value) && value.length > 0) skipped.push(key);
+  }
+  // Empty standard sections are kept (the user can fill or hide them).
+  return { document: doc, skipped };
+}
