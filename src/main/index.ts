@@ -49,6 +49,8 @@ function createMainWindow(): BrowserWindow {
   });
 
   window.once('ready-to-show', () => {
+    // Open maximized; width/height above are the size it restores to.
+    window.maximize();
     window.show();
   });
   guardCloseWithFlush(window);
