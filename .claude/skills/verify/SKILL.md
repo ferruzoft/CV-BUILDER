@@ -30,7 +30,7 @@ npm run build && npx playwright test tests/e2e/<spec>.ts
 **Full — end of a phase, or after touching packaging, resources (fonts/themes) or main-process paths**
 
 ```bash
-"${CLAUDE_SKILL_DIR}/scripts/package-e2e.sh"   # electron-builder --dir, E2E against the packaged exe, cleanup
+"${CLAUDE_SKILL_DIR}/scripts/package-e2e.sh" [playwright args]   # electron-builder --dir, E2E against the packaged exe, cleanup
 ```
 
 Resources resolve differently when packaged (`process.resourcesPath`), so only this level proves fonts,

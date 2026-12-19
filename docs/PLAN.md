@@ -10,7 +10,7 @@ Approved on 2026-12-18. Each phase ends with: summary, how to test, decisions (A
 | 3     | Themes A and B + theme editor (colors, fonts, size, margins, A4/Letter, rating style)                                                                                               | ✅ done |
 | 4     | DOCX with visual parity and metadata (stars as images with alt text, embedded font)                                                                                                 | ✅ done |
 | 5     | Variants, batch export queue, pre-export metadata panel + post-export verification, ATS panel, parser view, job-offer matching                                                      | ✅ done |
-| 6     | Custom sections/fields from the UI (type change without data loss, preview + undo), undo/redo, backups, project zip                                                                 | ⏳      |
+| 6     | Custom sections/fields from the UI (type change without data loss, preview + undo), undo/redo, backups, project zip                                                                 | ✅ done |
 | 7     | Packaging (`dist:*`), full E2E on the packaged app, visual regression, docs (README, user guide, new theme, extending the schema)                                                   | ⏳      |
 
 ## Notes per phase
@@ -23,6 +23,10 @@ Approved on 2026-12-18. Each phase ends with: summary, how to test, decisions (A
   (and JSON Resume import) were delivered, since they share the resolved model. The full pre-export metadata
   panel with editing and custom properties stays in Phase 5; Phase 2 shows the automatic proposal read-only and
   verifies the written file.
+
+- **Phase 6**: besides the plan, drag and drop (sections, fields, items) arrived here, and the Edit menu's
+  Undo/Redo now act on the project history (ADR 0014). Lossy field conversions keep the original values in a
+  hidden "(original)" field instead of refusing the change.
 
 - **Phase 5**: variants are stored in the project (schema v3, ADR 0013); theme, page size and file name
   template moved from local settings into the variant. Metadata "templates" are the variant's own values with

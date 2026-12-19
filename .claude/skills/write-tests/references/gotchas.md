@@ -33,3 +33,12 @@
   position (`[data-testid^="variant-select-"]`), never by an id that depends on the UI language.
 - Exporting from E2E: the variant decides theme and page size (`export-theme` / `export-page-size` edit the
   active variant and are saved with the project); reset them if later tests expect the defaults.
+- Keyboard drag and drop (dnd-kit): press Space, an arrow, Space with ~150 ms between them — it measures
+  positions between key presses.
+- Field inputs: a section's own title input is `f__<section>__-__title__-`, so `[id$="__title__-"]` also
+  matches it; exclude it when you mean an item's title.
+- Inside `page.evaluate(() => …)` in a test that destructured `const { window } = ctx`, `window` is the
+  Playwright page: use `globalThis.window.cvApi`.
+- Undo/redo: the menu items have ids `app-undo` / `app-redo`
+  (`Menu.getApplicationMenu()?.getMenuItemById('app-undo')?.click()` from `app.evaluate`); real keys
+  (`keyboard.press('Control+z')`) are handled by the renderer.

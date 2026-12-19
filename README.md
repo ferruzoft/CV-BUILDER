@@ -6,10 +6,10 @@ tailored per job application through **variants**.
 
 No accounts, no servers, no telemetry: everything stays on your machine.
 
-> Status: **Phase 5** done: variants (application profiles) with side-by-side comparison, file metadata
-> edited before exporting and verified after, batch export with progress, ATS checks, "what the parser
-> sees" and local job-offer matching. Earlier: PDF and Word export in themes A · Navy Executive,
-> B · Teal Sidebar and C · Minimal ATS, theme editor, four bundled OFL fonts.
+> Status: **Phase 6** done: create and edit sections and fields from the editor (type changes keep every
+> value, with a preview first), undo/redo, drag and drop, daily backups with restore, and the whole project
+> as a zip. Earlier: variants, file metadata, batch export, ATS checks, offer matching, PDF and Word export
+> in three themes, theme editor.
 > See [docs/PLAN.md](docs/PLAN.md) for the roadmap.
 
 ## Requirements

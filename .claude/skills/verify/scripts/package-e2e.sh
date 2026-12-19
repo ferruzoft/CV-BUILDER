@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds an unpacked app for the current OS, runs the whole E2E suite against it, then removes it.
-# Usage: package-e2e.sh            (run from the repository root)
+# Usage: package-e2e.sh [playwright args…]   (run from the repository root)
+#   e.g. package-e2e.sh tests/e2e/structure.spec.ts --repeat-each=3   to chase a flaky test
 set -euo pipefail
 
 root="$(pwd)"
@@ -35,6 +36,6 @@ fi
 
 echo "Resources:"; ls "$(dirname "$exe")/resources" 2>/dev/null || true
 status=0
-CV_BUILDER_E2E_EXECUTABLE="$exe" npx playwright test || status=$?
+CV_BUILDER_E2E_EXECUTABLE="$exe" npx playwright test "$@" || status=$?
 rm -rf release
 exit "$status"
