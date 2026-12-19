@@ -54,6 +54,18 @@ const { _electron: electron } = require(path.join(root, 'node_modules', '@playwr
     await w.click('[data-testid="nav-themes"]');
     await ready();
     await w.screenshot({ path: path.join(outDir, '4-themes.png') });
+    await w.click('[data-testid="nav-variants"]');
+    await ready();
+    await w.screenshot({ path: path.join(outDir, '5-variants.png') });
+    await w.click('[data-testid="variant-tab-content"]');
+    await w.screenshot({ path: path.join(outDir, '6-variants-content.png') });
+    await w.click('[data-testid="nav-export"]');
+    await w.click('[data-testid="export-tab-ats"]');
+    await w.waitForTimeout(1500);
+    await w.screenshot({ path: path.join(outDir, '7-export-ats.png') });
+    await w.click('[data-testid="export-tab-parser"]');
+    await w.waitForTimeout(500);
+    await w.screenshot({ path: path.join(outDir, '8-export-parser.png') });
     console.log(`Screenshots written to ${outDir}`);
   } finally {
     await app.close();

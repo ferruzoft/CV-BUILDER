@@ -29,6 +29,11 @@ document + variant ──resolveCv──▶ ResolvedCv ──▶ renderHtml ─�
 - **File names**: the renderer proposes a bare name (`renderFilename` template); main reduces it with
   `safeFileName` and the folder comes from the native save dialog (or `CV_BUILDER_E2E_EXPORT_DIR` in tests).
 - **Unsaved theme edits** (`themePatch`) apply to preview and export alike.
+- **Metadata comes from the variant** (ADR 0013): `variantMetadata()` = proposal → document metadata →
+  variant values for the language → placeholders. Writers read `meta.generator` ('' = privacy: omit it in
+  every format) and `propertiesFor(meta, format)`; never hard-code "CV Builder" in a writer.
+- **Variants and batch**: an export job is `inLocale(variant, locale)` × format. Batch export
+  (`ExportBatch`) dedupes names with `uniqueFileNames`, verifies every file and reports progress per file.
 
 ## Adding a format
 

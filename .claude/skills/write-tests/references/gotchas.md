@@ -29,3 +29,7 @@
   (`import type * as PdfJs from 'pdfjs-dist'`) instead of `typeof import(...)` annotations.
 - A blocked navigation leaves Playwright waiting forever on that page: test navigation in its own app
   instance (see `tests/e2e/navigation.spec.ts`).
+- Ids of variants created from the UI come from their (translated) default names: select a new variant by
+  position (`[data-testid^="variant-select-"]`), never by an id that depends on the UI language.
+- Exporting from E2E: the variant decides theme and page size (`export-theme` / `export-page-size` edit the
+  active variant and are saved with the project); reset them if later tests expect the defaults.

@@ -9,7 +9,7 @@ Approved on 2026-12-18. Each phase ends with: summary, how to test, decisions (A
 | 2     | Resolver (data + variant + locale → resolved model), theme C, paginated live preview, PDF export with metadata (verify pdf-lib/tagging/XMP risks first)                             | ✅ done |
 | 3     | Themes A and B + theme editor (colors, fonts, size, margins, A4/Letter, rating style)                                                                                               | ✅ done |
 | 4     | DOCX with visual parity and metadata (stars as images with alt text, embedded font)                                                                                                 | ✅ done |
-| 5     | Variants, batch export queue, pre-export metadata panel + post-export verification, ATS panel, parser view, job-offer matching                                                      | ⏳      |
+| 5     | Variants, batch export queue, pre-export metadata panel + post-export verification, ATS panel, parser view, job-offer matching                                                      | ✅ done |
 | 6     | Custom sections/fields from the UI (type change without data loss, preview + undo), undo/redo, backups, project zip                                                                 | ⏳      |
 | 7     | Packaging (`dist:*`), full E2E on the packaged app, visual regression, docs (README, user guide, new theme, extending the schema)                                                   | ⏳      |
 
@@ -23,6 +23,10 @@ Approved on 2026-12-18. Each phase ends with: summary, how to test, decisions (A
   (and JSON Resume import) were delivered, since they share the resolved model. The full pre-export metadata
   panel with editing and custom properties stays in Phase 5; Phase 2 shows the automatic proposal read-only and
   verifies the written file.
+
+- **Phase 5**: variants are stored in the project (schema v3, ADR 0013); theme, page size and file name
+  template moved from local settings into the variant. Metadata "templates" are the variant's own values with
+  placeholders. "Inspect file", the parser view and the ATS checks run in the sandboxed renderer.
 
 - **Phase 4**: the DOCX settings of a theme live in a `docx` block of `manifest.json` instead of a separate
   `docx.json` (ADR 0012). Metadata gained a localized `category`. DOCX page count is not shown (no layout

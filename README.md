@@ -6,9 +6,10 @@ tailored per job application through **variants**.
 
 No accounts, no servers, no telemetry: everything stays on your machine.
 
-> Status: **Phase 4** done (native Word export with the same design as the PDF, embedded font, star ratings as
-> pictures with alternative text, verified document properties). Themes A · Navy Executive, B · Teal Sidebar
-> and C · Minimal ATS, theme editor with live preview, four bundled OFL fonts.
+> Status: **Phase 5** done: variants (application profiles) with side-by-side comparison, file metadata
+> edited before exporting and verified after, batch export with progress, ATS checks, "what the parser
+> sees" and local job-offer matching. Earlier: PDF and Word export in themes A · Navy Executive,
+> B · Teal Sidebar and C · Minimal ATS, theme editor, four bundled OFL fonts.
 > See [docs/PLAN.md](docs/PLAN.md) for the roadmap.
 
 ## Requirements

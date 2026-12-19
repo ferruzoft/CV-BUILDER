@@ -41,7 +41,7 @@ themes and the asar layout work.
 Scripts write to a folder you pass; use the session scratchpad. Then open PNGs/PDFs with the Read tool.
 
 ```bash
-node "${CLAUDE_SKILL_DIR}/scripts/app-shots.cjs" "$(pwd)" <outDir> [--theme <id>]
+node "${CLAUDE_SKILL_DIR}/scripts/app-shots.cjs" "$(pwd)" <outDir> [--theme <id>]   # editor, export, themes, variants, ATS, parser
 node "${CLAUDE_SKILL_DIR}/scripts/export-cv.cjs" "$(pwd)" <outDir> --themes minimal-ats,navy-executive,teal-sidebar \
      [--locale en] [--page Letter] [--formats pdf] [--seed fixtures/cv-fixture.json]
 node "${CLAUDE_SKILL_DIR}/scripts/pdf-text.mjs" "$(pwd)" <file.pdf> [...]   # pages + text in reading order
