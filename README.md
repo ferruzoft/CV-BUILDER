@@ -83,3 +83,6 @@ as a new theme (built-in themes are never modified). See [ADR 0010](docs/adr/001
 
 Security baseline: [ADR 0005](docs/adr/0005-electron-security-baseline.md). Versions and compatibility:
 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). All decisions: [docs/adr](docs/adr).
+
+Working on the repo with Claude Code: `CLAUDE.md`, the skills in `.claude/skills/` and the guards in
+`.claude/settings.json` (see [ADR 0011](docs/adr/0011-claude-code-skills-and-guards.md)).
