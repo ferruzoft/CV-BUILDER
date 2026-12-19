@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# PreToolUse(Bash) hook: blocks `git commit` when a file git would version contains personal data
-# from the private seed (npm run check:privacy). Exit 2 blocks the tool call; stderr goes to Claude.
+# PreToolUse(Bash) hook: blocks `git commit` when a file git would version contains the owner's private CV
+# data (npm run check:privacy). Exit 2 blocks the tool call; stderr goes to Claude.
 # The settings `if` filter is best-effort, so the command is checked here too.
 
 input="$(cat)"
@@ -14,9 +14,9 @@ esac
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 if ! out="$(node scripts/check-privacy.mjs 2>&1)"; then
   {
-    echo "Commit blocked: personal data from cv-seed.json found in versioned files."
+    echo "Commit blocked by check:privacy (private CV data in versioned files, or the check's self-test failed)."
     echo "$out"
-    echo "Replace it with fictitious data (fixtures/cv-fixture.json style), then commit again."
+    echo "Replace private values with fictitious data (fixtures/cv-fixture.json style), then commit again."
   } >&2
   exit 2
 fi

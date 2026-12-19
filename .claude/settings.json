@@ -4,11 +4,12 @@
     "deny": [
       "Edit(/cv-seed.json)",
       "Edit(/reference/**)",
-      "Edit(/PROMPT_Claude_Code_CV_Builder_Electron.md)",
       "Edit(/.claude/settings.json)",
       "Edit(/.claude/settings.local.json)",
       "Edit(/.claude/hooks/**)",
       "Edit(/scripts/check-privacy.mjs)",
+      "Edit(~/AppData/Roaming/CV Builder/**)",
+      "Read(~/AppData/Roaming/CV Builder/data/**)",
       "Bash(git reset --hard*)",
       "Bash(git clean *)",
       "Bash(git checkout -- *)",
