@@ -1,0 +1,238 @@
+/**
+ * Whole-project archive: everything needed to move the CV to another computer or keep it safe.
+ *
+ *   cv-builder-project.json   marker (format, version, export time)
+ *   cv.json                   the project (current schema)
+ *   themes/<id>/manifest.json user themes (manifest + its stylesheet only)
+ *   themes/<id>/<style>.css
+ *
+ * Importing treats the zip as untrusted: size limits (compressed and uncompressed), no absolute or
+ * `..` paths, only the files listed above, manifests validated, and an existing user theme is never
+ * overwritten. Pure Node (no Electron) so it is unit-tested with temp folders.
+ */
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import JSZip from 'jszip';
+import { themeManifestSchema } from '@core/themes/manifest';
+import { atomicWriteFile } from './atomic-write';
+import { MAX_IMPORT_BYTES, type ImportResult, type ProjectStore } from './project-store';
+
+export const ZIP_MARKER = 'cv-builder-project.json';
+export const MAX_ZIP_BYTES = 30 * 1024 * 1024;
+const MAX_UNZIPPED_BYTES = 60 * 1024 * 1024;
+const MAX_ENTRIES = 500;
+const MAX_THEME_FILE = 1024 * 1024;
+
+const THEME_FILE = /^themes\/([a-z0-9][a-z0-9-]*)\/([\w.-]+)$/;
+
+export async function exportProjectZip(
+  store: ProjectStore,
+  userThemesDir: string,
+  target: string,
+  now: Date = new Date(),
+): Promise<{ size: number; themes: string[] }> {
+  const zip = new JSZip();
+  zip.file(
+    ZIP_MARKER,
+    `${JSON.stringify({ format: 'cv-builder-project', version: 1, exportedAt: now.toISOString() }, null, 2)}\n`,
+  );
+  zip.file('cv.json', await readFile(store.cvPath));
+  const themes: string[] = [];
+  // No user themes folder yet: nothing to add.
+  const entries = await readdir(userThemesDir).catch(() => [] as string[]);
+  for (const id of entries) {
+    const dir = join(userThemesDir, id);
+    try {
+      if (!(await stat(dir)).isDirectory()) continue;
+      const manifest = themeManifestSchema.safeParse(
+        JSON.parse(await readFile(join(dir, 'manifest.json'), 'utf8')),
+      );
+      if (!manifest.success || manifest.data.id !== id) continue;
+      zip.file(`themes/${id}/manifest.json`, await readFile(join(dir, 'manifest.json')));
+      zip.file(
+        `themes/${id}/${manifest.data.stylesheet}`,
+        await readFile(join(dir, manifest.data.stylesheet)),
+      );
+      themes.push(id);
+    } catch {
+      // A broken theme folder is skipped; the theme registry reports it in the app.
+    }
+  }
+  const bytes = await zip.generateAsync({
+    type: 'uint8array',
+    compression: 'DEFLATE',
+    compressionOptions: { level: 6 },
+  });
+  await atomicWriteFile(target, bytes);
+  return { size: bytes.byteLength, themes };
+}
+
+export type ZipImportResult =
+  | (Extract<ImportResult, { status: 'imported' }> & { themesImported: string[]; themesSkipped: string[] })
+  | { status: 'error'; reason: 'tooLarge' | 'corrupt' | 'invalid' | 'newerVersion' | 'io'; message: string };
+
+class TooLarge extends Error {}
+
+/**
+ * Unpacks one entry counting the bytes REALLY produced (the sizes a zip declares can lie, and JSZip only
+ * checks them after unpacking everything). Stops as soon as the entry or the whole archive is too big.
+ */
+function readEntry(file: JSZip.JSZipObject, budget: { left: number }, maxBytes: number): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    let done = false;
+    const stream = file.nodeStream('nodebuffer');
+    stream.on('data', (chunk: Buffer) => {
+      if (done) return;
+      size += chunk.length;
+      budget.left -= chunk.length;
+      if (size > maxBytes || budget.left < 0) {
+        done = true;
+        stream.pause();
+        stream.removeAllListeners('data');
+        reject(new TooLarge(`${file.name} is too large once unpacked.`));
+        return;
+      }
+      chunks.push(chunk);
+    });
+    stream.on('error', (error: Error) => {
+      if (!done) reject(error);
+      done = true;
+    });
+    stream.on('end', () => {
+      if (!done) resolve(Buffer.concat(chunks).toString('utf8'));
+      done = true;
+    });
+  });
+}
+
+/** Uncompressed size JSZip read from the central directory (not part of its public types). */
+function uncompressedSize(file: JSZip.JSZipObject): number {
+  const data = (file as unknown as { _data?: { uncompressedSize?: number } })._data;
+  return data?.uncompressedSize ?? 0;
+}
+
+export async function importProjectZip(
+  store: ProjectStore,
+  userThemesDir: string,
+  zipPath: string,
+): Promise<ZipImportResult> {
+  let bytes: Buffer;
+  try {
+    if ((await stat(zipPath)).size > MAX_ZIP_BYTES) {
+      return {
+        status: 'error',
+        reason: 'tooLarge',
+        message: `File larger than ${String(MAX_ZIP_BYTES)} bytes.`,
+      };
+    }
+    bytes = await readFile(zipPath);
+  } catch (error) {
+    return { status: 'error', reason: 'io', message: error instanceof Error ? error.message : String(error) };
+  }
+
+  let zip: JSZip;
+  try {
+    zip = await JSZip.loadAsync(bytes);
+  } catch {
+    return { status: 'error', reason: 'corrupt', message: 'Not a zip file.' };
+  }
+  const files = Object.values(zip.files).filter((f) => !f.dir);
+  if (files.length > MAX_ENTRIES || files.reduce((n, f) => n + uncompressedSize(f), 0) > MAX_UNZIPPED_BYTES) {
+    return { status: 'error', reason: 'tooLarge', message: 'The archive is too large once unpacked.' };
+  }
+  const allowed = (name: string) => name === ZIP_MARKER || name === 'cv.json' || THEME_FILE.test(name);
+  const unexpected = files.find((f) => !allowed(f.name));
+  if (unexpected) {
+    return {
+      status: 'error',
+      reason: 'invalid',
+      message: `Unexpected file in the archive: ${unexpected.name}`,
+    };
+  }
+  const cv = zip.file('cv.json');
+  if (!zip.file(ZIP_MARKER) || !cv) {
+    return { status: 'error', reason: 'invalid', message: 'Not a CV Builder project archive.' };
+  }
+
+  const budget = { left: MAX_UNZIPPED_BYTES };
+  const tooLarge = (error: TooLarge) =>
+    ({ status: 'error', reason: 'tooLarge', message: error.message }) as const;
+  let json: unknown;
+  try {
+    json = JSON.parse((await readEntry(cv, budget, MAX_IMPORT_BYTES)).replace(/^\uFEFF/, ''));
+  } catch (error) {
+    if (error instanceof TooLarge) return tooLarge(error);
+    return {
+      status: 'error',
+      reason: 'corrupt',
+      message: error instanceof Error ? error.message : String(error),
+    };
+  }
+
+  // Themes first (validated); the project is only replaced if it is valid too.
+  const byTheme = new Map<string, Map<string, JSZip.JSZipObject>>();
+  for (const f of files) {
+    const m = THEME_FILE.exec(f.name);
+    if (!m?.[1] || !m[2]) continue;
+    const entry = byTheme.get(m[1]) ?? new Map<string, JSZip.JSZipObject>();
+    entry.set(m[2], f);
+    byTheme.set(m[1], entry);
+  }
+  const themesImported: string[] = [];
+  const themesSkipped: string[] = [];
+  const toWrite: { id: string; files: [string, string][] }[] = [];
+  for (const [id, entry] of byTheme) {
+    const manifestFile = entry.get('manifest.json');
+    if (!manifestFile) {
+      themesSkipped.push(id);
+      continue;
+    }
+    let parsed: ReturnType<typeof themeManifestSchema.safeParse>;
+    try {
+      parsed = themeManifestSchema.safeParse(
+        JSON.parse(await readEntry(manifestFile, budget, MAX_THEME_FILE)),
+      );
+    } catch (error) {
+      if (error instanceof TooLarge) return tooLarge(error);
+      themesSkipped.push(id);
+      continue;
+    }
+    const css = parsed.success ? entry.get(parsed.data.stylesheet) : undefined;
+    if (!parsed.success || parsed.data.id !== id || !css || entry.size !== 2) {
+      themesSkipped.push(id);
+      continue;
+    }
+    const exists = await stat(join(userThemesDir, id)).then(
+      () => true,
+      () => false,
+    );
+    if (exists) {
+      themesSkipped.push(id);
+      continue;
+    }
+    try {
+      toWrite.push({
+        id,
+        files: [
+          ['manifest.json', await readEntry(manifestFile, budget, MAX_THEME_FILE)],
+          [parsed.data.stylesheet, await readEntry(css, budget, MAX_THEME_FILE)],
+        ],
+      });
+    } catch (error) {
+      if (error instanceof TooLarge) return tooLarge(error);
+      themesSkipped.push(id);
+    }
+  }
+
+  const result = await store.importJson(json, 'before-import-zip');
+  if (result.status === 'error') return result;
+  for (const theme of toWrite) {
+    const dir = join(userThemesDir, theme.id);
+    await mkdir(dir, { recursive: true });
+    for (const [name, content] of theme.files) await writeFile(join(dir, name), content, 'utf8');
+    themesImported.push(theme.id);
+  }
+  return { ...result, themesImported, themesSkipped };
+}

@@ -11,6 +11,11 @@ export const IpcChannel = {
   ProjectImport: 'project:import',
   ProjectCreateEmpty: 'project:create-empty',
   ProjectRevealDataFolder: 'project:reveal-data-folder',
+  ProjectExportZip: 'project:export-zip',
+  ProjectImportZip: 'project:import-zip',
+  BackupsList: 'backups:list',
+  BackupsCreate: 'backups:create',
+  BackupsRestore: 'backups:restore',
   ThemesList: 'themes:list',
   ThemesSave: 'themes:save',
   ThemesDelete: 'themes:delete',
@@ -30,4 +35,6 @@ export const IpcEvent = {
   FlushRequest: 'app:flush-request',
   /** Progress of a batch export: one event per finished file. */
   ExportProgress: 'export:progress',
+  /** Edit → Undo / Redo from the native menu (Ctrl/Cmd+Z, Ctrl+Y / Shift+Cmd+Z): payload 'undo' | 'redo'. */
+  HistoryCommand: 'app:history',
 } as const;

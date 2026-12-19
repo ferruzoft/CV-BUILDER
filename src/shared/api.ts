@@ -20,6 +20,14 @@ export interface CvApi {
   importProject(source: 'dialog' | 'seedCandidate'): R<typeof IpcChannel.ProjectImport>;
   createEmptyProject(locales?: string[]): R<typeof IpcChannel.ProjectCreateEmpty>;
   revealDataFolder(): R<typeof IpcChannel.ProjectRevealDataFolder>;
+  /** The whole project (cv.json + user themes) as a zip; main asks where to save it. */
+  exportProjectZip(): R<typeof IpcChannel.ProjectExportZip>;
+  importProjectZip(): R<typeof IpcChannel.ProjectImportZip>;
+  listBackups(): R<typeof IpcChannel.BackupsList>;
+  createBackup(): R<typeof IpcChannel.BackupsCreate>;
+  restoreBackup(name: string): R<typeof IpcChannel.BackupsRestore>;
+  /** Undo/Redo chosen in the native Edit menu (or its shortcuts). Returns an unsubscribe. */
+  onHistoryCommand(callback: (command: 'undo' | 'redo') => void): () => void;
 
   listThemes(): R<typeof IpcChannel.ThemesList>;
   saveTheme(request: {

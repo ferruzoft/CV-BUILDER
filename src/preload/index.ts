@@ -16,6 +16,20 @@ const api: CvApi = {
   createEmptyProject: (locales) =>
     ipcRenderer.invoke(IpcChannel.ProjectCreateEmpty, locales === undefined ? {} : { locales }),
   revealDataFolder: () => ipcRenderer.invoke(IpcChannel.ProjectRevealDataFolder),
+  exportProjectZip: () => ipcRenderer.invoke(IpcChannel.ProjectExportZip),
+  importProjectZip: () => ipcRenderer.invoke(IpcChannel.ProjectImportZip),
+  listBackups: () => ipcRenderer.invoke(IpcChannel.BackupsList),
+  createBackup: () => ipcRenderer.invoke(IpcChannel.BackupsCreate),
+  restoreBackup: (name) => ipcRenderer.invoke(IpcChannel.BackupsRestore, { name }),
+  onHistoryCommand: (callback) => {
+    const listener = (_event: unknown, command: unknown): void => {
+      if (command === 'undo' || command === 'redo') callback(command);
+    };
+    ipcRenderer.on(IpcEvent.HistoryCommand, listener);
+    return () => {
+      ipcRenderer.removeListener(IpcEvent.HistoryCommand, listener);
+    };
+  },
 
   listThemes: () => ipcRenderer.invoke(IpcChannel.ThemesList),
   saveTheme: (request) => ipcRenderer.invoke(IpcChannel.ThemesSave, request),

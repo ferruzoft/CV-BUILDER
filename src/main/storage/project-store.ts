@@ -2,12 +2,13 @@
  * Local persistence of the CV project as human-readable JSON files:
  *
  *   <userData>/data/cv.json                ← the document (current schemaVersion)
- *   <userData>/data/backups/*.json         ← automatic copies before any destructive change
+ *   <userData>/data/backups/*.json         ← copies before any destructive change, daily automatic
+ *                                            copies (the newest AUTO_BACKUPS_KEPT are kept) and manual ones
  *
  * Pure Node (no Electron imports) so it can be unit-tested with a temp folder.
  */
-import { copyFile, mkdir, readFile, rename, stat } from 'node:fs/promises';
-import { join } from 'node:path';
+import { copyFile, mkdir, readdir, readFile, rename, rm, stat } from 'node:fs/promises';
+import { basename, join } from 'node:path';
 import { z } from 'zod';
 import { fromJsonResume, jsonResumeSchema, looksLikeJsonResume } from '@core/export/json-resume';
 import { migrateToCurrent } from '@core/migrations';
@@ -17,6 +18,19 @@ import { parseDocument } from '@core/model/validate';
 import { atomicWriteFile, fileTimestamp, toPrettyJson } from './atomic-write';
 
 export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+export const AUTO_BACKUP_EVERY_MS = 24 * 60 * 60 * 1000;
+export const AUTO_BACKUPS_KEPT = 20;
+
+/** `cv-<reason>-<timestamp>.json`, as written by `backupCurrent`. */
+const BACKUP_NAME = /^cv-([a-z0-9-]+?)-(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)\.json$/;
+
+export interface BackupInfo {
+  name: string;
+  /** Why it was made: auto, manual, before-import, before-restore, schema-v2… */
+  reason: string;
+  createdAt: string;
+  size: number;
+}
 
 export type LoadResult =
   | { status: 'ready'; document: CvDocument; migratedFrom: number | null; backupFile: string | null }
@@ -57,14 +71,68 @@ export class ProjectStore {
   }
 
   /** Copies (or moves) the current cv.json into backups/, returning the backup file name. */
-  async backupCurrent(reason: string, mode: 'copy' | 'move' = 'copy'): Promise<string | null> {
+  async backupCurrent(
+    reason: string,
+    mode: 'copy' | 'move' = 'copy',
+    now: Date = new Date(),
+  ): Promise<string | null> {
     if (!(await exists(this.cvPath))) return null;
     await mkdir(this.backupDir, { recursive: true });
-    const name = `cv-${reason}-${fileTimestamp()}.json`;
+    const name = `cv-${reason}-${fileTimestamp(now)}.json`;
     const target = join(this.backupDir, name);
     if (mode === 'move') await rename(this.cvPath, target);
     else await copyFile(this.cvPath, target);
     return name;
+  }
+
+  /** Backups, newest first (only files this app wrote: other files in the folder are ignored). */
+  async listBackups(): Promise<BackupInfo[]> {
+    let names: string[];
+    try {
+      names = await readdir(this.backupDir);
+    } catch {
+      return [];
+    }
+    const out: BackupInfo[] = [];
+    for (const name of names) {
+      const m = BACKUP_NAME.exec(name);
+      if (!m?.[1] || !m[2]) continue;
+      const info = await stat(join(this.backupDir, name));
+      const iso = m[2].replace(/T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z$/, 'T$1:$2:$3.$4Z');
+      out.push({ name, reason: m[1], createdAt: iso, size: info.size });
+    }
+    return out.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  /** A daily copy of the project; only the newest AUTO_BACKUPS_KEPT automatic copies are kept. */
+  async autoBackup(now: Date = new Date()): Promise<string | null> {
+    const autos = (await this.listBackups()).filter((b) => b.reason === 'auto');
+    const newest = autos[0];
+    let created: string | null = null;
+    if (!newest || now.getTime() - Date.parse(newest.createdAt) >= AUTO_BACKUP_EVERY_MS) {
+      created = await this.backupCurrent('auto', 'copy', now);
+    }
+    const all = (await this.listBackups()).filter((b) => b.reason === 'auto');
+    for (const old of all.slice(AUTO_BACKUPS_KEPT)) await rm(join(this.backupDir, old.name), { force: true });
+    return created;
+  }
+
+  /**
+   * Restores a backup by NAME (never a path): the current project is backed up first, then the backup
+   * is migrated and saved as the project.
+   */
+  async restoreBackup(name: string): Promise<ImportResult> {
+    if (basename(name) !== name || !BACKUP_NAME.test(name)) {
+      return { status: 'error', reason: 'invalid', message: 'Unknown backup.' };
+    }
+    const path = join(this.backupDir, name);
+    let json: unknown;
+    try {
+      json = JSON.parse((await readFile(path, 'utf8')).replace(/^\uFEFF/, ''));
+    } catch (error) {
+      return { status: 'error', reason: 'corrupt', message: errorMessage(error) };
+    }
+    return this.importJson(json, 'before-restore');
   }
 
   async load(): Promise<LoadResult> {
@@ -134,13 +202,18 @@ export class ProjectStore {
       return { status: 'error', reason: 'corrupt', message: errorMessage(error) };
     }
 
+    return this.importJson(json, 'before-import');
+  }
+
+  /** Imports parsed JSON (CV Builder project, seed or JSON Resume) as the project, backing up the current one. */
+  async importJson(json: unknown, backupReason: string): Promise<ImportResult> {
     if (looksLikeJsonResume(json)) {
       const parsed = jsonResumeSchema.safeParse(json);
       if (!parsed.success) {
         return { status: 'error', reason: 'invalid', message: z.prettifyError(parsed.error) };
       }
       const { document } = fromJsonResume(parsed.data);
-      const backupFile = await this.backupCurrent('before-import');
+      const backupFile = await this.backupCurrent(backupReason);
       await this.save(document);
       return { status: 'imported', document, fromVersion: 0, format: 'jsonResume', backupFile };
     }
@@ -153,7 +226,7 @@ export class ProjectStore {
         message: migrated.message,
       };
     }
-    const backupFile = await this.backupCurrent('before-import');
+    const backupFile = await this.backupCurrent(backupReason);
     await this.save(migrated.document);
     return {
       status: 'imported',

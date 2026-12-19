@@ -61,6 +61,31 @@ const importResponse = z.discriminatedUnion('status', [
   }),
 ]);
 
+const backupInfo = z.object({
+  name: z.string(),
+  reason: z.string(),
+  createdAt: z.string(),
+  size: z.number(),
+});
+
+const zipImportResponse = z.discriminatedUnion('status', [
+  z.object({
+    status: z.literal('imported'),
+    document: cvDocumentSchema,
+    fromVersion: z.number(),
+    format: z.enum(['cvBuilder', 'jsonResume']),
+    backupFile: z.string().nullable(),
+    themesImported: z.array(z.string()),
+    themesSkipped: z.array(z.string()),
+  }),
+  z.object({ status: z.literal('cancelled') }),
+  z.object({
+    status: z.literal('error'),
+    reason: z.enum(['tooLarge', 'corrupt', 'invalid', 'newerVersion', 'io']),
+    message: z.string(),
+  }),
+]);
+
 const themeSummary = z.object({
   id: z.string(),
   name: localizedTextSchema,
@@ -196,6 +221,37 @@ export const ipcContract = {
   [IpcChannel.ProjectRevealDataFolder]: {
     request: z.undefined(),
     response: z.object({ ok: z.boolean() }),
+  },
+  [IpcChannel.ProjectExportZip]: {
+    request: z.undefined(),
+    response: z.discriminatedUnion('status', [
+      z.object({
+        status: z.literal('saved'),
+        fileName: z.string(),
+        size: z.number(),
+        themes: z.array(z.string()),
+      }),
+      z.object({ status: z.literal('cancelled') }),
+      z.object({ status: z.literal('error'), message: z.string() }),
+    ]),
+  },
+  [IpcChannel.ProjectImportZip]: {
+    /** No path from the renderer: main shows the open dialog. */
+    request: z.undefined(),
+    response: zipImportResponse,
+  },
+  [IpcChannel.BackupsList]: {
+    request: z.undefined(),
+    response: z.array(backupInfo),
+  },
+  [IpcChannel.BackupsCreate]: {
+    request: z.undefined(),
+    response: z.object({ name: z.string().nullable() }),
+  },
+  [IpcChannel.BackupsRestore]: {
+    /** A backup NAME as listed by BackupsList (main rejects anything else). */
+    request: z.strictObject({ name: z.string().min(1).max(200) }),
+    response: importResponse,
   },
   [IpcChannel.ThemesList]: {
     request: z.undefined(),
