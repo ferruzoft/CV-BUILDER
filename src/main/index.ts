@@ -18,6 +18,12 @@ if (userDataOverride !== undefined && userDataOverride !== '') {
   app.setPath('userData', userDataOverride);
 }
 
+// Visual regression tests render at a fixed scale so their snapshots do not depend on display settings.
+const forcedScale = process.env.CV_BUILDER_E2E_SCALE;
+if (forcedScale !== undefined && /^\d+(\.\d+)?$/.test(forcedScale)) {
+  app.commandLine.appendSwitch('force-device-scale-factor', forcedScale);
+}
+
 // Every renderer is sandboxed, regardless of per-window options.
 app.enableSandbox();
 registerAppSchemeAsPrivileged();

@@ -31,7 +31,8 @@ those files are deleted afterwards.
 - E2E/automation env vars: `CV_BUILDER_USER_DATA` (temp profile), `CV_BUILDER_SEED` (seed offered on first
   run), `CV_BUILDER_SEED_AUTODETECT=0` (never pick up the real seed in the project root),
   `CV_BUILDER_E2E_EXPORT_DIR` (exports without the save dialog), `CV_BUILDER_E2E_OPEN_FILE` (file opened instead of
-  the open dialog, e.g. a project zip), `CV_BUILDER_E2E_EXECUTABLE` (packaged app).
+  the open dialog, e.g. a project zip), `CV_BUILDER_E2E_EXECUTABLE` (packaged app),
+  `CV_BUILDER_E2E_SCALE` (fixed device scale factor for visual snapshots).
 - Windows is the primary platform. Native Windows has no Claude Code sandbox, so the guards are the deny
   rules and hooks in `.claude/settings.json`.
 - TypeScript is held at 6.0.x on purpose (typescript-eslint's peer range), see ADR 0001.

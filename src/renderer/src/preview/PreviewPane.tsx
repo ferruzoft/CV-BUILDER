@@ -84,6 +84,9 @@ export function PreviewPane({
   const [error, setError] = useState('');
   /** The last PDF from main; drawing it again (resize, zoom) needs no new print. */
   const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
+  /** What the drawn pages show ("theme|pageSize|locale"), for tests waiting on a specific render. */
+  const [pdfFor, setPdfFor] = useState('');
+  const [drawnFor, setDrawnFor] = useState('');
   /** Width of the pages area; 0 while the pane is hidden (e.g. another tab is open). */
   const [width, setWidth] = useState(0);
   const [zoom, setZoom] = useState(loadZoom);
@@ -103,6 +106,7 @@ export function PreviewPane({
           setPageCount(result.pageCount);
           setMissing(result.missingTranslations);
           setPdfBytes(result.pdf);
+          setPdfFor(`${variant.themeId}|${variant.pageSize}|${variant.locale}`);
         } catch (e) {
           if (id !== request.current) return;
           setError(e instanceof Error ? e.message : String(e));
@@ -150,6 +154,7 @@ export function PreviewPane({
         container.current.replaceChildren(...canvases);
         // A new drawing: the magnifier's sharp copy is made again on the next hover.
         drawn.current = { bytes: pdfBytes, cssWidth: Math.max(160, Math.floor((width - 2) * zoom)) };
+        setDrawnFor(`${pdfFor}|${String(zoom)}`);
         sharp.current = null;
         setStatus('ready');
       } catch (e) {
@@ -161,7 +166,7 @@ export function PreviewPane({
     return () => {
       alive = false;
     };
-  }, [pdfBytes, width, zoom]);
+  }, [pdfBytes, pdfFor, width, zoom]);
 
   const changeZoom = (next: number) => {
     const z = clampZoom(next);
@@ -316,6 +321,7 @@ export function PreviewPane({
         data-testid={`${testId}-pages`}
         data-page-count={pageCount}
         data-zoom={zoom}
+        data-rendered={drawnFor}
         data-lens={lensOn ? 'on' : 'off'}
         onPointerMove={onPointerMove}
         onPointerLeave={hideLens}
