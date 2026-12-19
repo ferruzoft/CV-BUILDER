@@ -1,0 +1,331 @@
+# Backlog — improvements after the MVP
+
+Requested on 2026-12-19 (items 1–11; item 12 and the privacy design of item 5 added the same day), analysed against the code at commit `097c344`. Nothing here is implemented yet;
+each item is worked on only when the user asks. Effort: **S** (hours), **M** (about a day), **L** (several
+days, needs a spike).
+
+Every item's definition of done includes its docs (README, USER_GUIDE, CLAUDE.md, the skills it touches)
+— that is request 11, applied item by item rather than as a separate task.
+
+## Summary
+
+| #   | Improvement                                         | Today                                                                | Code impact                                    | Effort |
+| --- | --------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------- | ------ |
+| 1   | Language and appearance on the welcome screen       | Language only in Settings; dark mode follows the OS, no choice       | Renderer + main (preferences, native theme)    | S–M    |
+| 2   | Appearance option in Settings                       | Not there                                                            | Shares the control of #1                       | S      |
+| 3   | Export screen in tabs (single file / batch)         | One long page: form, metadata, export, batch, inspect                | Renderer only                                  | M      |
+| 4   | Remove `.md` files nobody reads any more            | Brief and `PLAN.md` still referenced by CLAUDE.md, README and skills | Docs and skills only                           | S      |
+| 5   | No `.md`, agent or skill mentions the seed file     | 10 Markdown files name it; the privacy guard depends on it           | Docs, fixture, files only the user can edit    | M      |
+| 6   | Users add their own themes                          | Already data-only (folder), but no import button                     | None for authoring; import/export is new       | S / M  |
+| 7   | Users add their own fonts                           | Closed list of 4 fonts in code                                       | Core, main, renderer, DOCX, zip                | L      |
+| 8   | Custom rating icons (e.g. a tooth for a dentist)    | 5 fixed styles; half steps already supported                         | Core (HTML + DOCX raster), main, renderer, zip | L      |
+| 9   | Way back to the home screen with a CV loaded        | Home appears only when no project is open                            | Renderer (+ native menu entry)                 | M      |
+| 10  | First-run wizard and tour, repeatable from the menu | None                                                                 | Renderer, main (menu, preferences), E2E        | M–L    |
+| 11  | Update CLAUDE.md, USER_GUIDE.md and README.md       | —                                                                    | Part of each item                              | —      |
+| 12  | README and user guide in en, es-MX and pt-BR        | English only                                                         | Docs + a drift check                           | M      |
+
+Suggested order (each is a work package with its own review and commits):
+
+1. **Cleanup** — #4 and #5, so later docs changes land on a clean base.
+2. **Preferences** — #1 and #2: they are the base of the wizard.
+3. **Home and tutorial** — #9 and #10, designed together (the wizard's first step is the home screen).
+4. **Export tabs** — #3.
+5. **Themes** — #6.
+6. **Fonts** — #7, then **rating icons** — #8 (both are "user assets" and share the import, validation and
+   zip plumbing).
+7. **Docs in three languages** — #12, last, so the guide is translated once, after every feature landed.
+
+## Decisions for the user before starting
+
+| Id  | Question                                                                                                | Recommendation                                                                                                                                              |
+| --- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Appearance options                                                                                      | **System** (default, follows Windows/macOS), **Light**, **Dark**. High contrast later, if wanted: it needs a third palette and its own contrast audit.      |
+| D2  | Keep the automatic "seed file found, import it?" offer on the welcome screen?                           | **Remove it.** _Import a file_ covers the same need with no special file name; the test-only variable stays (renamed, see #5).                              |
+| D3  | Where does the privacy check get the real values once the seed file is gone? (#5)                       | Real values from the app's own project (`<app folder>/data/cv.json`); the fictitious replica in `fixtures/` as the hook's self-test. See #5 for why.        |
+| D4  | Old ADRs that name the seed file                                                                        | Reword them generically ("the private seed"); add ADR 0016 for the new privacy source. The alternative — leaving history untouched — contradicts request 5. |
+| D5  | Replace `docs/PLAN.md` with this backlog?                                                               | **Yes.** Phase history stays in git and in the ADRs' "Phase" field.                                                                                         |
+| D6  | Font formats accepted                                                                                   | **TTF only** (and OTF with TrueType outlines). Word embeds TrueType reliably; WOFF/WOFF2 and CFF-based OTF would work in the PDF but not in the DOCX.       |
+| D7  | Where custom rating icons live                                                                          | A **library** in the app folder (`icons/`), usable by any theme and chosen per variant, rather than inside one theme folder.                                |
+| D8  | Re-run the tutorial from where?                                                                         | Settings → _Repeat tutorial_, the home screen, and the native **Help** menu.                                                                                |
+| D9  | Deleting `PROMPT_Claude_Code_CV_Builder_Electron.md` (git-ignored; a deny rule protects it from Claude) | The user deletes it, or approves the deletion explicitly when the cleanup starts.                                                                           |
+| D10 | Should the app's Spanish and Portuguese UI texts also be labelled es-MX and pt-BR?                      | Keep the `es` / `pt` codes; their wording is already Latin-American Spanish and Brazilian Portuguese. Review them together with the translated guides.      |
+
+---
+
+## 1. Language and appearance on the welcome screen
+
+**Today.** `WelcomeScreen.tsx` offers import / start empty only. The UI language is chosen in Settings and
+stored in `localStorage` (`src/renderer/src/i18n/index.ts`). The app **already has a dark palette**
+(`global.css`, `@media (prefers-color-scheme: dark)`, contrast ratios noted), but it only follows the OS.
+
+**Proposal.**
+
+- A small bar at the top of the welcome card: **Language** (Español / Português / English, applied
+  instantly) and **Appearance** (System / Light / Dark).
+- Appearance is applied by main with `nativeTheme.themeSource = 'system' | 'light' | 'dark'`. Chromium then
+  updates `prefers-color-scheme`, so the existing CSS works unchanged, and native parts (title bar,
+  scrollbars, dialogs on macOS) follow too.
+- Move UI preferences (language, appearance, tutorial done) from `localStorage` to a main-owned
+  `preferences.json` in the app folder, read **before the window is created**: no light flash on a dark
+  start (the window's `backgroundColor` is fixed to `#f7f7f8` today), and main can localize the native menu
+  (see #10). Migrate the existing `localStorage` language once.
+- The CV itself (preview, PDF, DOCX) is **never** affected by the app's appearance: pages stay as the theme
+  defines them. Say so in the USER_GUIDE.
+
+**Impact.** New IPC pair `getPreferences` / `setPreferences` (Zod contract, `ipc-channel` skill; update the
+`cvApi` key list in `app-shell.spec.ts`), `src/main/index.ts` (apply before window creation), welcome screen,
+i18n keys in es/pt/en. Audit the 34 literal colours in `global.css` in dark mode now that users can force it.
+
+**Tests.** E2E: choose Dark on the welcome screen → `matchMedia('(prefers-color-scheme: dark)')` is true,
+persists after restart; choose a language → UI text changes and persists. Visual snapshots must stay
+unaffected (they render PDF pages, not UI).
+
+## 2. Appearance in Settings
+
+**Proposal.** An _Appearance_ card next to _Interface language_ in `SettingsScreen.tsx`, reusing the same
+component as #1 (one control, two places). Optionally also **View → Appearance** in the native menu.
+
+**Impact.** Renderer only once #1 exists. **S.**
+
+## 3. Export screen in tabs
+
+**Today.** `ExportScreen.tsx` stacks: "What to export" (variant, language, theme, page size, formats, file
+name), the metadata panel, the export button, then **batch export**, then **inspect a file**. Batch sits
+below the fold and its relation to the metadata is not visible.
+
+Key fact for the design: **metadata belongs to the variant** (Phase 5, ADR 0013), with placeholders filled
+per language. A single export and a batch use the same metadata: the batch uses each chosen variant's own.
+
+**Proposal.** Tabs at the top of the export column (remembered between visits):
+
+1. **Single file** (default) — numbered steps: ① variant, language, theme, page size → ② formats and file
+   name → ③ document properties (collapsible, with a status badge such as "Complete" or "2 fields empty") →
+   sticky **Export** button. The right column keeps Preview / What the parser sees / ATS review.
+2. **Batch** — choose variants × languages × formats; before the button, a **pre-flight list**: one row per
+   chosen variant with its metadata status and an _Edit properties_ link that opens the Single file tab on
+   that variant. The right column shows the list of files the batch will write (count = variants ×
+   languages × formats) instead of a preview.
+3. **Inspect a file** — the existing tool, moved out of the way.
+
+**Impact.** Renderer only (`ExportScreen`, `BatchExport`, `InspectFile`, CSS, i18n). Keep every existing
+`data-testid` so the E2E suite keeps working; add `export-tab-*`. **M.**
+
+## 4. Remove Markdown files nobody reads any more
+
+| File                                                       | Still used?                                                                                                                   | Proposal                                                                                                                                  |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `PROMPT_Claude_Code_CV_Builder_Electron.md`                | Git-ignored, local only; cited by `phase-workflow/steps/00-preflight.md`; protected by a deny rule in `.claude/settings.json` | Delete (D9); drop the citation; the user removes the deny rule (Claude may not edit `settings.json`).                                     |
+| `docs/PLAN.md`                                             | All phases done. Cited by CLAUDE.md, README (×2), `phase-workflow` (description, preflight, docs-commit step), `review` skill | Delete; this backlog takes its place (D5); rewrite those citations. `phase-workflow` triggers become "backlog item N" as well as "phase". |
+| `docs/adr/*`                                               | Yes: code comments and docs cite ADR numbers; they record why                                                                 | Keep.                                                                                                                                     |
+| `docs/COMPATIBILITY.md`, `docs/PACKAGING.md`               | Yes: `deps-upgrade` skill, `check:compat`, building installers                                                                | Keep.                                                                                                                                     |
+| `.claude/skills/verify/references/reference-validation.md` | Only while the git-ignored `reference/` folder exists                                                                         | Keep while `reference/` exists; delete together with it.                                                                                  |
+| `.claude/evals/` (not Markdown)                            | Skill-trigger evals; each full run spends real usage                                                                          | Optional removal; mention it to the user.                                                                                                 |
+
+**Impact.** Docs and skills only. **S.**
+
+## 5. No Markdown, agent or skill names the seed file
+
+**Status.** Privacy design (real values from the app's project, fictitious replica as the hook's self-test,
+D3) approved by the user (2026-12-19).
+
+**Where it appears today.** Markdown: CLAUDE.md, README, USER_GUIDE, ADRs 0004/0006/0007, skills `review`,
+`write-tests`, `phase-workflow` (preflight), `verify` (reference-validation). The agent `reviewer.md` does
+not name it. Outside Markdown (not covered by the request, listed for the decision): `.gitignore`,
+`.prettierignore`, `eslint.config.mjs`, `scripts/check-privacy.mjs`, `.claude/settings.json`,
+`.claude/hooks/pre-commit-privacy.sh`, `src/main/project-handlers.ts` (auto-detection), the welcome screen
+strings, `tests/e2e/helpers/launch.ts` (`CV_BUILDER_SEED`, `CV_BUILDER_SEED_AUTODETECT`).
+
+**The catch.** `check:privacy` — the git pre-commit hook and the first step of `verify` — finds leaks by
+searching every versioned file for the **real** values (name, e-mail, phone, profile URLs, employers,
+institutions), and it reads them from that file. If the file is deleted, the check silently checks nothing.
+
+**The user's proposal** (2026-12-19): keep in `fixtures/` a replica of the seed with modified data and let
+the hook use it. Evaluated:
+
+- The replica is right for everything that needs _a_ seed: tests, E2E imports, examples in the docs. It
+  already exists — `fixtures/cv-fixture.json` (seed format v1, fictitious, enforced by
+  `tests/unit/fixture.test.ts`). Proposal: refresh it so it mirrors the real seed's **shape** (same
+  sections, similar item counts, field kinds, rating values, date formats) with invented values; it becomes
+  the only seed the repository talks about.
+- It **cannot** be the hook's list of values to look for: a replica holds invented values, so the hook
+  would search for "Ana Lucía Ejemplo" and never notice the real name in a file. And since the replica is
+  versioned, it would also flag itself and every test that uses it. A leak detector has to know the secret
+  it guards — that list must stay out of git.
+- Rejected variant: a versioned list of **hashes** of the real values. Names, e-mails and phones are short
+  and guessable, so anyone could confirm "is the owner X?" by hashing candidates.
+
+**Adapted design (recommended).**
+
+- The hook takes the real values from the app's own project, `<app folder>/data/cv.json` (outside the
+  repository, so never versioned; always up to date, still there after the seed file is deleted). An optional
+  `CV_BUILDER_PRIVATE_DATA` variable points it at another file.
+- The fixture replica is the hook's **self-test**: before scanning, it must find the fixture's invented
+  values in `fixtures/cv-fixture.json`; if it cannot, the scanner is broken and the commit is blocked. This
+  is where the user's idea pays off: it proves the guard works on every commit.
+- With no private data on the machine (a fresh clone), the hook says so on every commit instead of skipping
+  in silence.
+
+**Proposal (rest of the item).**
+
+- Markdown: speak of "your private CV data (the app's data folder, git-ignored files)" and of "the fixture",
+  never the seed file name. Keep the rule itself in CLAUDE.md: it is what protects the data.
+- Product: remove the auto-detection (D2); rename `CV_BUILDER_SEED` to `CV_BUILDER_E2E_IMPORT` (a file the
+  welcome screen offers in tests) and drop `CV_BUILDER_SEED_AUTODETECT`.
+- Keep `cv-seed.json` in `.gitignore` (and the ESLint import ban): an ignore rule is a guard, not a
+  reference, and costs nothing.
+- **The user must edit** (deny rules stop Claude): `scripts/check-privacy.mjs` (new source and self-test),
+  `.claude/hooks/pre-commit-privacy.sh`, `.claude/settings.json` (deny entries for the seed and the brief).
+  Claude prepares the exact changes as a patch for the user to apply, and verifies them afterwards with a
+  leak probe (a temporary file holding one real value must block the commit; it is deleted right after).
+
+**Impact.** Docs, skills, fixture, a small main/renderer change, E2E helper, the privacy script (by the
+user). ADR 0016 records the new source. **M.**
+
+## 6. Users add their own themes
+
+**Today — already agnostic.** A theme is a folder (`manifest.json` + stylesheet) in `<app folder>/themes/`.
+The app finds it when the Themes screen opens; an invalid one is listed with the reason. **No code change and
+no rebuild.** The project zip already carries user themes.
+
+**Limits that would need code:** a layout other than the 4 (`single-column`, `sidebar-left`,
+`sidebar-right`, `banner-header`); fonts outside the registry (#7); rating graphics outside the fixed styles
+(#8); images (a logo or background) — CSS `url(data:…)` would reach the PDF but not the DOCX.
+
+**Gap.** "Upload" means copying a folder by hand today. **Proposal:** on the Themes screen, _Import theme…_
+(a `.zip` or a folder) validated like the project zip — untrusted input, allow-listed names, size budget,
+manifest validated, never overwriting a theme silently — plus _Export theme_ (to share it) and _Delete_ for
+user themes. Reuse the zip code from Phase 6.
+
+**Docs.** USER_GUIDE: "Add a theme" step by step (import, check the preview and the ATS review); link to
+CREATING_THEMES.md for authoring. **S** (docs) / **M** (import/export).
+
+## 7. Users add their own fonts
+
+**Today — not agnostic.** `src/core/themes/fonts.ts` has a closed list (Arimo, Carlito, Lato, PT Serif)
+with files in `resources/fonts/`, a hand-measured `lineRatio`, and the four styles. A manifest's `font` must
+be one of them. A new font means a code change and a rebuild.
+
+**What the user needs to know (to put in the guide):**
+
+- Format **.ttf** (D6). One file per style; **Regular** required, Bold / Italic / Bold Italic recommended
+  (without them, the PDF and Word fake them, which looks worse).
+- The licence must **allow embedding** (the font's `fsType` flag): open licences such as SIL OFL or Apache
+  are fine; many commercial fonts are not.
+- It must contain the characters of the CV's languages (á é í ó ú ñ ç ã õ …).
+
+**Proposal.** A user font library in `<app folder>/fonts/<family>/`, filled from _Themes → Add font…_.
+Main parses each file: family and style names, embedding permission, `hhea` metrics → `lineRatio`
+automatically, and coverage of the characters above; it refuses with a clear reason. The registry becomes
+bundled + user fonts; the theme editor lists both; user themes may name a user font.
+
+**Impact.** Core (registry from data, manifest validation against the merged list), main (import and
+validation, the app protocol serves user fonts from an allow-list, PDF and HTML `@font-face`, DOCX
+embedding), renderer (font picker, import), project/theme zip (fonts that user themes use). Spike first: a
+font-table parser (pdf-lib's fontkit may already be available) and Word's embedding of a user TTF. ATS: no
+impact (text stays text). **L.**
+
+## 8. Custom rating icons (a tooth for a dentist…)
+
+**Today.** Styles `stars`, `dots`, `bars`, `text`, `hidden` (`RATING_STYLES`). Values from 0 to the item's
+`max`, in **half steps** — 1, 2.5, 4.5 already work. Graphics are inline SVG in HTML/PDF
+(`rating-graphics.ts`) and PNG drawn in pure TypeScript for Word (`rating-raster.ts`), each with alt text
+such as "4,5 de 5 estrellas".
+
+**Proposal.**
+
+- New style **icon** plus an icon library (D7): _Add icon…_ takes a **single-colour SVG**. Main sanitizes it
+  — keeps only shapes (`path`, `circle`, `rect`, `polygon`) converted to path data, drops scripts, styles,
+  links and gradients — and normalizes the `viewBox`. The user gives the unit name per language ("muelas",
+  "dentes", "teeth") for the alt text.
+- Colours come from the theme (`star` / `starEmpty` tokens), so the icon fits every theme. A half is the
+  left half filled (clip path), exactly like the stars.
+- Choose it per variant (_Rating style → Icon → tooth_) or as a theme's default.
+- Precision stays in half steps; finer steps (quarters) would be a separate change to the rating model.
+
+**Impact.** Core: style union and schema (additive, with a migration if the stored variant changes), HTML
+graphic, **DOCX rasterizer for arbitrary paths** (flatten curves, fill with supersampling — the biggest
+piece), ATS rule that treats `icon` as a graphic. Main: import and sanitizing, storage, zip. Renderer:
+pickers and import. No icons are bundled: the user brings their own (e.g. from openly licensed sets such as
+Tabler, MIT, or Material Symbols, Apache 2.0). **L.**
+
+**Docs.** USER_GUIDE "Use your own rating icon" (prepare a one-colour SVG, add it, name its unit, choose it,
+check the preview and the Word file).
+
+## 9. Back to the home screen with a CV loaded
+
+**Status.** Approved by the user (2026-12-19) as proposed below.
+
+**Today.** `App.tsx` shows `WelcomeScreen` only while `phase !== 'ready'`; once a project is open there is
+no way back. Settings has _Import another file_ but not "start a new CV".
+
+**Proposal (UX).**
+
+- **Home** as the first entry of the side navigation (the "CV Builder" brand becomes the Home link), plus
+  **File → Home** in the native menu. Not hidden inside Settings: it is navigation, not a setting.
+- With a project open, Home shows: **Continue with your CV** (primary; name and last saved time), _Import
+  another file_, _Start a new empty CV_, language and appearance (#1), _Repeat tutorial_ (#10).
+- Import and start empty **replace** the current project: a confirmation says so and that a backup is made
+  first (already true: backups before imports and "start empty", ADR 0014), with _Undo_ via Settings →
+  Backups.
+
+**Impact.** Renderer (Home screen built from the welcome screen, navigation, confirm dialog), native menu
+item, E2E (`nav-home`). **M.**
+
+## 10. First-run wizard and tour, repeatable
+
+**Proposal.**
+
+- **First run**: the home screen becomes step 1 of a short wizard — ① language (pre-selected from the OS)
+  and appearance, applied instantly to the **whole app**; ② start: import a file or start empty; then ③ an
+  optional **guided tour** of 6–8 highlights: content language and translations, sections and fields,
+  variants, themes, export (single file, batch, properties), ATS review. Skip at any step; _Don't show
+  again_; progress dots.
+- **Repeat**: Settings → _Repeat tutorial_, the Home screen, and **Help → Tutorial** (D8).
+- Own lightweight component (no new dependency): steps point at existing elements through `data-tour`
+  attributes; focus is trapped in the bubble; `Esc` closes; every text in es/pt/en.
+- "The whole app" includes the **native menu**, whose labels are hard-coded in English today
+  (`src/main/menu.ts`), and the titles of native open/save dialogs: main gets a small translation table and
+  rebuilds the menu when the language changes (needs #1's main-owned preferences).
+
+**Impact.** Renderer (wizard, tour overlay, `data-tour` anchors, i18n), main (menu localization, Help
+item, preferences), E2E: every test starts with a fresh profile, so the launch helper must **disable the
+tour** (new env var, documented in CLAUDE.md), plus E2E for the tour itself (open, step, skip, repeat).
+**M–L.**
+
+## 11. CLAUDE.md, USER_GUIDE.md, README.md
+
+Part of each item's definition of done, not a separate task. Known edits:
+
+- **CLAUDE.md**: pointer to this backlog instead of `PLAN.md` (#4); privacy rule without the file name
+  (#5); new and renamed env vars (#5, #10).
+- **USER_GUIDE.md**: appearance and language (#1–2), Home (#9), tutorial (#10), export tabs (#3), add a
+  theme (#6), add a font and its requirements (#7), custom rating icons (#8).
+- **README.md**: features list, docs table (#4), status line without `PLAN.md`.
+- Skills: `phase-workflow` (backlog), `theme-authoring` (user fonts and icons), `write-tests` (tour switch,
+  new test ids), `review` (privacy wording).
+- Once #12 is done, every user-facing change updates the three languages of README and USER_GUIDE.
+
+## 12. README and user guide in English, Spanish (Mexico) and Portuguese (Brazil)
+
+**Request.** Whoever opens the README or the user guide reads it in their language; everything else
+(CREATING_THEMES, EXTENDING_THE_SCHEMA, PACKAGING, COMPATIBILITY, ADRs, CLAUDE.md, skills) stays in English.
+
+**Proposal.**
+
+- Files: `README.md` (English, the one GitHub shows), `README.es-MX.md`, `README.pt-BR.md`;
+  `docs/USER_GUIDE.md`, `docs/USER_GUIDE.es-MX.md`, `docs/USER_GUIDE.pt-BR.md`. A language line at the top
+  of each: _English · Español (México) · Português (Brasil)_.
+- Wording: every button or screen named in a guide uses the **exact label the app shows** in that language
+  (from `es.json` / `pt.json`), so the reader can find it. The UI already uses Latin-American Spanish
+  ("archivo") and Brazilian Portuguese ("arquivo", "você", "aplicativo") (D10).
+- Mexican Spanish and Brazilian Portuguese conventions: "computadora", "dar clic"; "tela", "baixar".
+  Technical names stay as the app shows them (PDF, DOCX, ATS, JSON Resume).
+- Drift guard: a unit test checks that the three versions of each document have the same heading
+  structure and the same links and images, so a section added in one language cannot be forgotten in the
+  others. It runs in `npm run verify`.
+- CLAUDE.md: the "docs in English" rule gets this exception, and "a user-facing change updates the three
+  versions" joins the definition of done; the `phase-workflow` docs step and the `review` skill check it.
+- Optional, later: ship the guide inside the app (Help → User guide opens it offline in the UI language).
+
+**Impact.** Docs, one unit test, CLAUDE.md and two skills. No app code. Do it last (see the order above).
+**M.**
