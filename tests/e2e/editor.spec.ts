@@ -1,6 +1,14 @@
-import { rmSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, launchWithFixtureProject, waitForSaved, type CvJson } from './helpers/launch';
+import {
+  FIXTURE_PATH,
+  launchApp,
+  launchWithFixtureProject,
+  waitForSaved,
+  type CvJson,
+} from './helpers/launch';
 
 /** Same id scheme as fieldDomId() in the renderer store. */
 const fieldId = (sectionId: string, itemId: string, field: string) =>
@@ -166,8 +174,11 @@ test('adds an experience entry with a current period', async () => {
   }
 });
 
-test('can start with an empty CV', async () => {
-  const ctx = await launchApp({ seed: null });
+test('can start with an empty CV, and the app offers no seed file it finds on its own', async () => {
+  // The old automatic discovery looked here (ADR 0016 removed it): a seed in the profile must not be offered.
+  const userDataDir = mkdtempSync(join(tmpdir(), 'cv-builder-e2e-'));
+  copyFileSync(FIXTURE_PATH, join(userDataDir, 'cv-seed.json'));
+  const ctx = await launchApp({ seed: null, userDataDir });
   try {
     const { window } = ctx;
     await expect(window.getByTestId('welcome-import-candidate')).toHaveCount(0);
