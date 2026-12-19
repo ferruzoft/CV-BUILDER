@@ -1,7 +1,11 @@
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TranslationGap } from '@core/i18n/translation-status';
 import { setSectionVisible } from '@core/model/operations';
+import { SECTION_TYPES, type SectionType } from '@core/model/schema';
+import { addSection, moveSectionTo } from '@core/model/structure';
 import { useProjectStore } from '../store/project-store';
+import { DragHandle, SortableList } from './SortableList';
 import { useLabel } from './useLabel';
 
 export function SectionTree({ gaps }: { gaps: readonly TranslationGap[] }) {
@@ -40,13 +44,21 @@ export function SectionTree({ gaps }: { gaps: readonly TranslationGap[] }) {
         </li>
       </ul>
       <h2 className="section-tree__heading">{t('editor.sections')}</h2>
-      <ul>
-        {doc.sections.map((section) => {
+      <SortableList
+        items={doc.sections}
+        rowClassName={() => 'section-tree__row'}
+        rowTestId={(s) => `tree-row-${s.id}`}
+        onMove={(id, to) => {
+          apply((d) => moveSectionTo(d, id, to), { checkpoint: true });
+        }}
+      >
+        {(section, handle) => {
           const count = gapCount(section.id);
           const name = label(section.title) || section.id;
           const visibleId = `tree__${section.id}__visible`;
           return (
-            <li key={section.id} className="section-tree__row">
+            <>
+              <DragHandle handle={handle} label={t('editor.dragSection', { name })} />
               <button
                 type="button"
                 className={`section-tree__item${section.visible ? '' : ' section-tree__item--hidden'}`}
@@ -74,10 +86,112 @@ export function SectionTree({ gaps }: { gaps: readonly TranslationGap[] }) {
                   apply((d) => setSectionVisible(d, section.id, e.target.checked));
                 }}
               />
-            </li>
+            </>
           );
-        })}
-      </ul>
+        }}
+      </SortableList>
+      <NewSection />
     </nav>
+  );
+}
+
+function NewSection() {
+  const { t } = useTranslation();
+  const ids = useId();
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState('');
+  const [type, setType] = useState<SectionType>('entries');
+  const editLocale = useProjectStore((s) => s.editLocale);
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        className="button button--small section-tree__add"
+        data-testid="tree-add-section"
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
+        + {t('structure.newSection')}
+      </button>
+    );
+  }
+  const create = () => {
+    const name = title.trim();
+    if (name === '') return;
+    let created = '';
+    useProjectStore.getState().apply(
+      (d) => {
+        const result = addSection(d, type, { [editLocale]: name });
+        created = result.sectionId;
+        return result.doc;
+      },
+      { checkpoint: true },
+    );
+    if (created) useProjectStore.getState().select({ kind: 'section', sectionId: created });
+    setOpen(false);
+    setTitle('');
+  };
+  return (
+    <form
+      className="new-section"
+      aria-label={t('structure.newSection')}
+      onSubmit={(e) => {
+        e.preventDefault();
+        create();
+      }}
+    >
+      <label className="field" htmlFor={`${ids}-title`}>
+        <span className="field-label">{t('structure.sectionTitle', { locale: editLocale })}</span>
+        <input
+          id={`${ids}-title`}
+          data-testid="new-section-title"
+          value={title}
+          autoFocus
+          maxLength={80}
+          onChange={(e) => {
+            setTitle(e.target.value);
+          }}
+        />
+      </label>
+      <label className="field" htmlFor={`${ids}-type`}>
+        <span className="field-label">{t('structure.sectionType')}</span>
+        <select
+          id={`${ids}-type`}
+          data-testid="new-section-type"
+          value={type}
+          onChange={(e) => {
+            setType(e.target.value as SectionType);
+          }}
+        >
+          {SECTION_TYPES.map((st) => (
+            <option key={st} value={st}>
+              {t(`editor.sectionType.${st}`)}
+            </option>
+          ))}
+        </select>
+        <span className="field-help">{t(`structure.typeHelp.${type}`)}</span>
+      </label>
+      <div className="button-row">
+        <button
+          type="submit"
+          className="button button--primary button--small"
+          data-testid="new-section-create"
+          disabled={title.trim() === ''}
+        >
+          {t('structure.create')}
+        </button>
+        <button
+          type="button"
+          className="button button--small"
+          onClick={() => {
+            setOpen(false);
+          }}
+        >
+          {t('structure.cancel')}
+        </button>
+      </div>
+    </form>
   );
 }

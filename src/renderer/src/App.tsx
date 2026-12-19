@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { HistoryButtons } from './editor/HistoryButtons';
 import { SaveIndicator } from './editor/SaveIndicator';
 import { EditorScreen } from './screens/EditorScreen';
 import { ExportScreen } from './screens/ExportScreen';
@@ -30,8 +31,32 @@ export function App() {
   useEffect(() => {
     void useProjectStore.getState().init();
     void useOutputSettings.getState().loadThemes();
+    // Edit → Undo / Redo (menu and its shortcuts) act on the project history.
+    const stopHistory = window.cvApi.onHistoryCommand((command) => {
+      if (command === 'undo') useProjectStore.getState().undo();
+      else useProjectStore.getState().redo();
+    });
+    // Ctrl/Cmd+Z, Ctrl+Y, Ctrl/Cmd+Shift+Z: handled here, also inside text fields, and marked handled so
+    // neither the field's own undo nor the menu accelerator runs as well (that would undo twice).
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const key = e.key.toLowerCase();
+      const command =
+        key === 'z' ? (e.shiftKey ? 'redo' : 'undo') : key === 'y' && !e.shiftKey ? 'redo' : null;
+      if (!command) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (command === 'undo') useProjectStore.getState().undo();
+      else useProjectStore.getState().redo();
+    };
+    window.addEventListener('keydown', onKey, { capture: true });
     // Save pending changes before the window closes.
-    return window.cvApi.onFlushRequest(() => useProjectStore.getState().flush());
+    const stopFlush = window.cvApi.onFlushRequest(() => useProjectStore.getState().flush());
+    return () => {
+      window.removeEventListener('keydown', onKey, { capture: true });
+      stopHistory();
+      stopFlush();
+    };
   }, []);
 
   useEffect(() => {
@@ -67,6 +92,7 @@ export function App() {
           ))}
         </ul>
         <div className="app-nav__footer">
+          <HistoryButtons />
           <SaveIndicator />
         </div>
       </nav>

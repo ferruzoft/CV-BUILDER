@@ -57,7 +57,8 @@
     "imported": "Datos importados.",
     "importedWithBackup": "Datos importados. El proyecto anterior se guardó en backups/{{file}}",
     "newWithBackup": "Nuevo CV creado. El proyecto anterior se guardó en backups/{{file}}",
-    "dismiss": "Cerrar aviso"
+    "dismiss": "Cerrar aviso",
+    "restored": "Copia restaurada. El proyecto que reemplazó se guardó como {{file}}."
   },
   "save": {
     "saved": "Guardado",
@@ -140,7 +141,9 @@
       "linkUrl": "URL",
       "addLink": "Añadir enlace",
       "removeLink": "Quitar enlace {{label}}"
-    }
+    },
+    "dragSection": "Arrastra para reordenar «{{name}}»",
+    "dragItem": "Arrastra para reordenar"
   },
   "pending": {
     "title": "Traducciones pendientes",
@@ -510,5 +513,136 @@
     "summaryHelp": "Déjalo vacío para usar el resumen del editor.",
     "compareWith": "Comparar «{{name}}» con",
     "compareNeedsTwo": "Crea una segunda variante para comparar."
+  },
+  "history": {
+    "label": "Historial",
+    "undo": "Deshacer",
+    "redo": "Rehacer"
+  },
+  "dnd": {
+    "instructions": "Para mover un elemento, pulsa Espacio, usa las flechas y vuelve a pulsar Espacio para soltarlo (Escape cancela)."
+  },
+  "structure": {
+    "title": "Estructura de la sección",
+    "summary": "— tipo, campos y su orden",
+    "newSection": "Nueva sección",
+    "sectionTitle": "Título ({{locale}})",
+    "sectionType": "Tipo de sección",
+    "sectionActions": "Sección",
+    "create": "Crear",
+    "cancel": "Cancelar",
+    "confirm": "Aplicar",
+    "duplicate": "Duplicar",
+    "remove": "Eliminar",
+    "removeSection": "Eliminar sección",
+    "fields": "Campos",
+    "addField": "Agregar campo",
+    "fieldName": "Nombre del campo",
+    "fieldNameIn": "Nombre del campo ({{locale}})",
+    "fieldType": "Tipo de campo",
+    "fieldTypeOf": "Tipo de «{{name}}»",
+    "dragField": "Arrastra para reordenar «{{name}}»",
+    "duplicateField": "Duplicar «{{name}}»",
+    "removeField": "Eliminar «{{name}}»",
+    "translatable": "Traducible",
+    "required": "Obligatorio",
+    "visible": "Se imprime",
+    "role": "Papel en el diseño",
+    "noRole": "Ninguno",
+    "options": "Opciones",
+    "optionIn": "Opción {{n}} ({{locale}})",
+    "optionInUse": "La usa algún elemento: cambia esos elementos primero.",
+    "addOption": "Agregar opción",
+    "newOption": "Nueva opción",
+    "undoHint": "Todo cambio se puede deshacer (Ctrl+Z, o Deshacer en la barra lateral).",
+    "type": {
+      "text": "Texto corto",
+      "longText": "Texto largo",
+      "date": "Fecha",
+      "dateRange": "Periodo (desde – hasta)",
+      "url": "Enlace",
+      "number": "Número",
+      "rating": "Calificación (0–5)",
+      "tags": "Etiquetas",
+      "list": "Lista de viñetas",
+      "select": "Opción a elegir"
+    },
+    "roles": {
+      "title": "Título",
+      "subtitle": "Subtítulo",
+      "organization": "Organización",
+      "location": "Ubicación",
+      "date": "Fecha",
+      "period": "Periodo",
+      "body": "Descripción",
+      "bullets": "Viñetas",
+      "tags": "Etiquetas",
+      "rating": "Calificación",
+      "level": "Nivel",
+      "url": "Enlace",
+      "label": "Etiqueta",
+      "status": "Estado",
+      "shortTitle": "Título corto",
+      "detail": "Línea extra"
+    },
+    "typeHelp": {
+      "text": "Un párrafo (como el resumen).",
+      "list": "Una lista de viñetas (como logros).",
+      "entries": "Entradas con título, fechas y detalles (proyectos, voluntariado, publicaciones…).",
+      "ratedList": "Nombres con un nivel (como habilidades o idiomas).",
+      "tags": "Palabras clave en una línea.",
+      "keyValue": "Pares como «Disponibilidad: inmediata».",
+      "links": "Enlaces con nombre."
+    },
+    "impact": {
+      "title": "Antes de aplicar este cambio:",
+      "sectionType": "La sección pasa a ser «{{type}}» ({{items}} elementos).",
+      "added": "Campos que se agregan porque este tipo los necesita: {{list}}.",
+      "notShown": "Se conservan con todos sus valores, pero este tipo no los imprime: {{list}}.",
+      "noLoss": "No se borra ningún dato.",
+      "removeSection": "Se eliminarán la sección y sus {{items}} elementos.",
+      "variants": "También su configuración en estas variantes: {{list}}.",
+      "removeField": "Se eliminarán el campo «{{name}}» y sus valores en {{items}} elementos.",
+      "canUndo": "Puedes deshacerlo justo después (Ctrl+Z).",
+      "fieldType": "«{{name}}» pasa a ser «{{type}}».",
+      "makeTranslatable": "«{{name}}» pasa a ser traducible (un texto por idioma).",
+      "makeSingle": "«{{name}}» deja de ser traducible: se conserva el idioma principal.",
+      "values": "Elementos con valor: {{withValue}}; convertidos exactamente: {{exact}}.",
+      "inexact": "Sin conversión exacta: {{count}} (p. ej. {{examples}}).",
+      "keepsOriginal": "No se pierde nada: los valores originales quedan en un campo oculto, «{{name}}».",
+      "allExact": "Todos los valores se convierten sin pérdida."
+    }
+  },
+  "backups": {
+    "title": "Copias de seguridad",
+    "hint": "Se guarda una copia cada día que usas la app (las últimas 20), y antes de importar, restaurar o migrar. Se quedan en este equipo.",
+    "now": "Hacer copia ahora",
+    "created": "Copia creada.",
+    "none": "Todavía no hay copias.",
+    "date": "Fecha",
+    "why": "Motivo",
+    "size": "Tamaño",
+    "restore": "Restaurar",
+    "restoreConfirm": "Reemplazar el proyecto por esta copia",
+    "restored": "Copia restaurada.",
+    "reason": {
+      "auto": "Copia diaria",
+      "manual": "Hecha por ti",
+      "before-import": "Antes de una importación",
+      "before-import-zip": "Antes de importar un proyecto zip",
+      "before-restore": "Antes de restaurar",
+      "before-new": "Antes de empezar vacío",
+      "schema": "Antes de actualizar el formato de datos (v{{version}})"
+    }
+  },
+  "projectZip": {
+    "title": "Proyecto completo (zip)",
+    "hint": "Tus datos en todos los idiomas y tus temas propios en un solo archivo: para llevar el CV a otro equipo o guardarlo a salvo.",
+    "export": "Exportar proyecto (.zip)…",
+    "import": "Importar proyecto (.zip)…",
+    "importConfirm": "Reemplazar el proyecto actual (se guarda una copia)",
+    "saved": "Se guardó {{file}} (temas propios: {{themes}}).",
+    "imported": "Proyecto importado. Temas agregados: {{themes}}; conservados como estaban: {{skipped}}.",
+    "exportFailed": "No se pudo guardar el proyecto como zip: {{message}}"
   }
 }

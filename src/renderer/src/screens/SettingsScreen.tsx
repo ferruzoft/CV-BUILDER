@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CvApi } from '@shared/api';
 import { changeUiLanguage, isUiLanguage, UI_LANGUAGES } from '../i18n';
+import { BackupsCard, ProjectZipCard } from '../settings/DataCards';
 import { useProjectStore } from '../store/project-store';
 
 type AppInfo = Awaited<ReturnType<CvApi['getAppInfo']>>;
@@ -57,6 +58,9 @@ export function SettingsScreen() {
           </button>
         </div>
       </section>
+
+      <ProjectZipCard />
+      <BackupsCard />
 
       <section className="card" aria-labelledby={`${selectId}-about`}>
         <h2 id={`${selectId}-about`}>{t('settings.about')}</h2>

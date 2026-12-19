@@ -57,7 +57,8 @@
     "imported": "Dados importados.",
     "importedWithBackup": "Dados importados. O projeto anterior foi salvo em backups/{{file}}",
     "newWithBackup": "Novo currículo criado. O projeto anterior foi salvo em backups/{{file}}",
-    "dismiss": "Fechar aviso"
+    "dismiss": "Fechar aviso",
+    "restored": "Cópia restaurada. O projeto que ela substituiu foi salvo como {{file}}."
   },
   "save": {
     "saved": "Salvo",
@@ -140,7 +141,9 @@
       "linkUrl": "URL",
       "addLink": "Adicionar link",
       "removeLink": "Remover link {{label}}"
-    }
+    },
+    "dragSection": "Arraste para reordenar «{{name}}»",
+    "dragItem": "Arraste para reordenar"
   },
   "pending": {
     "title": "Traduções pendentes",
@@ -510,5 +513,136 @@
     "summaryHelp": "Deixe vazio para usar o resumo do editor.",
     "compareWith": "Comparar «{{name}}» com",
     "compareNeedsTwo": "Crie uma segunda variante para comparar."
+  },
+  "history": {
+    "label": "Histórico",
+    "undo": "Desfazer",
+    "redo": "Refazer"
+  },
+  "dnd": {
+    "instructions": "Para mover um item, pressione Espaço, use as setas e pressione Espaço de novo para soltá-lo (Escape cancela)."
+  },
+  "structure": {
+    "title": "Estrutura da seção",
+    "summary": "— tipo, campos e sua ordem",
+    "newSection": "Nova seção",
+    "sectionTitle": "Título ({{locale}})",
+    "sectionType": "Tipo de seção",
+    "sectionActions": "Seção",
+    "create": "Criar",
+    "cancel": "Cancelar",
+    "confirm": "Aplicar",
+    "duplicate": "Duplicar",
+    "remove": "Excluir",
+    "removeSection": "Excluir seção",
+    "fields": "Campos",
+    "addField": "Adicionar campo",
+    "fieldName": "Nome do campo",
+    "fieldNameIn": "Nome do campo ({{locale}})",
+    "fieldType": "Tipo de campo",
+    "fieldTypeOf": "Tipo de «{{name}}»",
+    "dragField": "Arraste para reordenar «{{name}}»",
+    "duplicateField": "Duplicar «{{name}}»",
+    "removeField": "Excluir «{{name}}»",
+    "translatable": "Traduzível",
+    "required": "Obrigatório",
+    "visible": "É impresso",
+    "role": "Papel no layout",
+    "noRole": "Nenhum",
+    "options": "Opções",
+    "optionIn": "Opção {{n}} ({{locale}})",
+    "optionInUse": "Usada por algum item: altere esses itens primeiro.",
+    "addOption": "Adicionar opção",
+    "newOption": "Nova opção",
+    "undoHint": "Toda alteração pode ser desfeita (Ctrl+Z, ou Desfazer na barra lateral).",
+    "type": {
+      "text": "Texto curto",
+      "longText": "Texto longo",
+      "date": "Data",
+      "dateRange": "Período (de – até)",
+      "url": "Link",
+      "number": "Número",
+      "rating": "Avaliação (0–5)",
+      "tags": "Etiquetas",
+      "list": "Lista de tópicos",
+      "select": "Opção a escolher"
+    },
+    "roles": {
+      "title": "Título",
+      "subtitle": "Subtítulo",
+      "organization": "Organização",
+      "location": "Localização",
+      "date": "Data",
+      "period": "Período",
+      "body": "Descrição",
+      "bullets": "Tópicos",
+      "tags": "Etiquetas",
+      "rating": "Avaliação",
+      "level": "Nível",
+      "url": "Link",
+      "label": "Rótulo",
+      "status": "Status",
+      "shortTitle": "Título curto",
+      "detail": "Linha extra"
+    },
+    "typeHelp": {
+      "text": "Um parágrafo (como o resumo).",
+      "list": "Uma lista de tópicos (como conquistas).",
+      "entries": "Entradas com título, datas e detalhes (projetos, voluntariado, publicações…).",
+      "ratedList": "Nomes com um nível (como habilidades ou idiomas).",
+      "tags": "Palavras-chave em uma linha.",
+      "keyValue": "Pares como «Disponibilidade: imediata».",
+      "links": "Links com nome."
+    },
+    "impact": {
+      "title": "Antes de aplicar esta alteração:",
+      "sectionType": "A seção passa a ser «{{type}}» ({{items}} itens).",
+      "added": "Campos adicionados porque este tipo precisa deles: {{list}}.",
+      "notShown": "Mantidos com todos os valores, mas este tipo não os imprime: {{list}}.",
+      "noLoss": "Nenhum dado é excluído.",
+      "removeSection": "A seção e seus {{items}} itens serão excluídos.",
+      "variants": "Também sua configuração nestas variantes: {{list}}.",
+      "removeField": "O campo «{{name}}» e seus valores em {{items}} itens serão excluídos.",
+      "canUndo": "Você pode desfazer logo depois (Ctrl+Z).",
+      "fieldType": "«{{name}}» passa a ser «{{type}}».",
+      "makeTranslatable": "«{{name}}» passa a ser traduzível (um texto por idioma).",
+      "makeSingle": "«{{name}}» deixa de ser traduzível: o idioma principal é mantido.",
+      "values": "Itens com valor: {{withValue}}; convertidos exatamente: {{exact}}.",
+      "inexact": "Sem conversão exata: {{count}} (ex.: {{examples}}).",
+      "keepsOriginal": "Nada se perde: os valores originais ficam em um campo oculto, «{{name}}».",
+      "allExact": "Todos os valores são convertidos sem perda."
+    }
+  },
+  "backups": {
+    "title": "Cópias de segurança",
+    "hint": "Uma cópia é guardada a cada dia de uso do app (as últimas 20), e antes de importar, restaurar ou migrar. Elas ficam neste computador.",
+    "now": "Fazer cópia agora",
+    "created": "Cópia criada.",
+    "none": "Ainda não há cópias.",
+    "date": "Data",
+    "why": "Motivo",
+    "size": "Tamanho",
+    "restore": "Restaurar",
+    "restoreConfirm": "Substituir o projeto por esta cópia",
+    "restored": "Cópia restaurada.",
+    "reason": {
+      "auto": "Cópia diária",
+      "manual": "Feita por você",
+      "before-import": "Antes de uma importação",
+      "before-import-zip": "Antes de importar um projeto zip",
+      "before-restore": "Antes de restaurar",
+      "before-new": "Antes de começar vazio",
+      "schema": "Antes de atualizar o formato dos dados (v{{version}})"
+    }
+  },
+  "projectZip": {
+    "title": "Projeto completo (zip)",
+    "hint": "Seus dados em todos os idiomas e seus temas próprios em um só arquivo: para levar o CV a outro computador ou guardá-lo em segurança.",
+    "export": "Exportar projeto (.zip)…",
+    "import": "Importar projeto (.zip)…",
+    "importConfirm": "Substituir o projeto atual (uma cópia é guardada)",
+    "saved": "{{file}} salvo (temas próprios: {{themes}}).",
+    "imported": "Projeto importado. Temas adicionados: {{themes}}; mantidos como estavam: {{skipped}}.",
+    "exportFailed": "Não foi possível salvar o projeto como zip: {{message}}"
   }
 }

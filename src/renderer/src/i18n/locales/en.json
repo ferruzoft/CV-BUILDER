@@ -57,7 +57,8 @@
     "imported": "Data imported.",
     "importedWithBackup": "Data imported. The previous project was saved to backups/{{file}}",
     "newWithBackup": "New CV created. The previous project was saved to backups/{{file}}",
-    "dismiss": "Dismiss notice"
+    "dismiss": "Dismiss notice",
+    "restored": "Backup restored. The project it replaced was saved as {{file}}."
   },
   "save": {
     "saved": "Saved",
@@ -140,7 +141,9 @@
       "linkUrl": "URL",
       "addLink": "Add link",
       "removeLink": "Remove link {{label}}"
-    }
+    },
+    "dragSection": "Drag to reorder \"{{name}}\"",
+    "dragItem": "Drag to reorder"
   },
   "pending": {
     "title": "Pending translations",
@@ -510,5 +513,136 @@
     "summaryHelp": "Leave empty to use the summary from the editor.",
     "compareWith": "Compare \"{{name}}\" with",
     "compareNeedsTwo": "Create a second variant to compare."
+  },
+  "history": {
+    "label": "History",
+    "undo": "Undo",
+    "redo": "Redo"
+  },
+  "dnd": {
+    "instructions": "To move an item, press Space, use the arrow keys, then press Space again to drop it (Escape cancels)."
+  },
+  "structure": {
+    "title": "Section structure",
+    "summary": "— type, fields and their order",
+    "newSection": "New section",
+    "sectionTitle": "Title ({{locale}})",
+    "sectionType": "Section type",
+    "sectionActions": "Section",
+    "create": "Create",
+    "cancel": "Cancel",
+    "confirm": "Apply",
+    "duplicate": "Duplicate",
+    "remove": "Delete",
+    "removeSection": "Delete section",
+    "fields": "Fields",
+    "addField": "Add field",
+    "fieldName": "Field name",
+    "fieldNameIn": "Field name ({{locale}})",
+    "fieldType": "Field type",
+    "fieldTypeOf": "Type of \"{{name}}\"",
+    "dragField": "Drag to reorder \"{{name}}\"",
+    "duplicateField": "Duplicate \"{{name}}\"",
+    "removeField": "Delete \"{{name}}\"",
+    "translatable": "Translatable",
+    "required": "Required",
+    "visible": "Printed",
+    "role": "Role in the layout",
+    "noRole": "None",
+    "options": "Options",
+    "optionIn": "Option {{n}} ({{locale}})",
+    "optionInUse": "Used by an item: change those items first.",
+    "addOption": "Add option",
+    "newOption": "New option",
+    "undoHint": "Every change can be undone (Ctrl+Z, or Undo in the side bar).",
+    "type": {
+      "text": "Short text",
+      "longText": "Long text",
+      "date": "Date",
+      "dateRange": "Period (from – to)",
+      "url": "Link",
+      "number": "Number",
+      "rating": "Rating (0–5)",
+      "tags": "Tags",
+      "list": "Bullet list",
+      "select": "Choice"
+    },
+    "roles": {
+      "title": "Title",
+      "subtitle": "Subtitle",
+      "organization": "Organization",
+      "location": "Location",
+      "date": "Date",
+      "period": "Period",
+      "body": "Description",
+      "bullets": "Bullets",
+      "tags": "Tags",
+      "rating": "Rating",
+      "level": "Level",
+      "url": "Link",
+      "label": "Label",
+      "status": "Status",
+      "shortTitle": "Short title",
+      "detail": "Extra line"
+    },
+    "typeHelp": {
+      "text": "A paragraph (like a summary).",
+      "list": "A bullet list (like achievements).",
+      "entries": "Entries with title, dates and details (projects, volunteering, publications…).",
+      "ratedList": "Names with a level (like skills or languages).",
+      "tags": "Keywords on one line.",
+      "keyValue": "Pairs such as \"Availability: immediate\".",
+      "links": "Named links."
+    },
+    "impact": {
+      "title": "Before applying this change:",
+      "sectionType": "The section becomes \"{{type}}\" ({{items}} items).",
+      "added": "Fields added because this type needs them: {{list}}.",
+      "notShown": "Kept with all their values but not printed by this type: {{list}}.",
+      "noLoss": "No data is deleted.",
+      "removeSection": "The section and its {{items}} items will be deleted.",
+      "variants": "Its settings in these variants go too: {{list}}.",
+      "removeField": "The field \"{{name}}\" and its values in {{items}} items will be deleted.",
+      "canUndo": "You can undo it right after (Ctrl+Z).",
+      "fieldType": "\"{{name}}\" becomes \"{{type}}\".",
+      "makeTranslatable": "\"{{name}}\" becomes translatable (one text per language).",
+      "makeSingle": "\"{{name}}\" stops being translatable: the main language is kept.",
+      "values": "Items with a value: {{withValue}}; converted exactly: {{exact}}.",
+      "inexact": "Not convertible exactly: {{count}} (e.g. {{examples}}).",
+      "keepsOriginal": "Nothing is lost: the original values stay in a hidden field, \"{{name}}\".",
+      "allExact": "Every value converts without loss."
+    }
+  },
+  "backups": {
+    "title": "Backups",
+    "hint": "A copy is kept every day you use the app (the last 20), and before imports, restores and migrations. They stay on this computer.",
+    "now": "Back up now",
+    "created": "Backup created.",
+    "none": "No backups yet.",
+    "date": "Date",
+    "why": "Reason",
+    "size": "Size",
+    "restore": "Restore",
+    "restoreConfirm": "Replace the project with this copy",
+    "restored": "Backup restored.",
+    "reason": {
+      "auto": "Daily copy",
+      "manual": "Made by you",
+      "before-import": "Before an import",
+      "before-import-zip": "Before importing a project zip",
+      "before-restore": "Before a restore",
+      "before-new": "Before starting empty",
+      "schema": "Before upgrading the data format (v{{version}})"
+    }
+  },
+  "projectZip": {
+    "title": "Whole project (zip)",
+    "hint": "Your data in every language plus your own themes, in one file: to move the CV to another computer or keep it safe.",
+    "export": "Export project (.zip)…",
+    "import": "Import project (.zip)…",
+    "importConfirm": "Replace the current project (a backup is kept)",
+    "saved": "Saved {{file}} (user themes: {{themes}}).",
+    "imported": "Project imported. Themes added: {{themes}}; kept as they were: {{skipped}}.",
+    "exportFailed": "The project could not be saved as a zip: {{message}}"
   }
 }

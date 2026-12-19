@@ -971,8 +971,17 @@ input[aria-invalid='true'] {
 }
 
 .meta-table th {
-  width: 30%;
   font-weight: 600;
+}
+
+/* Only "label | value" tables get the narrow label column; column headers size to their table. */
+.meta-table th[scope='row'] {
+  width: 30%;
+}
+
+.meta-table .button {
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 
 .verify {
@@ -1371,4 +1380,161 @@ input[aria-invalid='true'] {
 .preview__lens-toggle[aria-pressed='true'] {
   background: color-mix(in srgb, var(--accent) 15%, var(--surface));
   border-color: var(--accent);
+}
+
+/* ------------------------------------------------------------------ structure editing (Phase 6) */
+
+.drag-handle {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: grab;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1;
+  touch-action: none;
+}
+
+.drag-handle:hover,
+.drag-handle:focus-visible {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.sortable--dragging {
+  position: relative;
+  z-index: 2;
+  opacity: 0.85;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  background: var(--surface);
+}
+
+.item-list__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.item-list__row > .item-card {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-list__row > .drag-handle {
+  margin-top: 10px;
+}
+
+.section-tree__add {
+  margin-top: var(--space-2);
+}
+
+.new-section {
+  margin-top: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.new-section .field input,
+.new-section .field select {
+  width: 100%;
+}
+
+.section-structure {
+  margin: var(--space-3) 0;
+}
+
+.section-structure > summary {
+  cursor: pointer;
+}
+
+.field-defs {
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.field-def {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: var(--space-2);
+  background: var(--surface);
+}
+
+.field-def--hidden {
+  border-style: dashed;
+}
+
+.field-def__main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+/* The name takes the whole first line when space is short; type and actions wrap below it. */
+.field-def__label {
+  flex: 1 1 14em;
+  min-width: 0;
+}
+
+.field-def__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  margin-top: var(--space-2);
+  padding-left: 28px;
+}
+
+.select-options {
+  margin: var(--space-2) 0 0 28px;
+  border: 0;
+  padding: 0;
+}
+
+.select-options__row,
+.field-add {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin-bottom: var(--space-1);
+}
+
+.field-add input {
+  flex: 1;
+  min-width: 0;
+}
+
+.impact {
+  display: block;
+  margin: var(--space-2) 0 var(--space-3);
+}
+
+.impact p {
+  margin: 0;
+}
+
+.impact ul {
+  margin: var(--space-1) 0 var(--space-2);
+  padding-left: 1.2em;
+}
+
+.impact--danger {
+  border-color: var(--danger, #b3261e);
+}
+
+.history-buttons {
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+
+.backups-table td,
+.backups-table th {
+  vertical-align: middle;
 }

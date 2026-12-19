@@ -13,6 +13,9 @@ import { orderedItems } from '@core/sorting/entries';
 import { fieldDomId, useProjectStore } from '../store/project-store';
 import { LocalizedTextInput } from './fields/inputs';
 import { ItemCard } from './ItemCard';
+import { SectionStructure } from './SectionStructure';
+import { DragHandle, SortableList } from './SortableList';
+import { moveItemToDisplayed } from '@core/model/structure';
 
 // Pseudo field definitions so section-level texts reuse the translation badge logic.
 const titleField = makeField({ id: 'title', label: {}, type: 'text', translatable: true });
@@ -91,15 +94,27 @@ export function SectionForm({ section }: { section: Section }) {
         )}
       </div>
 
+      <SectionStructure key={`structure-${section.id}`} section={section} />
+
       <h3>{t('editor.items')}</h3>
       {items.length === 0 ? (
         <p className="muted">{t('editor.noItems')}</p>
       ) : (
-        <ul className="item-list">
-          {items.map((item, index) => (
-            <ItemCard key={item.id} section={section} item={item} index={index} count={items.length} />
-          ))}
-        </ul>
+        <SortableList
+          items={items}
+          className="item-list"
+          rowClassName={() => 'item-list__row'}
+          onMove={(id, to) => {
+            apply((d) => moveItemToDisplayed(d, section.id, id, to), { checkpoint: true });
+          }}
+        >
+          {(item, handle, index) => (
+            <>
+              <DragHandle handle={handle} label={t('editor.dragItem')} />
+              <ItemCard section={section} item={item} index={index} count={items.length} />
+            </>
+          )}
+        </SortableList>
       )}
       <button
         type="button"

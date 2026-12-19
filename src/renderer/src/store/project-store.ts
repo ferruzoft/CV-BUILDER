@@ -2,6 +2,14 @@ import { create } from 'zustand';
 import type { CvDocument } from '@core/model/schema';
 
 export const AUTOSAVE_DELAY_MS = 600;
+/** Edits closer together than this form one undo step (typing a word is one step, not one per key). */
+export const UNDO_MERGE_MS = 1000;
+export const UNDO_LIMIT = 100;
+
+export interface ApplyOptions {
+  /** Starts a new undo step even right after another edit (structure changes, deletions…). */
+  checkpoint?: boolean;
+}
 
 export type SaveStatus = 'saved' | 'pending' | 'saving' | 'error';
 export type Phase = 'loading' | 'welcome' | 'error' | 'ready';
@@ -36,8 +44,15 @@ interface ProjectState {
   focus: FocusTarget | null;
 
   init: () => Promise<void>;
-  /** Applies a pure document operation and schedules an autosave. */
-  apply: (operation: (doc: CvDocument) => CvDocument) => void;
+  /** Earlier documents (undo) and undone ones (redo), most recent last. */
+  past: CvDocument[];
+  future: CvDocument[];
+  /** Applies a pure document operation, records it for undo and schedules an autosave. */
+  apply: (operation: (doc: CvDocument) => CvDocument, options?: ApplyOptions) => void;
+  undo: () => void;
+  redo: () => void;
+  /** Opens a document that main already saved (backup restored, zip imported). */
+  openSaved: (document: CvDocument, notice: Notice | null) => void;
   flush: () => Promise<void>;
   importProject: (source: 'dialog' | 'seedCandidate') => Promise<void>;
   createEmpty: () => Promise<void>;
@@ -49,6 +64,7 @@ interface ProjectState {
 
 let timer: ReturnType<typeof setTimeout> | null = null;
 let inFlight: Promise<void> | null = null;
+let lastEditAt = 0;
 
 function clearTimer(): void {
   if (timer !== null) clearTimeout(timer);
@@ -88,9 +104,12 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     const editLocale = document.locales.available.includes(get().editLocale)
       ? get().editLocale
       : document.locales.default;
+    lastEditAt = 0;
     set({
       phase: 'ready',
       document,
+      past: [],
+      future: [],
       notice,
       loadError: null,
       saveStatus: 'saved',
@@ -103,6 +122,8 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
   return {
     phase: 'loading',
     document: null,
+    past: [],
+    future: [],
     seedCandidate: null,
     loadError: null,
     notice: null,
@@ -138,13 +159,48 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       }
     },
 
-    apply(operation) {
+    apply(operation, options = {}) {
       const doc = get().document;
       if (!doc) return;
       const next = operation(doc);
       if (next === doc) return;
-      set({ document: next, saveStatus: 'pending' });
+      const now = Date.now();
+      const merge = !options.checkpoint && now - lastEditAt < UNDO_MERGE_MS && get().past.length > 0;
+      lastEditAt = options.checkpoint ? 0 : now;
+      set({
+        document: next,
+        past: merge ? get().past : [...get().past, doc].slice(-UNDO_LIMIT),
+        future: [],
+        saveStatus: 'pending',
+      });
       schedule();
+    },
+
+    undo() {
+      const { document, past, future } = get();
+      const previous = past[past.length - 1];
+      if (!document || !previous) return;
+      lastEditAt = 0;
+      set({
+        document: previous,
+        past: past.slice(0, -1),
+        future: [...future, document],
+        saveStatus: 'pending',
+      });
+      schedule();
+    },
+
+    redo() {
+      const { document, past, future } = get();
+      const next = future[future.length - 1];
+      if (!document || !next) return;
+      lastEditAt = 0;
+      set({ document: next, past: [...past, document], future: future.slice(0, -1), saveStatus: 'pending' });
+      schedule();
+    },
+
+    openSaved(document, notice) {
+      openDocument(document, notice);
     },
 
     flush: saveNow,

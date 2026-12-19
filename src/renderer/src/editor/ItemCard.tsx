@@ -34,7 +34,7 @@ export function ItemCard({ section, item, index, count }: Props) {
   const visibleId = `${section.id}__${item.id}__visible`;
 
   return (
-    <li className={`item-card${item.visible ? '' : ' item-card--hidden'}`} data-testid={`item-${item.id}`}>
+    <div className={`item-card${item.visible ? '' : ' item-card--hidden'}`} data-testid={`item-${item.id}`}>
       <details
         open={open}
         onToggle={(e) => {
@@ -106,6 +106,6 @@ export function ItemCard({ section, item, index, count }: Props) {
           ))}
         </div>
       </details>
-    </li>
+    </div>
   );
 }
