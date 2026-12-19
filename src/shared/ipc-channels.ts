@@ -18,6 +18,8 @@ export const IpcChannel = {
   PreviewRender: 'preview:render',
   ExportRun: 'export:run',
   ExportReveal: 'export:reveal',
+  ExportBatch: 'export:batch',
+  ExportBatchCancel: 'export:batch-cancel',
 } as const;
 
 export type IpcChannel = (typeof IpcChannel)[keyof typeof IpcChannel];
@@ -26,4 +28,6 @@ export type IpcChannel = (typeof IpcChannel)[keyof typeof IpcChannel];
 export const IpcEvent = {
   /** The window is about to close: save pending changes, then invoke AppFlushDone. */
   FlushRequest: 'app:flush-request',
+  /** Progress of a batch export: one event per finished file. */
+  ExportProgress: 'export:progress',
 } as const;

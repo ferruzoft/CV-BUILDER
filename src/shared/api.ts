@@ -3,7 +3,7 @@ import type { CvDocument } from '@core/model/schema';
 import type { ThemePatch } from '@core/themes/manifest';
 import type { Variant } from '@core/variants/schema';
 import type { IpcChannel } from './ipc-channels';
-import type { IpcResponse } from './ipc-contract';
+import type { IpcRequest, IpcResponse } from './ipc-contract';
 
 type R<C extends IpcChannel> = Promise<IpcResponse<C>>;
 
@@ -43,6 +43,18 @@ export interface CvApi {
     themePatch?: ThemePatch;
   }): R<typeof IpcChannel.ExportRun>;
   revealExport(path: string): R<typeof IpcChannel.ExportReveal>;
+  /** Exports many files into one folder chosen in main; progress arrives through onExportProgress. */
+  exportBatch(request: IpcRequest<typeof IpcChannel.ExportBatch>): R<typeof IpcChannel.ExportBatch>;
+  cancelExportBatch(): R<typeof IpcChannel.ExportBatchCancel>;
+  /** Returns an unsubscribe function. */
+  onExportProgress(
+    callback: (progress: {
+      done: number;
+      total: number;
+      fileName: string;
+      status: 'saved' | 'error';
+    }) => void,
+  ): () => void;
 
   /** Called when the window is closing; the callback must save and resolve. Returns an unsubscribe. */
   onFlushRequest(callback: () => Promise<void>): () => void;

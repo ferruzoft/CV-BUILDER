@@ -2,10 +2,13 @@ import { mkdir } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { app, BrowserWindow, dialog, shell } from 'electron';
 import { FORMAT_EXTENSION, type ExportFormat } from '@core/export/formats';
-import { safeFileName } from '@core/export/filename';
+import { safeFileName, uniqueFileNames } from '@core/export/filename';
+import type { CvDocument } from '@core/model/schema';
 import { BUNDLED_FONTS } from '@core/themes/fonts';
-import type { Theme } from '@core/themes/manifest';
-import { IpcChannel } from '@shared/ipc-channels';
+import type { Theme, ThemePatch } from '@core/themes/manifest';
+import type { Variant } from '@core/variants/schema';
+import { IpcChannel, IpcEvent } from '@shared/ipc-channels';
+import { exportProgressSchema } from '@shared/ipc-contract';
 import type { createIpcRegistrar } from '../ipc';
 import { PdfPrinter } from '../render/pdf-printer';
 import { builtinThemesDir, fontsDir, userThemesDir } from '../resources';
@@ -101,11 +104,30 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
     return { pdf, pageCount, missingTranslations: cv.missingTranslations.length };
   });
 
+  /** Builds, writes and verifies one file at `target`. */
+  async function exportTo(
+    target: string,
+    doc: CvDocument,
+    variant: Variant,
+    format: ExportFormat,
+    themePatch: ThemePatch | undefined,
+  ) {
+    const built = await service.build(doc, variant, format, themePatch ? { patch: themePatch } : {});
+    const verification = await service.writeAndVerify(target, built, format);
+    exportedPaths.add(target);
+    return { built, verification };
+  }
+
+  function exportFolderForTests(): string | undefined {
+    const testDir = process.env.CV_BUILDER_E2E_EXPORT_DIR;
+    return testDir !== undefined && testDir !== '' ? testDir : undefined;
+  }
+
   handle(IpcChannel.ExportRun, async ({ document, variant, format, fileName, themePatch }, event) => {
     const name = safeFileName(fileName, FORMAT_EXTENSION[format]);
     let target: string;
-    const testDir = process.env.CV_BUILDER_E2E_EXPORT_DIR;
-    if (testDir !== undefined && testDir !== '') {
+    const testDir = exportFolderForTests();
+    if (testDir !== undefined) {
       target = join(testDir, name);
     } else {
       const parent = BrowserWindow.fromWebContents(event.sender);
@@ -120,9 +142,7 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
       target = picked.filePath;
     }
     try {
-      const built = await service.build(document, variant, format, themePatch ? { patch: themePatch } : {});
-      const verification = await service.writeAndVerify(target, built, format);
-      exportedPaths.add(target);
+      const { built, verification } = await exportTo(target, document, variant, format, themePatch);
       lastDirectory = dirname(target);
       return {
         status: 'saved',
@@ -137,6 +157,92 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
     } catch (error) {
       return { status: 'error', message: error instanceof Error ? error.message : String(error) } as const;
     }
+  });
+
+  /** One batch at a time; ExportBatchCancel stops it after the current file. */
+  const batch = { running: false, cancelled: false };
+  // A function, so the loop re-reads the flag that ExportBatchCancel sets meanwhile.
+  const stopRequested = (): boolean => batch.cancelled;
+
+  handle(IpcChannel.ExportBatch, async ({ document, jobs, themeDraft }, event) => {
+    if (batch.running) return { status: 'busy' } as const;
+    let folder = exportFolderForTests();
+    if (folder === undefined) {
+      const parent = BrowserWindow.fromWebContents(event.sender);
+      const options: Electron.OpenDialogOptions = {
+        defaultPath: lastDirectory ?? app.getPath('documents'),
+        properties: ['openDirectory', 'createDirectory'],
+      };
+      const picked = parent
+        ? await dialog.showOpenDialog(parent, options)
+        : await dialog.showOpenDialog(options);
+      const chosen = picked.filePaths[0];
+      if (picked.canceled || chosen === undefined) return { status: 'cancelled' } as const;
+      folder = chosen;
+    }
+    batch.running = true;
+    batch.cancelled = false;
+    const names = uniqueFileNames(jobs.map((j) => safeFileName(j.fileName, FORMAT_EXTENSION[j.format])));
+    const results = [];
+    try {
+      for (const [index, job] of jobs.entries()) {
+        if (stopRequested()) break;
+        const fileName = names[index] ?? `CV.${FORMAT_EXTENSION[job.format]}`;
+        const target = join(folder, fileName);
+        const patch = themeDraft?.themeId === job.variant.themeId ? themeDraft.patch : undefined;
+        const base = {
+          fileName,
+          path: target,
+          format: job.format,
+          variantName: job.variant.name,
+          locale: job.variant.locale,
+        };
+        try {
+          const { built, verification } = await exportTo(target, document, job.variant, job.format, patch);
+          results.push({
+            ...base,
+            status: 'saved' as const,
+            size: built.bytes.byteLength,
+            pageCount: built.pageCount,
+            verified: verification.ok,
+            mismatches: verification.mismatches,
+            message: '',
+          });
+        } catch (error) {
+          results.push({
+            ...base,
+            status: 'error' as const,
+            size: 0,
+            pageCount: null,
+            verified: false,
+            mismatches: [],
+            message: error instanceof Error ? error.message : String(error),
+          });
+        }
+        const last = results[results.length - 1];
+        if (!event.sender.isDestroyed() && last) {
+          event.sender.send(
+            IpcEvent.ExportProgress,
+            exportProgressSchema.parse({
+              done: results.length,
+              total: jobs.length,
+              fileName,
+              status: last.status,
+            }),
+          );
+        }
+      }
+      lastDirectory = folder;
+      return { status: 'done', folder, cancelled: stopRequested(), results } as const;
+    } finally {
+      batch.running = false;
+    }
+  });
+
+  handle(IpcChannel.ExportBatchCancel, () => {
+    if (!batch.running) return { ok: false };
+    batch.cancelled = true;
+    return { ok: true };
   });
 
   handle(IpcChannel.ExportReveal, ({ path }) => {

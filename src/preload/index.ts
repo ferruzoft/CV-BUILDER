@@ -28,6 +28,21 @@ const api: CvApi = {
     ),
   exportCv: (request) => ipcRenderer.invoke(IpcChannel.ExportRun, request),
   revealExport: (path) => ipcRenderer.invoke(IpcChannel.ExportReveal, { path }),
+  exportBatch: (request) => ipcRenderer.invoke(IpcChannel.ExportBatch, request),
+  cancelExportBatch: () => ipcRenderer.invoke(IpcChannel.ExportBatchCancel),
+  onExportProgress: (callback) => {
+    // Only plain data crosses the bridge: copy the fields the renderer needs.
+    const listener = (
+      _event: unknown,
+      p: { done: number; total: number; fileName: string; status: 'saved' | 'error' },
+    ): void => {
+      callback({ done: p.done, total: p.total, fileName: p.fileName, status: p.status });
+    };
+    ipcRenderer.on(IpcEvent.ExportProgress, listener);
+    return () => {
+      ipcRenderer.removeListener(IpcEvent.ExportProgress, listener);
+    };
+  },
 
   onFlushRequest: (callback) => {
     const listener = (): void => {

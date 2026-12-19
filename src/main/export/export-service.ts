@@ -67,8 +67,12 @@ export class ExportService {
     return patch ? { ...theme, manifest: applyThemePatch(theme.manifest, patch) } : theme;
   }
 
-  resolve(doc: CvDocument, variant: Variant, theme: Theme): ResolvedCv {
-    return resolveCv(doc, { ...variant, themeId: theme.manifest.id }, themeResolveOptions(theme));
+  resolve(doc: CvDocument, variant: Variant, theme: Theme, now?: Date): ResolvedCv {
+    return resolveCv(
+      doc,
+      { ...variant, themeId: theme.manifest.id },
+      { ...themeResolveOptions(theme), ...(now ? { now } : {}) },
+    );
   }
 
   /** `print`: fonts from app://; `standalone`: fonts embedded as data: URIs (self-contained HTML file). */
@@ -137,7 +141,7 @@ export class ExportService {
   ): Promise<BuiltExport> {
     const now = options.now ?? new Date();
     const theme = await this.theme(variant.themeId, options.patch);
-    const cv = this.resolve(doc, variant, theme);
+    const cv = this.resolve(doc, variant, theme, now);
     const text = (s: string) => new TextEncoder().encode(s);
     switch (format) {
       case 'pdf': {

@@ -133,6 +133,28 @@ const exportResponse = z.discriminatedUnion('status', [
   z.object({ status: z.literal('error'), message: z.string() }),
 ]);
 
+const batchResult = z.object({
+  fileName: z.string(),
+  path: z.string(),
+  format: z.enum(EXPORT_FORMATS),
+  variantName: z.string(),
+  locale: z.string(),
+  status: z.enum(['saved', 'error']),
+  size: z.number(),
+  pageCount: z.number().nullable(),
+  verified: z.boolean(),
+  mismatches: z.array(z.object({ field: z.string(), expected: z.string(), actual: z.string() })),
+  message: z.string(),
+});
+
+/** Payload of IpcEvent.ExportProgress (validated in main before sending). */
+export const exportProgressSchema = z.object({
+  done: z.number(),
+  total: z.number(),
+  fileName: z.string(),
+  status: z.enum(['saved', 'error']),
+});
+
 export const ipcContract = {
   [IpcChannel.AppGetInfo]: {
     request: z.undefined(),
@@ -227,6 +249,39 @@ export const ipcContract = {
       fileName: z.string().min(1).max(255),
     }),
     response: exportResponse,
+  },
+  [IpcChannel.ExportBatch]: {
+    request: z.strictObject({
+      document: cvDocumentSchema,
+      /** Each job: a variant (already in the language to export), a format and a bare file name. */
+      jobs: z
+        .array(
+          z.strictObject({
+            variant: variantSchema,
+            format: z.enum(EXPORT_FORMATS),
+            fileName: z.string().min(1).max(255),
+          }),
+        )
+        .min(1)
+        .max(200),
+      /** Unsaved theme-editor changes, applied to the jobs that use that theme. */
+      themeDraft: z.strictObject({ themeId: z.string(), patch: themePatchSchema }).optional(),
+    }),
+    response: z.discriminatedUnion('status', [
+      z.object({
+        status: z.literal('done'),
+        folder: z.string(),
+        /** True when the user stopped the queue; `results` holds the files written until then. */
+        cancelled: z.boolean(),
+        results: z.array(batchResult),
+      }),
+      z.object({ status: z.literal('cancelled') }),
+      z.object({ status: z.literal('busy') }),
+    ]),
+  },
+  [IpcChannel.ExportBatchCancel]: {
+    request: z.undefined(),
+    response: z.object({ ok: z.boolean() }),
   },
   [IpcChannel.ExportReveal]: {
     /** Only paths exported in this session can be revealed. */
