@@ -1,6 +1,7 @@
 import { sectionPresets, STANDARD_SECTION_ORDER } from '../model/presets';
 import { CURRENT_SCHEMA_VERSION, type CvDocument } from '../model/schema';
 import { DEFAULT_RATING_LEVELS } from '../rating/rating';
+import { defaultVariant } from '../variants/schema';
 
 /** A blank CV with the standard sections and no content. */
 export function createEmptyDocument(
@@ -14,5 +15,6 @@ export function createEmptyDocument(
     metadata: { title: {}, subject: {}, author: '', keywords: {}, description: {}, customProperties: [] },
     ratingLevels: DEFAULT_RATING_LEVELS.map((l) => ({ ...l, label: { ...l.label } })),
     sections: STANDARD_SECTION_ORDER.map((id) => sectionPresets[id]()),
+    variants: [defaultVariant(defaultLocale)],
   };
 }

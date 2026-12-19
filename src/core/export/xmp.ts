@@ -70,8 +70,8 @@ export function buildXmp(m: XmpInput): string {
       : '') +
     (m.language ? `<dc:language><rdf:Bag><rdf:li>${x(m.language)}</rdf:li></rdf:Bag></dc:language>` : '') +
     (m.keywords.length ? `<pdf:Keywords>${x(m.keywords.join(', '))}</pdf:Keywords>` : '') +
-    `<pdf:Producer>${x(m.producer)}</pdf:Producer>` +
-    `<xmp:CreatorTool>${x(m.creatorTool)}</xmp:CreatorTool>` +
+    (m.producer ? `<pdf:Producer>${x(m.producer)}</pdf:Producer>` : '') +
+    (m.creatorTool ? `<xmp:CreatorTool>${x(m.creatorTool)}</xmp:CreatorTool>` : '') +
     `<xmp:CreateDate>${iso(m.createDate)}</xmp:CreateDate>` +
     `<xmp:ModifyDate>${iso(m.modifyDate)}</xmp:ModifyDate>` +
     `<xmp:MetadataDate>${iso(m.modifyDate)}</xmp:MetadataDate>` +

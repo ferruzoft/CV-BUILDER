@@ -37,6 +37,7 @@ import {
   type IParagraphOptions,
   type ParagraphChild,
 } from 'docx';
+import { propertiesFor } from '../metadata/propose';
 import { itemName, ratedName } from '../render/html';
 import { PAGE_DIMENSIONS_MM } from '../render/base-css';
 import { ratingAltText } from '../render/rating-graphics';
@@ -833,7 +834,7 @@ export async function renderDocx(
     description: meta.description,
     lastModifiedBy: meta.author,
     revision: 1,
-    customProperties: meta.customProperties
+    customProperties: propertiesFor(meta, 'docx')
       .filter((p) => p.key.trim() !== '')
       .map((p) => ({ name: p.key.trim(), value: p.value })),
     ...(font

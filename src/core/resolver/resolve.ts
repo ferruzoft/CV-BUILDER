@@ -10,7 +10,7 @@ import {
   type DateRange,
 } from '../dates/partial-date';
 import { isFilled, type LocaleCode, type LocalizedList, type LocalizedText } from '../i18n/locales';
-import { proposeMetadata } from '../metadata/propose';
+import { variantMetadata } from '../metadata/propose';
 import { presetTitleForRole } from '../model/presets';
 import type { CvDocument, FieldDefinition, FieldRole, Section, SectionItem } from '../model/schema';
 import { DEFAULT_RATING_MAX, normalizeRating, ratingLevel } from '../rating/rating';
@@ -30,6 +30,8 @@ export interface ResolveOptions {
   themeRatingStyle?: RatingStyle;
   /** Theme-specific headings by section role; applied only while the title is still the preset default. */
   titleAliases?: Record<string, LocalizedText>;
+  /** Export time ({fecha} in metadata templates). */
+  now?: Date;
 }
 
 export const HEADLINE_SEPARATOR = ' · ';
@@ -131,8 +133,14 @@ export function resolveCv(doc: CvDocument, variant: Variant, options: ResolveOpt
   // ------------------------------------------------------------ fields
   function resolveField(section: Section, item: SectionItem, field: FieldDefinition): ResolvedField | null {
     const where = `${section.id} › ${item.id} › ${field.id}`;
+    // A variant's text replaces the field only in the languages it was written for; other languages
+    // keep the base text (falling back to the override's language would mix languages).
     const override = textOverrides.find(
-      (o) => o.sectionId === section.id && o.itemId === item.id && o.fieldId === field.id,
+      (o) =>
+        o.sectionId === section.id &&
+        o.itemId === item.id &&
+        o.fieldId === field.id &&
+        isFilled(o.value[locale] ?? ''),
     );
     const raw = override ? override.value : item.values[field.id];
     const label = tr.text(field.label, `${section.id} › field ${field.id}`);
@@ -264,7 +272,8 @@ export function resolveCv(doc: CvDocument, variant: Variant, options: ResolveOpt
     const items = orderedItems(section)
       .filter((item) => ov?.items?.[item.id] ?? item.visible)
       .filter((item) => {
-        if (ov?.hideEndedBefore === undefined) return true;
+        // An item the variant shows explicitly is kept even if it ended before the limit.
+        if (ov?.hideEndedBefore === undefined || ov.items?.[item.id] === true) return true;
         const year = endYear(item, section.fields);
         return year === null || year === 'current' || year >= ov.hideEndedBefore;
       })
@@ -295,7 +304,7 @@ export function resolveCv(doc: CvDocument, variant: Variant, options: ResolveOpt
     themeId: variant.themeId,
     profile,
     sections: resolvedSections,
-    metadata: proposeMetadata(doc, locale),
+    metadata: variantMetadata(doc, variant, locale, options.now),
     labels: { present },
     missingTranslations: tr.missing,
   };

@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { LOCALE_CODE_PATTERN } from '../i18n/locales';
 import { PARTIAL_DATE_PATTERN } from '../dates/partial-date';
 
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 
 // ---------------------------------------------------------------- primitives
 
@@ -194,11 +194,17 @@ export const profileSchema = z.strictObject({
 });
 export type Profile = z.infer<typeof profileSchema>;
 
+/** File formats that carry document properties. */
+export const METADATA_FORMATS = ['pdf', 'docx'] as const;
+export type MetadataFormat = (typeof METADATA_FORMATS)[number];
+
 export const customPropertySchema = z.strictObject({
   id: idSchema,
   key: z.string().min(1),
   /** Plain text, or text per language. */
   value: z.union([z.string(), localizedTextSchema]),
+  /** Formats the property is written to (default: all). */
+  formats: z.array(z.enum(METADATA_FORMATS)).optional(),
 });
 export type CustomProperty = z.infer<typeof customPropertySchema>;
 
@@ -218,6 +224,73 @@ export const ratingLevelSchema = z.strictObject({
   label: localizedTextSchema,
 });
 
+// ---------------------------------------------------------------- variants
+
+export const RATING_STYLES = ['stars', 'dots', 'bars', 'text', 'hidden'] as const;
+export type RatingStyle = (typeof RATING_STYLES)[number];
+
+export const PAGE_SIZES = ['A4', 'Letter'] as const;
+export type PageSize = (typeof PAGE_SIZES)[number];
+
+export const sectionOverrideSchema = z.strictObject({
+  visible: z.boolean().optional(),
+  /** Replaces the section title in this variant. */
+  title: localizedTextSchema.optional(),
+  /** itemId → visible. */
+  items: z.record(z.string(), z.boolean()).optional(),
+  /** Keep at most N bullets per item. */
+  maxBullets: z.number().int().min(0).max(50).optional(),
+  /** Hide dated items that ENDED before this year (current items are always kept). */
+  hideEndedBefore: z.number().int().min(1900).max(2200).optional(),
+});
+export type SectionOverride = z.infer<typeof sectionOverrideSchema>;
+
+export const textOverrideSchema = z.strictObject({
+  sectionId: z.string(),
+  itemId: z.string(),
+  fieldId: z.string(),
+  value: localizedTextSchema,
+});
+export type TextOverride = z.infer<typeof textOverrideSchema>;
+
+/**
+ * Document properties of a variant, per language. Each value replaces the automatic proposal and may
+ * contain placeholders ({nombre}, {titular}, {puesto_objetivo}, {idioma}, {fecha}); removing a value
+ * resets that field to the proposal.
+ */
+export const variantMetadataSchema = z.strictObject({
+  title: localizedTextSchema.optional(),
+  subject: localizedTextSchema.optional(),
+  author: z.string().optional(),
+  keywords: localizedListSchema.optional(),
+  description: localizedTextSchema.optional(),
+  category: localizedTextSchema.optional(),
+  /** Replaces the document's custom properties in this variant when present. */
+  customProperties: z.array(customPropertySchema).optional(),
+  /** Privacy: do not write the generator's name (PDF Creator/Producer/XMP tool, DOCX Application). */
+  omitGenerator: z.boolean().optional(),
+});
+export type VariantMetadata = z.infer<typeof variantMetadataSchema>;
+
+export const variantSchema = z.strictObject({
+  id: idSchema,
+  name: z.string().min(1).max(80),
+  locale: localeCodeSchema,
+  themeId: idSchema,
+  pageSize: z.enum(PAGE_SIZES),
+  /** Overrides the theme's rating style. */
+  ratingStyle: z.enum(RATING_STYLES).optional(),
+  /** Section ids in display order; sections not listed keep their document order after these. */
+  sectionOrder: z.array(z.string()).optional(),
+  sections: z.record(z.string(), sectionOverrideSchema).optional(),
+  textOverrides: z.array(textOverrideSchema).optional(),
+  filenameTemplate: z.string().max(200).optional(),
+  /** Target position for this application ({puesto_objetivo} in metadata templates). */
+  targetRole: localizedTextSchema.optional(),
+  metadata: variantMetadataSchema.optional(),
+});
+export type Variant = z.infer<typeof variantSchema>;
+
 // ---------------------------------------------------------------- document
 
 export const cvDocumentSchema = z
@@ -232,8 +305,21 @@ export const cvDocumentSchema = z
     /** Text labels for the "text" rating style (editable, translatable thresholds). */
     ratingLevels: z.array(ratingLevelSchema).min(1),
     sections: z.array(sectionSchema),
+    /** Application profiles built from the same data (at least one). */
+    variants: z.array(variantSchema).min(1),
   })
   .superRefine((doc, ctx) => {
+    const variantIds = new Set<string>();
+    doc.variants.forEach((v, i) => {
+      if (variantIds.has(v.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['variants', i, 'id'],
+          message: `Duplicate variant id "${v.id}"`,
+        });
+      }
+      variantIds.add(v.id);
+    });
     const available = doc.locales.available;
     if (new Set(available).size !== available.length) {
       ctx.addIssue({ code: 'custom', path: ['locales', 'available'], message: 'Duplicate locale' });

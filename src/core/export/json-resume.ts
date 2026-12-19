@@ -105,7 +105,7 @@ export function toJsonResume(cv: ResolvedCv): Record<string, unknown> {
           type: s.title,
         })),
       ),
-    meta: { language: cv.locale, generator: 'CV Builder' },
+    meta: { language: cv.locale, ...(cv.metadata.generator ? { generator: cv.metadata.generator } : {}) },
   };
 }
 

@@ -172,7 +172,12 @@ export function removeLocale(doc: CvDocument, code: LocaleCode): CvDocument | Lo
   if (!doc.locales.available.includes(code)) return 'notFound';
   if (doc.locales.default === code) return 'isDefault';
   if (doc.locales.available.length === 1) return 'lastLocale';
-  return { ...doc, locales: { ...doc.locales, available: doc.locales.available.filter((l) => l !== code) } };
+  return {
+    ...doc,
+    locales: { ...doc.locales, available: doc.locales.available.filter((l) => l !== code) },
+    // Variants in the removed language fall back to the default language.
+    variants: doc.variants.map((v) => (v.locale === code ? { ...v, locale: doc.locales.default } : v)),
+  };
 }
 
 export function setDefaultLocale(doc: CvDocument, code: LocaleCode): CvDocument | LocaleChangeError {

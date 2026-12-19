@@ -269,7 +269,7 @@ export function renderHtml(cv: ResolvedCv, theme: Theme, options: HtmlRenderOpti
     (meta.author ? `<meta name="author" content="${esc(meta.author)}">` : '') +
     (meta.description ? `<meta name="description" content="${esc(meta.description)}">` : '') +
     (meta.keywords.length ? `<meta name="keywords" content="${esc(meta.keywords.join(', '))}">` : '') +
-    `<meta name="generator" content="CV Builder">` +
+    (meta.generator ? `<meta name="generator" content="${esc(meta.generator)}">` : '') +
     `<style>${options.fontFaces}\n${tokenCss(m)}\n${pageCss(m, cv.pageSize)}\n${BASE_CSS}\n` +
     `@media screen{.cv-sheet{width:${width}mm}}\n${safeCss(theme.css)}\n${safeCss(options.extraCss ?? '')}</style>` +
     `</head><body class="${classes.join(' ')}">${RATING_DEFS}<div class="cv-sheet">${body}</div></body></html>`

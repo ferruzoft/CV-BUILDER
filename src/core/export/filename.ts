@@ -109,3 +109,20 @@ export function safeFileName(proposed: string, ext: string): string {
   const safeStem = stem === '' ? 'CV' : WINDOWS_RESERVED.test(stem) ? `_${stem}` : stem;
   return `${safeStem}.${ext}`;
 }
+
+/**
+ * Makes names unique within a batch (case-insensitive, as on Windows and macOS):
+ * `CV.pdf`, `CV (2).pdf`, `CV (3).pdf`…
+ */
+export function uniqueFileNames(names: readonly string[]): string[] {
+  const used = new Set<string>();
+  return names.map((name) => {
+    const dot = name.lastIndexOf('.');
+    const stem = dot > 0 ? name.slice(0, dot) : name;
+    const ext = dot > 0 ? name.slice(dot) : '';
+    let candidate = name;
+    for (let n = 2; used.has(candidate.toLowerCase()); n++) candidate = `${stem} (${String(n)})${ext}`;
+    used.add(candidate.toLowerCase());
+    return candidate;
+  });
+}

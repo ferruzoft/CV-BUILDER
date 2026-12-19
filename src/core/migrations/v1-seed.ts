@@ -148,7 +148,10 @@ function entriesItems(entries: SeedV1['experience']): SectionItem[] {
   }));
 }
 
-export function migrateV1ToV2(seed: SeedV1): CvDocument {
+/** A v2 document: the current shape before variants were added (v3). */
+export type CvDocumentV2 = Omit<CvDocument, 'schemaVersion' | 'variants'> & { schemaVersion: 2 };
+
+export function migrateV1ToV2(seed: SeedV1): CvDocumentV2 {
   const locales = seed.locales.includes(seed.defaultLocale)
     ? seed.locales
     : [seed.defaultLocale, ...seed.locales];

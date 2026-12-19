@@ -8,7 +8,8 @@
  */
 import JSZip from 'jszip';
 import type { ResolvedMetadata } from '../resolver/types';
-import { cleanKeywords, GENERATOR_NAME, type MetadataMismatch } from './pdf-metadata';
+import { propertiesFor } from '../metadata/propose';
+import { cleanKeywords, type MetadataMismatch } from './pdf-metadata';
 
 const NS = {
   cp: 'http://schemas.openxmlformats.org/package/2006/metadata/core-properties',
@@ -66,10 +67,13 @@ export function buildCoreXml(meta: ResolvedMetadata, now: Date): string {
   );
 }
 
-export function buildAppXml(): string {
+/** Extended properties: only the application name, or nothing when the variant omits it. */
+export function buildAppXml(generator: string): string {
   return (
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
-    `<Properties xmlns="${NS.ep}" xmlns:vt="${NS.vt}"><Application>${GENERATOR_NAME}</Application></Properties>`
+    `<Properties xmlns="${NS.ep}" xmlns:vt="${NS.vt}">` +
+    (generator ? `<Application>${xmlText(generator)}</Application>` : '') +
+    `</Properties>`
   );
 }
 
@@ -91,7 +95,7 @@ export async function finishDocx(
 ): Promise<Uint8Array> {
   const zip = await JSZip.loadAsync(packed);
   zip.file('docProps/core.xml', buildCoreXml(meta, options.now));
-  zip.file('docProps/app.xml', buildAppXml());
+  zip.file('docProps/app.xml', buildAppXml(meta.generator));
   const fontTable = zip.file('word/fontTable.xml');
   if (fontTable && options.font && options.fallbackFont) {
     zip.file(
@@ -186,9 +190,9 @@ export function verifyDocxMetadata(
     ['lastModifiedBy', expected.author, actual.lastModifiedBy],
     ['category', expected.category, actual.category],
     ['language', expected.language, actual.language],
-    ['application', GENERATOR_NAME, actual.application],
+    ['application', expected.generator, actual.application],
   ];
-  for (const prop of expected.customProperties) {
+  for (const prop of propertiesFor(expected, 'docx')) {
     const key = prop.key.trim();
     if (key === '') continue;
     checks.push([

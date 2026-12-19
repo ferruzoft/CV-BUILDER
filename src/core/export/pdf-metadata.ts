@@ -7,10 +7,11 @@
  * values ("Skia/PDF mNNN", "Chromium") instead of leaving them in an earlier revision.
  */
 import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFString } from '@cantoo/pdf-lib';
+import { GENERATOR_NAME, propertiesFor } from '../metadata/propose';
 import type { ResolvedMetadata } from '../resolver/types';
 import { buildXmp } from './xmp';
 
-export const GENERATOR_NAME = 'CV Builder';
+export { GENERATOR_NAME };
 
 /** Info dictionary keys owned by the PDF spec; custom properties cannot use them. */
 export const RESERVED_INFO_KEYS = new Set([
@@ -26,9 +27,6 @@ export const RESERVED_INFO_KEYS = new Set([
 ]);
 
 export interface PdfWriteOptions {
-  /** Values for Creator/Producer (never the Chromium/Skia version). */
-  creator?: string;
-  producer?: string;
   now?: Date;
 }
 
@@ -63,8 +61,8 @@ export async function writePdfMetadata(
 ): Promise<PdfMetadataResult> {
   const doc = await PDFDocument.load(pdf, { updateMetadata: false });
   const now = options.now ?? new Date();
-  const creator = options.creator ?? GENERATOR_NAME;
-  const producer = options.producer ?? GENERATOR_NAME;
+  // Creator/Producer: our name, or nothing at all when the variant omits it (never Chromium/Skia).
+  const generator = meta.generator;
   const keywords = cleanKeywords(meta.keywords);
 
   doc.setTitle(meta.title, { showInWindowTitleBar: true });
@@ -72,8 +70,13 @@ export async function writePdfMetadata(
   doc.setSubject(meta.subject);
   // pdf-lib joins with spaces; pass one pre-joined string so Keywords is a clean comma-separated list.
   doc.setKeywords([keywords.join(', ')]);
-  doc.setCreator(creator);
-  doc.setProducer(producer);
+  if (generator) {
+    doc.setCreator(generator);
+    doc.setProducer(generator);
+  } else {
+    infoDict(doc).delete(PDFName.of('Creator'));
+    infoDict(doc).delete(PDFName.of('Producer'));
+  }
   doc.setCreationDate(now);
   doc.setModificationDate(now);
   if (meta.language) doc.setLanguage(meta.language);
@@ -81,7 +84,7 @@ export async function writePdfMetadata(
   const info = infoDict(doc);
   const skipped: string[] = [];
   const written: { key: string; value: string }[] = [];
-  for (const prop of meta.customProperties) {
+  for (const prop of propertiesFor(meta, 'pdf')) {
     const key = prop.key.trim();
     if (key === '' || RESERVED_INFO_KEYS.has(key.toLowerCase())) {
       skipped.push(prop.key);
@@ -97,8 +100,8 @@ export async function writePdfMetadata(
     subject: meta.subject,
     keywords,
     language: meta.language,
-    producer,
-    creatorTool: creator,
+    producer: generator,
+    creatorTool: generator,
     createDate: now,
     modifyDate: now,
     customProperties: written,
@@ -188,22 +191,18 @@ export interface MetadataMismatch {
 }
 
 /** Compares what was meant to be written with what is actually in the file. */
-export function verifyPdfMetadata(
-  expected: ResolvedMetadata,
-  actual: PdfMetadataRead,
-  options: { creator?: string; producer?: string } = {},
-): MetadataMismatch[] {
+export function verifyPdfMetadata(expected: ResolvedMetadata, actual: PdfMetadataRead): MetadataMismatch[] {
   const checks: [string, string, string][] = [
     ['title', expected.title, actual.title],
     ['author', expected.author, actual.author],
     ['subject', expected.subject, actual.subject],
     ['keywords', cleanKeywords(expected.keywords).join(', '), actual.keywords],
     ['language', expected.language, actual.language],
-    ['creator', options.creator ?? GENERATOR_NAME, actual.creator],
-    ['producer', options.producer ?? GENERATOR_NAME, actual.producer],
+    ['creator', expected.generator, actual.creator],
+    ['producer', expected.generator, actual.producer],
     ['xmp:title', expected.title, actual.xmpTitle],
   ];
-  for (const prop of expected.customProperties) {
+  for (const prop of propertiesFor(expected, 'pdf')) {
     if (RESERVED_INFO_KEYS.has(prop.key.trim().toLowerCase())) continue;
     const found = actual.customProperties.find((p) => p.key === prop.key.trim());
     checks.push([`custom:${prop.key}`, prop.value, found?.value ?? '']);

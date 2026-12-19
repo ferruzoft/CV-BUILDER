@@ -92,7 +92,10 @@ export interface ResolvedMetadata {
   /** Document category (DOCX core property `cp:category`). */
   category: string;
   language: string;
-  customProperties: { key: string; value: string }[];
+  /** Creator/Producer/Application value; '' when the variant omits the generator (privacy). */
+  generator: string;
+  /** With the formats each property is written to. */
+  customProperties: { key: string; value: string; formats: ('pdf' | 'docx')[] }[];
 }
 
 export interface MissingTranslation {

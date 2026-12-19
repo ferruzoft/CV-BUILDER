@@ -1,7 +1,7 @@
 /**
  * Schema migrations. Every persisted or imported JSON goes through `migrateToCurrent`:
  *
- *   v1 (seed format) ──migrateV1ToV2──▶ v2 (generic sections) ──▶ … ▶ CURRENT
+ *   v1 (seed format) ──migrateV1ToV2──▶ v2 (generic sections) ──migrateV2ToV3──▶ v3 (variants) ──▶ … ▶ CURRENT
  *
  * To add version N+1: bump CURRENT_SCHEMA_VERSION, add a step `N: (doc) => docN1`
  * to `STEPS`, and add tests in tests/unit/migrations.test.ts.
@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { CURRENT_SCHEMA_VERSION, type CvDocument } from '../model/schema';
 import { parseDocument, type ValidationIssue } from '../model/validate';
 import { migrateV1ToV2, seedV1Schema } from './v1-seed';
+import { migrateV2ToV3 } from './v2-variants';
 
 export type MigrationResult =
   | { ok: true; document: CvDocument; fromVersion: number; migrated: boolean }
@@ -29,6 +30,7 @@ const STEPS: Record<number, Step> = {
     if (!parsed.success) return { ok: false, message: z.prettifyError(parsed.error) };
     return { ok: true, value: migrateV1ToV2(parsed.data) };
   },
+  2: (input) => migrateV2ToV3(input),
 };
 
 export function migrateToCurrent(input: unknown): MigrationResult {
