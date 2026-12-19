@@ -1347,3 +1347,28 @@ input[aria-invalid='true'] {
 .offer-group--missing .offer-terms li {
   border-style: dashed;
 }
+
+/* Magnifier: follows the pointer over the preview pages (see preview/magnifier.ts). */
+.preview__pages[data-lens='on'] .preview__page {
+  cursor: zoom-in;
+}
+
+.preview__lens {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+.preview__lens canvas {
+  display: block;
+}
+
+.preview__lens-toggle[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 15%, var(--surface));
+  border-color: var(--accent);
+}

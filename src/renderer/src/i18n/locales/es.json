@@ -169,7 +169,9 @@
     "zoom": "Zoom",
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
-    "zoomReset": "Ajustar al ancho (100 %)"
+    "zoomReset": "Ajustar al ancho (100 %)",
+    "lens": "Lupa",
+    "lensHint": "Ampliar la parte de la página bajo el puntero del ratón"
   },
   "aside": {
     "preview": "Vista previa",

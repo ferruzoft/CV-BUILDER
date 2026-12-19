@@ -5,6 +5,16 @@ import { inLocale } from '@core/variants/schema';
 import { draftFor, useOutputSettings } from '../store/output-settings';
 import { useProjectStore } from '../store/project-store';
 import { useActiveVariant } from '../store/variants';
+import {
+  drawLens,
+  LENS_HEIGHT,
+  LENS_SCALE,
+  LENS_WIDTH,
+  lensOrigin,
+  loadLensEnabled,
+  saveLensEnabled,
+  type LensPosition,
+} from './magnifier';
 import { loadPdf, renderPages } from './pdf';
 
 export const PREVIEW_DEBOUNCE_MS = 500;
@@ -138,6 +148,9 @@ export function PreviewPane({
         );
         if (!current() || !container.current) return;
         container.current.replaceChildren(...canvases);
+        // A new drawing: the magnifier's sharp copy is made again on the next hover.
+        drawn.current = { bytes: pdfBytes, cssWidth: Math.max(160, Math.floor((width - 2) * zoom)) };
+        sharp.current = null;
         setStatus('ready');
       } catch (e) {
         if (!current()) return;
@@ -154,6 +167,68 @@ export function PreviewPane({
     const z = clampZoom(next);
     setZoom(z);
     saveZoom(z);
+  };
+
+  // ------------------------------------------------------------ magnifier
+  const [lensOn, setLensOn] = useState(loadLensEnabled);
+  const drawn = useRef<{ bytes: Uint8Array; cssWidth: number } | null>(null);
+  const sharp = useRef<Promise<HTMLCanvasElement[]> | null>(null);
+  const lensBox = useRef<HTMLDivElement>(null);
+  const lensCanvas = useRef<HTMLCanvasElement>(null);
+  const pointer = useRef<{ page: number; at: LensPosition } | null>(null);
+
+  const sharpPages = (): Promise<HTMLCanvasElement[]> | null => {
+    const source = drawn.current;
+    if (!source) return null;
+    sharp.current ??= (async () => {
+      const { pdf, destroy } = await loadPdf(source.bytes.slice());
+      return renderPages(pdf, source.cssWidth * LENS_SCALE).finally(() => destroy());
+    })();
+    return sharp.current;
+  };
+
+  const hideLens = () => {
+    pointer.current = null;
+    if (lensBox.current) lensBox.current.hidden = true;
+  };
+
+  const showLens = () => {
+    const target = pointer.current;
+    const box = lensBox.current;
+    const canvas = lensCanvas.current;
+    const pages = sharpPages();
+    if (!target || !box || !canvas || !pages) return;
+    void pages.then((list) => {
+      // The pointer may have moved on (or left) while the sharp copy was being drawn.
+      const now = pointer.current;
+      const source = now ? list[now.page] : undefined;
+      if (!now || !source) return;
+      drawLens(canvas, source, now.at);
+      const { left, top } = lensOrigin(now.at);
+      box.style.left = `${String(left)}px`;
+      box.style.top = `${String(top)}px`;
+      box.hidden = false;
+    });
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!lensOn || e.pointerType === 'touch' || status !== 'ready') return;
+    const page = (e.target as HTMLElement).closest<HTMLCanvasElement>('canvas.preview__page');
+    if (!page) {
+      hideLens();
+      return;
+    }
+    const rect = page.getBoundingClientRect();
+    pointer.current = {
+      page: Number(page.dataset.page ?? '1') - 1,
+      at: {
+        clientX: e.clientX,
+        clientY: e.clientY,
+        rx: (e.clientX - rect.left) / rect.width,
+        ry: (e.clientY - rect.top) / rect.height,
+      },
+    };
+    showLens();
   };
 
   return (
@@ -212,6 +287,21 @@ export function PreviewPane({
           >
             +
           </button>
+          <button
+            type="button"
+            className="button button--small preview__lens-toggle"
+            data-testid={`${testId}-lens`}
+            aria-pressed={lensOn}
+            title={t('preview.lensHint')}
+            onClick={() => {
+              const next = !lensOn;
+              setLensOn(next);
+              saveLensEnabled(next);
+              if (!next) hideLens();
+            }}
+          >
+            {t('preview.lens')}
+          </button>
         </span>
       </div>
       {status === 'ready' && missing > 0 && (
@@ -226,7 +316,20 @@ export function PreviewPane({
         data-testid={`${testId}-pages`}
         data-page-count={pageCount}
         data-zoom={zoom}
+        data-lens={lensOn ? 'on' : 'off'}
+        onPointerMove={onPointerMove}
+        onPointerLeave={hideLens}
       />
+      <div
+        ref={lensBox}
+        className="preview__lens"
+        data-testid={`${testId}-lens-view`}
+        aria-hidden="true"
+        hidden
+        style={{ width: LENS_WIDTH, height: LENS_HEIGHT }}
+      >
+        <canvas ref={lensCanvas} style={{ width: LENS_WIDTH, height: LENS_HEIGHT }} />
+      </div>
     </section>
   );
 }

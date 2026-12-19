@@ -169,7 +169,9 @@
     "zoom": "Zoom",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
-    "zoomReset": "Fit to width (100 %)"
+    "zoomReset": "Fit to width (100 %)",
+    "lens": "Magnifier",
+    "lensHint": "Magnify the page under the mouse pointer"
   },
   "aside": {
     "preview": "Preview",
