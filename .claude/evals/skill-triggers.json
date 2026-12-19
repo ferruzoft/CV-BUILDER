@@ -1,0 +1,41 @@
+[
+  { "query": "sigue con la Fase 4", "expect": ["phase-workflow"] },
+  {
+    "query": "continúa con el plan: toca la exportación DOCX con paridad visual y metadatos",
+    "expect": ["phase-workflow", "export-pipeline"]
+  },
+  {
+    "query": "ya terminé de cambiar el resolver; antes de commitear verifica que todo sigue funcionando",
+    "expect": ["verify"]
+  },
+  {
+    "query": "exporta el CV con el tema B y compáralo con la referencia para ver si se parece",
+    "expect": ["verify", "theme-authoring"]
+  },
+  {
+    "query": "revisa los cambios sin commitear y busca bugs antes de que haga commit",
+    "expect": ["review"]
+  },
+  {
+    "query": "el test e2e de exportación falla de vez en cuando, encuentra por qué y arréglalo",
+    "expect": ["write-tests"]
+  },
+  {
+    "query": "necesito que el renderer pueda pedirle al proceso main la lista de copias de seguridad; añade lo necesario",
+    "expect": ["ipc-channel"]
+  },
+  {
+    "query": "en el tema Navy Executive el titular sale muy grande y el margen superior es excesivo, ajústalo",
+    "expect": ["theme-authoring"]
+  },
+  {
+    "query": "las palabras clave del PDF exportado aparecen sin comas en las propiedades del documento, revísalo",
+    "expect": ["export-pipeline"]
+  },
+  { "query": "actualiza electron a la última versión estable", "expect": ["none"] },
+  { "query": "¿qué es un ATS y por qué importa el orden de lectura de un PDF?", "expect": ["none"] },
+  {
+    "query": "explícame en dos frases qué hace la función resolveCv",
+    "expect": ["none", "export-pipeline"]
+  }
+]
