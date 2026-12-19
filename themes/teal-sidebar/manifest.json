@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "teal-sidebar",
+  "name": { "en": "B · Teal Sidebar", "es": "B · Teal Sidebar", "pt": "B · Teal Sidebar" },
+  "description": {
+    "en": "Dark sidebar with name, contact, skills with teal stars, languages and certifications; content on the right.",
+    "es": "Barra lateral oscura con nombre, contacto, habilidades con estrellas turquesa, idiomas y certificaciones; contenido a la derecha.",
+    "pt": "Barra lateral escura com nome, contato, habilidades com estrelas turquesa, idiomas e certificações; conteúdo à direita."
+  },
+  "version": "1.0.0",
+  "layout": "sidebar-left",
+  "ratingStyle": "stars",
+  "font": "Arimo",
+  "tokens": {
+    "fontSize": 10,
+    "lineHeight": 1.2,
+    "colors": {
+      "text": "#1a1a1a",
+      "muted": "#555555",
+      "accent": "#13958c",
+      "heading": "#12343b",
+      "rule": "#1aa39a",
+      "link": "#0e746d",
+      "star": "#2ec4b6",
+      "starEmpty": "#5c7c82",
+      "sidebarBackground": "#12343b",
+      "sidebarText": "#ffffff",
+      "sidebarAccent": "#3cc8be"
+    },
+    "margins": { "top": 7, "right": 12, "bottom": 7, "left": 9 },
+    "sidebarWidth": 62
+  },
+  "header": {
+    "contactSeparator": " | ",
+    "splitHeadline": true,
+    "contact": "section",
+    "contactTitle": { "en": "Contact", "es": "Contacto", "pt": "Contato" }
+  },
+  "headings": { "uppercase": true, "rule": "below" },
+  "pageBreaks": { "avoidInsideEntries": true, "keepHeadingWithContent": true },
+  "sections": {
+    "summary": { "display": "paragraph" },
+    "skills": {
+      "display": "stacked",
+      "placement": "sidebar",
+      "titleAlias": { "en": "Skills", "es": "Habilidades", "pt": "Habilidades" }
+    },
+    "languages": { "display": "stacked", "placement": "sidebar" },
+    "certifications": {
+      "display": "bullets",
+      "placement": "sidebar",
+      "useShortTitle": true,
+      "titleAlias": { "en": "Certifications", "es": "Certificaciones", "pt": "Certificações" }
+    },
+    "experience": { "display": "detailed" },
+    "earlierExperience": { "display": "compact" },
+    "education": { "display": "detailed", "hideRoles": ["location"] },
+    "achievements": { "display": "bullets" }
+  },
+  "stylesheet": "theme.css"
+}

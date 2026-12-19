@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "navy-executive",
+  "name": { "en": "A · Navy Executive", "es": "A · Navy Executive", "pt": "A · Navy Executive" },
+  "description": {
+    "en": "Navy banner with name, headline and contact; blue underlined headings; two-column skills with gold stars.",
+    "es": "Banda azul marino con nombre, titular y contacto; títulos subrayados en azul; habilidades en dos columnas con estrellas doradas.",
+    "pt": "Faixa azul-marinho com nome, título e contato; títulos sublinhados em azul; habilidades em duas colunas com estrelas douradas."
+  },
+  "version": "1.0.0",
+  "layout": "banner-header",
+  "ratingStyle": "stars",
+  "font": "Arimo",
+  "tokens": {
+    "fontSize": 10.5,
+    "lineHeight": 1.15,
+    "colors": {
+      "text": "#1a1a1a",
+      "muted": "#5c5c5c",
+      "accent": "#2b4a85",
+      "heading": "#1f3864",
+      "rule": "#1f3864",
+      "link": "#1f3864",
+      "star": "#d6a419",
+      "starEmpty": "#cfcfcf",
+      "bannerBackground": "#1f3864",
+      "bannerText": "#ffffff",
+      "bannerAccent": "#f2c75c"
+    },
+    "margins": { "top": 13, "right": 16, "bottom": 13, "left": 16 }
+  },
+  "header": { "contactSeparator": " | ", "splitHeadline": false },
+  "headings": { "uppercase": true, "rule": "below" },
+  "pageBreaks": { "avoidInsideEntries": true, "keepHeadingWithContent": true },
+  "sections": {
+    "summary": { "display": "paragraph" },
+    "skills": { "display": "grid" },
+    "languages": { "display": "inline", "separator": " " },
+    "experience": { "display": "detailed" },
+    "earlierExperience": { "display": "compact" },
+    "education": { "display": "detailed", "hideRoles": ["location"] },
+    "certifications": { "display": "bullets" },
+    "achievements": { "display": "bullets" }
+  },
+  "stylesheet": "theme.css"
+}

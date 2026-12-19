@@ -1,0 +1,102 @@
+/* B · Teal Sidebar — dark full-height sidebar on the left, content on the right. */
+
+.cv-layout--sidebar-left {
+  column-gap: 6mm;
+}
+
+/* The sidebar box is stretched to the grid row, so its background continues on every page
+   the CV spans; padding is repeated on each page fragment. */
+.cv-sidebar {
+  background: var(--cv-sidebar-bg);
+  color: var(--cv-sidebar-text);
+  padding: 6mm 5mm;
+  font-size: 0.93em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.cv-main {
+  padding-top: 5mm;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.cv-name {
+  font-size: 1.85em;
+  line-height: 1.12;
+  font-weight: 700;
+  color: var(--cv-sidebar-text);
+}
+.cv-headline {
+  margin-top: 4pt;
+  font-size: 1.12em;
+}
+.cv-headline__part {
+  display: block;
+}
+.cv-headline__part--1 {
+  color: var(--cv-sidebar-accent);
+  font-weight: 700;
+}
+
+.cv-section {
+  margin-top: 10pt;
+}
+.cv-section__title {
+  font-size: 1.12em;
+  font-weight: 700;
+}
+.cv-headings-rule .cv-section__title {
+  border-bottom-width: 1.5px;
+}
+.cv-sidebar .cv-section__title {
+  color: var(--cv-sidebar-accent);
+  border-bottom-color: var(--cv-sidebar-accent);
+}
+
+.cv-contact-list {
+  list-style: none;
+}
+.cv-sidebar a {
+  color: var(--cv-sidebar-accent);
+}
+
+.cv-stacked li {
+  margin-bottom: 3pt;
+}
+.cv-stacked .cv-rating {
+  margin-top: 1pt;
+}
+.cv-sidebar .cv-footnote {
+  color: #c6d5d7;
+}
+.cv-sidebar .cv-list li {
+  margin-bottom: 2pt;
+}
+
+.cv-paragraph {
+  text-align: justify;
+}
+.cv-entry__org {
+  font-weight: 700;
+}
+.cv-entry__title {
+  font-weight: 700;
+  font-style: italic;
+  color: var(--cv-accent);
+}
+.cv-entry__title-inline {
+  font-style: italic;
+  color: var(--cv-accent);
+}
+.cv-section--education .cv-entry__title {
+  font-weight: 400;
+  font-style: normal;
+  color: var(--cv-text);
+}
+.cv-entry__tags {
+  color: var(--cv-muted);
+  margin-top: 1pt;
+}
+.cv-entry__tags strong {
+  color: var(--cv-text);
+}
