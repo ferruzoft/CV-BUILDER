@@ -1,80 +1,87 @@
-import { useId, useMemo, useState } from 'react';
+import { useCallback, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { renderFilename } from '@core/export/filename';
-import { EXPORT_FORMATS, FORMAT_EXTENSION } from '@core/export/formats';
-import { cleanKeywords } from '@core/export/pdf-metadata';
+import { EXPORT_FORMATS, FORMAT_EXTENSION, themeResolveOptions } from '@core/export/formats';
 import { textWithFallback } from '@core/i18n/locales';
 import { resolveCv } from '@core/resolver/resolve';
-import { defaultVariant, PAGE_SIZES, type PageSize } from '@core/variants/schema';
-import type { CvApi } from '@shared/api';
-import { PreviewPane } from '../preview/PreviewPane';
-import { selectThemePatch, useOutputSettings } from '../store/output-settings';
+import { applyThemePatch, type ThemeManifest } from '@core/themes/manifest';
+import { DEFAULT_FILENAME_TEMPLATE, inLocale, PAGE_SIZES, type PageSize } from '@core/variants/schema';
+import { AtsPanel } from '../export/AtsPanel';
+import { BatchExport } from '../export/BatchExport';
+import { InspectFile } from '../export/InspectFile';
+import { MetadataPanel } from '../export/MetadataPanel';
+import { ParserView } from '../export/ParserView';
+import { ExportResultCard, type ExportResult } from '../export/ResultCard';
+import { PreviewPane, type RenderedPreview } from '../preview/PreviewPane';
+import { draftFor, useOutputSettings } from '../store/output-settings';
 import { useProjectStore } from '../store/project-store';
+import { activeVariantOf, editVariant } from '../store/variants';
 
-type ExportResult = Awaited<ReturnType<CvApi['exportCv']>>;
-
-function formatBytes(n: number): string {
-  return n < 1024
-    ? `${n} B`
-    : n < 1024 * 1024
-      ? `${(n / 1024).toFixed(1)} KB`
-      : `${(n / 1024 / 1024).toFixed(2)} MB`;
-}
+type Tab = 'preview' | 'parser' | 'ats';
 
 export function ExportScreen() {
   const { t, i18n } = useTranslation();
   const ids = useId();
   const doc = useProjectStore((s) => s.document);
-  const editLocale = useProjectStore((s) => s.editLocale);
   const settings = useOutputSettings();
-  const [locale, setLocale] = useState(editLocale);
+  const stored = doc ? activeVariantOf(doc, settings.activeVariantId) : null;
+  const [locale, setLocale] = useState(() => stored?.locale ?? 'en');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ExportResult | null>(null);
+  const [tab, setTab] = useState<Tab>('preview');
+  const [rendered, setRendered] = useState<RenderedPreview | null>(null);
+  const [parserText, setParserText] = useState<string | null>(null);
+  const onRendered = useCallback((r: RenderedPreview) => {
+    setRendered(r);
+    setParserText(null);
+  }, []);
 
-  const variant = useMemo(
-    () => defaultVariant(locale, settings.themeId, settings.pageSize),
-    [locale, settings.themeId, settings.pageSize],
+  const themeSummary = settings.themes.find((th) => th.id === stored?.themeId);
+  const manifest: ThemeManifest | null = useMemo(() => {
+    if (!themeSummary) return null;
+    try {
+      return applyThemePatch(themeSummary.manifest, draftFor(settings.draft, themeSummary.id) ?? {});
+    } catch {
+      return themeSummary.manifest;
+    }
+  }, [themeSummary, settings.draft]);
+
+  const exportLocale = doc?.locales.available.includes(locale) ? locale : (doc?.locales.default ?? 'en');
+  const variant = useMemo(() => (stored ? inLocale(stored, exportLocale) : null), [stored, exportLocale]);
+  const resolved = useMemo(
+    () =>
+      doc && variant
+        ? resolveCv(
+            doc,
+            variant,
+            manifest ? themeResolveOptions({ manifest, css: '', source: 'builtin' }) : {},
+          )
+        : null,
+    [doc, variant, manifest],
   );
-  const resolved = useMemo(() => (doc ? resolveCv(doc, variant) : null), [doc, variant]);
-  if (!doc || !resolved) return null;
+  if (!doc || !stored || !variant || !resolved) return null;
 
-  const theme = settings.themes.find((th) => th.id === settings.themeId);
-  const themeName = theme ? textWithFallback(theme.name, i18n.language, 'en') : settings.themeId;
-  const fileName = renderFilename(settings.filenameTemplate, {
+  const fileName = renderFilename(stored.filenameTemplate ?? DEFAULT_FILENAME_TEMPLATE, {
     name: doc.profile.name,
-    variant: variant.name,
-    locale,
-    theme: settings.themeId,
+    variant: stored.name,
+    locale: exportLocale,
+    theme: stored.themeId,
     ext: FORMAT_EXTENSION[settings.format],
   });
-  const meta = resolved.metadata;
-  const metaRows: [string, string][] = [
-    [t('export.meta.title'), meta.title],
-    [t('export.meta.author'), meta.author],
-    [t('export.meta.subject'), meta.subject],
-    [t('export.meta.keywords'), cleanKeywords(meta.keywords).join(', ')],
-    [t('export.meta.language'), meta.language],
-    ...(settings.format === 'docx'
-      ? ([
-          [t('export.meta.description'), meta.description],
-          [t('export.meta.category'), meta.category],
-          [t('export.meta.lastModifiedBy'), meta.author],
-        ] as [string, string][])
-      : []),
-    [t('export.meta.creator'), 'CV Builder'],
-    ...meta.customProperties.map((p): [string, string] => [p.key, p.value]),
-  ];
+  const themeName = themeSummary ? textWithFallback(themeSummary.name, i18n.language, 'en') : stored.themeId;
 
   const run = async () => {
     setBusy(true);
     setResult(null);
     try {
       await useProjectStore.getState().flush();
-      const themePatch = selectThemePatch(useOutputSettings.getState());
+      const current = useProjectStore.getState().document ?? doc;
+      const latest = inLocale(activeVariantOf(current, settings.activeVariantId), exportLocale);
+      const themePatch = draftFor(useOutputSettings.getState().draft, latest.themeId);
       setResult(
         await window.cvApi.exportCv({
-          document: doc,
-          variant,
+          document: current,
+          variant: latest,
           format: settings.format,
           fileName,
           ...(themePatch ? { themePatch } : {}),
@@ -90,7 +97,28 @@ export function ExportScreen() {
       <div className="export__form">
         <section className="card" aria-labelledby={`${ids}-what`}>
           <h2 id={`${ids}-what`}>{t('export.what')}</h2>
-          <div className="field-row">
+          <div className="field-row field-row--4">
+            <div className="field">
+              <label className="field-label" htmlFor={`${ids}-variant`}>
+                {t('export.variant')}
+              </label>
+              <select
+                id={`${ids}-variant`}
+                data-testid="export-variant"
+                value={stored.id}
+                onChange={(e) => {
+                  const next = doc.variants.find((v) => v.id === e.target.value);
+                  settings.update({ activeVariantId: e.target.value });
+                  if (next) setLocale(next.locale);
+                }}
+              >
+                {doc.variants.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.name}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div className="field">
               <label className="field-label" htmlFor={`${ids}-locale`}>
                 {t('export.language')}
@@ -98,7 +126,7 @@ export function ExportScreen() {
               <select
                 id={`${ids}-locale`}
                 data-testid="export-locale"
-                value={locale}
+                value={exportLocale}
                 onChange={(e) => {
                   setLocale(e.target.value);
                 }}
@@ -117,9 +145,10 @@ export function ExportScreen() {
               <select
                 id={`${ids}-theme`}
                 data-testid="export-theme"
-                value={settings.themeId}
+                value={stored.themeId}
                 onChange={(e) => {
-                  settings.update({ themeId: e.target.value });
+                  const themeId = e.target.value;
+                  editVariant(stored.id, (v) => ({ ...v, themeId }));
                 }}
               >
                 {settings.themes.map((th) => (
@@ -136,9 +165,10 @@ export function ExportScreen() {
               <select
                 id={`${ids}-page`}
                 data-testid="export-page-size"
-                value={settings.pageSize}
+                value={stored.pageSize}
                 onChange={(e) => {
-                  settings.update({ pageSize: e.target.value as PageSize });
+                  const pageSize = e.target.value as PageSize;
+                  editVariant(stored.id, (v) => ({ ...v, pageSize }));
                 }}
               >
                 {PAGE_SIZES.map((p) => (
@@ -149,6 +179,7 @@ export function ExportScreen() {
               </select>
             </div>
           </div>
+          <p className="field-help">{t('export.variantHint')}</p>
 
           <fieldset className="field">
             <legend className="field-label">{t('export.format')}</legend>
@@ -181,42 +212,36 @@ export function ExportScreen() {
             <input
               id={`${ids}-template`}
               data-testid="export-template"
-              value={settings.filenameTemplate}
+              value={stored.filenameTemplate ?? DEFAULT_FILENAME_TEMPLATE}
               onChange={(e) => {
-                settings.update({ filenameTemplate: e.target.value });
+                const template = e.target.value;
+                editVariant(stored.id, (v) => ({ ...v, filenameTemplate: template }));
               }}
               aria-describedby={`${ids}-template-help`}
             />
             <span id={`${ids}-template-help`} className="field-help">
               {t('export.filenameHelp')}
             </span>
-            <p className="export__filename">
-              {t('export.filenameResult')} <code data-testid="export-filename">{fileName}</code>
-            </p>
           </div>
         </section>
 
-        <section className="card" aria-labelledby={`${ids}-meta`}>
-          <h2 id={`${ids}-meta`}>{t('export.metadataTitle')}</h2>
-          <p className="muted">{t('export.metadataHint')}</p>
-          <table className="meta-table" data-testid="export-metadata">
-            <tbody>
-              {metaRows.map(([k, v]) => (
-                <tr key={k}>
-                  <th scope="row">{k}</th>
-                  <td>{v || <span className="badge badge--warning">{t('export.empty')}</span>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {resolved.missingTranslations.length > 0 && (
-            <p className="badge badge--warning">
-              {t('preview.missing', { count: resolved.missingTranslations.length, locale })}
-            </p>
-          )}
-        </section>
+        <MetadataPanel
+          doc={doc}
+          variant={stored}
+          locale={exportLocale}
+          format={settings.format}
+          meta={resolved.metadata}
+          fileName={fileName}
+          pageSize={stored.pageSize}
+          pageCount={rendered?.pageCount ?? null}
+        />
 
-        {selectThemePatch(settings) && <p className="notice">{t('export.unsavedTheme')}</p>}
+        {resolved.missingTranslations.length > 0 && (
+          <p className="badge badge--warning">
+            {t('preview.missing', { count: resolved.missingTranslations.length, locale: exportLocale })}
+          </p>
+        )}
+        {draftFor(settings.draft, stored.themeId) && <p className="notice">{t('export.unsavedTheme')}</p>}
         <div className="export__actions">
           <button
             type="button"
@@ -230,121 +255,63 @@ export function ExportScreen() {
               : t('export.run', { format: t(`export.formats.${settings.format}.name`) })}
           </button>
           <span className="muted">
-            {themeName} · {settings.pageSize} · {locale}
+            {stored.name} · {themeName} · {stored.pageSize} · {exportLocale}
           </span>
         </div>
 
         {result && <ExportResultCard result={result} />}
+
+        <BatchExport doc={doc} />
+        <InspectFile />
       </div>
       <aside className="export__preview">
-        <PreviewPane locale={locale} />
+        <div role="tablist" aria-label={t('export.reviewTabs')} className="aside-tabs">
+          {(['preview', 'parser', 'ats'] as const).map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`${ids}-tab-${id}`}
+              aria-selected={tab === id}
+              aria-controls={`${ids}-panel-${id}`}
+              className="aside-tabs__tab"
+              data-testid={`export-tab-${id}`}
+              onClick={() => {
+                setTab(id);
+              }}
+            >
+              {t(`export.tabs.${id}`)}
+            </button>
+          ))}
+        </div>
+        {/* The preview stays mounted: the parser view and the ATS checks read the PDF it renders. */}
+        <div
+          role="tabpanel"
+          id={`${ids}-panel-preview`}
+          aria-labelledby={`${ids}-tab-preview`}
+          hidden={tab !== 'preview'}
+        >
+          <PreviewPane locale={exportLocale} hideTitle onRendered={onRendered} />
+        </div>
+        <div
+          role="tabpanel"
+          id={`${ids}-panel-parser`}
+          aria-labelledby={`${ids}-tab-parser`}
+          hidden={tab !== 'parser'}
+        >
+          {tab !== 'preview' && <ParserView pdf={rendered?.pdf ?? null} onText={setParserText} />}
+        </div>
+        <div
+          role="tabpanel"
+          id={`${ids}-panel-ats`}
+          aria-labelledby={`${ids}-tab-ats`}
+          hidden={tab !== 'ats'}
+        >
+          {tab === 'ats' && (
+            <AtsPanel cv={resolved} theme={manifest} pdf={rendered?.pdf ?? null} text={parserText} />
+          )}
+        </div>
       </aside>
     </div>
-  );
-}
-
-function ExportResultCard({ result }: { result: ExportResult }) {
-  const { t } = useTranslation();
-  if (result.status === 'cancelled') return <p className="muted">{t('export.cancelled')}</p>;
-  if (result.status === 'error') {
-    return (
-      <div className="notice notice--error" role="alert" data-testid="export-result" data-status="error">
-        {t('export.failed', { message: result.message })}
-      </div>
-    );
-  }
-  const v = result.verification;
-  return (
-    <section
-      className="card"
-      aria-labelledby="export-result-title"
-      data-testid="export-result"
-      data-status="saved"
-      data-verified={v.ok}
-    >
-      <h2 id="export-result-title">{t('export.saved')}</h2>
-      <p>
-        <code>{result.fileName}</code> · {formatBytes(result.size)}
-        {result.pageCount !== null && <> · {t('preview.pages', { count: result.pageCount })}</>}
-      </p>
-      <p className={v.ok ? 'verify verify--ok' : 'verify verify--fail'} role="status">
-        {v.ok ? t('export.verifyOk') : t('export.verifyFail', { count: v.mismatches.length })}
-      </p>
-      {v.mismatches.length > 0 && (
-        <ul>
-          {v.mismatches.map((m) => (
-            <li key={m.field}>
-              <strong>{m.field}</strong>: {t('export.expected')} “{m.expected}” · {t('export.found')} “
-              {m.actual}”
-            </li>
-          ))}
-        </ul>
-      )}
-      {v.pdf && (
-        <details>
-          <summary>{t('export.readBack')}</summary>
-          <table className="meta-table">
-            <tbody>
-              {[
-                ['Title', v.pdf.title],
-                ['Author', v.pdf.author],
-                ['Subject', v.pdf.subject],
-                ['Keywords', v.pdf.keywords],
-                ['Language', v.pdf.language],
-                ['Creator', v.pdf.creator],
-                ['Producer', v.pdf.producer],
-                ['XMP', v.pdf.hasXmp ? '✓' : '—'],
-                [t('export.tagged'), v.pdf.tagged ? '✓' : '—'],
-                ...v.pdf.customProperties.map((p) => [p.key, p.value]),
-              ].map(([k, val]) => (
-                <tr key={k}>
-                  <th scope="row">{k}</th>
-                  <td>{val}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </details>
-      )}
-      {v.docx && (
-        <details>
-          <summary>{t('export.readBack')}</summary>
-          <table className="meta-table" data-testid="export-readback-docx">
-            <tbody>
-              {[
-                [t('export.meta.title'), v.docx.title],
-                [t('export.meta.author'), v.docx.author],
-                [t('export.meta.subject'), v.docx.subject],
-                [t('export.meta.keywords'), v.docx.keywords],
-                [t('export.meta.description'), v.docx.description],
-                [t('export.meta.category'), v.docx.category],
-                [t('export.meta.language'), v.docx.language],
-                [t('export.meta.lastModifiedBy'), v.docx.lastModifiedBy],
-                [t('export.meta.creator'), v.docx.application],
-                [t('export.embeddedFonts'), v.docx.embeddedFonts.join(', ') || '—'],
-                [
-                  t('export.picturesAlt'),
-                  `${String(v.docx.picturesWithAltText)} / ${String(v.docx.pictures)}`,
-                ],
-                ...v.docx.customProperties.map((p) => [p.key, p.value]),
-              ].map(([k, val]) => (
-                <tr key={k}>
-                  <th scope="row">{k}</th>
-                  <td>{val}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </details>
-      )}
-      {result.skippedProperties.length > 0 && (
-        <p className="badge badge--warning">
-          {t('export.skipped', { keys: result.skippedProperties.join(', ') })}
-        </p>
-      )}
-      <button type="button" className="button" onClick={() => void window.cvApi.revealExport(result.path)}>
-        {t('export.reveal')}
-      </button>
-    </section>
   );
 }

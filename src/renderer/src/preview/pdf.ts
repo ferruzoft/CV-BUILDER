@@ -38,3 +38,25 @@ export async function renderPages(pdf: PDFDocumentProxy, cssWidth: number): Prom
   }
   return canvases;
 }
+
+/**
+ * Text of every page in content order, as a parser (or an ATS) reads it: one line per text line,
+ * pages separated by a blank line. Takes a copy of the bytes (the worker transfers the buffer).
+ */
+export async function extractText(data: Uint8Array): Promise<string[]> {
+  const { pdf, destroy } = await loadPdf(data.slice());
+  try {
+    const pages: string[] = [];
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const content = await (await pdf.getPage(n)).getTextContent();
+      let text = '';
+      for (const item of content.items) {
+        if ('str' in item) text += item.str + (item.hasEOL ? '\n' : '');
+      }
+      pages.push(text.trim());
+    }
+    return pages;
+  } finally {
+    await destroy();
+  }
+}

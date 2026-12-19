@@ -11,9 +11,6 @@
     "export": "Export",
     "settings": "Settings"
   },
-  "placeholder": {
-    "comingIn": "This screen arrives in phase {{phase}}."
-  },
   "settings": {
     "uiLanguage": "Interface language",
     "about": "About",
@@ -213,8 +210,8 @@
     "filenameTemplate": "File name template",
     "filenameHelp": "Placeholders: {name}, {variant}, {locale}, {theme}, {date}, {ext}.",
     "filenameResult": "Final name:",
-    "metadataTitle": "Metadata that will be written",
-    "metadataHint": "Automatic proposal from your data. Per-variant and per-file editing arrives in phase 5.",
+    "metadataTitle": "File metadata",
+    "metadataHint": "What will be written into the file for \"{{variant}}\" in {{locale}}. Empty fields use the automatic proposal shown in grey; your values are saved in the variant for this language.",
     "meta": {
       "title": "Title",
       "author": "Author",
@@ -224,7 +221,8 @@
       "creator": "Application",
       "description": "Description",
       "category": "Category",
-      "lastModifiedBy": "Last modified by"
+      "lastModifiedBy": "Last modified by",
+      "dates": "Dates"
     },
     "empty": "empty",
     "run": "Export {{format}}…",
@@ -242,7 +240,42 @@
     "reveal": "Show in folder",
     "unsavedTheme": "Unsaved theme changes are being used.",
     "embeddedFonts": "Embedded fonts",
-    "picturesAlt": "Pictures with alternative text"
+    "picturesAlt": "Pictures with alternative text",
+    "variant": "Variant",
+    "variantHint": "Theme, page size and file name template belong to the variant and are saved with it.",
+    "placeholders": "Placeholders: {{list}}.",
+    "finalValue": "In the file:",
+    "reset": "Reset",
+    "resetAll": "Reset everything to the automatic proposal",
+    "noPropertiesFormat": "This format has no document properties; the values below are used by PDF and DOCX.",
+    "omitted": "omitted (privacy)",
+    "atExportTime": "creation and modification: the time of export",
+    "fileName": "File name",
+    "estimatedPages": "Estimated pages",
+    "customProperties": "Custom properties",
+    "propsInherited": "Using the document's properties. Any change here creates this variant's own list.",
+    "propsOwn": "This variant has its own list.",
+    "propsReset": "Use the document's properties again",
+    "propKey": "Name",
+    "propValue": "Value",
+    "propRemove": "Remove",
+    "propAdd": "Add property",
+    "newPropKey": "New property",
+    "pdfReservedKeys": "PDF reserves Title, Author, Subject, Keywords, Creator, Producer and dates: properties with those names are skipped in PDF.",
+    "privacy": "Privacy",
+    "omitGenerator": "Remove unnecessary metadata (the name of the generating software)",
+    "privacyNotice": "Personal data that travels inside the file: author ({{author}}) and custom properties ({{props}}). Never written: paths on this computer, your system user name or software versions.",
+    "reviewTabs": "Preview and checks",
+    "tabs": {
+      "preview": "Preview",
+      "parser": "What the parser sees",
+      "ats": "ATS review"
+    },
+    "metaWarning": {
+      "empty": "empty",
+      "tooLong": "too long (max. {{limit}})",
+      "duplicateKey": "duplicate name"
+    }
   },
   "themes": {
     "loading": "Loading themes…",
@@ -312,5 +345,164 @@
       "bannerText": "Banner text",
       "bannerAccent": "Banner accent"
     }
+  },
+  "batch": {
+    "title": "Batch export",
+    "hint": "Exports every combination of the chosen variants, languages and formats into one folder, verifying each file.",
+    "variants": "Variants",
+    "languages": "Languages",
+    "formats": "Formats",
+    "run": "Export files ({{count}})…",
+    "cancel": "Stop",
+    "progress": "{{done}} of {{total}}",
+    "done": "Files written ({{count}}) to",
+    "stopped": "Stopped. Files written so far are in",
+    "busy": "Another batch export is running.",
+    "variant": "Variant",
+    "size": "Size",
+    "check": "Check"
+  },
+  "inspect": {
+    "title": "Inspect file",
+    "hint": "Open any PDF or DOCX to see the metadata it carries now. The file is read on this computer and not changed.",
+    "choose": "Choose a PDF or DOCX file",
+    "created": "Created",
+    "modified": "Modified",
+    "pages": "Pages",
+    "fontsEmbedded": "Fonts embedded",
+    "tooLarge": "The file is too large to inspect (30 MB max).",
+    "unsupported": "Not a PDF or DOCX file."
+  },
+  "parser": {
+    "title": "What the parser sees",
+    "hint": "Text extracted from the PDF in the order an ATS reads it. Check that each section follows its heading and nothing is jumbled.",
+    "page": "Page {{n}}"
+  },
+  "ats": {
+    "title": "ATS review",
+    "hint": "Automatic checks of the generated PDF. They warn; they never block an export.",
+    "never": "The generator never writes hidden text or keywords in the background color.",
+    "severity": {
+      "ok": "OK",
+      "info": "Note",
+      "warning": "Warning",
+      "error": "Problem"
+    },
+    "readingOrder": {
+      "name": "Reading order",
+      "ok": "name and headings come out in the expected order.",
+      "unknown": "open \"What the parser sees\" to check it.",
+      "nameMissing": "your name is not in the extracted text.",
+      "headingsMissing": "headings not found in the text: {{list}}.",
+      "outOfOrder": "headings out of order: {{list}}."
+    },
+    "columns": {
+      "name": "Columns and tables",
+      "ok": "one column.",
+      "sidebar": "two-column layout: the PDF keeps the sidebar first in reading order, but some older ATS read across columns. Prefer theme C for job portals.",
+      "grid": "two-column lists in: {{list}} (text order is kept)."
+    },
+    "textInImages": {
+      "name": "Text in images",
+      "ok": "no information only in pictures.",
+      "ratings": "ratings drawn as graphics: {{count}}; the skill names stay as text."
+    },
+    "fontsEmbedded": {
+      "name": "Embedded fonts",
+      "ok": "all fonts are embedded.",
+      "missing": "some fonts are not embedded.",
+      "unknown": "not checked yet."
+    },
+    "headings": {
+      "name": "Standard headings",
+      "ok": "parsers recognize every section heading.",
+      "nonStandard": "headings parsers may not recognize: {{list}}."
+    },
+    "dateFormats": {
+      "name": "Date formats",
+      "ok": "dates use one format.",
+      "mixedInSection": "periods with and without month in: {{list}}.",
+      "mixedAcross": "some sections use years only and others month and year."
+    },
+    "contact": {
+      "name": "Contact details",
+      "ok": "email and phone present.",
+      "none": "no email or phone.",
+      "partial": "missing: {{list}}.",
+      "fields": {
+        "email": "email",
+        "phone": "phone"
+      }
+    },
+    "pageCount": {
+      "name": "Length",
+      "ok": "pages: {{count}}.",
+      "tooMany": "pages: {{count}}; more than {{max}} is long for most applications.",
+      "unknown": "not checked yet."
+    },
+    "links": {
+      "name": "Links",
+      "ok": "all links have a protocol (https://).",
+      "noProtocol": "links without https://: {{list}}."
+    },
+    "hiddenText": {
+      "name": "Hidden or low-contrast text",
+      "ok": "every text is readable on its background.",
+      "hidden": "text almost invisible on its background: {{list}}.",
+      "lowContrast": "low contrast: {{list}}."
+    },
+    "translations": {
+      "name": "Translations",
+      "ok": "everything is in this language.",
+      "missing": "texts without a translation (shown in another language): {{count}}."
+    }
+  },
+  "offer": {
+    "title": "Match a job offer",
+    "hint": "Paste the job description. It is analysed on this computer only and not saved. Nothing in your CV is rewritten.",
+    "paste": "Job description",
+    "coverage": "{{percent}}% of the offer's key terms appear in \"{{name}}\".",
+    "better": "\"{{name}}\" covers more of this offer ({{percent}}%).",
+    "useVariant": "Use that variant",
+    "present": "In this variant",
+    "hidden": "In your data but hidden in this variant",
+    "missing": "Not in your CV",
+    "show": "Show \"{{label}}\"",
+    "noRewrite": "Missing terms are for you to judge: add them in the editor only if they are true."
+  },
+  "variants": {
+    "list": "Variants",
+    "listHint": "A variant is a version of your CV for a kind of application. It never changes your data.",
+    "new": "New",
+    "newName": "New variant",
+    "duplicate": "Duplicate",
+    "copyOf": "{{name}} (copy)",
+    "delete": "Delete",
+    "deleteConfirm": "Delete \"{{name}}\"",
+    "lastOne": "The last variant cannot be deleted.",
+    "tabs": "Variant",
+    "tab": {
+      "settings": "Settings",
+      "content": "Content",
+      "compare": "Compare",
+      "offer": "Job offer"
+    },
+    "editLanguage": "Language",
+    "name": "Name",
+    "language": "Default language",
+    "ratingStyle": "Rating style",
+    "themeDefault": "Theme default",
+    "targetRole": "Target position ({{locale}})",
+    "targetRoleHelp": "Used by {puesto_objetivo} in metadata templates.",
+    "contentHint": "Choose what this variant shows. Hidden sections and items stay in your data.",
+    "moveUp": "Move \"{{name}}\" up",
+    "moveDown": "Move \"{{name}}\" down",
+    "items": "Items and limits ({{count}})",
+    "maxBullets": "Max. bullets per entry",
+    "hideEndedBefore": "Hide entries that ended before",
+    "summaryOverride": "Summary for this variant ({{locale}})",
+    "summaryHelp": "Leave empty to use the summary from the editor.",
+    "compareWith": "Compare \"{{name}}\" with",
+    "compareNeedsTwo": "Create a second variant to compare."
   }
 }

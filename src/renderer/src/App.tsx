@@ -4,19 +4,20 @@ import { SaveIndicator } from './editor/SaveIndicator';
 import { EditorScreen } from './screens/EditorScreen';
 import { ExportScreen } from './screens/ExportScreen';
 import { NoticeBanner } from './screens/NoticeBanner';
-import { PlaceholderScreen } from './screens/PlaceholderScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { ThemesScreen } from './screens/ThemesScreen';
+import { VariantsScreen } from './screens/VariantsScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
 import { useOutputSettings } from './store/output-settings';
 import { useProjectStore } from './store/project-store';
+import { adoptLegacyOutputSettings } from './store/variants';
 
 const SCREENS = [
-  { id: 'editor', phase: 1 },
-  { id: 'variants', phase: 5 },
-  { id: 'themes', phase: 3 },
-  { id: 'export', phase: 2 },
-  { id: 'settings', phase: 0 },
+  { id: 'editor' },
+  { id: 'variants' },
+  { id: 'themes' },
+  { id: 'export' },
+  { id: 'settings' },
 ] as const;
 
 type ScreenId = (typeof SCREENS)[number]['id'];
@@ -32,6 +33,10 @@ export function App() {
     // Save pending changes before the window closes.
     return window.cvApi.onFlushRequest(() => useProjectStore.getState().flush());
   }, []);
+
+  useEffect(() => {
+    if (phase === 'ready') adoptLegacyOutputSettings();
+  }, [phase]);
 
   if (phase !== 'ready') return <WelcomeScreen />;
 
@@ -77,7 +82,7 @@ export function App() {
         ) : current.id === 'settings' ? (
           <SettingsScreen />
         ) : (
-          <PlaceholderScreen phase={current.phase} />
+          <VariantsScreen />
         )}
       </main>
     </div>

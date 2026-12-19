@@ -9,9 +9,17 @@ import {
   type ThemeManifest,
   type ThemePatch,
 } from '@core/themes/manifest';
-import { PAGE_SIZES, RATING_STYLES, type PageSize, type RatingStyle } from '@core/variants/schema';
+import {
+  DEFAULT_THEME_ID,
+  PAGE_SIZES,
+  RATING_STYLES,
+  type PageSize,
+  type RatingStyle,
+} from '@core/variants/schema';
 import { PreviewPane } from '../preview/PreviewPane';
-import { mergePatch, selectThemePatch, useOutputSettings } from '../store/output-settings';
+import { draftFor, mergePatch, useOutputSettings } from '../store/output-settings';
+import { editActiveVariant, useActiveVariant } from '../store/variants';
+import { replaceVariantTheme } from '@core/variants/operations';
 import { useProjectStore } from '../store/project-store';
 
 type Margin = 'top' | 'right' | 'bottom' | 'left';
@@ -21,8 +29,14 @@ export function ThemesScreen() {
   const ids = useId();
   const settings = useOutputSettings();
   const editLocale = useProjectStore((s) => s.editLocale);
-  const patch = selectThemePatch(settings);
-  const selected = settings.themes.find((th) => th.id === settings.themeId);
+  const variant = useActiveVariant();
+  const themeId = variant?.themeId ?? '';
+  // A variant whose theme no longer exists is printed with the default theme (as main does).
+  const selected =
+    settings.themes.find((th) => th.id === themeId) ??
+    settings.themes.find((th) => th.id === DEFAULT_THEME_ID) ??
+    settings.themes[0];
+  const patch = selected ? draftFor(settings.draft, selected.id) : undefined;
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [newName, setNewName] = useState('');
@@ -48,7 +62,7 @@ export function ThemesScreen() {
       applyThemePatch(selected.manifest, mergePatch(patch ?? {}, p));
       setError(null);
       setStatus(null);
-      settings.editDraft(p);
+      settings.editDraft(selected.id, p);
     } catch {
       setError(t('themes.invalidValue'));
     }
@@ -59,8 +73,10 @@ export function ThemesScreen() {
   };
 
   const save = async (mode: 'update' | 'new') => {
-    const result = await settings.saveTheme(mode, mode === 'new' ? newName : undefined);
+    const result = await settings.saveTheme(selected.id, mode, mode === 'new' ? newName : undefined);
     if (result.status === 'saved') {
+      const savedId = result.themeId;
+      editActiveVariant((v) => ({ ...v, themeId: savedId }));
       setNaming(false);
       setNewName('');
       setStatus(t('themes.saved'));
@@ -77,16 +93,16 @@ export function ThemesScreen() {
           {settings.themes.map((th) => (
             <label
               key={th.id}
-              className={`theme-card${th.id === settings.themeId ? ' theme-card--selected' : ''}`}
+              className={`theme-card${th.id === selected.id ? ' theme-card--selected' : ''}`}
             >
               <input
                 type="radio"
                 name={`${ids}-theme`}
                 value={th.id}
                 data-testid={`theme-${th.id}`}
-                checked={th.id === settings.themeId}
+                checked={th.id === selected.id}
                 onChange={() => {
-                  settings.update({ themeId: th.id });
+                  editActiveVariant((v) => ({ ...v, themeId: th.id }));
                   setError(null);
                   setStatus(null);
                 }}
@@ -243,9 +259,10 @@ export function ThemesScreen() {
             <label className="field">
               <span className="field-label">{t('export.pageSize')}</span>
               <select
-                value={settings.pageSize}
+                value={variant?.pageSize ?? 'A4'}
                 onChange={(e) => {
-                  settings.update({ pageSize: e.target.value as PageSize });
+                  const pageSize = e.target.value as PageSize;
+                  editActiveVariant((v) => ({ ...v, pageSize }));
                 }}
               >
                 {PAGE_SIZES.map((p) => (
@@ -377,7 +394,14 @@ export function ThemesScreen() {
               data-testid="theme-delete"
               onClick={() => {
                 if (window.confirm(t('themes.deleteConfirm', { name: name(selected.name) }))) {
-                  void settings.deleteTheme(selected.id);
+                  const deleted = selected.id;
+                  void settings.deleteTheme(deleted).then((ok) => {
+                    if (ok) {
+                      useProjectStore
+                        .getState()
+                        .apply((d) => replaceVariantTheme(d, deleted, DEFAULT_THEME_ID));
+                    }
+                  });
                 }
               }}
             >

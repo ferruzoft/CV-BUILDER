@@ -11,9 +11,6 @@
     "export": "Exportar",
     "settings": "Ajustes"
   },
-  "placeholder": {
-    "comingIn": "Esta pantalla llega en la fase {{phase}}."
-  },
   "settings": {
     "uiLanguage": "Idioma de la interfaz",
     "about": "Acerca de",
@@ -213,8 +210,8 @@
     "filenameTemplate": "Plantilla del nombre de archivo",
     "filenameHelp": "Marcadores: {nombre}, {variante}, {idioma}, {tema}, {fecha}, {ext}.",
     "filenameResult": "Nombre final:",
-    "metadataTitle": "Metadatos que se escribirán",
-    "metadataHint": "Propuesta automática a partir de tus datos. La edición por variante y por archivo llega en la fase 5.",
+    "metadataTitle": "Metadatos del archivo",
+    "metadataHint": "Lo que se escribirá dentro del archivo para «{{variant}}» en {{locale}}. Los campos vacíos usan la propuesta automática (en gris); tus valores se guardan en la variante para este idioma.",
     "meta": {
       "title": "Título",
       "author": "Autor",
@@ -224,7 +221,8 @@
       "creator": "Aplicación",
       "description": "Descripción",
       "category": "Categoría",
-      "lastModifiedBy": "Última modificación por"
+      "lastModifiedBy": "Última modificación por",
+      "dates": "Fechas"
     },
     "empty": "vacío",
     "run": "Exportar {{format}}…",
@@ -242,7 +240,42 @@
     "reveal": "Mostrar en la carpeta",
     "unsavedTheme": "Se usan cambios del tema que aún no has guardado.",
     "embeddedFonts": "Fuentes incluidas",
-    "picturesAlt": "Imágenes con texto alternativo"
+    "picturesAlt": "Imágenes con texto alternativo",
+    "variant": "Variante",
+    "variantHint": "El tema, el tamaño de página y la plantilla del nombre pertenecen a la variante y se guardan con ella.",
+    "placeholders": "Marcadores: {{list}}.",
+    "finalValue": "En el archivo:",
+    "reset": "Restablecer",
+    "resetAll": "Restablecer todo a la propuesta automática",
+    "noPropertiesFormat": "Este formato no tiene propiedades de documento; estos valores se usan en PDF y DOCX.",
+    "omitted": "omitido (privacidad)",
+    "atExportTime": "creación y modificación: el momento de exportar",
+    "fileName": "Nombre del archivo",
+    "estimatedPages": "Páginas estimadas",
+    "customProperties": "Propiedades personalizadas",
+    "propsInherited": "Se usan las propiedades del documento. Cualquier cambio aquí crea la lista propia de esta variante.",
+    "propsOwn": "Esta variante tiene su propia lista.",
+    "propsReset": "Volver a las propiedades del documento",
+    "propKey": "Nombre",
+    "propValue": "Valor",
+    "propRemove": "Quitar",
+    "propAdd": "Agregar propiedad",
+    "newPropKey": "Nueva propiedad",
+    "pdfReservedKeys": "El PDF reserva Title, Author, Subject, Keywords, Creator, Producer y las fechas: las propiedades con esos nombres no se escriben en el PDF.",
+    "privacy": "Privacidad",
+    "omitGenerator": "Quitar metadatos innecesarios (nombre del programa generador)",
+    "privacyNotice": "Datos personales que viajan dentro del archivo: autor ({{author}}) y propiedades personalizadas ({{props}}). Nunca se escriben: rutas de este equipo, tu usuario del sistema ni versiones de software.",
+    "reviewTabs": "Vista previa y revisiones",
+    "tabs": {
+      "preview": "Vista previa",
+      "parser": "Lo que ve el parser",
+      "ats": "Revisión ATS"
+    },
+    "metaWarning": {
+      "empty": "vacío",
+      "tooLong": "demasiado largo (máx. {{limit}})",
+      "duplicateKey": "nombre repetido"
+    }
   },
   "themes": {
     "loading": "Cargando temas…",
@@ -312,5 +345,164 @@
       "bannerText": "Texto de la banda",
       "bannerAccent": "Acento de la banda"
     }
+  },
+  "batch": {
+    "title": "Exportación en lote",
+    "hint": "Exporta todas las combinaciones de variantes, idiomas y formatos elegidos en una carpeta y verifica cada archivo.",
+    "variants": "Variantes",
+    "languages": "Idiomas",
+    "formats": "Formatos",
+    "run": "Exportar archivos ({{count}})…",
+    "cancel": "Detener",
+    "progress": "{{done}} de {{total}}",
+    "done": "Archivos escritos ({{count}}) en",
+    "stopped": "Detenido. Los archivos escritos hasta ahora están en",
+    "busy": "Ya hay una exportación en lote en curso.",
+    "variant": "Variante",
+    "size": "Tamaño",
+    "check": "Verificación"
+  },
+  "inspect": {
+    "title": "Inspeccionar archivo",
+    "hint": "Abre cualquier PDF o DOCX para ver los metadatos que lleva ahora. El archivo se lee en este equipo y no se modifica.",
+    "choose": "Elegir un archivo PDF o DOCX",
+    "created": "Creado",
+    "modified": "Modificado",
+    "pages": "Páginas",
+    "fontsEmbedded": "Fuentes incluidas",
+    "tooLarge": "El archivo es demasiado grande para inspeccionarlo (máx. 30 MB).",
+    "unsupported": "No es un archivo PDF ni DOCX."
+  },
+  "parser": {
+    "title": "Lo que ve el parser",
+    "hint": "Texto extraído del PDF en el orden en que lo lee un ATS. Comprueba que cada sección siga a su título y que nada esté desordenado.",
+    "page": "Página {{n}}"
+  },
+  "ats": {
+    "title": "Revisión ATS",
+    "hint": "Revisiones automáticas del PDF generado. Avisan; nunca bloquean una exportación.",
+    "never": "El generador nunca escribe texto oculto ni palabras clave del color del fondo.",
+    "severity": {
+      "ok": "Bien",
+      "info": "Nota",
+      "warning": "Aviso",
+      "error": "Problema"
+    },
+    "readingOrder": {
+      "name": "Orden de lectura",
+      "ok": "el nombre y los títulos salen en el orden esperado.",
+      "unknown": "abre «Lo que ve el parser» para comprobarlo.",
+      "nameMissing": "tu nombre no aparece en el texto extraído.",
+      "headingsMissing": "títulos que no aparecen en el texto: {{list}}.",
+      "outOfOrder": "títulos fuera de orden: {{list}}."
+    },
+    "columns": {
+      "name": "Columnas y tablas",
+      "ok": "una columna.",
+      "sidebar": "diseño a dos columnas: el PDF mantiene primero la barra lateral en el orden de lectura, pero algunos ATS antiguos leen cruzando columnas. Para portales de empleo, mejor el tema C.",
+      "grid": "listas a dos columnas en: {{list}} (se conserva el orden del texto)."
+    },
+    "textInImages": {
+      "name": "Texto en imágenes",
+      "ok": "ninguna información está solo en imágenes.",
+      "ratings": "calificaciones dibujadas como gráficos: {{count}}; los nombres de las habilidades siguen siendo texto."
+    },
+    "fontsEmbedded": {
+      "name": "Fuentes incluidas",
+      "ok": "todas las fuentes están incluidas.",
+      "missing": "hay fuentes sin incluir.",
+      "unknown": "aún no comprobado."
+    },
+    "headings": {
+      "name": "Títulos estándar",
+      "ok": "los parsers reconocen todos los títulos de sección.",
+      "nonStandard": "títulos que un parser podría no reconocer: {{list}}."
+    },
+    "dateFormats": {
+      "name": "Formato de fechas",
+      "ok": "las fechas usan un solo formato.",
+      "mixedInSection": "periodos con y sin mes en: {{list}}.",
+      "mixedAcross": "algunas secciones usan solo años y otras mes y año."
+    },
+    "contact": {
+      "name": "Datos de contacto",
+      "ok": "hay correo y teléfono.",
+      "none": "no hay correo ni teléfono.",
+      "partial": "falta: {{list}}.",
+      "fields": {
+        "email": "correo",
+        "phone": "teléfono"
+      }
+    },
+    "pageCount": {
+      "name": "Extensión",
+      "ok": "páginas: {{count}}.",
+      "tooMany": "páginas: {{count}}; más de {{max}} es largo para la mayoría de las postulaciones.",
+      "unknown": "aún no comprobado."
+    },
+    "links": {
+      "name": "Enlaces",
+      "ok": "todos los enlaces tienen protocolo (https://).",
+      "noProtocol": "enlaces sin https://: {{list}}."
+    },
+    "hiddenText": {
+      "name": "Texto oculto o de bajo contraste",
+      "ok": "todo el texto se lee sobre su fondo.",
+      "hidden": "texto casi invisible sobre su fondo: {{list}}.",
+      "lowContrast": "contraste bajo: {{list}}."
+    },
+    "translations": {
+      "name": "Traducciones",
+      "ok": "todo está en este idioma.",
+      "missing": "textos sin traducir (se muestran en otro idioma): {{count}}."
+    }
+  },
+  "offer": {
+    "title": "Coincidencia con una oferta",
+    "hint": "Pega la descripción de la oferta. Se analiza solo en este equipo y no se guarda. No se reescribe nada de tu CV.",
+    "paste": "Descripción de la oferta",
+    "coverage": "El {{percent}} % de los términos clave de la oferta aparece en «{{name}}».",
+    "better": "«{{name}}» cubre más de esta oferta ({{percent}} %).",
+    "useVariant": "Usar esa variante",
+    "present": "En esta variante",
+    "hidden": "En tus datos, pero oculto en esta variante",
+    "missing": "No está en tu CV",
+    "show": "Mostrar «{{label}}»",
+    "noRewrite": "Los términos ausentes son para que los evalúes tú: agrégalos en el editor solo si son ciertos."
+  },
+  "variants": {
+    "list": "Variantes",
+    "listHint": "Una variante es una versión de tu CV para un tipo de postulación. Nunca cambia tus datos.",
+    "new": "Nueva",
+    "newName": "Nueva variante",
+    "duplicate": "Duplicar",
+    "copyOf": "{{name}} (copia)",
+    "delete": "Eliminar",
+    "deleteConfirm": "Eliminar «{{name}}»",
+    "lastOne": "La última variante no se puede eliminar.",
+    "tabs": "Variante",
+    "tab": {
+      "settings": "Configuración",
+      "content": "Contenido",
+      "compare": "Comparar",
+      "offer": "Oferta"
+    },
+    "editLanguage": "Idioma",
+    "name": "Nombre",
+    "language": "Idioma por defecto",
+    "ratingStyle": "Estilo de calificación",
+    "themeDefault": "El del tema",
+    "targetRole": "Puesto objetivo ({{locale}})",
+    "targetRoleHelp": "Se usa con {puesto_objetivo} en las plantillas de metadatos.",
+    "contentHint": "Elige qué muestra esta variante. Las secciones y elementos ocultos siguen en tus datos.",
+    "moveUp": "Subir «{{name}}»",
+    "moveDown": "Bajar «{{name}}»",
+    "items": "Elementos y límites ({{count}})",
+    "maxBullets": "Máx. viñetas por entrada",
+    "hideEndedBefore": "Ocultar entradas terminadas antes de",
+    "summaryOverride": "Resumen para esta variante ({{locale}})",
+    "summaryHelp": "Déjalo vacío para usar el resumen del editor.",
+    "compareWith": "Comparar «{{name}}» con",
+    "compareNeedsTwo": "Crea una segunda variante para comparar."
   }
 }

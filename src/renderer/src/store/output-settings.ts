@@ -1,12 +1,7 @@
 import { create } from 'zustand';
 import { EXPORT_FORMATS, type ExportFormat } from '@core/export/formats';
 import type { ThemePatch } from '@core/themes/manifest';
-import {
-  DEFAULT_FILENAME_TEMPLATE,
-  DEFAULT_THEME_ID,
-  PAGE_SIZES,
-  type PageSize,
-} from '@core/variants/schema';
+import { DEFAULT_VARIANT_ID } from '@core/variants/schema';
 import type { CvApi } from '@shared/api';
 
 type ThemesList = Awaited<ReturnType<CvApi['listThemes']>>;
@@ -16,34 +11,42 @@ type SaveResult = Awaited<ReturnType<CvApi['saveTheme']>>;
 
 const STORAGE_KEY = 'cv-builder.outputSettings';
 
+/**
+ * Remembered between sessions on this machine only (theme, page size and file name template belong
+ * to the variant, which is saved in the project).
+ */
 interface Persisted {
-  themeId: string;
-  pageSize: PageSize;
+  /** The variant shown by the previews and preselected for export. */
+  activeVariantId: string;
   format: ExportFormat;
-  filenameTemplate: string;
 }
 
-const DEFAULTS: Persisted = {
-  themeId: DEFAULT_THEME_ID,
-  pageSize: 'A4',
-  format: 'pdf',
-  filenameTemplate: DEFAULT_FILENAME_TEMPLATE,
-};
+const DEFAULTS: Persisted = { activeVariantId: DEFAULT_VARIANT_ID, format: 'pdf' };
 
-function load(): Persisted {
+/** Output settings saved by versions before variants (Phase 4), moved once into the first variant. */
+export interface LegacyOutputSettings {
+  themeId?: string;
+  pageSize?: string;
+  filenameTemplate?: string;
+}
+
+function load(): Persisted & { legacy: LegacyOutputSettings | null } {
   try {
-    const raw = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<Persisted>;
+    const raw = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<Persisted> &
+      LegacyOutputSettings;
+    const legacy: LegacyOutputSettings = {
+      ...(typeof raw.themeId === 'string' ? { themeId: raw.themeId } : {}),
+      ...(typeof raw.pageSize === 'string' ? { pageSize: raw.pageSize } : {}),
+      ...(typeof raw.filenameTemplate === 'string' ? { filenameTemplate: raw.filenameTemplate } : {}),
+    };
     return {
-      themeId: typeof raw.themeId === 'string' ? raw.themeId : DEFAULTS.themeId,
-      pageSize: PAGE_SIZES.find((p) => p === raw.pageSize) ?? DEFAULTS.pageSize,
+      activeVariantId:
+        typeof raw.activeVariantId === 'string' ? raw.activeVariantId : DEFAULTS.activeVariantId,
       format: EXPORT_FORMATS.find((f) => f === raw.format) ?? DEFAULTS.format,
-      filenameTemplate:
-        typeof raw.filenameTemplate === 'string' && raw.filenameTemplate.trim() !== ''
-          ? raw.filenameTemplate
-          : DEFAULTS.filenameTemplate,
+      legacy: Object.keys(legacy).length > 0 ? legacy : null,
     };
   } catch {
-    return DEFAULTS;
+    return { ...DEFAULTS, legacy: null };
   }
 }
 
@@ -61,28 +64,33 @@ export function mergePatch(a: ThemePatch, b: ThemePatch): ThemePatch {
   };
 }
 
+export type ThemeDraft = { themeId: string; patch: ThemePatch } | null;
+
 interface OutputSettingsState extends Persisted {
+  /** Pre-variant settings still to be moved into the first variant (see adoptLegacyOutputSettings). */
+  legacy: LegacyOutputSettings | null;
   themes: ThemeSummary[];
   fonts: FontSummary[];
   themeErrors: { folder: string; message: string }[];
-  /** Unsaved theme-editor changes (kept in memory; used by preview and export). */
-  draft: { themeId: string; patch: ThemePatch } | null;
+  /** Unsaved theme-editor changes (kept in memory; used by previews and exports of that theme). */
+  draft: ThemeDraft;
   loadThemes: () => Promise<void>;
   update: (patch: Partial<Persisted>) => void;
-  editDraft: (patch: ThemePatch) => void;
+  editDraft: (themeId: string, patch: ThemePatch) => void;
   discardDraft: () => void;
-  saveTheme: (mode: 'update' | 'new', name?: string) => Promise<SaveResult>;
+  /** Saves the draft of `themeId`; returns the saved theme's id. */
+  saveTheme: (themeId: string, mode: 'update' | 'new', name?: string) => Promise<SaveResult>;
   deleteTheme: (themeId: string) => Promise<boolean>;
 }
 
-/** The draft patch for the selected theme, if any. */
-export function selectThemePatch(s: Pick<OutputSettingsState, 'draft' | 'themeId'>): ThemePatch | undefined {
-  return s.draft?.themeId === s.themeId ? s.draft.patch : undefined;
+/** The unsaved editor changes for `themeId`, if any. */
+export function draftFor(draft: ThemeDraft, themeId: string): ThemePatch | undefined {
+  return draft?.themeId === themeId ? draft.patch : undefined;
 }
 
 /**
- * Settings shared by the live preview, the Themes and the Export screens (theme, page size,
- * format, file name template) plus the theme-editor draft. Phase 5 turns these into saved variants.
+ * Settings shared by the previews, the Themes and the Export screens: the active variant, the export
+ * format, the list of themes and the theme-editor draft.
  */
 export const useOutputSettings = create<OutputSettingsState>()((set, get) => ({
   ...load(),
@@ -92,33 +100,28 @@ export const useOutputSettings = create<OutputSettingsState>()((set, get) => ({
   draft: null,
   async loadThemes() {
     const { themes, fonts, errors } = await window.cvApi.listThemes();
-    const current = get().themeId;
-    const themeId = themes.some((t) => t.id === current) ? current : (themes[0]?.id ?? DEFAULT_THEME_ID);
-    set({ themes, fonts, themeErrors: errors, themeId });
+    set({ themes, fonts, themeErrors: errors });
   },
   update(patch) {
     set(patch);
-    const { themeId, pageSize, format, filenameTemplate } = get();
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ themeId, pageSize, format, filenameTemplate }));
+    const { activeVariantId, format } = get();
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ activeVariantId, format }));
   },
-  editDraft(patch) {
-    const { draft, themeId } = get();
-    const base = draft?.themeId === themeId ? draft.patch : {};
+  editDraft(themeId, patch) {
+    const base = draftFor(get().draft, themeId) ?? {};
     set({ draft: { themeId, patch: mergePatch(base, patch) } });
   },
   discardDraft() {
     set({ draft: null });
   },
-  async saveTheme(mode, name) {
-    const { themeId } = get();
-    const patch = selectThemePatch(get()) ?? {};
+  async saveTheme(themeId, mode, name) {
+    const patch = draftFor(get().draft, themeId) ?? {};
     const result = await window.cvApi.saveTheme(
       name === undefined ? { themeId, patch, mode } : { themeId, patch, mode, name },
     );
     if (result.status === 'saved') {
       set({ draft: null });
       await get().loadThemes();
-      get().update({ themeId: result.themeId });
     }
     return result;
   },
