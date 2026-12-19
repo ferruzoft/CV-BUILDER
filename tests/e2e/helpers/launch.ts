@@ -14,6 +14,8 @@ export interface LaunchOptions {
   seed?: string | null;
   /** Exports are written here without a save dialog (CV_BUILDER_E2E_EXPORT_DIR). */
   exportDir?: string;
+  /** File the app opens instead of showing an open dialog (CV_BUILDER_E2E_OPEN_FILE). */
+  openFile?: string;
 }
 
 export interface CvJson {
@@ -58,6 +60,8 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   if (seed !== null) env.CV_BUILDER_SEED = seed;
   delete env.CV_BUILDER_E2E_EXPORT_DIR;
   if (options.exportDir !== undefined) env.CV_BUILDER_E2E_EXPORT_DIR = options.exportDir;
+  delete env.CV_BUILDER_E2E_OPEN_FILE;
+  if (options.openFile !== undefined) env.CV_BUILDER_E2E_OPEN_FILE = options.openFile;
 
   const app =
     executablePath !== undefined && executablePath !== ''
