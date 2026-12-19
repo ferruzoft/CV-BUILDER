@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addLocale, setSectionTitle } from '@core/model/operations';
+import { expandPlaceholders, metadataWarnings, propertiesFor } from '@core/metadata/propose';
 import { resolveCv } from '@core/resolver/resolve';
 import type { ResolvedCv } from '@core/resolver/types';
 import { defaultVariant, type Variant } from '@core/variants/schema';
@@ -164,7 +165,11 @@ describe('resolveCv: metadata proposal', () => {
     expect(m.author).toBe('Ana Lucía Ejemplo Núñez');
     expect(m.keywords).toContain('testes de API');
     expect(m.language).toBe('pt');
-    expect(m.customProperties).toContainEqual({ key: 'Location', value: 'Cusco, Peru' });
+    expect(m.customProperties).toContainEqual({
+      key: 'Location',
+      value: 'Cusco, Peru',
+      formats: ['pdf', 'docx'],
+    });
   });
 
   it('derives a title and description when the document has none', () => {
@@ -174,5 +179,61 @@ describe('resolveCv: metadata proposal', () => {
     const m = resolveCv(doc, variant('en')).metadata;
     expect(m.title).toBe('Ana Lucía Ejemplo Núñez – Senior QA Engineer · Test Automation (QA) – CV');
     expect(m.description).toMatch(/^QA engineer with 9\+ years/);
+  });
+});
+
+describe('variant metadata (overrides, placeholders, warnings)', () => {
+  const now = new Date(2027, 2, 5, 10, 0);
+
+  it('replaces fields per language with placeholders expanded, and falls back to the proposal', () => {
+    const v: Variant = {
+      ...variant('es'),
+      targetRole: { es: 'Líder de QA', en: 'QA Lead' },
+      metadata: {
+        title: { es: '{nombre} – {puesto_objetivo} – CV ({idioma}, {fecha})' },
+        author: '{nombre}',
+        keywords: { es: ['{puesto_objetivo}', 'Playwright', ' '] },
+        category: { en: 'Resume' },
+        customProperties: [
+          { id: 'p1', key: 'Puesto objetivo', value: { es: '{puesto_objetivo}' }, formats: ['docx'] },
+        ],
+        omitGenerator: true,
+      },
+    };
+    const m = resolveCv(fixtureDocument(), v, { now }).metadata;
+    expect(m.title).toBe('Ana Lucía Ejemplo Núñez – Líder de QA – CV (es, 2027-03-05)');
+    expect(m.author).toBe('Ana Lucía Ejemplo Núñez');
+    expect(m.keywords).toEqual(['Líder de QA', 'Playwright']);
+    expect(m.category).toBe('Currículum vítae'); // only English was overridden
+    expect(m.subject).toBe(resolveCv(fixtureDocument(), variant('es')).metadata.subject);
+    expect(m.generator).toBe('');
+    expect(m.customProperties).toEqual([{ key: 'Puesto objetivo', value: 'Líder de QA', formats: ['docx'] }]);
+    expect(propertiesFor(m, 'pdf')).toEqual([]);
+  });
+
+  it('keeps unknown placeholders visible and expands English aliases', () => {
+    const ctx = { name: 'Ana', headline: 'QA', targetRole: '', locale: 'en', date: '2027-03-05' };
+    expect(expandPlaceholders('{name} {foo} {puesto_objetivo}  CV', ctx)).toBe('Ana {foo} CV');
+  });
+
+  it('flags empty, too long and duplicate fields', () => {
+    const m = resolveCv(fixtureDocument(), variant('en')).metadata;
+    expect(metadataWarnings(m)).toEqual([]);
+    const bad = {
+      ...m,
+      title: 'x'.repeat(200),
+      author: ' ',
+      keywords: [],
+      customProperties: [
+        { key: 'A', value: '1', formats: ['pdf' as const] },
+        { key: 'a', value: '2', formats: ['pdf' as const] },
+      ],
+    };
+    expect(metadataWarnings(bad)).toEqual([
+      { field: 'title', kind: 'tooLong', limit: 120 },
+      { field: 'author', kind: 'empty' },
+      { field: 'keywords', kind: 'empty' },
+      { field: 'custom:a', kind: 'duplicateKey' },
+    ]);
   });
 });

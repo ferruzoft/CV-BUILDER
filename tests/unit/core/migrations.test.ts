@@ -99,6 +99,27 @@ describe('migrateToCurrent: seed v1 → v2', () => {
   });
 });
 
+describe('migrateToCurrent: v2 → v3 (variants)', () => {
+  it('gives a v2 project one "General" variant in its default language', () => {
+    const { variants: _drop, ...v2 } = { ...fixtureDocument(), schemaVersion: 2 };
+    expect(_drop).toHaveLength(1);
+    const result = migrateToCurrent(v2);
+    if (!result.ok) throw new Error(result.message);
+    expect(result).toMatchObject({ fromVersion: 2, migrated: true });
+    expect(result.document.variants).toEqual([
+      { id: 'general', name: 'General', locale: 'en', themeId: 'minimal-ats', pageSize: 'A4' },
+    ]);
+    expect(result.document.sections).toEqual(fixtureDocument().sections);
+  });
+
+  it('rejects duplicate variant ids and a document without variants', () => {
+    const doc = fixtureDocument();
+    const dup = { ...doc, variants: [...doc.variants, ...doc.variants] };
+    expect(migrateToCurrent(dup)).toMatchObject({ ok: false, error: 'invalid' });
+    expect(migrateToCurrent({ ...doc, variants: [] })).toMatchObject({ ok: false, error: 'invalid' });
+  });
+});
+
 describe('migrateToCurrent: errors', () => {
   it('rejects non-objects', () => {
     expect(migrateToCurrent([])).toMatchObject({ ok: false, error: 'notAnObject' });

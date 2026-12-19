@@ -31,7 +31,7 @@ test('first launch offers the seed and imports it into the editor', async () => 
     await expect(window.getByTestId('preview')).toBeVisible();
 
     const saved = ctx.readProject();
-    expect(saved.schemaVersion).toBe(2);
+    expect(saved.schemaVersion).toBe(3);
     expect(saved.locales.available).toEqual(['en', 'es', 'pt']);
   } finally {
     await ctx.dispose();

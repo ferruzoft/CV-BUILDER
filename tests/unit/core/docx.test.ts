@@ -314,10 +314,23 @@ describe('DOCX metadata', () => {
     const theme = loadTheme('minimal-ats');
     const cv = resolved(theme);
     cv.metadata.title = 'R&D <QA> "lead"';
-    cv.metadata.customProperties = [{ key: 'Puesto & área', value: '<remoto> & "híbrido"' }];
+    cv.metadata.customProperties = [
+      { key: 'Puesto & área', value: '<remoto> & "híbrido"', formats: ['docx'] },
+      { key: 'Only PDF', value: 'x', formats: ['pdf'] },
+    ];
     const read = await readDocxMetadata(await renderDocx(cv, theme, { deflate, now: NOW }));
     expect(read.title).toBe('R&D <QA> "lead"');
     expect(read.customProperties).toEqual([{ key: 'Puesto & área', value: '<remoto> & "híbrido"' }]);
+  });
+
+  it('omits the application name when the variant asks for it (privacy)', async () => {
+    const theme = loadTheme('minimal-ats');
+    const cv = resolved(theme);
+    cv.metadata.generator = '';
+    const bytes = await renderDocx(cv, theme, { deflate, now: NOW });
+    const app = (await parts(bytes)).get('docProps/app.xml') ?? '';
+    expect(app).not.toContain('Application');
+    expect(verifyDocxMetadata(cv.metadata, await readDocxMetadata(bytes))).toEqual([]);
   });
 
   it('adds the fallback font only once and leaves unknown fonts alone', () => {

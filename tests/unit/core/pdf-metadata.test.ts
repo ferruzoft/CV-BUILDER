@@ -26,14 +26,30 @@ const meta: ResolvedMetadata = {
   description: 'Descripción',
   category: 'Currículum vítae',
   language: 'es',
+  generator: 'CV Builder',
   customProperties: [
-    { key: 'LinkedIn', value: 'https://example.com/in/ana' },
-    { key: 'Puesto objetivo', value: 'QA Lead – remoto' },
-    { key: 'Title', value: 'must be skipped (reserved)' },
+    { key: 'LinkedIn', value: 'https://example.com/in/ana', formats: ['pdf', 'docx'] },
+    { key: 'Puesto objetivo', value: 'QA Lead – remoto', formats: ['pdf'] },
+    { key: 'Title', value: 'must be skipped (reserved)', formats: ['pdf', 'docx'] },
+    { key: 'Only in Word', value: 'x', formats: ['docx'] },
   ],
 };
 
 describe('writePdfMetadata + readPdfMetadata', () => {
+  it('writes only the properties meant for PDF', async () => {
+    const read = await readPdfMetadata((await writePdfMetadata(await blankPdf(), meta)).bytes);
+    expect(read.customProperties.map((p) => p.key)).toEqual(['LinkedIn', 'Puesto objetivo']);
+  });
+
+  it('omits Creator, Producer and the XMP tool when the variant asks for it (privacy)', async () => {
+    const { bytes } = await writePdfMetadata(await blankPdf(), { ...meta, generator: '' });
+    const read = await readPdfMetadata(bytes);
+    expect([read.creator, read.producer]).toEqual(['', '']);
+    const raw = Buffer.from(bytes).toString('latin1');
+    expect(raw).not.toMatch(/CreatorTool|pdf:Producer|pdf-lib/);
+    expect(verifyPdfMetadata({ ...meta, generator: '' }, read)).toEqual([]);
+  });
+
   it('writes Info, language, XMP and custom properties that read back exactly', async () => {
     const now = new Date('2026-12-18T12:00:00Z');
     const { bytes, skippedProperties } = await writePdfMetadata(await blankPdf(), meta, { now });
@@ -69,7 +85,7 @@ describe('writePdfMetadata + readPdfMetadata', () => {
     const { bytes } = await writePdfMetadata(await blankPdf(), meta);
     const read = await readPdfMetadata(bytes);
     const mismatches = verifyPdfMetadata(
-      { ...meta, title: 'Other', customProperties: [{ key: 'GitHub', value: 'x' }] },
+      { ...meta, title: 'Other', customProperties: [{ key: 'GitHub', value: 'x', formats: ['pdf'] }] },
       read,
     );
     expect(mismatches.map((m) => m.field)).toEqual(['title', 'xmp:title', 'custom:GitHub']);

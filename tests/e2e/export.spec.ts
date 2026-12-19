@@ -85,7 +85,7 @@ test('exports a tagged PDF (en, Letter) with verified metadata and correct readi
     locale: 'en',
     pageSize: 'Letter',
   });
-  expect(fileName).toBe('CV_Ana_Lucia_Ejemplo_Nunez_default_en.pdf');
+  expect(fileName).toBe('CV_Ana_Lucia_Ejemplo_Nunez_General_en.pdf');
   expect(verified).toBe('true');
 
   const bytes = new Uint8Array(readFileSync(join(exportDir, fileName)));
@@ -149,7 +149,7 @@ test('exports a Word document (theme A, es, A4) with metadata, the embedded font
   await window.getByTestId('export-locale').selectOption('es');
   await expect(window.getByTestId('export-metadata')).toContainText('Currículum vítae');
   const { fileName, verified } = await exportAs(window, { format: 'docx', locale: 'es', pageSize: 'A4' });
-  expect(fileName).toBe('CV_Ana_Lucia_Ejemplo_Nunez_default_es.docx');
+  expect(fileName).toBe('CV_Ana_Lucia_Ejemplo_Nunez_General_es.docx');
   expect(verified).toBe('true');
   await window.getByTestId('export-result').locator('summary').last().click();
   await expect(window.getByTestId('export-readback-docx')).toContainText('Arimo');

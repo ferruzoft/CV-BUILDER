@@ -21,6 +21,13 @@ export interface CvJson {
   locales: { available: string[]; default: string };
   profile: { name: string; headline: Record<string, string> };
   sections: { id: string; items: { id: string; values: Record<string, unknown> }[] }[];
+  variants: {
+    id: string;
+    name: string;
+    locale: string;
+    sections?: Record<string, { visible?: boolean; items?: Record<string, boolean> }>;
+    metadata?: Record<string, unknown>;
+  }[];
 }
 
 export interface LaunchedApp {

@@ -34,13 +34,16 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
     module: 'undefined',
     cvApi: 'object',
     cvApiKeys: [
+      'cancelExportBatch',
       'createEmptyProject',
       'deleteTheme',
+      'exportBatch',
       'exportCv',
       'getAppInfo',
       'importProject',
       'listThemes',
       'loadProject',
+      'onExportProgress',
       'onFlushRequest',
       'openExternal',
       'openThemesFolder',
@@ -116,9 +119,41 @@ test('IPC rejects invalid payloads and disallowed URLs', async () => {
     } catch {
       invalidPayload = 'rejected';
     }
-    return { fileUrl: fileUrl.opened, jsUrl: jsUrl.opened, invalidPayload };
+    // A batch whose job smuggles a directory into the file name, or an empty batch: both rejected by
+    // the contract (jobs need a valid document and variant; at least one job).
+    const batch = (r: unknown) =>
+      (api as unknown as { exportBatch: (x: unknown) => Promise<unknown> }).exportBatch(r);
+    const rejected = async (request: unknown) => {
+      try {
+        await batch(request);
+        return 'accepted';
+      } catch {
+        return 'rejected';
+      }
+    };
+    const emptyBatch = await rejected({ document: {}, jobs: [] });
+    const badVariant = await rejected({
+      document: {},
+      jobs: [{ variant: { id: '../x' }, format: 'pdf', fileName: 'a' }],
+    });
+    const cancelWhenIdle = (await api.cancelExportBatch()).ok;
+    return {
+      fileUrl: fileUrl.opened,
+      jsUrl: jsUrl.opened,
+      invalidPayload,
+      emptyBatch,
+      badVariant,
+      cancelWhenIdle,
+    };
   });
-  expect(outcome).toEqual({ fileUrl: false, jsUrl: false, invalidPayload: 'rejected' });
+  expect(outcome).toEqual({
+    fileUrl: false,
+    jsUrl: false,
+    invalidPayload: 'rejected',
+    emptyBatch: 'rejected',
+    badVariant: 'rejected',
+    cancelWhenIdle: false,
+  });
 });
 
 test('settings shows runtime versions and switches UI language', async () => {

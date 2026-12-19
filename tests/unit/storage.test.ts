@@ -1,3 +1,4 @@
+import { CURRENT_SCHEMA_VERSION } from '@core/model/schema';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -48,11 +49,11 @@ describe('ProjectStore', () => {
     expect(await store.load()).toEqual({ status: 'empty' });
   });
 
-  it('imports the v1 seed fixture, migrating it and persisting v2', async () => {
+  it('imports the v1 seed fixture, migrating it and persisting the current version', async () => {
     const result = await store.importFile(FIXTURE);
     expect(result).toMatchObject({ status: 'imported', fromVersion: 1, backupFile: null });
     const saved = JSON.parse(readFileSync(store.cvPath, 'utf8')) as { schemaVersion: number };
-    expect(saved.schemaVersion).toBe(2);
+    expect(saved.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     const loaded = await store.load();
     expect(loaded).toMatchObject({ status: 'ready', migratedFrom: null });
   });
@@ -64,7 +65,7 @@ describe('ProjectStore', () => {
     expect(loaded).toMatchObject({ status: 'ready', migratedFrom: 1 });
     expect(backups().some((f) => f.startsWith('cv-schema-v1-'))).toBe(true);
     expect((JSON.parse(readFileSync(store.cvPath, 'utf8')) as { schemaVersion: number }).schemaVersion).toBe(
-      2,
+      CURRENT_SCHEMA_VERSION,
     );
   });
 
