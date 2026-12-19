@@ -20,6 +20,10 @@ tests/**/__output__/
 tests/visual/__snapshots__/**/*.diff.png
 tests/visual/__snapshots__/**/*.actual.png
 
+# --- Claude Code: personal overrides (team settings in .claude/settings.json are versioned) ---
+.claude/settings.local.json
+.claude/**/*-workspace/
+
 # --- OS / editor ---
 .DS_Store
 Thumbs.db

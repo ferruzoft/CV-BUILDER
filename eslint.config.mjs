@@ -49,7 +49,14 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/main/**/*.ts', 'src/preload/**/*.ts', 'scripts/**/*.mjs', '*.config.*', 'tests/**/*.ts'],
+    files: [
+      'src/main/**/*.ts',
+      'src/preload/**/*.ts',
+      'scripts/**/*.mjs',
+      '*.config.*',
+      'tests/**/*.ts',
+      '.claude/**/*.{mjs,cjs}',
+    ],
     languageOptions: { globals: { ...globals.node } },
   },
   {
@@ -84,8 +91,14 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/*.mjs'],
+    // Plain Node scripts (repo scripts, skill scripts): linted without type information.
+    files: ['**/*.mjs', '**/*.cjs'],
     ...tseslint.configs.disableTypeChecked,
+  },
+  {
+    files: ['**/*.cjs'],
+    languageOptions: { sourceType: 'commonjs' },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   prettier,
 );
