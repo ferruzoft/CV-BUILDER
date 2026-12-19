@@ -36,17 +36,38 @@ function header(cv: ResolvedCv, theme: Theme): string {
           .join('')
       : esc(p.headline);
   const contact = [
-    p.location && `<span class="cv-contact__item">${esc(p.location)}</span>`,
-    p.phone && `<span class="cv-contact__item">${esc(p.phone)}</span>`,
+    p.location && esc(p.location),
+    p.phone && esc(p.phone),
     p.email &&
-      `<span class="cv-contact__item">${link({ label: 'email', url: `mailto:${p.email}`, display: p.email, safe: !/\s/.test(p.email) })}</span>`,
-    ...p.links.map((l) => `<span class="cv-contact__item">${link(l)}</span>`),
+      link({ label: 'email', url: `mailto:${p.email}`, display: p.email, safe: !/\s/.test(p.email) }),
+    ...p.links.map((l) => link(l)),
   ].filter((x): x is string => typeof x === 'string' && x !== '');
-  return (
+  const top =
     `<header class="cv-header">` +
     `<h1 class="cv-name">${esc(p.name)}</h1>` +
-    (p.headline ? `<p class="cv-headline">${headline}</p>` : '') +
-    (contact.length ? `<p class="cv-contact">${join(contact, sep)}</p>` : '') +
+    (p.headline ? `<p class="cv-headline">${headline}</p>` : '');
+
+  if (theme.manifest.header.contact === 'section') {
+    // Sidebar themes: a titled contact list, one item per line.
+    const title = theme.manifest.header.contactTitle;
+    const heading = title?.[cv.locale] ?? title?.[cv.locale.split('-')[0] ?? ''] ?? title?.en ?? 'Contact';
+    return (
+      `${top}</header>` +
+      (contact.length
+        ? `<section class="cv-section cv-section--contact" aria-labelledby="s-contact">` +
+          `<h2 class="cv-section__title" id="s-contact">${esc(heading)}</h2>` +
+          `<ul class="cv-contact-list">${contact.map((c) => `<li>${c}</li>`).join('')}</ul></section>`
+        : '')
+    );
+  }
+  return (
+    top +
+    (contact.length
+      ? `<p class="cv-contact">${join(
+          contact.map((c) => `<span class="cv-contact__item">${c}</span>`),
+          sep,
+        )}</p>`
+      : '') +
     `</header>`
   );
 }
@@ -181,7 +202,7 @@ function sectionBody(section: ResolvedSection, display: DisplayMode, cv: Resolve
           (i) =>
             `<span class="cv-inline__item"><span class="cv-inline__name">${esc(ratedName(i))}</span>${rating(i)}</span>`,
         ),
-        sep,
+        style.separator ?? sep,
       )}</p>`;
     case 'grid':
       return `<ul class="cv-grid">${section.items

@@ -2,6 +2,7 @@
  * Structural CSS shared by every theme: page setup (@page), layout primitives, pagination
  * rules and token variables. Themes only add their look in their own stylesheet.
  */
+import { findFont } from '../themes/fonts';
 import type { ThemeManifest } from '../themes/manifest';
 import type { PageSize } from '../variants/schema';
 
@@ -14,7 +15,7 @@ export function tokenCss(theme: ThemeManifest): string {
   const t = theme.tokens;
   const c = t.colors;
   const vars: Record<string, string> = {
-    '--cv-font': `"${theme.font}", Arial, Helvetica, sans-serif`,
+    '--cv-font': `"${theme.font}", ${findFont(theme.font)?.category === 'serif' ? 'Georgia, serif' : 'Arial, Helvetica, sans-serif'}`,
     '--cv-size': `${t.fontSize}pt`,
     '--cv-line': String(t.lineHeight),
     '--cv-text': c.text,
@@ -75,6 +76,7 @@ a{color:var(--cv-link)}
 .cv-entry__bullets li,.cv-list li{padding-left:12pt;text-indent:-9pt}
 .cv-entry__bullets li::before,.cv-list li::before{content:"\\2022";display:inline-block;width:9pt;text-indent:0;padding-left:0}
 .cv-entry__tags,.cv-entry__detail{font-size:.85em}
+.cv-contact__item{white-space:nowrap}
 .cv-footnote{font-size:.85em;color:var(--cv-muted);margin-top:2pt}
 .cv-grid{list-style:none;display:grid;grid-template-columns:1fr 1fr;column-gap:24pt;row-gap:1pt}
 .cv-grid li{display:flex;justify-content:space-between;align-items:center;gap:6pt}

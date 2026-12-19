@@ -42,6 +42,8 @@ export const sectionStyleSchema = z.strictObject({
   useShortTitle: z.boolean().optional(),
   /** Field roles not shown by this theme in this section (e.g. education location). */
   hideRoles: z.array(z.string()).optional(),
+  /** Separator between items of the `inline` display (default: the header contact separator). */
+  separator: z.string().max(8).optional(),
 });
 export type SectionStyle = z.infer<typeof sectionStyleSchema>;
 
@@ -82,6 +84,9 @@ export const themeManifestSchema = z.strictObject({
     contactSeparator: z.string().max(5),
     /** Show the headline split on " · " in separate lines. */
     splitHeadline: z.boolean(),
+    /** `inline`: one contact line under the headline; `section`: a titled list (sidebar themes). */
+    contact: z.enum(['inline', 'section']).optional(),
+    contactTitle: localizedTextSchema.optional(),
   }),
   headings: z.strictObject({
     uppercase: z.boolean(),
@@ -102,6 +107,63 @@ export interface Theme {
   manifest: ThemeManifest;
   css: string;
   source: 'builtin' | 'user';
+  /** Folder the theme was loaded from (main process only). */
+  dir?: string;
+}
+
+export const COLOR_KEYS = [
+  'text',
+  'muted',
+  'accent',
+  'heading',
+  'rule',
+  'link',
+  'star',
+  'starEmpty',
+  'sidebarBackground',
+  'sidebarText',
+  'sidebarAccent',
+  'bannerBackground',
+  'bannerText',
+  'bannerAccent',
+] as const;
+export type ColorKey = (typeof COLOR_KEYS)[number];
+
+/**
+ * What the theme editor can change. Applied on top of a manifest with `applyThemePatch`, which
+ * re-validates the result, so a patch can never produce an invalid theme.
+ */
+export const themePatchSchema = z.strictObject({
+  font: z.string().optional(),
+  ratingStyle: z.enum(RATING_STYLES).optional(),
+  tokens: z
+    .strictObject({
+      fontSize: z.number().optional(),
+      lineHeight: z.number().optional(),
+      colors: z.partialRecord(z.enum(COLOR_KEYS), color).optional(),
+      margins: z.strictObject({ top: mm, right: mm, bottom: mm, left: mm }).partial().optional(),
+      sidebarWidth: z.number().optional(),
+    })
+    .optional(),
+});
+export type ThemePatch = z.infer<typeof themePatchSchema>;
+
+export function applyThemePatch(manifest: ThemeManifest, patch: ThemePatch): ThemeManifest {
+  const t = manifest.tokens;
+  const p = patch.tokens ?? {};
+  return themeManifestSchema.parse({
+    ...manifest,
+    ...(patch.font !== undefined ? { font: patch.font } : {}),
+    ...(patch.ratingStyle !== undefined ? { ratingStyle: patch.ratingStyle } : {}),
+    tokens: {
+      ...t,
+      ...(p.fontSize !== undefined ? { fontSize: p.fontSize } : {}),
+      ...(p.lineHeight !== undefined ? { lineHeight: p.lineHeight } : {}),
+      ...(p.sidebarWidth !== undefined ? { sidebarWidth: p.sidebarWidth } : {}),
+      colors: { ...t.colors, ...p.colors },
+      margins: { ...t.margins, ...p.margins },
+    },
+  });
 }
 
 export function defaultDisplay(type: SectionType, ratingStyle: string): DisplayMode {
