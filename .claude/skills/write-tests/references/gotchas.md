@@ -42,3 +42,10 @@
 - Undo/redo: the menu items have ids `app-undo` / `app-redo`
   (`Menu.getApplicationMenu()?.getMenuItemById('app-undo')?.click()` from `app.evaluate`); real keys
   (`keyboard.press('Control+z')`) are handled by the renderer.
+- ESM-only packages (pixelmatch) in the CommonJS-compiled tests: `await import(pathToFileURL(…).href)`, as
+  `tests/e2e/visual.spec.ts` does.
+- The preview reports "ready" during its debounce while still showing the previous variant: wait for
+  `data-rendered="<theme>|<pageSize>|<locale>|<zoom>"` on the `<testId>-pages` element before reading its canvases.
+- Pixel tests need a fixed window size and `launchWithFixtureProject({ scale: 1 })` (forces the device
+  scale factor), or the page images change with the monitor.
+- Unused fixture params: `test.info()` instead of `async ({}, testInfo)` (`no-empty-pattern`).

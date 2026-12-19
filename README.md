@@ -1,33 +1,39 @@
 # CV Builder
 
 Offline-first desktop app (Electron) to keep a CV as **structured, multilingual data** and export it in
-several designs (themes), formats (PDF, DOCX, HTML, Markdown, ATS plain text, JSON / JSON Resume) and languages,
-tailored per job application through **variants**.
+several designs, formats and languages, tailored per job application through **variants**.
 
 No accounts, no servers, no telemetry: everything stays on your machine.
 
-> Status: **Phase 6** done: create and edit sections and fields from the editor (type changes keep every
-> value, with a preview first), undo/redo, drag and drop, daily backups with restore, and the whole project
-> as a zip. Earlier: variants, file metadata, batch export, ATS checks, offer matching, PDF and Word export
-> in three themes, theme editor.
-> See [docs/PLAN.md](docs/PLAN.md) for the roadmap.
+> Status: **MVP complete** (phases 0–7, see [docs/PLAN.md](docs/PLAN.md)).
 
-## Requirements
+## What it does
 
-- Node.js **≥ 22.12** (developed with 24.x) and npm 10+
-- Windows 10/11 (primary), macOS or Linux
+- **One CV, many languages**: every text per language (es / pt / en to start, add others), with a panel of
+  missing translations.
+- **Your own structure**: sections and fields are data — create, retype, reorder or hide them from the
+  editor; type changes never lose values; undo/redo for everything.
+- **Variants**: versions of the CV per kind of application (sections, items, limits, a different summary,
+  language, theme, file name), compared side by side.
+- **Three designs** (Navy Executive, Teal Sidebar, Minimal ATS) and a theme editor; new themes are folders.
+- **Exports**: tagged PDF, native Word (fonts embedded, star ratings as pictures with alternative text),
+  self-contained HTML, Markdown, ATS plain text, JSON and JSON Resume — one at a time or in batches.
+- **File metadata** edited before exporting and **verified after**; ATS checks, "what the parser sees" and
+  local job-offer matching.
+- **Safe data**: readable JSON, automatic backups, the whole project as a zip.
 
-## Getting started
+## Install
 
-```bash
-npm ci
-npm run dev          # app with hot reload
-```
+Installers are built locally (there is no CI or download page): see [Packaging](#packaging).
 
-Your real CV seed (`cv-seed.json`) is **git-ignored**. Place it in the project root; on first launch the app
-offers to import it (or pick any JSON with "Import JSON file…"). In an installed app, put it in the app's data
-folder or point `CV_BUILDER_SEED` at it. Tests use `fixtures/cv-fixture.json` (fictitious data) and never
-auto-detect the real seed.
+- **Windows**: `CV-Builder-<version>-setup-x64.exe` (or `-arm64`) installs for the current user; or run
+  `CV-Builder-<version>-portable-x64.exe` without installing. They are unsigned: SmartScreen asks once
+  (_More info → Run anyway_).
+- **macOS**: open the `.dmg` and drag the app to Applications; unsigned builds need right-click → _Open_ the
+  first time.
+- **Linux**: `chmod +x CV-Builder-<version>-<arch>.AppImage` and run it, or install the `.deb`/`.rpm`.
+
+How to use it: **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)**.
 
 ### Where your data lives
 
@@ -37,54 +43,84 @@ auto-detect the real seed.
 | macOS   | `~/Library/Application Support/CV Builder/data/` |
 | Linux   | `~/.config/CV Builder/data/`                     |
 
-`cv.json` is the project (readable JSON, safe to keep in git or a backup); `backups/` holds automatic copies made
-before migrations, imports and "start empty". Settings → "Open data folder" opens it.
+`cv.json` is the project (readable JSON); `backups/` holds the automatic copies; your own themes live next to
+it in `themes/`. Settings → _Open data folder_ opens it. Uninstalling the app does not delete this folder.
 
-## Scripts
+## Documentation
 
-| Script                 | What it does                                                                               |
-| ---------------------- | ------------------------------------------------------------------------------------------ |
-| `npm run dev`          | Run the app in development mode                                                            |
-| `npm run build`        | Production build into `out/`                                                               |
-| `npm start`            | Run the production build                                                                   |
-| `npm run verify`       | **Full local check**: format, lint, typecheck, unit tests, build, E2E. Fails on any error. |
-| `npm run check:compat` | Toolchain versions, Electron support window, `npm outdated`, `npm audit`                   |
-| `npm test`             | Unit tests (Vitest)                                                                        |
-| `npm run test:e2e`     | E2E tests (Playwright + Electron) against `out/` (run `npm run build` first)               |
-| `npm run dist:win`     | Windows installers (NSIS + portable)                                                       |
-| `npm run dist:mac`     | macOS dmg/zip (run on macOS)                                                               |
-| `npm run dist:linux`   | Linux AppImage/deb/rpm (run on Linux, WSL2 or Docker)                                      |
+| Document                                             | For                                                          |
+| ---------------------------------------------------- | ------------------------------------------------------------ |
+| [User guide](docs/USER_GUIDE.md)                     | Using the app                                                |
+| [Creating a theme](docs/CREATING_THEMES.md)          | New designs without code                                     |
+| [Extending the schema](docs/EXTENDING_THE_SCHEMA.md) | New sections and fields (UI) and new field types, migrations |
+| [Packaging](docs/PACKAGING.md)                       | Installers per OS, signing, testing the installed app        |
+| [Compatibility](docs/COMPATIBILITY.md)               | Pinned versions and why                                      |
+| [Plan](docs/PLAN.md) · [Decisions (ADRs)](docs/adr)  | Roadmap and the reasons behind the design                    |
 
-See [docs/PACKAGING.md](docs/PACKAGING.md) for signing, notarization and testing the packaged app.
+## Development
+
+Requirements: Node.js **≥ 22.12** (developed with 24.x) and npm 10+; Windows 10/11 (primary), macOS or
+Linux.
+
+```bash
+npm ci
+npm run dev          # app with hot reload
+npm run verify       # the full local gate (there is no remote CI)
+```
+
+Your real CV seed (`cv-seed.json`) is **git-ignored**. Place it in the project root; on first launch the app
+offers to import it. In an installed app, put it in the folder that contains the data folder (e.g.
+`%APPDATA%\CV Builder\cv-seed.json`) or point `CV_BUILDER_SEED` at it. Tests
+use `fixtures/cv-fixture.json` (fictitious data) and never pick up the real seed; `npm run check:privacy`
+(part of `verify` and of a pre-commit hook) fails if any value from the seed reaches a versioned file.
+
+| Script                 | What it does                                                                                       |
+| ---------------------- | -------------------------------------------------------------------------------------------------- |
+| `npm run dev`          | Run the app in development mode                                                                    |
+| `npm run build`        | Production build into `out/`                                                                       |
+| `npm start`            | Run the production build                                                                           |
+| `npm run verify`       | **Full local check**: privacy, format, lint, typecheck, unit tests + coverage, build, E2E + visual |
+| `npm test`             | Unit tests (Vitest) with coverage                                                                  |
+| `npm run test:e2e`     | E2E and visual tests (Playwright + Electron) against `out/` (run `npm run build` first)            |
+| `npm run check:compat` | Toolchain versions, Electron support window, `npm outdated`, `npm audit`                           |
+| `npm run dist:win`     | Windows installers (NSIS x64 + arm64) and portable `.exe`                                          |
+| `npm run dist:mac`     | macOS `dmg` + `zip`, universal (run on macOS)                                                      |
+| `npm run dist:linux`   | Linux AppImage, `.deb`, `.rpm` (run on Linux, WSL2 or Docker)                                      |
+
+Architecture:
+
+- `src/core` — pure, platform-agnostic logic (schema, migrations, resolver, renderers, ATS, matching),
+  fully unit-tested.
+- `src/main` — Electron main process: windows, security, persistence, backups, export, printing.
+- `src/preload` — minimal typed bridge (`window.cvApi`), every call validated with Zod in main.
+- `src/renderer` — React UI, localized in es / pt / en.
+
+Security baseline: [ADR 0005](docs/adr/0005-electron-security-baseline.md). Working on the repo with Claude
+Code: `CLAUDE.md`, the skills in `.claude/skills/` and the guards in `.claude/settings.json`
+([ADR 0011](docs/adr/0011-claude-code-skills-and-guards.md)).
+
+## Packaging
+
+| Script               | Targets                                              | Build it from                                   |
+| -------------------- | ---------------------------------------------------- | ----------------------------------------------- |
+| `npm run dist:win`   | NSIS installers (x64, arm64) + portable `.exe` (x64) | Windows 10/11                                   |
+| `npm run dist:mac`   | `dmg` + `zip`, universal                             | macOS only                                      |
+| `npm run dist:linux` | AppImage, `.deb`, `.rpm`                             | Linux, WSL2 or Docker (`.rpm` needs `rpmbuild`) |
+
+Output goes to `release/<version>/` (git-ignored). Details, signing, notarization and how the installed app was
+tested: [docs/PACKAGING.md](docs/PACKAGING.md).
 
 ## Verifying on macOS and Linux (manual, no CI)
 
-On a Mac, a Linux machine/VM, or WSL2 (Linux):
+The code has no Windows-only dependencies (paths, file names and shortcuts are handled per platform), but only
+Windows is verified end to end on every change. On a Mac, a Linux machine or WSL2:
 
-1. Install Node.js ≥ 22.12 and git. On Linux/WSL2 also install Electron's runtime libraries, e.g. on Ubuntu:
-   `sudo apt install libnss3 libatk-bridge2.0-0 libgtk-3-0 libgbm1 libasound2t64 xvfb`.
+1. Install Node.js ≥ 22.12 and git. On Linux/WSL2 also Electron's runtime libraries and a virtual display,
+   e.g. on Ubuntu: `sudo apt install libnss3 libatk-bridge2.0-0 libgtk-3-0 libgbm1 libasound2t64 xvfb` (plus `binutils` to
+   build the `.deb` and `rpm` for the `.rpm`).
 2. Clone the repository and run `npm ci`.
-3. Run `npm run verify`. On a headless Linux/WSL2 session, run it under a virtual display:
-   `xvfb-run -a npm run verify`.
-4. Optionally build the installers (`npm run dist:mac` / `npm run dist:linux`) and run the E2E suite against the
-   packaged app as described in docs/PACKAGING.md.
-
-## Themes
-
-Built-in themes live in `themes/`; your own themes live in the app's data folder (`themes/`). A theme is a folder
-with `manifest.json` (layout, tokens, display mode per section) and a stylesheet — copy a folder there to add one.
-The Themes screen edits colors, font, sizes, margins and rating style with a live preview and saves the result
-as a new theme (built-in themes are never modified). See [ADR 0010](docs/adr/0010-themes-a-b-and-theme-editor.md).
-
-## Architecture
-
-- `src/core` — pure, platform-agnostic logic (schema, resolver, renderers…), fully unit-tested.
-- `src/main` — Electron main process: windows, security, persistence, export.
-- `src/preload` — minimal typed bridge (`window.cvApi`).
-- `src/renderer` — React UI, localized in es / pt / en.
-
-Security baseline: [ADR 0005](docs/adr/0005-electron-security-baseline.md). Versions and compatibility:
-[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). All decisions: [docs/adr](docs/adr).
-
-Working on the repo with Claude Code: `CLAUDE.md`, the skills in `.claude/skills/` and the guards in
-`.claude/settings.json` (see [ADR 0011](docs/adr/0011-claude-code-skills-and-guards.md)).
+3. Run `npm run verify` (on a headless Linux/WSL2 session: `xvfb-run -a npm run verify`). The visual
+   snapshots are kept for Windows and skipped elsewhere; `CV_BUILDER_VISUAL=1` creates and compares that
+   system's own set in `tests/visual/<platform>/`.
+4. Build the installers (`npm run dist:mac` / `npm run dist:linux`) and run the E2E suite against the
+   packaged app (see docs/PACKAGING.md).

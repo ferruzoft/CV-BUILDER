@@ -2,13 +2,44 @@
 
 There is no remote CI. Every installer is built locally.
 
-| Script               | Targets                                             | Build it from                                                                                                    |
-| -------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `npm run dist:win`   | NSIS installer (x64, arm64) + portable `.exe` (x64) | **Windows 10/11** (primary)                                                                                      |
-| `npm run dist:mac`   | `dmg` + `zip`, universal (Intel + Apple Silicon)    | **macOS only** (dmg tooling and universal merge require macOS)                                                   |
-| `npm run dist:linux` | AppImage, `.deb`, `.rpm`                            | **Linux**, **WSL2** on Windows, or Docker (`electronuserland/builder` image). `.rpm` needs `rpmbuild` installed. |
+| Script               | Targets                                             | Build it from                                                                                                                          |
+| -------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dist:win`   | NSIS installer (x64, arm64) + portable `.exe` (x64) | **Windows 10/11** (primary)                                                                                                            |
+| `npm run dist:mac`   | `dmg` + `zip`, universal (Intel + Apple Silicon)    | **macOS only** (dmg tooling and universal merge require macOS)                                                                         |
+| `npm run dist:linux` | AppImage, `.deb`, `.rpm`                            | **Linux**, **WSL2** on Windows, or Docker (`electronuserland/builder` image). `.deb` needs `binutils` (`ar`), `.rpm` needs `rpmbuild`. |
 
 Output goes to `release/<version>/` (git-ignored).
+
+What goes into the app (ADR 0015):
+
+- The main process bundles its libraries (docx, pdf-lib, jszip, zod) with Vite, so the package ships **no
+  `node_modules`**: `app.asar` is about 7 MB instead of 45 MB. Every runtime library is therefore a
+  `devDependency`; `dependencies` stays empty on purpose.
+- Built-in themes and the bundled fonts (with their licenses) are `extraResources` next to `app.asar`.
+- The icon is `build/icon.png` (1024 px, rendered from `build/icon.svg`); electron-builder derives the
+  Windows `.ico`, the macOS `.icns` and the Linux sizes from it. To change it, edit the SVG and render it at
+  1024 × 1024 with a transparent background (any SVG renderer; the PNG must keep its alpha channel).
+
+## How the Windows build was verified
+
+1. `npm run dist:win` → `CV-Builder-<v>-setup-x64.exe`, `-setup-arm64.exe`, `-portable-x64.exe`.
+2. Silent install into a throw-away folder (per user, no admin rights):
+   `CV-Builder-<v>-setup-x64.exe /S /D=C:\path\to\temp\install` (the `/D=` path last, without quotes).
+3. The whole E2E battery against the installed app (temporary data folders, the real data is never used):
+   `CV_BUILDER_E2E_EXECUTABLE="C:/path/to/temp/install/CV Builder.exe" npx playwright test`.
+4. Silent uninstall: `"C:\path\to\temp\install\Uninstall CV Builder.exe" /S` — removes the desktop and
+   Start-menu shortcuts and the uninstall registry entry (checked). The data folder is kept, as for any
+   uninstall.
+5. The portable `.exe` unpacks itself and starts the app as a child process, which Playwright cannot attach
+   to: it is smoke-tested instead (window appears, with `CV_BUILDER_USER_DATA` pointing to a temp folder).
+
+## How the Linux build was checked (WSL2, Ubuntu)
+
+From a copy of the versioned files only (no seed, no `reference/`), with a temporary Node 24: `npm ci`,
+format, lint, typecheck, unit tests with coverage and `npm run build` pass; the **AppImage** builds. The `.deb`
+gets past electron-builder's metadata checks (`homepage` in `package.json`, `linux.maintainer` in
+`electron-builder.yml`, both on the reserved `.invalid` domain) and then needs the host's `ar` from `binutils`.
+The E2E suite was not run there (no display); use `xvfb-run -a` as in the README.
 
 ## Quick smoke test without an installer
 
@@ -16,6 +47,9 @@ Output goes to `release/<version>/` (git-ignored).
 npm run build
 npx electron-builder --dir            # current OS, unpacked app in release/<version>/<os>-unpacked
 ```
+
+Or let the `verify` skill's script build, test and clean up (it passes extra Playwright arguments through, e.g.
+`bash .claude/skills/verify/scripts/package-e2e.sh tests/e2e/visual.spec.ts --repeat-each=3`).
 
 Run the E2E suite against the packaged app:
 

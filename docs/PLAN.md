@@ -11,9 +11,14 @@ Approved on 2026-12-18. Each phase ends with: summary, how to test, decisions (A
 | 4     | DOCX with visual parity and metadata (stars as images with alt text, embedded font)                                                                                                 | ✅ done |
 | 5     | Variants, batch export queue, pre-export metadata panel + post-export verification, ATS panel, parser view, job-offer matching                                                      | ✅ done |
 | 6     | Custom sections/fields from the UI (type change without data loss, preview + undo), undo/redo, backups, project zip                                                                 | ✅ done |
-| 7     | Packaging (`dist:*`), full E2E on the packaged app, visual regression, docs (README, user guide, new theme, extending the schema)                                                   | ⏳      |
+| 7     | Packaging (`dist:*`), full E2E on the packaged app, visual regression, docs (README, user guide, new theme, extending the schema)                                                   | ✅ done |
 
 ## Notes per phase
+
+- **Phase 7**: the main process bundles its libraries, so the package ships no `node_modules` (ADR 0015).
+  Windows installers were verified installed (silent install → full E2E → silent uninstall); macOS was not
+  built (no Mac), Linux was checked in WSL2 up to the AppImage. Besides the plan: an Electron
+  security-warnings test and a git pre-commit hook for the privacy check.
 
 - **Phase 1**: JSON Resume import/export moves to Phase 2 (together with the JSON renderer, which shares the
   mapping). Section/field _definition_ editing (rename, add fields, change type) is Phase 6 as planned; in

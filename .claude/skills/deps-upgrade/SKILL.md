@@ -14,11 +14,12 @@ Never pick versions from memory: they move faster than training data, and peer r
    - Electron: `https://releases.electronjs.org/releases.json` → bundled Node/Chromium and whether the major
      is among the three supported stable majors.
    - Licenses for anything shipped (fonts included).
-2. **Install exactly**: `npm install -E <pkg>@<version>` (renderer-only libraries are devDependencies — Vite
-   bundles them). Never `--force` or `--legacy-peer-deps`; a peer conflict is a finding, not an obstacle.
-3. **Check**: `npm audit --omit=dev` (what ships) and `npm run check:compat`. Native modules: avoid; if an
-   optional native dependency appears (e.g. pdfjs-dist → @napi-rs/canvas), keep that package out of
-   `dependencies` so it is not packaged.
+2. **Install exactly**: `npm install -D -E <pkg>@<version>` — every library is a devDependency, Vite bundles
+   main and renderer and the package ships no `node_modules` (ADR 0015); `dependencies` stays empty. Never
+   `--force` or `--legacy-peer-deps`; a peer conflict is a finding, not an obstacle.
+3. **Check**: `npm run check:compat` (its "shipped in the app" audit covers what `src/` imports and their
+   dependencies; `npm audit --omit=dev` sees nothing here). Native modules: avoid — a library that cannot be
+   bundled breaks the no-`node_modules` package and needs an ADR.
 4. **Verify**: the `verify` skill, full level (packaged E2E) — ESM/CJS and asar problems only show there.
 5. **Record**: `docs/COMPATIBILITY.md` (version, date, why) and an ADR when you reject a newer version or
    replace a library.

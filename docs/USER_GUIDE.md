@@ -1,0 +1,90 @@
+# CV Builder — user guide
+
+CV Builder keeps your CV as data — every text in each of your languages — and turns it into finished files
+(PDF, Word, HTML, Markdown, ATS text, JSON) in the design and language you choose. Everything stays on your
+computer: no account, no server, no telemetry.
+
+The interface is in Spanish, Portuguese or English (Settings → Interface language).
+
+## 1. First start
+
+- If a `cv-seed.json` file is in the app's folder (`%APPDATA%\CV Builder` on Windows,
+  `~/Library/Application Support/CV Builder` on macOS, `~/.config/CV Builder` on Linux — the folder that
+  contains the data folder), the welcome screen offers to import it. You can also import any CV Builder JSON or a **JSON Resume** file, or start empty.
+- Your project is saved automatically (the indicator at the bottom left says _Saved_). It lives in
+  `cv.json` inside the data folder: Settings → _Open data folder_.
+
+## 2. Editor
+
+- **Content language** (top bar): the language you are editing. Texts that differ per language are typed
+  once per language; dates, levels and links are shared. _Add language_ creates a new one; the main language
+  is the one used when a translation is missing.
+- **Translations** (tab next to the preview): every text still missing in the current language, with a link
+  to it. The badges in the section tree count them.
+- **Sections** (left): click one to edit it; the check box shows or hides it in the CV; drag the ⠿ handle (or
+  focus it and press Space, the arrow keys, Space) to reorder.
+- **Items**: open a card to edit it; drag to reorder (the section then keeps your order instead of sorting by
+  date), hide an item without deleting it.
+- **New section** (+ under the tree): a title and a type — paragraph, bullet list, entries (title, dates,
+  details: projects, volunteering, publications…), rated list (skills, languages), tags, key–value pairs or
+  links.
+- **Section structure** (inside each section): change the section type, duplicate or delete the section, and
+  edit its fields — name in each language, type, translatable, required, printed, role in the layout (title,
+  period, bullets…), options of a choice field. Before any change that touches data you see what it would do.
+  Changing a type **never deletes values**: whatever cannot be converted exactly stays in a hidden
+  "… (original)" field.
+- **Undo / Redo**: Ctrl+Z / Ctrl+Y (⌘Z / ⇧⌘Z on macOS), the Edit menu or the buttons in the side bar — for
+  every change: texts, structure, variants, metadata.
+- **Preview** (right): the real PDF, page by page. − / + zoom, the percentage returns to "fit width"; the
+  _Magnifier_ enlarges the part of the page under the mouse.
+
+## 3. Variants
+
+A **variant** is a version of your CV for one kind of application. It never changes your data.
+
+- **Settings**: language, theme, page size, rating style, target position, file name template.
+- **Content**: which sections and items it shows, their order, at most N bullets per entry, hide entries that
+  ended before a year, and an alternative summary per language.
+- **Compare**: two variants side by side.
+- **Job offer**: paste a job description. It is analysed on your computer only and not saved. You see which
+  key terms your CV covers, which are in your data but hidden in this variant (with a button to show those
+  items) and which are missing — those are for you to judge; nothing is rewritten.
+
+## 4. Themes
+
+Three designs are included: **A · Navy Executive**, **B · Teal Sidebar** and **C · Minimal ATS** (the safest
+for job portals). The theme editor changes colors, font, sizes, margins and rating style with a live
+preview; saving creates your own theme (the built-in ones never change). Contrast warnings tell you when a
+text would be hard to read. To make a theme from scratch see [CREATING_THEMES.md](CREATING_THEMES.md).
+
+## 5. Export
+
+- Choose the variant, language, theme, page size and format, then _Export_. The file name follows the
+  variant's template (`{nombre}`, `{variante}`, `{idioma}`, `{tema}`, `{fecha}`, `{ext}`).
+- **File metadata**: what is written inside the file (title, subject, author, keywords, description,
+  category, custom properties such as LinkedIn or availability), editable per variant and language. Empty
+  fields use the automatic proposal; placeholders such as `{puesto_objetivo}` are filled in. _Remove
+  unnecessary metadata_ leaves out the software name. The notice lists the personal data that travels inside
+  the file.
+- After saving, the file is **read back** and compared with what was meant to be written; any difference
+  is listed.
+- **What the parser sees**: the PDF's text in the order an applicant tracking system reads it.
+- **ATS review**: automatic checks (reading order, columns, fonts, headings, date formats, contact, length,
+  links, hidden or low-contrast text, translations). They warn; they never block.
+- **Batch export**: several variants × languages × formats into one folder, with progress, verification of
+  every file and a Stop button. Files with the same name in that folder are replaced.
+- **Inspect file**: open any PDF or Word file to see the metadata it carries.
+
+## 6. Settings, backups and moving to another computer
+
+- **Backups**: a copy every day you use the app (the last 20 are kept) and before imports, restores and
+  migrations. _Back up now_ makes one; _Restore_ replaces the project with a copy (the current project is
+  backed up first).
+- **Whole project (zip)**: your data and your own themes in one file — export it to move to another computer
+  or keep it safe; import replaces the current project (a backup is kept).
+- **Import another file**: a CV Builder JSON, a seed file or a JSON Resume.
+
+## 7. Privacy
+
+Nothing is sent anywhere: the app blocks network requests and opens links only in your browser. Exported
+files contain what you see in the metadata panel and nothing else — no computer paths, no system user name.

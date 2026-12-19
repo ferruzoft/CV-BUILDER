@@ -38,6 +38,11 @@ themes and the asar layout work.
 
 **Visual — when CV output or UI changed** (themes, renderers, export, editor layout)
 
+`npm run verify` already includes `tests/e2e/visual.spec.ts` (pixel comparison of the three themes with
+`tests/visual/win32/`). When a theme or renderer change is intended, rewrite the snapshots with
+`CV_BUILDER_UPDATE_SNAPSHOTS=1 npx playwright test tests/e2e/visual.spec.ts`, open the new PNGs with the Read
+tool and commit them only if they look right. For a closer look:
+
 Scripts write to a folder you pass; use the session scratchpad. Then open PNGs/PDFs with the Read tool.
 
 ```bash

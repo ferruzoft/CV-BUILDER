@@ -37,14 +37,18 @@ All versions are pinned **exactly** in `package.json` (`save-exact=true` in `.np
 
 ## Export libraries
 
-| Package            | Version       | Notes                                                                                                         |
-| ------------------ | ------------- | ------------------------------------------------------------------------------------------------------------- |
-| docx               | 9.18.0        | Native DOCX generation; embeds the theme's TTF faces (verified in Word 365, ADR 0012). Pure JS.               |
-| @cantoo/pdf-lib    | 2.11.1        | Maintained fork of `pdf-lib` (original last published 2022). Pure JS. See ADR 0003.                           |
-| pdfjs-dist         | 6.5.438       | Text extraction ("what the parser sees") and visual regression. **devDependency**: bundled into the renderer. |
-| jszip              | 3.10.2        | Project zip export/import; reading `docProps/*.xml` when verifying DOCX metadata.                             |
-| pixelmatch / pngjs | 8.0.0 / 7.0.0 | Visual regression tests only.                                                                                 |
-| @xmldom/xmldom     | 0.9.12        | **devDependency** (2026-12-18): XML well-formedness of every DOCX part in unit tests. MIT, no dependencies.   |
+Since Phase 7 (ADR 0015) every runtime library is a **devDependency**: Vite bundles them into main and
+renderer, and the package ships no `node_modules`. `npm audit --omit=dev` therefore audits nothing:
+`check:compat` audits the packages the source imports plus their dependency closure instead.
+
+| Package            | Version       | Notes                                                                                                          |
+| ------------------ | ------------- | -------------------------------------------------------------------------------------------------------------- |
+| docx               | 9.18.0        | Native DOCX generation; embeds the theme's TTF faces (verified in Word 365, ADR 0012). Pure JS.                |
+| @cantoo/pdf-lib    | 2.11.1        | Maintained fork of `pdf-lib` (original last published 2022). Pure JS. See ADR 0003.                            |
+| pdfjs-dist         | 6.5.438       | Text extraction ("what the parser sees") and visual regression. **devDependency**: bundled into the renderer.  |
+| jszip              | 3.10.2        | Project zip export/import; reading `docProps/*.xml` when verifying DOCX metadata.                              |
+| pixelmatch / pngjs | 8.0.0 / 7.0.0 | Visual regression tests only. pixelmatch is ESM-only: the CJS-compiled E2E loads it with a dynamic `import()`. |
+| @xmldom/xmldom     | 0.9.12        | **devDependency** (2026-12-18): XML well-formedness of every DOCX part in unit tests. MIT, no dependencies.    |
 
 ### Native modules
 
@@ -82,7 +86,8 @@ ADR 0010.
 
 ## Accepted audit findings
 
-`npm audit --omit=dev` (what ships in the app): **0 vulnerabilities**.
+What ships in the app (the packages `src/` imports and their dependencies, as `check:compat` computes them):
+**0 vulnerabilities** (2026-12-19).
 
 `npm audit` (all, 2026-12-18): 12 moderate + 1 high, **0 critical**. All of them are transitive dependencies of
 **electron-builder** (`app-builder-lib`, `@electron/asar`, `@electron/universal`, `dmg-builder`,
@@ -97,7 +102,7 @@ while packaging. None is shipped in the app.
 - `npm audit fix` (without `--force`) cannot resolve them; the "fix" npm proposes is a **downgrade** of
   electron-builder to 26.0.20, which is worse. Forcing transitive `overrides` could break packaging and is not done.
 
-`npm run check:compat` fails on: any **critical** finding, any **high** in production dependencies, or an Electron
+`npm run check:compat` fails on: any **critical** finding, any **high** in a package that ships in the app, or an Electron
 major outside the support window.
 
 ## How to upgrade
