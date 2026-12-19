@@ -95,6 +95,24 @@ const pdfRead = z.object({
   pageCount: z.number(),
 });
 
+const docxRead = z.object({
+  title: z.string(),
+  subject: z.string(),
+  author: z.string(),
+  keywords: z.string(),
+  description: z.string(),
+  lastModifiedBy: z.string(),
+  category: z.string(),
+  language: z.string(),
+  application: z.string(),
+  created: z.string(),
+  modified: z.string(),
+  customProperties: z.array(z.object({ key: z.string(), value: z.string() })),
+  embeddedFonts: z.array(z.string()),
+  pictures: z.number(),
+  picturesWithAltText: z.number(),
+});
+
 const exportResponse = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('saved'),
@@ -106,6 +124,7 @@ const exportResponse = z.discriminatedUnion('status', [
       ok: z.boolean(),
       mismatches: z.array(z.object({ field: z.string(), expected: z.string(), actual: z.string() })),
       pdf: pdfRead.nullable(),
+      docx: docxRead.nullable(),
     }),
     skippedProperties: z.array(z.string()),
     missingTranslations: z.number(),

@@ -15,6 +15,7 @@ import { ExportService } from './export-service';
 
 const FILTER_NAMES: Record<ExportFormat, string> = {
   pdf: 'PDF',
+  docx: 'Word (DOCX)',
   html: 'HTML',
   md: 'Markdown',
   txt: 'Text',

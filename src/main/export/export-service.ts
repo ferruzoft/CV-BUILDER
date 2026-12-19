@@ -2,11 +2,15 @@
  * Export pipeline (main process):
  *   document + variant ──resolveCv──▶ ResolvedCv ──renderer──▶ bytes
  *   PDF: HTML ──printToPDF (tagged)──▶ PDF ──writePdfMetadata──▶ PDF ──readPdfMetadata──▶ verification
+ *   DOCX: renderDocx (embedded theme font, ratings as PNG) ──readDocxMetadata──▶ verification
  */
 import { createHash } from 'node:crypto';
+import { deflateSync } from 'node:zlib';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PDFDocument } from '@cantoo/pdf-lib';
+import { renderDocx, type DocxFontFiles } from '@core/export/docx';
+import { readDocxMetadata, verifyDocxMetadata, type DocxMetadataRead } from '@core/export/docx-metadata';
 import { FORMAT_EXTENSION, themeResolveOptions, type ExportFormat } from '@core/export/formats';
 import { toJsonResume } from '@core/export/json-resume';
 import {
@@ -33,16 +37,20 @@ export interface BuiltExport {
   cv: ResolvedCv;
   pageCount: number | null;
   skippedProperties: string[];
+  /** DOCX: the font family embedded in the file (checked on read-back). */
+  embeddedFont?: string;
 }
 
 export interface Verification {
   ok: boolean;
   mismatches: MetadataMismatch[];
   pdf: PdfMetadataRead | null;
+  docx: DocxMetadataRead | null;
 }
 
 export class ExportService {
   private dataUriCache = new Map<string, string>();
+  private fontCache = new Map<string, Uint8Array>();
 
   constructor(
     private readonly printer: PdfPrinter,
@@ -76,6 +84,28 @@ export class ExportService {
       fontFaces = fontFaceCss(font, (file) => uris.get(file) ?? '');
     }
     return renderHtml(cv, theme, { fontFaces });
+  }
+
+  /** The theme font's files for embedding in DOCX, and its metric-compatible system font. */
+  private async docxFont(theme: Theme): Promise<{ font?: DocxFontFiles; fallbackFont?: string }> {
+    const font = findFont(theme.manifest.font);
+    if (!font) return {};
+    const read = async (file: string) => {
+      const cached = this.fontCache.get(file);
+      if (cached) return cached;
+      const bytes = new Uint8Array(await readFile(join(this.fontsDir, file)));
+      this.fontCache.set(file, bytes);
+      return bytes;
+    };
+    return {
+      font: {
+        regular: await read(font.files.regular),
+        bold: await read(font.files.bold),
+        italic: await read(font.files.italic),
+        boldItalic: await read(font.files.boldItalic),
+      },
+      ...(font.metricCompatibleWith ? { fallbackFont: font.metricCompatibleWith } : {}),
+    };
   }
 
   private async dataUri(file: string): Promise<string> {
@@ -116,6 +146,17 @@ export class ExportService {
         const pageCount = (await PDFDocument.load(bytes, { updateMetadata: false })).getPageCount();
         return { bytes, cv, pageCount, skippedProperties };
       }
+      case 'docx': {
+        const font = await this.docxFont(theme);
+        const bytes = await renderDocx(cv, theme, { deflate: (data) => deflateSync(data), ...font, now });
+        return {
+          bytes,
+          cv,
+          pageCount: null,
+          skippedProperties: [],
+          ...(font.font ? { embeddedFont: theme.manifest.font } : {}),
+        };
+      }
       case 'html':
         return {
           bytes: text(await this.html(cv, theme, 'standalone')),
@@ -151,7 +192,16 @@ export class ExportService {
     if (format === 'pdf') {
       const read = await readPdfMetadata(onDisk);
       const mismatches = verifyPdfMetadata(built.cv.metadata, read);
-      return { ok: mismatches.length === 0, mismatches, pdf: read };
+      return { ok: mismatches.length === 0, mismatches, pdf: read, docx: null };
+    }
+    if (format === 'docx') {
+      const read = await readDocxMetadata(onDisk);
+      const mismatches = verifyDocxMetadata(
+        built.cv.metadata,
+        read,
+        built.embeddedFont ? { embeddedFont: built.embeddedFont } : {},
+      );
+      return { ok: mismatches.length === 0, mismatches, pdf: null, docx: read };
     }
     const same =
       createHash('sha256').update(onDisk).digest('hex') ===
@@ -162,6 +212,7 @@ export class ExportService {
         ? []
         : [{ field: 'content', expected: 'written bytes', actual: 'different bytes on disk' }],
       pdf: null,
+      docx: null,
     };
   }
 
