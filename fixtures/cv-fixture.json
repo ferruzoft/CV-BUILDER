@@ -1,5 +1,5 @@
 {
-  "$comment": "FICTITIOUS test data. Same structure as the private cv-seed.json (which is never committed). Every person, company, phone, e-mail and URL here is invented; URLs use example.com/example.org.",
+  "$comment": "FICTITIOUS test data. Same structure as the private seed it stands in for (never committed). Every person, company, phone, e-mail and URL here is invented; URLs use example.com/example.org.",
   "schemaVersion": 1,
   "defaultLocale": "en",
   "locales": ["en", "es", "pt"],

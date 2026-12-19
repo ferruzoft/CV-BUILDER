@@ -10,7 +10,7 @@ export const JSON_RESUME_FIXTURE_PATH = join(ROOT, 'fixtures', 'json-resume-fixt
 export interface LaunchOptions {
   /** Reuse a userData folder (to test persistence across restarts). Default: a new temp folder. */
   userDataDir?: string;
-  /** Seed offered on first launch (CV_BUILDER_SEED). Default: the fictitious fixture. `null` = none. */
+  /** File offered for import on first launch (CV_BUILDER_E2E_IMPORT). Default: the fictitious fixture. `null` = none. */
   seed?: string | null;
   /** Exports are written here without a save dialog (CV_BUILDER_E2E_EXPORT_DIR). */
   exportDir?: string;
@@ -55,11 +55,9 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   const executablePath = process.env.CV_BUILDER_E2E_EXECUTABLE;
   const env = { ...process.env, CV_BUILDER_USER_DATA: userDataDir } as Record<string, string>;
   delete env.ELECTRON_RENDERER_URL; // load the built renderer, never a dev server
-  delete env.CV_BUILDER_SEED;
-  // Never auto-detect a seed: the developer's REAL cv-seed.json lives in the project root.
-  env.CV_BUILDER_SEED_AUTODETECT = '0';
+  delete env.CV_BUILDER_E2E_IMPORT;
   const seed = options.seed === undefined ? FIXTURE_PATH : options.seed;
-  if (seed !== null) env.CV_BUILDER_SEED = seed;
+  if (seed !== null) env.CV_BUILDER_E2E_IMPORT = seed;
   delete env.CV_BUILDER_E2E_EXPORT_DIR;
   if (options.exportDir !== undefined) env.CV_BUILDER_E2E_EXPORT_DIR = options.exportDir;
   delete env.CV_BUILDER_E2E_OPEN_FILE;

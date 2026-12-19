@@ -29,8 +29,7 @@ const { _electron: electron } = require(path.join(root, 'node_modules', '@playwr
     env: {
       ...process.env,
       CV_BUILDER_USER_DATA: userData,
-      CV_BUILDER_SEED: seed,
-      CV_BUILDER_SEED_AUTODETECT: '0',
+      CV_BUILDER_E2E_IMPORT: seed,
     },
   });
   try {

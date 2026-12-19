@@ -1,5 +1,5 @@
 /**
- * schemaVersion 1 = the original seed format (cv-seed.json): fixed top-level keys
+ * schemaVersion 1 = the original seed format (fixtures/cv-fixture.json uses it): fixed top-level keys
  * (`skills`, `experience`, `education`…). Migration 1 → 2 turns it into the generic
  * section model WITHOUT inventing content: every value comes from the input.
  */

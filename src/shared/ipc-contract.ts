@@ -34,7 +34,7 @@ const loadResponse = z.discriminatedUnion('status', [
   }),
   z.object({
     status: z.literal('empty'),
-    /** A seed file found automatically (only its name is sent; main keeps the path). */
+    /** The file offered by CV_BUILDER_E2E_IMPORT (only its name is sent; main keeps the path). */
     seedCandidate: z.object({ fileName: z.string() }).nullable(),
   }),
   z.object({
@@ -210,7 +210,7 @@ export const ipcContract = {
     response: z.object({ savedAt: z.string() }),
   },
   [IpcChannel.ProjectImport]: {
-    /** The renderer never sends a path: main shows a native dialog or uses the detected seed. */
+    /** The renderer never sends a path: main shows a native dialog or uses the file offered by CV_BUILDER_E2E_IMPORT. */
     request: z.strictObject({ source: z.enum(['dialog', 'seedCandidate']) }),
     response: importResponse,
   },

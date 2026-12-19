@@ -1,6 +1,7 @@
 /**
  * Guards the test fixture itself: it must keep covering the same edge cases as the
- * private seed (section 10 of the brief) and must never contain real contact data.
+ * private seed it replaces in tests (every key and field kind, with fewer items) and must never contain
+ * real contact data.
  */
 import { describe, expect, it } from 'vitest';
 import fixture from '../../fixtures/cv-fixture.json';

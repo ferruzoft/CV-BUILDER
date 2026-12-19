@@ -75,7 +75,7 @@ function runOnce(query) {
         'stream-json',
         '--verbose',
       ],
-      { cwd: root, shell: true, env: { ...process.env, CV_BUILDER_SEED_AUTODETECT: '0' } },
+      { cwd: root, shell: true, env: process.env },
     );
     // The prompt goes through stdin: no shell quoting problems with ¿, ñ or quotes on Windows.
     child.stdin.end(query);

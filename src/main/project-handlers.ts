@@ -7,8 +7,6 @@ import { userThemesDir } from './resources';
 import { ProjectStore } from './storage/project-store';
 import { exportProjectZip, importProjectZip } from './storage/project-zip';
 
-const SEED_FILE_NAME = 'cv-seed.json';
-
 async function isFile(path: string): Promise<boolean> {
   try {
     return (await stat(path)).isFile();
@@ -18,26 +16,14 @@ async function isFile(path: string): Promise<boolean> {
 }
 
 /**
- * Where a seed can be found automatically (first launch). Paths stay in main;
- * the renderer only learns the file name.
- *  1. CV_BUILDER_SEED environment variable (also used by E2E tests with the fixture);
- *  2. <userData>/cv-seed.json (drop the file there in a packaged install);
- *  3. development only: <project root>/cv-seed.json.
- * CV_BUILDER_SEED_AUTODETECT=0 disables 2 and 3: E2E tests set it so they can never pick up
- * the developer's REAL seed from the project folder (see ADR 0004).
+ * A file offered for import on the welcome screen, given by the CV_BUILDER_E2E_IMPORT environment variable
+ * (E2E tests and automation use the fictitious fixture). The app never looks for a file on its own: a user
+ * imports with the open dialog (ADR 0016). The path stays in main; the renderer only learns the file name.
  */
 export async function findSeedCandidate(): Promise<string | null> {
-  const candidates: string[] = [];
-  const fromEnv = process.env.CV_BUILDER_SEED;
-  if (fromEnv !== undefined && fromEnv !== '') candidates.push(fromEnv);
-  if (process.env.CV_BUILDER_SEED_AUTODETECT !== '0') {
-    candidates.push(join(app.getPath('userData'), SEED_FILE_NAME));
-    if (!app.isPackaged) candidates.push(join(app.getAppPath(), SEED_FILE_NAME));
-  }
-  for (const candidate of candidates) {
-    if (await isFile(candidate)) return candidate;
-  }
-  return null;
+  const fromEnv = process.env.CV_BUILDER_E2E_IMPORT;
+  if (fromEnv === undefined || fromEnv === '') return null;
+  return (await isFile(fromEnv)) ? fromEnv : null;
 }
 
 export function registerProjectHandlers(handle: ReturnType<typeof createIpcRegistrar>): ProjectStore {
