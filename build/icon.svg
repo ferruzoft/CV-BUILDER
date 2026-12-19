@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- CV Builder app icon. Source for build/icon.png (render: see docs/PACKAGING.md). -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#27467a"/>
+      <stop offset="1" stop-color="#1a3058"/>
+    </linearGradient>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#bg)"/>
+  <!-- the sheet -->
+  <path d="M300 214h330l130 130v466a40 40 0 0 1-40 40H300a40 40 0 0 1-40-40V254a40 40 0 0 1 40-40z" fill="#ffffff"/>
+  <path d="M630 214v104a26 26 0 0 0 26 26h104z" fill="#d7deea"/>
+  <!-- header band and text lines -->
+  <rect x="320" y="300" width="250" height="44" rx="12" fill="#1f3864"/>
+  <rect x="320" y="372" width="190" height="22" rx="11" fill="#9aa8bf"/>
+  <rect x="320" y="452" width="380" height="20" rx="10" fill="#c3cbd9"/>
+  <rect x="320" y="496" width="340" height="20" rx="10" fill="#c3cbd9"/>
+  <rect x="320" y="540" width="360" height="20" rx="10" fill="#c3cbd9"/>
+  <!-- rating stars -->
+  <g fill="#f2c75c">
+    <path id="s" d="M352 616l14 29 32 5-23 22 5 32-28-15-28 15 5-32-23-22 32-5z"/>
+    <use href="#s" x="98"/>
+    <use href="#s" x="196"/>
+  </g>
+  <g fill="#d7deea">
+    <use href="#s" x="294"/>
+  </g>
+  <rect x="320" y="740" width="300" height="20" rx="10" fill="#c3cbd9"/>
+</svg>

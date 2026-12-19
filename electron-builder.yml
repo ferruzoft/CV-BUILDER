@@ -47,6 +47,8 @@ win:
   signAndEditExecutable: true
 
 nsis:
+  # One installer per architecture (x64, arm64) instead of an extra combined one twice their size.
+  buildUniversalInstaller: false
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true

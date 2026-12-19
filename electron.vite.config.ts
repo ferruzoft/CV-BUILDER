@@ -32,6 +32,9 @@ export default defineConfig({
     resolve: { alias },
     build: {
       outDir: 'out/main',
+      // Bundle docx, pdf-lib, jszip and zod into the main bundle (only the code used): the packaged app
+      // then ships no node_modules at all (ADR 0015). Electron and Node built-ins stay external.
+      externalizeDeps: false,
     },
   },
   preload: {
