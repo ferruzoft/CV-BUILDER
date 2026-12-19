@@ -18,7 +18,14 @@ const api: CvApi = {
   revealDataFolder: () => ipcRenderer.invoke(IpcChannel.ProjectRevealDataFolder),
 
   listThemes: () => ipcRenderer.invoke(IpcChannel.ThemesList),
-  renderPreview: (document, variant) => ipcRenderer.invoke(IpcChannel.PreviewRender, { document, variant }),
+  saveTheme: (request) => ipcRenderer.invoke(IpcChannel.ThemesSave, request),
+  deleteTheme: (themeId) => ipcRenderer.invoke(IpcChannel.ThemesDelete, { themeId }),
+  openThemesFolder: () => ipcRenderer.invoke(IpcChannel.ThemesOpenFolder),
+  renderPreview: (document, variant, themePatch) =>
+    ipcRenderer.invoke(
+      IpcChannel.PreviewRender,
+      themePatch === undefined ? { document, variant } : { document, variant, themePatch },
+    ),
   exportCv: (request) => ipcRenderer.invoke(IpcChannel.ExportRun, request),
   revealExport: (path) => ipcRenderer.invoke(IpcChannel.ExportReveal, { path }),
 

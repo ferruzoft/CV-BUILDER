@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { EXPORT_FORMATS } from '@core/export/formats';
 import { cvDocumentSchema, localeCodeSchema, localizedTextSchema } from '@core/model/schema';
-import { LAYOUTS } from '@core/themes/manifest';
+import { LAYOUTS, themeManifestSchema, themePatchSchema } from '@core/themes/manifest';
 import { RATING_STYLES, variantSchema } from '@core/variants/schema';
 import { IpcChannel } from './ipc-channels';
 
@@ -68,6 +68,14 @@ const themeSummary = z.object({
   source: z.enum(['builtin', 'user']),
   layout: z.enum(LAYOUTS),
   ratingStyle: z.enum(RATING_STYLES),
+  manifest: themeManifestSchema,
+});
+
+const fontSummary = z.object({
+  family: z.string(),
+  category: z.enum(['sans-serif', 'serif']),
+  metricCompatibleWith: z.string().optional(),
+  license: z.string(),
 });
 
 const pdfRead = z.object({
@@ -152,11 +160,38 @@ export const ipcContract = {
     request: z.undefined(),
     response: z.object({
       themes: z.array(themeSummary),
+      fonts: z.array(fontSummary),
       errors: z.array(z.object({ folder: z.string(), message: z.string() })),
     }),
   },
+  [IpcChannel.ThemesSave]: {
+    request: z.strictObject({
+      themeId: z.string(),
+      patch: themePatchSchema,
+      /** `update` only for user themes; built-in themes are saved as a new copy. */
+      mode: z.enum(['update', 'new']),
+      name: z.string().trim().min(1).max(60).optional(),
+    }),
+    response: z.discriminatedUnion('status', [
+      z.object({ status: z.literal('saved'), themeId: z.string() }),
+      z.object({ status: z.literal('error'), message: z.string() }),
+    ]),
+  },
+  [IpcChannel.ThemesDelete]: {
+    request: z.strictObject({ themeId: z.string() }),
+    response: z.object({ ok: z.boolean() }),
+  },
+  [IpcChannel.ThemesOpenFolder]: {
+    request: z.undefined(),
+    response: z.object({ ok: z.boolean() }),
+  },
   [IpcChannel.PreviewRender]: {
-    request: z.strictObject({ document: cvDocumentSchema, variant: variantSchema }),
+    request: z.strictObject({
+      document: cvDocumentSchema,
+      variant: variantSchema,
+      /** Unsaved theme-editor changes applied on top of the variant's theme. */
+      themePatch: themePatchSchema.optional(),
+    }),
     response: z.object({
       pdf: z.instanceof(Uint8Array),
       pageCount: z.number(),
@@ -168,6 +203,7 @@ export const ipcContract = {
       document: cvDocumentSchema,
       variant: variantSchema,
       format: z.enum(EXPORT_FORMATS),
+      themePatch: themePatchSchema.optional(),
       /** A bare file name proposed by the renderer; main never accepts a directory from it. */
       fileName: z.string().min(1).max(255),
     }),

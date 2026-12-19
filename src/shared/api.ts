@@ -1,5 +1,6 @@
 import type { ExportFormat } from '@core/export/formats';
 import type { CvDocument } from '@core/model/schema';
+import type { ThemePatch } from '@core/themes/manifest';
 import type { Variant } from '@core/variants/schema';
 import type { IpcChannel } from './ipc-channels';
 import type { IpcResponse } from './ipc-contract';
@@ -21,12 +22,25 @@ export interface CvApi {
   revealDataFolder(): R<typeof IpcChannel.ProjectRevealDataFolder>;
 
   listThemes(): R<typeof IpcChannel.ThemesList>;
-  renderPreview(document: CvDocument, variant: Variant): R<typeof IpcChannel.PreviewRender>;
+  saveTheme(request: {
+    themeId: string;
+    patch: ThemePatch;
+    mode: 'update' | 'new';
+    name?: string;
+  }): R<typeof IpcChannel.ThemesSave>;
+  deleteTheme(themeId: string): R<typeof IpcChannel.ThemesDelete>;
+  openThemesFolder(): R<typeof IpcChannel.ThemesOpenFolder>;
+  renderPreview(
+    document: CvDocument,
+    variant: Variant,
+    themePatch?: ThemePatch,
+  ): R<typeof IpcChannel.PreviewRender>;
   exportCv(request: {
     document: CvDocument;
     variant: Variant;
     format: ExportFormat;
     fileName: string;
+    themePatch?: ThemePatch;
   }): R<typeof IpcChannel.ExportRun>;
   revealExport(path: string): R<typeof IpcChannel.ExportReveal>;
 

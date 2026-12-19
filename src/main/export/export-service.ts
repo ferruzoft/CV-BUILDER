@@ -22,7 +22,7 @@ import { renderHtml } from '@core/render/html';
 import { resolveCv } from '@core/resolver/resolve';
 import type { ResolvedCv } from '@core/resolver/types';
 import { BUNDLED_FONTS, findFont, fontFaceCss } from '@core/themes/fonts';
-import type { Theme } from '@core/themes/manifest';
+import { applyThemePatch, type Theme, type ThemePatch } from '@core/themes/manifest';
 import { DEFAULT_THEME_ID, type Variant } from '@core/variants/schema';
 import { APP_HOST, APP_SCHEME } from '@shared/url-policy';
 import type { PdfPrinter } from '../render/pdf-printer';
@@ -50,12 +50,13 @@ export class ExportService {
     private readonly fontsDir: string,
   ) {}
 
-  async theme(id: string): Promise<Theme> {
+  /** The theme by id (default theme if missing), with unsaved editor changes applied when given. */
+  async theme(id: string, patch?: ThemePatch): Promise<Theme> {
     const all = await this.themes();
     const theme =
       all.find((t) => t.manifest.id === id) ?? all.find((t) => t.manifest.id === DEFAULT_THEME_ID) ?? all[0];
     if (!theme) throw new Error('No themes are available.');
-    return theme;
+    return patch ? { ...theme, manifest: applyThemePatch(theme.manifest, patch) } : theme;
   }
 
   resolve(doc: CvDocument, variant: Variant, theme: Theme): ResolvedCv {
@@ -89,8 +90,9 @@ export class ExportService {
   async preview(
     doc: CvDocument,
     variant: Variant,
+    patch?: ThemePatch,
   ): Promise<{ pdf: Uint8Array<ArrayBuffer>; pageCount: number; cv: ResolvedCv }> {
-    const theme = await this.theme(variant.themeId);
+    const theme = await this.theme(variant.themeId, patch);
     const cv = this.resolve(doc, variant, theme);
     const pdf = await this.printer.print(await this.html(cv, theme, 'print'));
     const pageCount = (await PDFDocument.load(pdf, { updateMetadata: false })).getPageCount();
@@ -101,9 +103,10 @@ export class ExportService {
     doc: CvDocument,
     variant: Variant,
     format: ExportFormat,
-    now = new Date(),
+    options: { now?: Date; patch?: ThemePatch } = {},
   ): Promise<BuiltExport> {
-    const theme = await this.theme(variant.themeId);
+    const now = options.now ?? new Date();
+    const theme = await this.theme(variant.themeId, options.patch);
     const cv = this.resolve(doc, variant, theme);
     const text = (s: string) => new TextEncoder().encode(s);
     switch (format) {

@@ -31,7 +31,7 @@ async function loadThemeFolder(dir: string, source: Theme['source']): Promise<Th
   if (!findFont(manifest.font)) throw new Error(`Font "${manifest.font}" is not bundled with the app.`);
   const cssPath = join(dir, manifest.stylesheet);
   if ((await stat(cssPath)).size > MAX_STYLESHEET_BYTES) throw new Error('Stylesheet is too large.');
-  return { manifest, css: await readFile(cssPath, 'utf8'), source };
+  return { manifest, css: await readFile(cssPath, 'utf8'), source, dir };
 }
 
 async function listFolders(dir: string): Promise<string[]> {
