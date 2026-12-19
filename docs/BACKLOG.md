@@ -1,6 +1,6 @@
 # Backlog — improvements after the MVP
 
-Requested on 2026-12-19 (items 1–11; item 12 and the privacy design of item 5 added the same day), analysed against the code at commit `097c344`. Nothing here is implemented yet;
+Requested on 2026-12-19 (items 1–11; item 12, item 13 and the privacy design of item 5 added the same day), analysed against the code at commit `097c344`. Nothing here is implemented yet;
 each item is worked on only when the user asks. Effort: **S** (hours), **M** (about a day), **L** (several
 days, needs a spike).
 
@@ -23,32 +23,37 @@ Every item's definition of done includes its docs (README, USER_GUIDE, CLAUDE.md
 | 10  | First-run wizard and tour, repeatable from the menu | None                                                                 | Renderer, main (menu, preferences), E2E        | M–L    |
 | 11  | Update CLAUDE.md, USER_GUIDE.md and README.md       | —                                                                    | Part of each item                              | —      |
 | 12  | README and user guide in en, es-MX and pt-BR        | English only                                                         | Docs + a drift check                           | M      |
+| 13  | Open-source licence (MIT or similar)                | `"license": "UNLICENSED"`, no LICENSE file                           | Docs, package metadata, licence checks         | S–M    |
 
 Suggested order (each is a work package with its own review and commits):
 
 1. **Cleanup** — #4 and #5, so later docs changes land on a clean base.
-2. **Preferences** — #1 and #2: they are the base of the wizard.
-3. **Home and tutorial** — #9 and #10, designed together (the wizard's first step is the home screen).
-4. **Export tabs** — #3.
-5. **Themes** — #6.
-6. **Fonts** — #7, then **rating icons** — #8 (both are "user assets" and share the import, validation and
+2. **Licence and publishing readiness** — #13 (depends on the privacy work of #5).
+3. **Preferences** — #1 and #2: they are the base of the wizard.
+4. **Home and tutorial** — #9 and #10, designed together (the wizard's first step is the home screen).
+5. **Export tabs** — #3.
+6. **Themes** — #6.
+7. **Fonts** — #7, then **rating icons** — #8 (both are "user assets" and share the import, validation and
    zip plumbing).
-7. **Docs in three languages** — #12, last, so the guide is translated once, after every feature landed.
+8. **Docs in three languages** — #12, last, so the guide is translated once, after every feature landed.
 
 ## Decisions for the user before starting
 
-| Id  | Question                                                                                                | Recommendation                                                                                                                                              |
-| --- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | Appearance options                                                                                      | **System** (default, follows Windows/macOS), **Light**, **Dark**. High contrast later, if wanted: it needs a third palette and its own contrast audit.      |
-| D2  | Keep the automatic "seed file found, import it?" offer on the welcome screen?                           | **Remove it.** _Import a file_ covers the same need with no special file name; the test-only variable stays (renamed, see #5).                              |
-| D3  | Where does the privacy check get the real values once the seed file is gone? (#5)                       | Real values from the app's own project (`<app folder>/data/cv.json`); the fictitious replica in `fixtures/` as the hook's self-test. See #5 for why.        |
-| D4  | Old ADRs that name the seed file                                                                        | Reword them generically ("the private seed"); add ADR 0016 for the new privacy source. The alternative — leaving history untouched — contradicts request 5. |
-| D5  | Replace `docs/PLAN.md` with this backlog?                                                               | **Yes.** Phase history stays in git and in the ADRs' "Phase" field.                                                                                         |
-| D6  | Font formats accepted                                                                                   | **TTF only** (and OTF with TrueType outlines). Word embeds TrueType reliably; WOFF/WOFF2 and CFF-based OTF would work in the PDF but not in the DOCX.       |
-| D7  | Where custom rating icons live                                                                          | A **library** in the app folder (`icons/`), usable by any theme and chosen per variant, rather than inside one theme folder.                                |
-| D8  | Re-run the tutorial from where?                                                                         | Settings → _Repeat tutorial_, the home screen, and the native **Help** menu.                                                                                |
-| D9  | Deleting `PROMPT_Claude_Code_CV_Builder_Electron.md` (git-ignored; a deny rule protects it from Claude) | The user deletes it, or approves the deletion explicitly when the cleanup starts.                                                                           |
-| D10 | Should the app's Spanish and Portuguese UI texts also be labelled es-MX and pt-BR?                      | Keep the `es` / `pt` codes; their wording is already Latin-American Spanish and Brazilian Portuguese. Review them together with the translated guides.      |
+| Id  | Question                                                                                                | Recommendation                                                                                                                                                                   |
+| --- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Appearance options                                                                                      | **System** (default, follows Windows/macOS), **Light**, **Dark**. High contrast later, if wanted: it needs a third palette and its own contrast audit.                           |
+| D2  | Keep the automatic "seed file found, import it?" offer on the welcome screen?                           | **Remove it.** _Import a file_ covers the same need with no special file name; the test-only variable stays (renamed, see #5).                                                   |
+| D3  | Where does the privacy check get the real values once the seed file is gone? (#5)                       | Real values from the app's own project (`<app folder>/data/cv.json`); the fictitious replica in `fixtures/` as the hook's self-test. See #5 for why.                             |
+| D4  | Old ADRs that name the seed file                                                                        | Reword them generically ("the private seed"); add ADR 0016 for the new privacy source. The alternative — leaving history untouched — contradicts request 5.                      |
+| D5  | Replace `docs/PLAN.md` with this backlog?                                                               | **Yes.** Phase history stays in git and in the ADRs' "Phase" field.                                                                                                              |
+| D6  | Font formats accepted                                                                                   | **TTF only** (and OTF with TrueType outlines). Word embeds TrueType reliably; WOFF/WOFF2 and CFF-based OTF would work in the PDF but not in the DOCX.                            |
+| D7  | Where custom rating icons live                                                                          | A **library** in the app folder (`icons/`), usable by any theme and chosen per variant, rather than inside one theme folder.                                                     |
+| D8  | Re-run the tutorial from where?                                                                         | Settings → _Repeat tutorial_, the home screen, and the native **Help** menu.                                                                                                     |
+| D9  | Deleting `PROMPT_Claude_Code_CV_Builder_Electron.md` (git-ignored; a deny rule protects it from Claude) | The user deletes it, or approves the deletion explicitly when the cleanup starts.                                                                                                |
+| D10 | Should the app's Spanish and Portuguese UI texts also be labelled es-MX and pt-BR?                      | Keep the `es` / `pt` codes; their wording is already Latin-American Spanish and Brazilian Portuguese. Review them together with the translated guides.                           |
+| D11 | Which licence? (#13)                                                                                    | **MIT**: shortest, compatible with every shipped dependency, maximum reuse. Apache-2.0 if an explicit patent grant matters; GPL-3.0 only to force derivatives open.              |
+| D12 | Who is the copyright holder in LICENSE? (#13)                                                           | The GitHub handle or "CV Builder contributors", not the owner's real name: the privacy rule (and `check:privacy`) treats that name as private.                                   |
+| D13 | Commits carry the author's personal e-mail; publish the history as it is? (#13)                         | Switch to the GitHub no-reply address from now on; before going public, either rewrite the author e-mail (user runs it; needs a force push) or publish a squashed fresh history. |
 
 ---
 
@@ -329,3 +334,42 @@ Part of each item's definition of done, not a separate task. Known edits:
 
 **Impact.** Docs, one unit test, CLAUDE.md and two skills. No app code. Do it last (see the order above).
 **M.**
+
+## 13. Open-source licence
+
+**Today.** `package.json` says `"license": "UNLICENSED"` and there is no `LICENSE` file, so by default nobody
+may reuse the code. The repository has a GitHub remote; whether it is public is the user's call, and a
+licence matters only once it is.
+
+**Can it be MIT?** Yes. Everything that ships is permissively licensed (checked 2026-12-19): almost all MIT
+(React, docx, pdf-lib, zod, i18next, zustand, Radix, dnd-kit, Electron…), `pdfjs-dist` Apache-2.0, `jszip`
+dual MIT / GPL-3.0 (we take MIT), `pako` MIT + Zlib, `tslib` 0BSD. The bundled fonts are SIL OFL 1.1: they
+may ship inside MIT software if their licence text stays next to them (already true) and they are not sold
+on their own. Electron already ships Chromium's third-party notices (`LICENSES.chromium.html`). No
+dependency forces a copyleft licence on the project (D11).
+
+**Proposal.**
+
+- `LICENSE` at the root (MIT text, holder per D12), `"license": "MIT"` in `package.json`, a _Licence_
+  section in the README (and its translations, #12), and the licence file inside the installed app.
+- `THIRD_PARTY_NOTICES.md`, generated by a script from the packages the app really ships (the same
+  dependency closure `check:compat` already computes) plus the fonts; shipped with the app and shown in
+  Settings → About.
+- `check:compat` fails when a shipped package has a licence outside an allow-list (MIT, ISC, BSD, Apache-2.0,
+  0BSD, Zlib, OFL-1.1, or a dual licence that includes one of them), so a future copyleft dependency cannot
+  slip in.
+- **Publishing readiness** (only if the repository goes public):
+  - `npm run check:privacy -- --history` scans every file version of every commit and every commit message
+    for the private values (prepared together with the new privacy check, #5). First run on 2026-12-19:
+    759 file versions and 64 commit messages, **clean**.
+  - Every commit carries the author's personal e-mail (not a GitHub no-reply address), visible to anyone
+    once the repository is public (D13). Going forward: `git config user.email` set to the no-reply
+    address GitHub shows in its e-mail settings. For the existing 64 commits: rewrite the author with
+    `git filter-repo --mailmap` and force-push (only the user can do it; Claude's rules forbid force
+    pushes), or start the public repository from a single squashed commit.
+  - The git-ignored private files (seed, `reference/`, the brief) never entered the history (the history scan
+    confirms it); `.claude/` (skills, hooks, settings) contains no private data and may be public.
+- Optional: `CONTRIBUTING.md` and issue templates, only if outside contributions are wanted.
+
+**Impact.** Docs, package metadata, electron-builder `extraResources`, a notices script, a licence rule in
+`check:compat`, an About entry. No app logic. **S–M.**
