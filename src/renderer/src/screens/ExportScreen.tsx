@@ -8,7 +8,7 @@ import { resolveCv } from '@core/resolver/resolve';
 import { defaultVariant, PAGE_SIZES, type PageSize } from '@core/variants/schema';
 import type { CvApi } from '@shared/api';
 import { PreviewPane } from '../preview/PreviewPane';
-import { useOutputSettings } from '../store/output-settings';
+import { selectThemePatch, useOutputSettings } from '../store/output-settings';
 import { useProjectStore } from '../store/project-store';
 
 type ExportResult = Awaited<ReturnType<CvApi['exportCv']>>;
@@ -63,7 +63,16 @@ export function ExportScreen() {
     setResult(null);
     try {
       await useProjectStore.getState().flush();
-      setResult(await window.cvApi.exportCv({ document: doc, variant, format: settings.format, fileName }));
+      const themePatch = selectThemePatch(useOutputSettings.getState());
+      setResult(
+        await window.cvApi.exportCv({
+          document: doc,
+          variant,
+          format: settings.format,
+          fileName,
+          ...(themePatch ? { themePatch } : {}),
+        }),
+      );
     } finally {
       setBusy(false);
     }
@@ -200,6 +209,7 @@ export function ExportScreen() {
           )}
         </section>
 
+        {selectThemePatch(settings) && <p className="notice">{t('export.unsavedTheme')}</p>}
         <div className="export__actions">
           <button
             type="button"

@@ -232,6 +232,76 @@
     "readBack": "Metadatos leídos del archivo",
     "tagged": "PDF etiquetado",
     "skipped": "Propiedades omitidas (nombre reservado o vacío): {{keys}}",
-    "reveal": "Mostrar en la carpeta"
+    "reveal": "Mostrar en la carpeta",
+    "unsavedTheme": "Se usan cambios del tema que aún no has guardado."
+  },
+  "themes": {
+    "loading": "Cargando temas…",
+    "available": "Temas disponibles",
+    "source": {
+      "builtin": "integrado",
+      "user": "personalizado"
+    },
+    "layout": {
+      "single-column": "una columna",
+      "sidebar-left": "barra lateral",
+      "sidebar-right": "barra lateral",
+      "banner-header": "banda superior"
+    },
+    "unsaved": "cambios sin guardar",
+    "openFolder": "Abrir carpeta de temas",
+    "folderHint": "Para añadir un tema, copia su carpeta (manifest.json y hoja de estilos) en la carpeta de temas.",
+    "loadErrors": "Algunas carpetas de temas no se pudieron cargar:",
+    "customize": "Personalizar «{{name}}»",
+    "builtinHint": "Los temas integrados no se modifican: guarda tus cambios como un tema nuevo.",
+    "typography": "Tipografía",
+    "font": "Fuente",
+    "fontSize": "Tamaño base (pt)",
+    "lineHeight": "Interlineado",
+    "ratingStyle": "Estilo de calificación",
+    "rating": {
+      "stars": "Estrellas",
+      "dots": "Puntos",
+      "bars": "Barras",
+      "text": "Texto (Experto / Avanzado…)",
+      "hidden": "Oculto"
+    },
+    "colors": "Colores",
+    "page": "página",
+    "contrastLow": "Contraste bajo: {{fg}} sobre {{bg}} ({{ratio}}:1).",
+    "contrastHidden": "{{fg}} es prácticamente invisible sobre {{bg}} ({{ratio}}:1). Un CV nunca debe tener texto oculto.",
+    "pageLayout": "Página",
+    "sidebarWidth": "Ancho de la barra lateral (mm)",
+    "margin": {
+      "top": "Margen superior (mm)",
+      "right": "Margen derecho (mm)",
+      "bottom": "Margen inferior (mm)",
+      "left": "Margen izquierdo (mm)"
+    },
+    "invalidValue": "Valor fuera del rango permitido.",
+    "save": "Guardar cambios",
+    "saveAs": "Guardar como tema nuevo…",
+    "newName": "Nombre del tema nuevo",
+    "create": "Crear tema",
+    "discard": "Descartar cambios",
+    "delete": "Eliminar tema",
+    "deleteConfirm": "¿Eliminar el tema «{{name}}»? Su carpeta se enviará a la papelera.",
+    "saved": "Tema guardado.",
+    "color": {
+      "text": "Texto",
+      "muted": "Texto secundario",
+      "accent": "Acento",
+      "heading": "Títulos",
+      "rule": "Líneas",
+      "link": "Enlaces",
+      "star": "Calificación",
+      "starEmpty": "Calificación vacía",
+      "sidebarBackground": "Fondo de la barra lateral",
+      "sidebarText": "Texto de la barra lateral",
+      "sidebarAccent": "Acento de la barra lateral",
+      "bannerBackground": "Fondo de la banda",
+      "bannerText": "Texto de la banda",
+      "bannerAccent": "Acento de la banda"
+    }
   }
 }

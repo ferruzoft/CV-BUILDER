@@ -6,6 +6,7 @@ import { ExportScreen } from './screens/ExportScreen';
 import { NoticeBanner } from './screens/NoticeBanner';
 import { PlaceholderScreen } from './screens/PlaceholderScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
+import { ThemesScreen } from './screens/ThemesScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
 import { useOutputSettings } from './store/output-settings';
 import { useProjectStore } from './store/project-store';
@@ -71,6 +72,8 @@ export function App() {
           <EditorScreen />
         ) : current.id === 'export' ? (
           <ExportScreen />
+        ) : current.id === 'themes' ? (
+          <ThemesScreen />
         ) : current.id === 'settings' ? (
           <SettingsScreen />
         ) : (

@@ -232,6 +232,76 @@
     "readBack": "Metadata read from the file",
     "tagged": "Tagged PDF",
     "skipped": "Properties skipped (reserved or empty name): {{keys}}",
-    "reveal": "Show in folder"
+    "reveal": "Show in folder",
+    "unsavedTheme": "Unsaved theme changes are being used."
+  },
+  "themes": {
+    "loading": "Loading themes…",
+    "available": "Available themes",
+    "source": {
+      "builtin": "built-in",
+      "user": "custom"
+    },
+    "layout": {
+      "single-column": "single column",
+      "sidebar-left": "sidebar",
+      "sidebar-right": "sidebar",
+      "banner-header": "banner header"
+    },
+    "unsaved": "unsaved changes",
+    "openFolder": "Open themes folder",
+    "folderHint": "To add a theme, copy its folder (manifest.json and stylesheet) into the themes folder.",
+    "loadErrors": "Some theme folders could not be loaded:",
+    "customize": "Customize “{{name}}”",
+    "builtinHint": "Built-in themes are never modified: save your changes as a new theme.",
+    "typography": "Typography",
+    "font": "Font",
+    "fontSize": "Base size (pt)",
+    "lineHeight": "Line height",
+    "ratingStyle": "Rating style",
+    "rating": {
+      "stars": "Stars",
+      "dots": "Dots",
+      "bars": "Bars",
+      "text": "Text (Expert / Advanced…)",
+      "hidden": "Hidden"
+    },
+    "colors": "Colors",
+    "page": "page",
+    "contrastLow": "Low contrast: {{fg}} on {{bg}} ({{ratio}}:1).",
+    "contrastHidden": "{{fg}} is practically invisible on {{bg}} ({{ratio}}:1). A CV must never contain hidden text.",
+    "pageLayout": "Page",
+    "sidebarWidth": "Sidebar width (mm)",
+    "margin": {
+      "top": "Top margin (mm)",
+      "right": "Right margin (mm)",
+      "bottom": "Bottom margin (mm)",
+      "left": "Left margin (mm)"
+    },
+    "invalidValue": "Value out of the allowed range.",
+    "save": "Save changes",
+    "saveAs": "Save as new theme…",
+    "newName": "New theme name",
+    "create": "Create theme",
+    "discard": "Discard changes",
+    "delete": "Delete theme",
+    "deleteConfirm": "Delete the theme “{{name}}”? Its folder will be moved to the trash.",
+    "saved": "Theme saved.",
+    "color": {
+      "text": "Text",
+      "muted": "Secondary text",
+      "accent": "Accent",
+      "heading": "Headings",
+      "rule": "Rules",
+      "link": "Links",
+      "star": "Rating",
+      "starEmpty": "Empty rating",
+      "sidebarBackground": "Sidebar background",
+      "sidebarText": "Sidebar text",
+      "sidebarAccent": "Sidebar accent",
+      "bannerBackground": "Banner background",
+      "bannerText": "Banner text",
+      "bannerAccent": "Banner accent"
+    }
   }
 }

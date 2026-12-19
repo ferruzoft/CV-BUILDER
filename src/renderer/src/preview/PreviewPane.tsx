@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { defaultVariant } from '@core/variants/schema';
-import { useOutputSettings } from '../store/output-settings';
+import { selectThemePatch, useOutputSettings } from '../store/output-settings';
 import { useProjectStore } from '../store/project-store';
 import { loadPdf, renderPages } from './pdf';
 
@@ -18,6 +18,7 @@ export function PreviewPane({ locale, hideTitle = false }: { locale: string; hid
   const doc = useProjectStore((s) => s.document);
   const themeId = useOutputSettings((s) => s.themeId);
   const pageSize = useOutputSettings((s) => s.pageSize);
+  const themePatch = useOutputSettings(selectThemePatch);
   const container = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<Status>('rendering');
   const [pageCount, setPageCount] = useState(0);
@@ -32,9 +33,11 @@ export function PreviewPane({ locale, hideTitle = false }: { locale: string; hid
       setStatus('rendering');
       void (async () => {
         try {
-          const result = await window.cvApi.renderPreview(doc, {
-            ...defaultVariant(locale, themeId, pageSize),
-          });
+          const result = await window.cvApi.renderPreview(
+            doc,
+            defaultVariant(locale, themeId, pageSize),
+            themePatch,
+          );
           if (id !== request.current) return;
           const { pdf, destroy } = await loadPdf(result.pdf);
           const width = Math.max(200, (container.current?.clientWidth ?? 360) - 2);
@@ -54,7 +57,7 @@ export function PreviewPane({ locale, hideTitle = false }: { locale: string; hid
     return () => {
       clearTimeout(timer);
     };
-  }, [doc, locale, themeId, pageSize]);
+  }, [doc, locale, themeId, pageSize, themePatch]);
 
   return (
     <section className="preview" aria-labelledby="preview-title" data-testid="preview">

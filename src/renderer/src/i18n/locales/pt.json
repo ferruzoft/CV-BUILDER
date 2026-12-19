@@ -232,6 +232,76 @@
     "readBack": "Metadados lidos do arquivo",
     "tagged": "PDF marcado",
     "skipped": "Propriedades omitidas (nome reservado ou vazio): {{keys}}",
-    "reveal": "Mostrar na pasta"
+    "reveal": "Mostrar na pasta",
+    "unsavedTheme": "Estão sendo usadas alterações do tema ainda não salvas."
+  },
+  "themes": {
+    "loading": "Carregando temas…",
+    "available": "Temas disponíveis",
+    "source": {
+      "builtin": "integrado",
+      "user": "personalizado"
+    },
+    "layout": {
+      "single-column": "uma coluna",
+      "sidebar-left": "barra lateral",
+      "sidebar-right": "barra lateral",
+      "banner-header": "faixa superior"
+    },
+    "unsaved": "alterações não salvas",
+    "openFolder": "Abrir pasta de temas",
+    "folderHint": "Para adicionar um tema, copie a pasta dele (manifest.json e folha de estilos) para a pasta de temas.",
+    "loadErrors": "Algumas pastas de temas não puderam ser carregadas:",
+    "customize": "Personalizar “{{name}}”",
+    "builtinHint": "Os temas integrados nunca são modificados: salve as alterações como um tema novo.",
+    "typography": "Tipografia",
+    "font": "Fonte",
+    "fontSize": "Tamanho base (pt)",
+    "lineHeight": "Entrelinha",
+    "ratingStyle": "Estilo de avaliação",
+    "rating": {
+      "stars": "Estrelas",
+      "dots": "Pontos",
+      "bars": "Barras",
+      "text": "Texto (Especialista / Avançado…)",
+      "hidden": "Oculto"
+    },
+    "colors": "Cores",
+    "page": "página",
+    "contrastLow": "Contraste baixo: {{fg}} sobre {{bg}} ({{ratio}}:1).",
+    "contrastHidden": "{{fg}} fica praticamente invisível sobre {{bg}} ({{ratio}}:1). Um currículo nunca deve ter texto oculto.",
+    "pageLayout": "Página",
+    "sidebarWidth": "Largura da barra lateral (mm)",
+    "margin": {
+      "top": "Margem superior (mm)",
+      "right": "Margem direita (mm)",
+      "bottom": "Margem inferior (mm)",
+      "left": "Margem esquerda (mm)"
+    },
+    "invalidValue": "Valor fora do intervalo permitido.",
+    "save": "Salvar alterações",
+    "saveAs": "Salvar como tema novo…",
+    "newName": "Nome do tema novo",
+    "create": "Criar tema",
+    "discard": "Descartar alterações",
+    "delete": "Excluir tema",
+    "deleteConfirm": "Excluir o tema “{{name}}”? A pasta será movida para a lixeira.",
+    "saved": "Tema salvo.",
+    "color": {
+      "text": "Texto",
+      "muted": "Texto secundário",
+      "accent": "Destaque",
+      "heading": "Títulos",
+      "rule": "Linhas",
+      "link": "Links",
+      "star": "Avaliação",
+      "starEmpty": "Avaliação vazia",
+      "sidebarBackground": "Fundo da barra lateral",
+      "sidebarText": "Texto da barra lateral",
+      "sidebarAccent": "Destaque da barra lateral",
+      "bannerBackground": "Fundo da faixa",
+      "bannerText": "Texto da faixa",
+      "bannerAccent": "Destaque da faixa"
+    }
   }
 }
