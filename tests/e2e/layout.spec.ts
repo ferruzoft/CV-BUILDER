@@ -94,3 +94,42 @@ test('settings fields stay inside their card', async () => {
   const card = await box(window.getByRole('tabpanel').locator('.card').first());
   expect(rating.x + rating.width).toBeLessThanOrEqual(card.x + card.width + 0.5);
 });
+
+test('hovering a preview page shows a magnifier centred on the pointer, which can be turned off', async () => {
+  const { window } = ctx;
+  await window.getByTestId('nav-editor').click();
+  await window.getByTestId('aside-tab-preview').click();
+  await expect(window.getByTestId('preview-status')).toHaveAttribute('data-status', 'ready', {
+    timeout: 30_000,
+  });
+  const lens = window.getByTestId('preview-lens-view');
+  const page = await box(window.getByTestId('preview-pages').locator('canvas').first());
+  const x = page.x + page.width * 0.3;
+  const y = page.y + page.height * 0.12;
+
+  await window.mouse.move(x, y);
+  await window.mouse.move(x + 2, y + 2);
+  await expect(lens).toBeVisible();
+  const lensBox = await box(lens);
+  expect(Math.abs(lensBox.x + lensBox.width / 2 - (x + 2))).toBeLessThan(3);
+  expect(Math.abs(lensBox.y + lensBox.height / 2 - (y + 2))).toBeLessThan(3);
+  // It shows the page enlarged (dark text pixels), not an empty box.
+  const inked = await lens.locator('canvas').evaluate((c: HTMLCanvasElement) => {
+    const data = c.getContext('2d')?.getImageData(0, 0, c.width, c.height).data ?? new Uint8ClampedArray();
+    let dark = 0;
+    for (let i = 0; i < data.length; i += 4) if ((data[i] ?? 255) < 128) dark++;
+    return dark;
+  });
+  expect(inked).toBeGreaterThan(50);
+
+  await window.mouse.move(5, 5); // off the document
+  await expect(lens).toBeHidden();
+
+  await window.getByTestId('preview-lens').click();
+  await expect(window.getByTestId('preview-lens')).toHaveAttribute('aria-pressed', 'false');
+  await window.mouse.move(x, y);
+  await window.mouse.move(x + 2, y + 2);
+  await expect(lens).toBeHidden();
+  await window.getByTestId('preview-lens').click();
+  await expect(window.getByTestId('preview-lens')).toHaveAttribute('aria-pressed', 'true');
+});
