@@ -24,6 +24,7 @@ const meta: ResolvedMetadata = {
   author: 'Ana Lucía Ejemplo Núñez',
   keywords: ['QA Lead', 'Playwright', 'pruebas de API', 'CI/CD', ' QA Lead ', 'a, b'],
   description: 'Descripción',
+  category: 'Currículum vítae',
   language: 'es',
   customProperties: [
     { key: 'LinkedIn', value: 'https://example.com/in/ana' },

@@ -5,6 +5,8 @@ import { pathToFileURL } from 'node:url';
 import { PDFDocument } from '@cantoo/pdf-lib';
 import type * as PdfJs from 'pdfjs-dist';
 import { expect, test, type Page } from '@playwright/test';
+import JSZip from 'jszip';
+import { readDocxMetadata } from '../../src/core/export/docx-metadata';
 import { readPdfMetadata } from '../../src/core/export/pdf-metadata';
 import {
   JSON_RESUME_FIXTURE_PATH,
@@ -136,6 +138,51 @@ test('exports the Spanish CV on A4 with Spanish metadata and dates', async () =>
   expect(text).toContain('COMPETENCIAS CLAVE');
   expect(text).toContain('mar 2024 – actualidad');
   expect(text).toContain('Experto:');
+});
+
+test('exports a Word document (theme A, es, A4) with metadata, the embedded font and star pictures', async () => {
+  const { window } = ctx;
+  await window.getByTestId('nav-export').click();
+  await window.getByTestId('export-theme').selectOption('navy-executive');
+  await window.getByTestId('export-format-docx').check();
+  // The panel shows what will be written, including the DOCX-only properties.
+  await window.getByTestId('export-locale').selectOption('es');
+  await expect(window.getByTestId('export-metadata')).toContainText('Currículum vítae');
+  const { fileName, verified } = await exportAs(window, { format: 'docx', locale: 'es', pageSize: 'A4' });
+  expect(fileName).toBe('CV_Ana_Lucia_Ejemplo_Nunez_default_es.docx');
+  expect(verified).toBe('true');
+  await window.getByTestId('export-result').locator('summary').last().click();
+  await expect(window.getByTestId('export-readback-docx')).toContainText('Arimo');
+
+  const bytes = new Uint8Array(readFileSync(join(exportDir, fileName)));
+  const meta = await readDocxMetadata(bytes);
+  expect(meta).toMatchObject({
+    title: 'Ana Lucía Ejemplo Núñez – Senior QA Engineer | Automatización de pruebas – CV',
+    author: 'Ana Lucía Ejemplo Núñez',
+    lastModifiedBy: 'Ana Lucía Ejemplo Núñez',
+    category: 'Currículum vítae',
+    language: 'es',
+    application: 'CV Builder',
+    embeddedFonts: ['Arimo'],
+  });
+  expect(meta.customProperties).toEqual([
+    { key: 'LinkedIn', value: 'https://www.example.com/in/ana-ejemplo' },
+    { key: 'GitHub', value: 'https://example.org/ana-ejemplo' },
+    { key: 'Location', value: 'Cusco, Perú' }, // localized value
+  ]);
+  expect(meta.pictures).toBeGreaterThan(5);
+  expect(meta.picturesWithAltText).toBe(meta.pictures);
+
+  const zip = await JSZip.loadAsync(bytes);
+  const xml = (await zip.file('word/document.xml')?.async('string')) ?? '';
+  expect(xml).toContain('descr="5 de 5 estrellas"');
+  expect(xml).toMatch(/<w:pgSz w:w="11906" w:h="16838"/);
+  const text = [...xml.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g)].map((m) => m[1]).join(' ');
+  expect(text).toContain('Northwind Logistics');
+  expect(text).toContain('mar 2024 – actualidad');
+  expect(text).not.toMatch(/[★☆]/);
+
+  await window.getByTestId('export-theme').selectOption('minimal-ats');
 });
 
 test('exports HTML, Markdown, ATS text and JSON Resume from the same data', async () => {
