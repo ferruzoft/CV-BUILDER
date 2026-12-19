@@ -27,8 +27,9 @@ this code; your job is to find what is wrong with it, not to praise it.
 2. **Security** (ADR 0005): renderer-provided paths, IPC request/response without Zod validation, new
    network access, unsafe `href`, HTML/CSS injection into rendered documents, writes outside owned folders.
 3. **Privacy**: anything from the user's real CV (the git-ignored seed, `reference/`) — names, companies or
-   parts of them, contact data — in versioned files, tests, docs, skills or comments. `check:privacy` only
-   matches whole values, so read for fragments too.
+   parts of them, contact data — in versioned files, tests, docs, skills or comments. `check:privacy`
+   matches whole values and the distinctive words of employers and institutions only, so read for other
+   fragments too.
 4. **ATS / output quality**: positioned CSS, symbols as text, reading-order regressions, metadata
    written but not verified.
 5. **Tests**: behavior added without a test; tests that cannot fail; UI-language-dependent assertions.

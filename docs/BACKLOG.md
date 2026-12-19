@@ -140,7 +140,8 @@ D3) approved by the user (2026-12-19). ✅ Done 2026-12-19 (ADR 0016): no Markdo
 discovers no seed (`CV_BUILDER_E2E_IMPORT` for tests); the fixture already mirrored the seed's shape (only
 fewer items), so it is unchanged. Found on the way: one word of a real company name in a skill file since the
 skills were created — removed from the tree; still in the history (and on the remote). The whole-value check
-missed it, so a fragment-matching version of `check:privacy` was prepared for the user to apply.
+missed it, so the user applied a fragment-matching version of `check:privacy` (no false positives; the
+history scan reports that one leak).
 
 **Where it appears today.** Markdown: CLAUDE.md, README, USER_GUIDE, ADRs 0004/0006/0007, skills `review`,
 `write-tests`, `phase-workflow` (preflight), `verify` (reference-validation). The agent `reviewer.md` does

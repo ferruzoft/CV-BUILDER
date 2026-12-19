@@ -17,5 +17,6 @@ Goal: know exactly what this phase must deliver and where it can go wrong, befor
 Private data rules (they apply to every step): the git-ignored seed in the project root, `reference/` and the
 app's data folder hold the user's personal data. Never copy any of it into versioned files — not even part of a
 company name in a comment, a test title or a skill. Tests use `fixtures/cv-fixture.json` (fictitious).
-`npm run check:privacy` scans versioned files against the real data, but it matches whole values: a fragment
-(one word of a company name) slips through, so the rule is yours to keep.
+`npm run check:privacy` scans versioned files against the real data, including the distinctive words of
+employer and institution names; other fragments (part of an issuer, a person's first name) can still slip
+through, so the rule is yours to keep.

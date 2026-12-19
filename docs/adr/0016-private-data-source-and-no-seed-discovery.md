@@ -22,10 +22,11 @@ invented values, so it cannot reveal the real ones in a file — but it can prov
 - **Self-test**: the fictitious fixture goes through the same extraction and search on every run and must be
   found in itself; otherwise the commit is blocked. With no private data on a machine, the check warns.
 - **History**: `check:privacy -- --history` scans every file version and commit message before publishing.
-- **Fragments — pending**: prepared as a patch for the owner (the script is protected from Claude's edits);
-  until it is applied, `check:privacy` matches whole values only. With it, employer and institution names also
-  match by their distinctive words, as whole words, without qualifiers and without generic words. Found because one word of a
-  company name sat in a skill file since the skills were created; whole-value matching missed it.
+- **Fragments** (applied by the owner on 2026-12-19): employer and institution names also match by their
+  distinctive words, as whole words, without qualifiers (such as "(part-time)") and without generic words;
+  certificate issuers, mostly public brands, count only as whole values. Found because one word of a company
+  name sat in a skill file since the skills were created; whole-value matching missed it. A first version also
+  matched issuers and qualifiers and gave 7 false positives; none remain.
 - **No seed discovery**: the app no longer looks for a seed file in the data folder or the project root. Users
   import with the open dialog. `CV_BUILDER_E2E_IMPORT` (renamed from the old seed variable) offers a file on
   the welcome screen for tests and automation; the variable that disabled discovery is gone.
@@ -44,7 +45,7 @@ invented values, so it cannot reveal the real ones in a file — but it can prov
 ## Consequences
 
 - The guard keeps working after the seed is deleted, and follows edits made in the app.
-- The leaked fragment remains in the git history (and on the remote); the history scan reports it once the fragment patch is applied. Rewriting
+- The leaked fragment remains in the git history (and on the remote); the history scan reports it. Rewriting
   or squashing that history before publishing is the owner's decision (backlog item 13, D13).
-- Once the fragment patch is applied, fragment matching can produce false positives with a new generic word; the fix is adding it to the list of
+- Fragment matching can produce false positives with a new generic word; the fix is adding it to the list of
   generic words in the script (owner-edited file).

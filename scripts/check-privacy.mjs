@@ -11,6 +11,11 @@
  *   3. the legacy git-ignored seed file in the project root, while it still exists.
  * They are searched in every file git would version. The values are never printed or written anywhere.
  *
+ * Besides whole values, the distinctive words of employer and institution names (without qualifiers such as
+ * "(part-time)") are matched as whole words, so a fragment such as one word of a company name in a comment is
+ * caught too. Generic words (university, solutions, group…) are skipped; certificate issuers are mostly public
+ * brands, so only their whole value counts.
+ *
  * Self-test: the fictitious fixture (fixtures/cv-fixture.json) goes through the same extraction and search
  * and must be found in itself; if not, the scanner is broken and the check fails. With no private source on
  * this machine (a fresh clone) it warns and passes.
@@ -41,19 +46,44 @@ function readJson(path) {
   return JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, ''));
 }
 
+/** Words too common in organization names to identify one (en, es, pt). */
+const GENERIC_WORDS = new Set(
+  (
+    'university universidad universidade national nacional instituto institute institution technology ' +
+    'technologies tecnologia tecnologias tecnologica tecnológica solutions soluciones soluções software ' +
+    'systems sistemas services servicios serviços consulting consultores consultoria company compañía ' +
+    'companhia empresa empresas group grupo global international internacional digital academy academia ' +
+    'school escuela escola college colegio center centre centro foundation fundación fundação limited ' +
+    'private privada privado public pública público publica publico catholic católica catolica federal ' +
+    'regional studies estudios estudos sciences ciencias ciências engineering ingeniería ingenieria ' +
+    'engenharia professional profesional business negocios training formación formacion capacitación ' +
+    'capacitacion online learning network networks partners remote freelance independent independiente ' +
+    'superior technical técnica tecnica técnico tecnico development desarrollo desenvolvimento association ' +
+    'asociación asociacion associação corporation corporación corporacion holding holdings latam americas ' +
+    'america andina andino agency agencia agência studio estudio inc. s.a.c. s.r.l.'
+  ).split(' '),
+);
+
 /** Identifying strings of a CV, in the seed format (v1) or the app's project format (v2+), lower-cased. */
 function identifyingValues(data) {
   const values = new Set();
+  const words = new Set();
+  const addWords = (text) => {
+    for (const word of text.toLowerCase().split(/[^\p{L}\p{N}]+/u)) {
+      if (word.length >= 6 && !GENERIC_WORDS.has(word)) words.add(word);
+    }
+  };
   const add = (value) => {
     if (typeof value !== 'string') return;
     const v = value.trim();
     if (v.length >= 5) values.add(v.toLowerCase());
   };
   // A plain string or a localized { en, es, pt } object.
-  const addText = (value, withoutQualifier = false) => {
+  const addText = (value, withoutQualifier = false, organization = false) => {
     const texts = value && typeof value === 'object' ? Object.values(value) : [value];
     for (const text of texts) {
       add(text);
+      if (organization && typeof text === 'string') addWords(text.split(/[(/]/)[0] ?? '');
       // Company names without qualifiers, e.g. "Acme (part-time)" → "Acme".
       if (withoutQualifier && typeof text === 'string') add(text.split(/[(/]/)[0]);
     }
@@ -69,20 +99,20 @@ function identifyingValues(data) {
 
   // Seed format.
   for (const entry of [...(data.experience ?? []), ...(data.earlierExperience ?? [])])
-    addText(entry.company, true);
-  for (const entry of data.education ?? []) addText(entry.institution);
+    addText(entry.company, true, true);
+  for (const entry of data.education ?? []) addText(entry.institution, false, true);
   for (const cert of data.certifications ?? []) addText(cert.issuer);
 
   // Project format: sections → items → values keyed by field id.
   for (const section of Array.isArray(data.sections) ? data.sections : []) {
     for (const item of section.items ?? []) {
       const v = item.values ?? {};
-      addText(v.company, true);
-      addText(v.institution);
+      addText(v.company, true, true);
+      addText(v.institution, false, true);
       addText(v.issuer);
     }
   }
-  return values;
+  return { values, words };
 }
 
 function versionedFiles() {
@@ -94,20 +124,35 @@ function versionedFiles() {
     .filter((f) => f !== '' && f !== 'package-lock.json' && existsSync(join(root, f)));
 }
 
+/** Values match anywhere; organization words only as whole words (not inside a longer word). */
+function matcher({ values, words }) {
+  const wordPatterns = [...words].map(
+    (w) =>
+      new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'u'),
+  );
+  return {
+    size: values.size + words.size,
+    hits(text) {
+      let hits = 0;
+      for (const value of values) if (text.includes(value)) hits++;
+      for (const pattern of wordPatterns) if (pattern.test(text)) hits++;
+      return hits;
+    },
+  };
+}
+
 function findIn(files, needles) {
   const findings = [];
   for (const file of files) {
     if (BINARY.test(file) || statSync(join(root, file)).size > 2_000_000) continue;
-    const text = readFileSync(join(root, file), 'utf8').toLowerCase();
-    let hits = 0;
-    for (const needle of needles) if (text.includes(needle)) hits++;
+    const hits = needles.hits(readFileSync(join(root, file), 'utf8').toLowerCase());
     if (hits > 0) findings.push({ file, hits });
   }
   return findings;
 }
 
 // 1. Self-test with the fictitious fixture: extraction and search must work.
-const fixtureNeedles = identifyingValues(readJson(join(root, FIXTURE)));
+const fixtureNeedles = matcher(identifyingValues(readJson(join(root, FIXTURE))));
 const fixtureHits = findIn([FIXTURE], fixtureNeedles)[0]?.hits ?? 0;
 if (fixtureNeedles.size < 5 || fixtureHits !== fixtureNeedles.size) {
   console.error(
@@ -135,23 +180,26 @@ if (sources.length === 0) {
   process.exit(0);
 }
 
-const needles = new Set();
+const values = new Set();
+const words = new Set();
 for (const source of sources) {
-  let values;
+  let found;
   try {
-    values = identifyingValues(readJson(source.path));
+    found = identifyingValues(readJson(source.path));
   } catch {
     console.error(`check:privacy — could not read the ${source.label} file as JSON.`);
     process.exit(1);
   }
-  if (values.size === 0) {
+  if (found.values.size === 0) {
     console.error(
       `check:privacy — no identifying values found in the ${source.label} file (format changed?).`,
     );
     process.exit(1);
   }
-  for (const v of values) needles.add(v);
+  for (const v of found.values) values.add(v);
+  for (const w of found.words) words.add(w);
 }
+const needles = matcher({ values, words });
 
 const from = sources.map((s) => s.label).join(' + ');
 
@@ -175,8 +223,7 @@ if (process.argv.includes('--history')) {
     const [sha, type, size] = row.split(' ');
     if (type !== 'blob' || Number(size) > 2_000_000) continue;
     const text = git(['cat-file', 'blob', sha]).toString('utf8').toLowerCase();
-    let hits = 0;
-    for (const needle of needles) if (text.includes(needle)) hits++;
+    const hits = needles.hits(text);
     if (hits > 0) leaks.push(`  ${blobs.get(sha)} (blob ${sha.slice(0, 10)}): ${String(hits)} match(es)`);
   }
   const commits = git(['log', '--all', '--format=%H%x00%B%x01']).toString('utf8').split('\x01');
@@ -184,8 +231,7 @@ if (process.argv.includes('--history')) {
     const [sha, message] = entry.trim().split('\0');
     if (!sha || message === undefined) continue;
     const text = message.toLowerCase();
-    let hits = 0;
-    for (const needle of needles) if (text.includes(needle)) hits++;
+    const hits = needles.hits(text);
     if (hits > 0) leaks.push(`  commit message ${sha.slice(0, 10)}: ${String(hits)} match(es)`);
   }
   if (leaks.length === 0) {
