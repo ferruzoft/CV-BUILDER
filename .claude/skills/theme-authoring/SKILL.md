@@ -37,5 +37,6 @@ match; texts that grew since the references explain small differences.
 
 Static TTFs for regular/bold/italic/bold-italic from an official source, the license file next to them
 (OFL or Apache; record it in `docs/COMPATIBILITY.md` and an ADR), one entry in `BUNDLED_FONTS`
-(`src/core/themes/fonts.ts`) with `category` and `metricCompatibleWith` when there is one (DOCX fallback).
+(`src/core/themes/fonts.ts`) with `category`, `metricCompatibleWith` when there is one (DOCX fallback) and
+`lineRatio` (hhea ascender − descender + line gap over units per em; Word line spacing depends on it).
 `tests/unit/fonts.test.ts` checks the files are TrueType and ship their license.

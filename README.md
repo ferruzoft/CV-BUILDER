@@ -6,8 +6,9 @@ tailored per job application through **variants**.
 
 No accounts, no servers, no telemetry: everything stays on your machine.
 
-> Status: **Phase 3** done (themes A · Navy Executive, B · Teal Sidebar and C · Minimal ATS, theme editor with
-> live preview, four bundled OFL fonts).
+> Status: **Phase 4** done (native Word export with the same design as the PDF, embedded font, star ratings as
+> pictures with alternative text, verified document properties). Themes A · Navy Executive, B · Teal Sidebar
+> and C · Minimal ATS, theme editor with live preview, four bundled OFL fonts.
 > See [docs/PLAN.md](docs/PLAN.md) for the roadmap.
 
 ## Requirements

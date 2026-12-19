@@ -8,8 +8,9 @@ when_to_use: Edits in src/core/resolver, src/core/render, src/core/export, src/m
 
 ```
 document + variant ──resolveCv──▶ ResolvedCv ──▶ renderHtml ──printToPDF (tagged)──▶ writePdfMetadata ──▶ readPdfMetadata/verify
-                                             ├─▶ DOCX (Phase 4)    ├─▶ Markdown / ATS text
-                                             └─▶ JSON Resume        └─▶ HTML (fonts embedded)
+                                             ├─▶ renderDocx ──finishDocx──▶ readDocxMetadata/verify
+                                             ├─▶ Markdown / ATS text, HTML (fonts embedded)
+                                             └─▶ JSON Resume
 ```
 
 ## Invariants (break one and a test or a reader notices)
@@ -37,4 +38,4 @@ document + variant ──resolveCv──▶ ResolvedCv ──▶ renderHtml ─�
 4. UI strings `export.formats.<id>.{name,hint}` in es/pt/en; E2E that exports and inspects the file.
 
 Details and the evidence behind these rules: [references/pdf.md](references/pdf.md) (ADR 0008),
-[references/docx.md](references/docx.md) (Phase 4).
+[references/docx.md](references/docx.md) (ADR 0012).

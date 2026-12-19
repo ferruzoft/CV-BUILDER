@@ -39,11 +39,12 @@ All versions are pinned **exactly** in `package.json` (`save-exact=true` in `.np
 
 | Package            | Version       | Notes                                                                                                         |
 | ------------------ | ------------- | ------------------------------------------------------------------------------------------------------------- |
-| docx               | 9.18.0        | Native DOCX generation; supports embedding TTF fonts. Pure JS.                                                |
+| docx               | 9.18.0        | Native DOCX generation; embeds the theme's TTF faces (verified in Word 365, ADR 0012). Pure JS.               |
 | @cantoo/pdf-lib    | 2.11.1        | Maintained fork of `pdf-lib` (original last published 2022). Pure JS. See ADR 0003.                           |
 | pdfjs-dist         | 6.5.438       | Text extraction ("what the parser sees") and visual regression. **devDependency**: bundled into the renderer. |
 | jszip              | 3.10.2        | Project zip export/import; reading `docProps/*.xml` when verifying DOCX metadata.                             |
 | pixelmatch / pngjs | 8.0.0 / 7.0.0 | Visual regression tests only.                                                                                 |
+| @xmldom/xmldom     | 0.9.12        | **devDependency** (2026-12-18): XML well-formedness of every DOCX part in unit tests. MIT, no dependencies.   |
 
 ### Native modules
 
