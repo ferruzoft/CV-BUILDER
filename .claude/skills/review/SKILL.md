@@ -16,7 +16,7 @@ this code; your job is to find what is wrong with it, not to praise it.
 - Base: `$ARGUMENTS` if given (e.g. a commit hash or `HEAD~5`); otherwise the uncommitted changes
   (`git status --short`, `git diff`, `git diff --cached`) and untracked files listed by `git status`.
 - Skip `package-lock.json`, generated output (`out/`, `release/`, `coverage/`), binary fonts.
-- Context you may read: `docs/PLAN.md`, `docs/adr/*`, the `.claude/skills/*/SKILL.md` files for the
+- Context you may read: `docs/BACKLOG.md`, `docs/adr/*`, the `.claude/skills/*/SKILL.md` files for the
   project's rules, and any source file.
 
 ## What to look for (in priority order)
@@ -26,8 +26,9 @@ this code; your job is to find what is wrong with it, not to praise it.
    `end: null` = current, half-star ratings, empty sections).
 2. **Security** (ADR 0005): renderer-provided paths, IPC request/response without Zod validation, new
    network access, unsafe `href`, HTML/CSS injection into rendered documents, writes outside owned folders.
-3. **Privacy**: anything from `cv-seed.json` or `reference/` (names, companies, contact data) in versioned
-   files, tests, docs or comments.
+3. **Privacy**: anything from the user's real CV (the git-ignored seed, `reference/`) — names, companies or
+   parts of them, contact data — in versioned files, tests, docs, skills or comments. `check:privacy` only
+   matches whole values, so read for fragments too.
 4. **ATS / output quality**: positioned CSS, symbols as text, reading-order regressions, metadata
    written but not verified.
 5. **Tests**: behavior added without a test; tests that cannot fail; UI-language-dependent assertions.

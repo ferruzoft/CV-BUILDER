@@ -5,7 +5,7 @@ several designs, formats and languages, tailored per job application through **v
 
 No accounts, no servers, no telemetry: everything stays on your machine.
 
-> Status: **MVP complete** (phases 0–7, see [docs/PLAN.md](docs/PLAN.md)).
+> Status: **MVP complete**; improvements under way, see the [backlog](docs/BACKLOG.md).
 
 ## What it does
 
@@ -48,14 +48,14 @@ it in `themes/`. Settings → _Open data folder_ opens it. Uninstalling the app 
 
 ## Documentation
 
-| Document                                             | For                                                          |
-| ---------------------------------------------------- | ------------------------------------------------------------ |
-| [User guide](docs/USER_GUIDE.md)                     | Using the app                                                |
-| [Creating a theme](docs/CREATING_THEMES.md)          | New designs without code                                     |
-| [Extending the schema](docs/EXTENDING_THE_SCHEMA.md) | New sections and fields (UI) and new field types, migrations |
-| [Packaging](docs/PACKAGING.md)                       | Installers per OS, signing, testing the installed app        |
-| [Compatibility](docs/COMPATIBILITY.md)               | Pinned versions and why                                      |
-| [Plan](docs/PLAN.md) · [Decisions (ADRs)](docs/adr)  | Roadmap and the reasons behind the design                    |
+| Document                                                  | For                                                          |
+| --------------------------------------------------------- | ------------------------------------------------------------ |
+| [User guide](docs/USER_GUIDE.md)                          | Using the app                                                |
+| [Creating a theme](docs/CREATING_THEMES.md)               | New designs without code                                     |
+| [Extending the schema](docs/EXTENDING_THE_SCHEMA.md)      | New sections and fields (UI) and new field types, migrations |
+| [Packaging](docs/PACKAGING.md)                            | Installers per OS, signing, testing the installed app        |
+| [Compatibility](docs/COMPATIBILITY.md)                    | Pinned versions and why                                      |
+| [Backlog](docs/BACKLOG.md) · [Decisions (ADRs)](docs/adr) | Planned improvements and the reasons behind the design       |
 
 ## Development
 
@@ -68,11 +68,10 @@ npm run dev          # app with hot reload
 npm run verify       # the full local gate (there is no remote CI)
 ```
 
-Your real CV seed (`cv-seed.json`) is **git-ignored**. Place it in the project root; on first launch the app
-offers to import it. In an installed app, put it in the folder that contains the data folder (e.g.
-`%APPDATA%\CV Builder\cv-seed.json`) or point `CV_BUILDER_SEED` at it. Tests
-use `fixtures/cv-fixture.json` (fictitious data) and never pick up the real seed; `npm run check:privacy`
-(part of `verify` and of a pre-commit hook) fails if any value from the seed reaches a versioned file.
+Your real CV stays out of git: import it once with _Import JSON file…_ and it lives in the app's data folder.
+Tests and examples use `fixtures/cv-fixture.json` (fictitious data). `npm run check:privacy` (part of `verify`
+and of a pre-commit hook) compares every versioned file with your real data and fails if any value appears;
+`npm run check:privacy -- --history` does the same for the whole git history.
 
 | Script                 | What it does                                                                                       |
 | ---------------------- | -------------------------------------------------------------------------------------------------- |

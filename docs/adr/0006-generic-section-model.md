@@ -7,7 +7,7 @@
 ## Context
 
 Priority #1 of the brief is flexibility: new categories and fields without touching code. The seed
-(`cv-seed.json`) has fixed top-level keys (`skills`, `experience`, `education`…), which would force code changes
+format has fixed top-level keys (`skills`, `experience`, `education`…), which would force code changes
 for every new kind of content.
 
 ## Decision

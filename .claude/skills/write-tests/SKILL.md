@@ -16,7 +16,7 @@ and Node-only modules in `src/main` (storage, theme registry/store).
   dates, a current job, certifications with and without `shortTitle`, accents, an end-date tie) and
   `fixtures/json-resume-fixture.json`. URLs on `example.com`/`example.org`, phones `555-01xx`.
   `tests/unit/fixture.test.ts` enforces that; extend the fixture rather than inventing data inline.
-- Never read `cv-seed.json` or `reference/` from a test.
+- Never read the private seed, `reference/` or the app's data folder from a test.
 
 ## Unit (Vitest — `tests/unit/**/*.test.ts`)
 

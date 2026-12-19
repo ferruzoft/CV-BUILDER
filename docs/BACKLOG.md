@@ -27,7 +27,7 @@ Every item's definition of done includes its docs (README, USER_GUIDE, CLAUDE.md
 
 Suggested order (each is a work package with its own review and commits):
 
-1. **Cleanup** — #4 and #5, so later docs changes land on a clean base.
+1. **Cleanup** — #4 and #5, so later docs changes land on a clean base. ✅ Done 2026-12-19 (ADR 0016).
 2. **Licence and publishing readiness** — #13 (depends on the privacy work of #5).
 3. **Preferences** — #1 and #2: they are the base of the wizard.
 4. **Home and tutorial** — #9 and #10, designed together (the wizard's first step is the home screen).
@@ -37,7 +37,9 @@ Suggested order (each is a work package with its own review and commits):
    zip plumbing).
 8. **Docs in three languages** — #12, last, so the guide is translated once, after every feature landed.
 
-## Decisions for the user before starting
+## Decisions
+
+All recommendations below were accepted by the user on 2026-12-19.
 
 | Id  | Question                                                                                                | Recommendation                                                                                                                                                                   |
 | --- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -117,6 +119,9 @@ per language. A single export and a batch use the same metadata: the batch uses 
 
 ## 4. Remove Markdown files nobody reads any more
 
+**Status.** ✅ Done 2026-12-19. The brief was deleted by the user; `docs/PLAN.md` removed; CLAUDE.md, README
+and the skills point to this backlog. `.claude/evals/` kept (optional, never run without the user's OK).
+
 | File                                                       | Still used?                                                                                                                   | Proposal                                                                                                                                  |
 | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `PROMPT_Claude_Code_CV_Builder_Electron.md`                | Git-ignored, local only; cited by `phase-workflow/steps/00-preflight.md`; protected by a deny rule in `.claude/settings.json` | Delete (D9); drop the citation; the user removes the deny rule (Claude may not edit `settings.json`).                                     |
@@ -131,7 +136,11 @@ per language. A single export and a batch use the same metadata: the batch uses 
 ## 5. No Markdown, agent or skill names the seed file
 
 **Status.** Privacy design (real values from the app's project, fictitious replica as the hook's self-test,
-D3) approved by the user (2026-12-19).
+D3) approved by the user (2026-12-19). ✅ Done 2026-12-19 (ADR 0016): no Markdown, skill or agent names the seed file; the app
+discovers no seed (`CV_BUILDER_E2E_IMPORT` for tests); the fixture already mirrored the seed's shape (only
+fewer items), so it is unchanged. Found on the way: one word of a real company name in a skill file since the
+skills were created — removed from the tree; still in the history (and on the remote). The whole-value check
+missed it, so a fragment-matching version of `check:privacy` was prepared for the user to apply.
 
 **Where it appears today.** Markdown: CLAUDE.md, README, USER_GUIDE, ADRs 0004/0006/0007, skills `review`,
 `write-tests`, `phase-workflow` (preflight), `verify` (reference-validation). The agent `reviewer.md` does
@@ -176,7 +185,7 @@ the hook use it. Evaluated:
   never the seed file name. Keep the rule itself in CLAUDE.md: it is what protects the data.
 - Product: remove the auto-detection (D2); rename `CV_BUILDER_SEED` to `CV_BUILDER_E2E_IMPORT` (a file the
   welcome screen offers in tests) and drop `CV_BUILDER_SEED_AUTODETECT`.
-- Keep `cv-seed.json` in `.gitignore` (and the ESLint import ban): an ignore rule is a guard, not a
+- Keep the seed file name in `.gitignore` (and the ESLint import ban): an ignore rule is a guard, not a
   reference, and costs nothing.
 - **The user must edit** (deny rules stop Claude): `scripts/check-privacy.mjs` (new source and self-test),
   `.claude/hooks/pre-commit-privacy.sh`, `.claude/settings.json` (deny entries for the seed and the brief).

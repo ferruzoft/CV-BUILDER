@@ -8,9 +8,8 @@ The interface is in Spanish, Portuguese or English (Settings → Interface langu
 
 ## 1. First start
 
-- If a `cv-seed.json` file is in the app's folder (`%APPDATA%\CV Builder` on Windows,
-  `~/Library/Application Support/CV Builder` on macOS, `~/.config/CV Builder` on Linux — the folder that
-  contains the data folder), the welcome screen offers to import it. You can also import any CV Builder JSON or a **JSON Resume** file, or start empty.
+- The welcome screen offers two ways to begin: _Import JSON file…_ (a CV Builder seed or project file, or a
+  **JSON Resume** file) or _Start with an empty CV_.
 - Your project is saved automatically (the indicator at the bottom left says _Saved_). It lives in
   `cv.json` inside the data folder: Settings → _Open data folder_.
 

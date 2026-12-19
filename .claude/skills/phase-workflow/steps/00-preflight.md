@@ -3,9 +3,8 @@
 Goal: know exactly what this phase must deliver and where it can go wrong, before writing code.
 
 1. Read, in this order:
-   - `docs/PLAN.md` — the row and the "Notes per phase" (scope moved between phases lives there).
-   - The brief's section for the phase: `PROMPT_Claude_Code_CV_Builder_Electron.md` (git-ignored, local only),
-     sections 11 (phases) and 12 (acceptance criteria), plus the topical section (e.g. §6 themes, §8 metadata).
+   - `docs/BACKLOG.md` — the item(s) of this work package: today's state, proposal, impact, and the decisions
+     table (accepted recommendations are the plan; a "Status" line records what the user changed).
    - The ADRs the phase touches (`docs/adr/` — titles are descriptive) and `docs/COMPATIBILITY.md`.
 2. `git status` must be clean and `main` green. If unsure, run `npm test` (fast) before starting, so later
    failures are yours, not inherited.
@@ -15,7 +14,8 @@ Goal: know exactly what this phase must deliver and where it can go wrong, befor
    they approved the roadmap and prefer decisions documented over questions.
 5. Tell the user in one or two Spanish lines what you are starting with.
 
-Reference data rules (they apply to every step): the real seed `cv-seed.json` and `reference/` hold the
-user's personal data. Read them when a step needs them (e.g. visual validation), never copy their content
-into versioned files — not even a company name in a comment or a test title. Tests use
-`fixtures/cv-fixture.json` (fictitious). `npm run check:privacy` scans versioned files against the seed.
+Private data rules (they apply to every step): the git-ignored seed in the project root, `reference/` and the
+app's data folder hold the user's personal data. Never copy any of it into versioned files — not even part of a
+company name in a comment, a test title or a skill. Tests use `fixtures/cv-fixture.json` (fictitious).
+`npm run check:privacy` scans versioned files against the real data, but it matches whole values: a fragment
+(one word of a company name) slips through, so the rule is yours to keep.

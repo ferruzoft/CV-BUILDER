@@ -27,10 +27,11 @@ versions, migrations and automatic backups. The editor autosaves.
 
 ### Seed discovery (first launch)
 
-The renderer never sends file paths. Main offers, in order: `CV_BUILDER_SEED` (env), `<userData>/cv-seed.json`,
-and in development `<project root>/cv-seed.json`; otherwise a native open dialog.
-`CV_BUILDER_SEED_AUTODETECT=0` disables the last two; **the E2E helper always sets it**, so tests can never pick
-up the developer's real seed (found during Phase 1 when a test without a seed was offered the real file name).
+The renderer never sends file paths. Main offered, in order: an environment variable, the seed file in
+`<userData>`, and in development the one in the project root; otherwise a native open dialog. A second variable
+disabled the last two, and **the E2E helper always set it**, so tests could never pick up the developer's real
+seed (found during Phase 1 when a test without a seed was offered the real file name). **Superseded by ADR
+0016**: only `CV_BUILDER_E2E_IMPORT` (tests and automation) offers a file; users import with the dialog.
 
 ### Autosave and closing
 
