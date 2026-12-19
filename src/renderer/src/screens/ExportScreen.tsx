@@ -54,6 +54,13 @@ export function ExportScreen() {
     [t('export.meta.subject'), meta.subject],
     [t('export.meta.keywords'), cleanKeywords(meta.keywords).join(', ')],
     [t('export.meta.language'), meta.language],
+    ...(settings.format === 'docx'
+      ? ([
+          [t('export.meta.description'), meta.description],
+          [t('export.meta.category'), meta.category],
+          [t('export.meta.lastModifiedBy'), meta.author],
+        ] as [string, string][])
+      : []),
     [t('export.meta.creator'), 'CV Builder'],
     ...meta.customProperties.map((p): [string, string] => [p.key, p.value]),
   ];
@@ -289,6 +296,37 @@ function ExportResultCard({ result }: { result: ExportResult }) {
                 ['XMP', v.pdf.hasXmp ? '✓' : '—'],
                 [t('export.tagged'), v.pdf.tagged ? '✓' : '—'],
                 ...v.pdf.customProperties.map((p) => [p.key, p.value]),
+              ].map(([k, val]) => (
+                <tr key={k}>
+                  <th scope="row">{k}</th>
+                  <td>{val}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      )}
+      {v.docx && (
+        <details>
+          <summary>{t('export.readBack')}</summary>
+          <table className="meta-table" data-testid="export-readback-docx">
+            <tbody>
+              {[
+                [t('export.meta.title'), v.docx.title],
+                [t('export.meta.author'), v.docx.author],
+                [t('export.meta.subject'), v.docx.subject],
+                [t('export.meta.keywords'), v.docx.keywords],
+                [t('export.meta.description'), v.docx.description],
+                [t('export.meta.category'), v.docx.category],
+                [t('export.meta.language'), v.docx.language],
+                [t('export.meta.lastModifiedBy'), v.docx.lastModifiedBy],
+                [t('export.meta.creator'), v.docx.application],
+                [t('export.embeddedFonts'), v.docx.embeddedFonts.join(', ') || '—'],
+                [
+                  t('export.picturesAlt'),
+                  `${String(v.docx.picturesWithAltText)} / ${String(v.docx.pictures)}`,
+                ],
+                ...v.docx.customProperties.map((p) => [p.key, p.value]),
               ].map(([k, val]) => (
                 <tr key={k}>
                   <th scope="row">{k}</th>

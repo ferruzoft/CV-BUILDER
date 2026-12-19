@@ -185,6 +185,10 @@
         "name": "PDF",
         "hint": "real selectable text, tagged, with metadata"
       },
+      "docx": {
+        "name": "Word (DOCX)",
+        "hint": "native Word document with the same design, embedded font and metadata"
+      },
       "html": {
         "name": "HTML",
         "hint": "a single self-contained page with fonts included"
@@ -217,7 +221,10 @@
       "subject": "Subject",
       "keywords": "Keywords",
       "language": "Language",
-      "creator": "Application"
+      "creator": "Application",
+      "description": "Description",
+      "category": "Category",
+      "lastModifiedBy": "Last modified by"
     },
     "empty": "empty",
     "run": "Export {{format}}…",
@@ -233,7 +240,9 @@
     "tagged": "Tagged PDF",
     "skipped": "Properties skipped (reserved or empty name): {{keys}}",
     "reveal": "Show in folder",
-    "unsavedTheme": "Unsaved theme changes are being used."
+    "unsavedTheme": "Unsaved theme changes are being used.",
+    "embeddedFonts": "Embedded fonts",
+    "picturesAlt": "Pictures with alternative text"
   },
   "themes": {
     "loading": "Loading themes…",

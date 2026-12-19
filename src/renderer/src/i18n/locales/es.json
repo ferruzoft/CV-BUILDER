@@ -185,6 +185,10 @@
         "name": "PDF",
         "hint": "texto real seleccionable, etiquetado y con metadatos"
       },
+      "docx": {
+        "name": "Word (DOCX)",
+        "hint": "documento Word nativo con el mismo diseño, fuente incluida y metadatos"
+      },
       "html": {
         "name": "HTML",
         "hint": "una sola página autocontenida, con fuentes incluidas"
@@ -217,7 +221,10 @@
       "subject": "Asunto",
       "keywords": "Palabras clave",
       "language": "Idioma",
-      "creator": "Aplicación"
+      "creator": "Aplicación",
+      "description": "Descripción",
+      "category": "Categoría",
+      "lastModifiedBy": "Última modificación por"
     },
     "empty": "vacío",
     "run": "Exportar {{format}}…",
@@ -233,7 +240,9 @@
     "tagged": "PDF etiquetado",
     "skipped": "Propiedades omitidas (nombre reservado o vacío): {{keys}}",
     "reveal": "Mostrar en la carpeta",
-    "unsavedTheme": "Se usan cambios del tema que aún no has guardado."
+    "unsavedTheme": "Se usan cambios del tema que aún no has guardado.",
+    "embeddedFonts": "Fuentes incluidas",
+    "picturesAlt": "Imágenes con texto alternativo"
   },
   "themes": {
     "loading": "Cargando temas…",
