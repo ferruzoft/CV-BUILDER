@@ -1,0 +1,96 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { launchWithFixtureProject, type LaunchedApp } from './helpers/launch';
+
+let ctx: LaunchedApp;
+
+test.describe.configure({ mode: 'serial' });
+
+test.beforeAll(async () => {
+  ctx = await launchWithFixtureProject();
+});
+
+test.afterAll(async () => {
+  await ctx.dispose();
+});
+
+async function box(locator: Locator) {
+  const b = await locator.boundingBox();
+  if (!b) throw new Error('element not visible');
+  return b;
+}
+
+/** Width of the first rendered page and of the pages area of a preview. */
+async function pageWidths(window: Page, testId = 'preview') {
+  const pages = window.getByTestId(`${testId}-pages`);
+  return {
+    page: (await box(pages.locator('canvas').first())).width,
+    area: (await box(pages)).width,
+  };
+}
+
+test('the window opens maximized', async () => {
+  const maximized = await ctx.app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows()
+      .find((w) => w.isVisible())
+      ?.isMaximized(),
+  );
+  expect(maximized).toBe(true);
+});
+
+test('a preview drawn while its tab was hidden fills the pane when shown again', async () => {
+  const { window } = ctx;
+  await window.getByTestId('aside-tab-translations').click();
+  await window.getByTestId('locale-es').click(); // re-renders the hidden preview
+  await window.getByTestId('aside-tab-preview').click();
+  await expect(window.getByTestId('preview-status')).toHaveAttribute('data-status', 'ready', {
+    timeout: 30_000,
+  });
+  await expect(async () => {
+    const { page, area } = await pageWidths(window);
+    expect(page).toBeGreaterThan(area - 12);
+  }).toPass({ timeout: 10_000 });
+});
+
+test('previews zoom in and out, and the zoom is remembered', async () => {
+  const { window } = ctx;
+  const before = await pageWidths(window);
+  await window.getByTestId('preview-zoom-in').click();
+  await window.getByTestId('preview-zoom-in').click();
+  await expect(window.getByTestId('preview-pages')).toHaveAttribute('data-zoom', '1.5');
+  await expect(async () => {
+    expect((await pageWidths(window)).page).toBeGreaterThan(before.page * 1.4);
+  }).toPass({ timeout: 10_000 });
+  // Wider than the pane: it scrolls horizontally instead of overflowing the layout.
+  const scrolls = await window.getByTestId('preview-pages').evaluate((el) => el.scrollWidth > el.clientWidth);
+  expect(scrolls).toBe(true);
+
+  await window.getByTestId('nav-export').click();
+  await expect(window.getByTestId('preview-pages')).toHaveAttribute('data-zoom', '1.5');
+  await window.getByTestId('preview-zoom-reset').click();
+  await expect(window.getByTestId('preview-pages')).toHaveAttribute('data-zoom', '1');
+  await window.getByTestId('preview-zoom-out').click();
+  await expect(window.getByTestId('preview-pages')).toHaveAttribute('data-zoom', '0.75');
+  await window.getByTestId('preview-zoom-reset').click();
+});
+
+test('custom property rows are aligned and compact', async () => {
+  const { window } = ctx;
+  await window.getByTestId('export-format-pdf').check();
+  const key = await box(window.getByTestId('prop-key-0'));
+  const check = await box(window.getByTestId('prop-pdf-0'));
+  const remove = await box(window.getByTestId('prop-remove-0'));
+  const center = (b: { y: number; height: number }) => b.y + b.height / 2;
+  expect(Math.abs(center(check) - center(key))).toBeLessThan(4);
+  expect(Math.abs(center(remove) - center(key))).toBeLessThan(4);
+  expect(remove.height).toBeLessThan(key.height + 6); // the button label stays on one line
+  const nextKey = await box(window.getByTestId('prop-key-1'));
+  expect(nextKey.y - key.y).toBeLessThan(key.height + 16);
+});
+
+test('settings fields stay inside their card', async () => {
+  const { window } = ctx;
+  await window.getByTestId('nav-variants').click();
+  const rating = await box(window.getByTestId('variant-rating'));
+  const card = await box(window.getByRole('tabpanel').locator('.card').first());
+  expect(rating.x + rating.width).toBeLessThanOrEqual(card.x + card.width + 0.5);
+});

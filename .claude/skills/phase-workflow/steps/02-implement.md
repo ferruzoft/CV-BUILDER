@@ -27,3 +27,7 @@ Editing tips that avoid silent failures:
 
 Security invariants (ADR 0005): the renderer never chooses file paths; every IPC payload and response is
 validated with Zod; no remote content; links only `https:`/`mailto:`.
+
+UI traps already hit: a panel hidden with `hidden` (inactive tab) measures 0 px wide — size canvases from a
+`ResizeObserver` and draw when the width is known, never from `clientWidth` at fetch time. Grid columns that
+hold form controls use `minmax(0, 1fr)`, or a long `<select>` option pushes them out of their card.
