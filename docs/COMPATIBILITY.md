@@ -68,6 +68,10 @@ This is required for the preload: with `sandbox: true` it must be a single self-
 - `react-hook-form` and `@hookform/resolvers` (Phase 1): the editor is generated from field definitions at runtime
   and autosaves on every change; see ADR 0007.
 
+Since Phase 3 the app also bundles **Carlito** (Calibri-compatible), **Lato** and **PT Serif**, all SIL OFL 1.1,
+static TTFs from `google/fonts` (verified 2026-12-18; license files in `resources/fonts/<family>/OFL.txt`). See
+ADR 0010.
+
 ## Upgrades deliberately NOT taken
 
 | Package     | Pinned  | Latest  | Reason                                                                                                  |

@@ -6,8 +6,8 @@ tailored per job application through **variants**.
 
 No accounts, no servers, no telemetry: everything stays on your machine.
 
-> Status: **Phase 2** done (resolver, theme C, live paginated preview, PDF/HTML/Markdown/text/JSON/JSON Resume
-> export with verified metadata).
+> Status: **Phase 3** done (themes A · Navy Executive, B · Teal Sidebar and C · Minimal ATS, theme editor with
+> live preview, four bundled OFL fonts).
 > See [docs/PLAN.md](docs/PLAN.md) for the roadmap.
 
 ## Requirements
@@ -66,6 +66,13 @@ On a Mac, a Linux machine/VM, or WSL2 (Linux):
    `xvfb-run -a npm run verify`.
 4. Optionally build the installers (`npm run dist:mac` / `npm run dist:linux`) and run the E2E suite against the
    packaged app as described in docs/PACKAGING.md.
+
+## Themes
+
+Built-in themes live in `themes/`; your own themes live in the app's data folder (`themes/`). A theme is a folder
+with `manifest.json` (layout, tokens, display mode per section) and a stylesheet — copy a folder there to add one.
+The Themes screen edits colors, font, sizes, margins and rating style with a live preview and saves the result
+as a new theme (built-in themes are never modified). See [ADR 0010](docs/adr/0010-themes-a-b-and-theme-editor.md).
 
 ## Architecture
 
