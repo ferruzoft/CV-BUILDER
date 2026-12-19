@@ -35,6 +35,7 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
     cvApi: 'object',
     cvApiKeys: [
       'createEmptyProject',
+      'deleteTheme',
       'exportCv',
       'getAppInfo',
       'importProject',
@@ -42,10 +43,12 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
       'loadProject',
       'onFlushRequest',
       'openExternal',
+      'openThemesFolder',
       'renderPreview',
       'revealDataFolder',
       'revealExport',
       'saveProject',
+      'saveTheme',
     ],
   });
 });
