@@ -4,6 +4,9 @@
  */
 export interface BundledFont {
   family: string;
+  category: 'sans-serif' | 'serif';
+  /** System font with the same metrics, when there is one (useful for DOCX fallbacks). */
+  metricCompatibleWith?: string;
   license: string;
   /** Paths relative to resources/fonts. */
   files: { regular: string; bold: string; italic: string; boldItalic: string };
@@ -13,12 +16,48 @@ export const BUNDLED_FONTS: readonly BundledFont[] = [
   {
     // Metric-compatible with Arial/Helvetica (the reference designs).
     family: 'Arimo',
+    category: 'sans-serif',
+    metricCompatibleWith: 'Arial',
     license: 'SIL Open Font License 1.1 (resources/fonts/arimo/OFL.txt)',
     files: {
       regular: 'arimo/Arimo-Regular.ttf',
       bold: 'arimo/Arimo-Bold.ttf',
       italic: 'arimo/Arimo-Italic.ttf',
       boldItalic: 'arimo/Arimo-BoldItalic.ttf',
+    },
+  },
+  {
+    family: 'Carlito',
+    category: 'sans-serif',
+    metricCompatibleWith: 'Calibri',
+    license: 'SIL Open Font License 1.1 (resources/fonts/carlito/OFL.txt)',
+    files: {
+      regular: 'carlito/Carlito-Regular.ttf',
+      bold: 'carlito/Carlito-Bold.ttf',
+      italic: 'carlito/Carlito-Italic.ttf',
+      boldItalic: 'carlito/Carlito-BoldItalic.ttf',
+    },
+  },
+  {
+    family: 'Lato',
+    category: 'sans-serif',
+    license: 'SIL Open Font License 1.1 (resources/fonts/lato/OFL.txt)',
+    files: {
+      regular: 'lato/Lato-Regular.ttf',
+      bold: 'lato/Lato-Bold.ttf',
+      italic: 'lato/Lato-Italic.ttf',
+      boldItalic: 'lato/Lato-BoldItalic.ttf',
+    },
+  },
+  {
+    family: 'PT Serif',
+    category: 'serif',
+    license: 'SIL Open Font License 1.1 (resources/fonts/pt-serif/OFL.txt)',
+    files: {
+      regular: 'pt-serif/PT_Serif-Web-Regular.ttf',
+      bold: 'pt-serif/PT_Serif-Web-Bold.ttf',
+      italic: 'pt-serif/PT_Serif-Web-Italic.ttf',
+      boldItalic: 'pt-serif/PT_Serif-Web-BoldItalic.ttf',
     },
   },
 ];
