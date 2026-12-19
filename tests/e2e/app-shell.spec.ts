@@ -177,3 +177,23 @@ test('settings shows runtime versions and switches UI language', async () => {
   await window.getByTestId('ui-language').selectOption('es');
   await expect(window.getByTestId('nav-settings')).toHaveText('Ajustes');
 });
+
+test('Electron reports no security warnings', async () => {
+  // A packaged app never logs Electron's security checklist (checked: it stays silent with webSecurity off),
+  // so there this would pass without checking anything. It uses the same webPreferences and CSP.
+  test.skip(
+    (process.env.CV_BUILDER_E2E_EXECUTABLE ?? '') !== '',
+    'Electron logs security warnings only for an unpackaged app.',
+  );
+  // Turn the checklist on in main (the sandboxed renderer takes its environment from there) and reload so
+  // the listener sees a whole page load.
+  const messages: string[] = [];
+  ctx.window.on('console', (m) => messages.push(m.text()));
+  await ctx.app.evaluate(() => {
+    process.env.ELECTRON_ENABLE_SECURITY_WARNINGS = 'true';
+  });
+  await ctx.window.reload();
+  await expect(ctx.window.getByTestId('nav-editor').or(ctx.window.getByTestId('welcome'))).toBeVisible();
+  await ctx.window.waitForTimeout(1500);
+  expect(messages.filter((m) => /Electron Security Warning/i.test(m))).toEqual([]);
+});

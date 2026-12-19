@@ -102,14 +102,22 @@ test('hovering a preview page shows a magnifier centred on the pointer, which ca
   await expect(window.getByTestId('preview-status')).toHaveAttribute('data-status', 'ready', {
     timeout: 30_000,
   });
+  // "ready" stays on while the pages are redrawn for a new pane width: wait until the drawing settles.
+  const pages = window.getByTestId('preview-pages');
+  await expect(pages).toHaveAttribute('data-rendered', /\|/);
   const lens = window.getByTestId('preview-lens-view');
-  const page = await box(window.getByTestId('preview-pages').locator('canvas').first());
-  const x = page.x + page.width * 0.3;
-  const y = page.y + page.height * 0.12;
-
-  await window.mouse.move(x, y);
-  await window.mouse.move(x + 2, y + 2);
-  await expect(lens).toBeVisible();
+  let x = 0;
+  let y = 0;
+  // A redraw that replaces the canvases under a still pointer hides the lens until the next move, as a
+  // user's next move would show it again: hover again if that happened.
+  await expect(async () => {
+    const page = await box(pages.locator('canvas').first());
+    x = page.x + page.width * 0.3;
+    y = page.y + page.height * 0.12;
+    await window.mouse.move(x, y);
+    await window.mouse.move(x + 2, y + 2);
+    await expect(lens).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
   const lensBox = await box(lens);
   expect(Math.abs(lensBox.x + lensBox.width / 2 - (x + 2))).toBeLessThan(3);
   expect(Math.abs(lensBox.y + lensBox.height / 2 - (y + 2))).toBeLessThan(3);

@@ -16,6 +16,8 @@ export interface LaunchOptions {
   exportDir?: string;
   /** File the app opens instead of showing an open dialog (CV_BUILDER_E2E_OPEN_FILE). */
   openFile?: string;
+  /** Fixed device scale factor (CV_BUILDER_E2E_SCALE), for pixel comparisons. */
+  scale?: number;
 }
 
 export interface CvJson {
@@ -62,6 +64,8 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   if (options.exportDir !== undefined) env.CV_BUILDER_E2E_EXPORT_DIR = options.exportDir;
   delete env.CV_BUILDER_E2E_OPEN_FILE;
   if (options.openFile !== undefined) env.CV_BUILDER_E2E_OPEN_FILE = options.openFile;
+  delete env.CV_BUILDER_E2E_SCALE;
+  if (options.scale !== undefined) env.CV_BUILDER_E2E_SCALE = String(options.scale);
 
   const app =
     executablePath !== undefined && executablePath !== ''
