@@ -623,8 +623,15 @@ input[aria-invalid='true'] {
 
 .field-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* minmax(0, …): a column may shrink below its content (long select options), never overflow. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
+}
+
+.field select,
+.field input,
+.field textarea {
+  max-width: 100%;
 }
 
 .translation-hint {
@@ -842,8 +849,8 @@ input[aria-invalid='true'] {
 
 .preview__header {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
 }
 
@@ -864,8 +871,24 @@ input[aria-invalid='true'] {
 .preview__pages {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-3);
   transition: opacity 0.15s;
+  /* Zoomed-in pages scroll horizontally inside the pane. */
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.preview__zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.preview__zoom-value {
+  min-width: 4.2em;
+  font-variant-numeric: tabular-nums;
 }
 
 .preview__pages--busy {
@@ -895,11 +918,11 @@ input[aria-invalid='true'] {
 }
 
 .export .field-row {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .export .field-row--4 {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .format-list {
@@ -1045,12 +1068,12 @@ input[aria-invalid='true'] {
 }
 
 .field-row--3 {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .field-row--4 {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-3);
 }
 
@@ -1206,9 +1229,49 @@ input[aria-invalid='true'] {
   overflow-wrap: anywhere;
 }
 
+.props-table {
+  table-layout: fixed;
+}
+
+.props-table th,
+.props-table td {
+  vertical-align: middle;
+  overflow-wrap: normal;
+  padding: 4px 6px;
+}
+
+/* Name and value share the width; the check boxes and the button take only what they need. */
+.props-table th:nth-child(1) {
+  width: 32%;
+}
+
+.props-table th:nth-child(2) {
+  width: auto;
+}
+
+.props-table th:nth-child(3),
+.props-table th:nth-child(4) {
+  width: 56px;
+  text-align: center;
+}
+
+.props-table th:nth-child(5) {
+  width: 84px;
+}
+
+.props-table td:nth-child(3),
+.props-table td:nth-child(4) {
+  text-align: center;
+}
+
 .props-table input[type='text'],
 .props-table input:not([type]) {
   width: 100%;
+  box-sizing: border-box;
+}
+
+.props-table .button {
+  white-space: nowrap;
 }
 
 .batch-grid {

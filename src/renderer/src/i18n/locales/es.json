@@ -165,7 +165,11 @@
     "rendering": "Generando…",
     "error": "No se pudo generar la vista previa.",
     "pages": "Páginas: {{count}}",
-    "missing": "{{count}} textos sin traducir a «{{locale}}»: se usa el idioma principal."
+    "missing": "{{count}} textos sin traducir a «{{locale}}»: se usa el idioma principal.",
+    "zoom": "Zoom",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "zoomReset": "Ajustar al ancho (100 %)"
   },
   "aside": {
     "preview": "Vista previa",

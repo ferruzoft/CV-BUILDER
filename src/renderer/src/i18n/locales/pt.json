@@ -165,7 +165,11 @@
     "rendering": "Gerando…",
     "error": "Não foi possível gerar a pré-visualização.",
     "pages": "Páginas: {{count}}",
-    "missing": "{{count}} textos sem tradução para “{{locale}}”: o idioma principal é usado."
+    "missing": "{{count}} textos sem tradução para “{{locale}}”: o idioma principal é usado.",
+    "zoom": "Zoom",
+    "zoomIn": "Aproximar",
+    "zoomOut": "Afastar",
+    "zoomReset": "Ajustar à largura (100 %)"
   },
   "aside": {
     "preview": "Pré-visualização",

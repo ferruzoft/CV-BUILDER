@@ -165,7 +165,11 @@
     "rendering": "Rendering…",
     "error": "The preview could not be generated.",
     "pages": "Pages: {{count}}",
-    "missing": "{{count}} texts not translated to “{{locale}}”: the main language is used."
+    "missing": "{{count}} texts not translated to “{{locale}}”: the main language is used.",
+    "zoom": "Zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomReset": "Fit to width (100 %)"
   },
   "aside": {
     "preview": "Preview",

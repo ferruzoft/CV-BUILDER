@@ -9,6 +9,25 @@ import { loadPdf, renderPages } from './pdf';
 
 export const PREVIEW_DEBOUNCE_MS = 500;
 
+/** Zoom relative to "fit the pane width" (100 %). Remembered on this machine for every preview. */
+const ZOOM_KEY = 'cv-builder.previewZoom';
+const ZOOM_MIN = 0.5;
+const ZOOM_MAX = 3;
+const ZOOM_STEP = 0.25;
+
+function clampZoom(z: number): number {
+  return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(z * 100) / 100));
+}
+
+function loadZoom(): number {
+  const z = Number(window.localStorage.getItem(ZOOM_KEY));
+  return Number.isFinite(z) && z > 0 ? clampZoom(z) : 1;
+}
+
+function saveZoom(z: number): void {
+  window.localStorage.setItem(ZOOM_KEY, String(z));
+}
+
 type Status = 'rendering' | 'ready' | 'error';
 
 /**
@@ -53,8 +72,14 @@ export function PreviewPane({
   const [pageCount, setPageCount] = useState(0);
   const [missing, setMissing] = useState(0);
   const [error, setError] = useState('');
+  /** The last PDF from main; drawing it again (resize, zoom) needs no new print. */
+  const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
+  /** Width of the pages area; 0 while the pane is hidden (e.g. another tab is open). */
+  const [width, setWidth] = useState(0);
+  const [zoom, setZoom] = useState(loadZoom);
   const request = useRef(0);
 
+  // 1. Ask main for the PDF after edits (debounced).
   useEffect(() => {
     if (!doc || !variant) return;
     const id = ++request.current;
@@ -65,14 +90,9 @@ export function PreviewPane({
           const result = await window.cvApi.renderPreview(doc, variant, themePatch);
           if (id !== request.current) return;
           rendered.current?.({ pdf: result.pdf.slice(), pageCount: result.pageCount });
-          const { pdf, destroy } = await loadPdf(result.pdf);
-          const width = Math.max(200, (container.current?.clientWidth ?? 360) - 2);
-          const canvases = await renderPages(pdf, width).finally(() => destroy());
-          if (id !== request.current || !container.current) return;
-          container.current.replaceChildren(...canvases);
           setPageCount(result.pageCount);
           setMissing(result.missingTranslations);
-          setStatus('ready');
+          setPdfBytes(result.pdf);
         } catch (e) {
           if (id !== request.current) return;
           setError(e instanceof Error ? e.message : String(e));
@@ -84,6 +104,57 @@ export function PreviewPane({
       clearTimeout(timer);
     };
   }, [doc, variant, themePatch]);
+
+  // 2. Follow the real width of the pane (it is 0 while hidden, so drawing waits until it is shown).
+  useEffect(() => {
+    const el = container.current;
+    if (!el) return;
+    let frame = 0;
+    const observer = new ResizeObserver((entries) => {
+      const next = Math.floor(entries[0]?.contentRect.width ?? 0);
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (next > 0) setWidth((w) => (Math.abs(w - next) >= 8 ? next : w));
+      });
+    });
+    observer.observe(el);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, []);
+
+  // 3. Draw the pages at the pane's width × zoom.
+  useEffect(() => {
+    if (!pdfBytes || width === 0) return;
+    let alive = true;
+    // Read through a function: the cleanup below flips the flag while the drawing is awaited.
+    const current = () => alive;
+    void (async () => {
+      try {
+        const { pdf, destroy } = await loadPdf(pdfBytes.slice());
+        const canvases = await renderPages(pdf, Math.max(160, Math.floor((width - 2) * zoom))).finally(() =>
+          destroy(),
+        );
+        if (!current() || !container.current) return;
+        container.current.replaceChildren(...canvases);
+        setStatus('ready');
+      } catch (e) {
+        if (!current()) return;
+        setError(e instanceof Error ? e.message : String(e));
+        setStatus('error');
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [pdfBytes, width, zoom]);
+
+  const changeZoom = (next: number) => {
+    const z = clampZoom(next);
+    setZoom(z);
+    saveZoom(z);
+  };
 
   return (
     <section className="preview" aria-labelledby={`${testId}-title`} data-testid={testId}>
@@ -104,6 +175,44 @@ export function PreviewPane({
               ? t('preview.error')
               : t('preview.pages', { count: pageCount })}
         </span>
+        <span className="preview__zoom" role="group" aria-label={t('preview.zoom')}>
+          <button
+            type="button"
+            className="button button--small button--icon"
+            data-testid={`${testId}-zoom-out`}
+            aria-label={t('preview.zoomOut')}
+            disabled={zoom <= ZOOM_MIN}
+            onClick={() => {
+              changeZoom(zoom - ZOOM_STEP);
+            }}
+          >
+            −
+          </button>
+          <button
+            type="button"
+            className="button button--small preview__zoom-value"
+            data-testid={`${testId}-zoom-reset`}
+            aria-label={t('preview.zoomReset')}
+            title={t('preview.zoomReset')}
+            onClick={() => {
+              changeZoom(1);
+            }}
+          >
+            {Math.round(zoom * 100)} %
+          </button>
+          <button
+            type="button"
+            className="button button--small button--icon"
+            data-testid={`${testId}-zoom-in`}
+            aria-label={t('preview.zoomIn')}
+            disabled={zoom >= ZOOM_MAX}
+            onClick={() => {
+              changeZoom(zoom + ZOOM_STEP);
+            }}
+          >
+            +
+          </button>
+        </span>
       </div>
       {status === 'ready' && missing > 0 && (
         <p className="badge badge--warning preview__missing">
@@ -116,6 +225,7 @@ export function PreviewPane({
         className={`preview__pages${status === 'rendering' ? ' preview__pages--busy' : ''}`}
         data-testid={`${testId}-pages`}
         data-page-count={pageCount}
+        data-zoom={zoom}
       />
     </section>
   );
