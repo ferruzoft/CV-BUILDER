@@ -7,6 +7,12 @@ export interface BundledFont {
   category: 'sans-serif' | 'serif';
   /** System font with the same metrics, when there is one (useful for DOCX fallbacks). */
   metricCompatibleWith?: string;
+  /**
+   * Natural line height of the font (hhea ascender − descender + line gap, over units per em). Word's
+   * "multiple" line spacing multiplies this, CSS line-height multiplies the font size; DOCX export
+   * divides by it so `lineHeight: 1.15` looks the same in both.
+   */
+  lineRatio: number;
   license: string;
   /** Paths relative to resources/fonts. */
   files: { regular: string; bold: string; italic: string; boldItalic: string };
@@ -16,6 +22,7 @@ export const BUNDLED_FONTS: readonly BundledFont[] = [
   {
     // Metric-compatible with Arial/Helvetica (the reference designs).
     family: 'Arimo',
+    lineRatio: 1.15,
     category: 'sans-serif',
     metricCompatibleWith: 'Arial',
     license: 'SIL Open Font License 1.1 (resources/fonts/arimo/OFL.txt)',
@@ -28,6 +35,7 @@ export const BUNDLED_FONTS: readonly BundledFont[] = [
   },
   {
     family: 'Carlito',
+    lineRatio: 1.2207,
     category: 'sans-serif',
     metricCompatibleWith: 'Calibri',
     license: 'SIL Open Font License 1.1 (resources/fonts/carlito/OFL.txt)',
@@ -40,6 +48,7 @@ export const BUNDLED_FONTS: readonly BundledFont[] = [
   },
   {
     family: 'Lato',
+    lineRatio: 1.2,
     category: 'sans-serif',
     license: 'SIL Open Font License 1.1 (resources/fonts/lato/OFL.txt)',
     files: {
@@ -51,6 +60,7 @@ export const BUNDLED_FONTS: readonly BundledFont[] = [
   },
   {
     family: 'PT Serif',
+    lineRatio: 1.325,
     category: 'serif',
     license: 'SIL Open Font License 1.1 (resources/fonts/pt-serif/OFL.txt)',
     files: {

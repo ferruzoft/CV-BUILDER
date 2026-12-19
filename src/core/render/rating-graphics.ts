@@ -18,6 +18,22 @@ export function ratingAccessibleText(rating: ResolvedRating, locale: string): st
   return `${value} ${OF[locale.split('-')[0] ?? ''] ?? 'of'} ${rating.max}`;
 }
 
+const UNITS: Record<string, Record<'stars' | 'dots' | 'bars', string>> = {
+  en: { stars: 'stars', dots: 'dots', bars: '' },
+  es: { stars: 'estrellas', dots: 'puntos', bars: '' },
+  pt: { stars: 'estrelas', dots: 'pontos', bars: '' },
+};
+
+/** Alternative text for a rating picture: "4,5 de 5 estrellas", "3 of 5". */
+export function ratingAltText(
+  rating: ResolvedRating,
+  style: 'stars' | 'dots' | 'bars',
+  locale: string,
+): string {
+  const unit = (UNITS[locale.split('-')[0] ?? ''] ?? UNITS.en)?.[style] ?? '';
+  return `${ratingAccessibleText(rating, locale)}${unit ? ` ${unit}` : ''}`;
+}
+
 /** Hidden <svg> with shared gradients; include once per document. */
 export const RATING_DEFS =
   '<svg class="cv-defs" width="0" height="0" aria-hidden="true" focusable="false">' +

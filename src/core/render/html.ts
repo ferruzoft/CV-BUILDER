@@ -72,7 +72,7 @@ function header(cv: ResolvedCv, theme: Theme): string {
   );
 }
 
-function itemName(item: ResolvedItem, useShort: boolean): string {
+export function itemName(item: ResolvedItem, useShort: boolean): string {
   return (
     (useShort && item.shortTitle) ||
     item.title ||
@@ -142,7 +142,7 @@ function entryCompact(item: ResolvedItem, hide: ReadonlySet<string>): string {
   );
 }
 
-function ratedName(item: ResolvedItem): string {
+export function ratedName(item: ResolvedItem): string {
   const name = item.title || item.fields[0]?.text || '';
   return item.level ? `${name} (${item.level})` : name;
 }

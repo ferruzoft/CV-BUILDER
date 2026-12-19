@@ -2,11 +2,12 @@ import type { LocalizedText } from '../i18n/locales';
 import type { Theme } from '../themes/manifest';
 import type { ResolveOptions } from '../resolver/resolve';
 
-export const EXPORT_FORMATS = ['pdf', 'html', 'md', 'txt', 'json', 'jsonresume'] as const;
+export const EXPORT_FORMATS = ['pdf', 'docx', 'html', 'md', 'txt', 'json', 'jsonresume'] as const;
 export type ExportFormat = (typeof EXPORT_FORMATS)[number];
 
 export const FORMAT_EXTENSION: Record<ExportFormat, string> = {
   pdf: 'pdf',
+  docx: 'docx',
   html: 'html',
   md: 'md',
   txt: 'txt',
@@ -16,6 +17,7 @@ export const FORMAT_EXTENSION: Record<ExportFormat, string> = {
 
 export const FORMAT_MIME: Record<ExportFormat, string> = {
   pdf: 'application/pdf',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   html: 'text/html',
   md: 'text/markdown',
   txt: 'text/plain',

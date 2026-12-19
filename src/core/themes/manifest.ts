@@ -47,6 +47,49 @@ export const sectionStyleSchema = z.strictObject({
 });
 export type SectionStyle = z.infer<typeof sectionStyleSchema>;
 
+const colorRef = z.enum([
+  'text',
+  'muted',
+  'accent',
+  'heading',
+  'rule',
+  'link',
+  'sidebarText',
+  'sidebarAccent',
+  'bannerText',
+  'bannerAccent',
+]);
+const em = z.number().min(0.5).max(4);
+const pt = z.number().min(0).max(40);
+
+/**
+ * The DOCX equivalent of what the stylesheet expresses with CSS (Word has no stylesheet to share):
+ * text sizes relative to `tokens.fontSize`, the look of the headline and entry titles, alignment
+ * and vertical spacing. Every key has a default, so a theme without this block still exports.
+ */
+export const docxStyleSchema = z.strictObject({
+  sizes: z
+    .strictObject({ name: em, headline: em, contact: em, sectionTitle: em, small: em, sidebar: em })
+    .partial()
+    .optional(),
+  headline: z.strictObject({ bold: z.boolean(), color: colorRef }).partial().optional(),
+  entryTitle: z
+    .strictObject({ bold: z.boolean(), italic: z.boolean(), color: colorRef })
+    .partial()
+    .optional(),
+  /** Section roles whose entry titles use plain body text (e.g. the degree under an institution). */
+  plainTitleRoles: z.array(z.string()).optional(),
+  /** Bold item names in the `inline` display (e.g. languages before their rating). */
+  boldInlineNames: z.boolean().optional(),
+  paragraphAlign: z.enum(['left', 'justify']).optional(),
+  /** A rule under the header block (single-column themes). */
+  headerRule: z.boolean().optional(),
+  spacing: z.strictObject({ section: pt, entry: pt, item: pt }).partial().optional(),
+  /** Inner padding of the banner or sidebar cell, in pt. */
+  padding: z.strictObject({ top: pt, right: pt, bottom: pt, left: pt }).partial().optional(),
+});
+export type DocxStyle = z.infer<typeof docxStyleSchema>;
+
 export const themeManifestSchema = z.strictObject({
   schemaVersion: z.literal(1),
   id: idSchema,
@@ -99,6 +142,7 @@ export const themeManifestSchema = z.strictObject({
   /** Style by section role (`skills`, `experience`…); custom sections use defaults by type. */
   sections: z.record(z.string(), sectionStyleSchema),
   stylesheet: z.string().regex(/^[\w.-]+\.css$/),
+  docx: docxStyleSchema.optional(),
 });
 export type ThemeManifest = z.infer<typeof themeManifestSchema>;
 

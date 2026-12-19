@@ -42,5 +42,14 @@
     "certifications": { "display": "bullets" },
     "achievements": { "display": "bullets" }
   },
-  "stylesheet": "theme.css"
+  "stylesheet": "theme.css",
+  "docx": {
+    "sizes": { "name": 2.45, "headline": 1.2, "contact": 0.9, "sectionTitle": 1.1, "small": 0.85 },
+    "headline": { "bold": true, "color": "accent" },
+    "entryTitle": { "bold": true, "italic": true, "color": "accent" },
+    "plainTitleRoles": ["education"],
+    "paragraphAlign": "justify",
+    "headerRule": true,
+    "spacing": { "section": 10, "entry": 5, "item": 1.5 }
+  }
 }

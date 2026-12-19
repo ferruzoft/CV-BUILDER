@@ -89,6 +89,8 @@ export interface ResolvedMetadata {
   author: string;
   keywords: string[];
   description: string;
+  /** Document category (DOCX core property `cp:category`). */
+  category: string;
   language: string;
   customProperties: { key: string; value: string }[];
 }
