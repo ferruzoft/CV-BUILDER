@@ -1,6 +1,6 @@
 # Backlog — improvements after the MVP
 
-Requested on 2026-12-19 (items 1–11; item 12, item 13 and the privacy design of item 5 added the same day), analysed against the code at commit `097c344`. Nothing here is implemented yet;
+Requested on 2026-12-19 (items 1–11; items 12–15 and the privacy design of item 5 added the same day), analysed against the code at commit `097c344`. Nothing here is implemented yet;
 each item is worked on only when the user asks. Effort: **S** (hours), **M** (about a day), **L** (several
 days, needs a spike).
 
@@ -24,6 +24,8 @@ Every item's definition of done includes its docs (README, USER_GUIDE, CLAUDE.md
 | 11  | Update CLAUDE.md, USER_GUIDE.md and README.md       | —                                                                    | Part of each item                              | —      |
 | 12  | README and user guide in en, es-MX and pt-BR        | English only                                                         | Docs + a drift check                           | M      |
 | 13  | Open-source licence (MIT or similar)                | `"license": "UNLICENSED"`, no LICENSE file                           | Docs, package metadata, licence checks         | S–M    |
+| 14  | Starter kit: example JSON + guide + AI prompt (zip) | Welcome says "import a JSON" without saying which or how             | Resources, main (zip + save), renderer, tests  | M      |
+| 15  | Help tips on technical terms (parser, ATS…)         | Short hints in some places; terms such as "parser" unexplained       | Renderer component + i18n texts                | M      |
 
 Suggested order (each is a work package with its own review and commits):
 
@@ -34,29 +36,33 @@ Suggested order (each is a work package with its own review and commits):
    2026-12-19 (ADR 0019).
 5. **Export tabs** — #3.
 6. **Themes** — #6.
-7. **Fonts** — #7, then **rating icons** — #8 (both are "user assets" and share the import, validation and
-   zip plumbing).
-8. **Docs in three languages** — #12, last, so the guide is translated once, after every feature landed.
+7. **Fonts** — #7.
+8. **Starter kit and help tips** — #14 and #15, right after the fonts as the user asked (2026-12-19).
+9. **Rating icons** — #8 (reuses the import, validation and zip plumbing built for fonts).
+10. **Docs in three languages** — #12, last, so the guide is translated once, after every feature landed.
 
 ## Decisions
 
-All recommendations below were accepted by the user on 2026-12-19.
+All recommendations below were accepted by the user on 2026-12-19, except D14 and D15 (added later; to be
+confirmed before package 8).
 
-| Id  | Question                                                                                                | Recommendation                                                                                                                                                                   |
-| --- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | Appearance options                                                                                      | **System** (default, follows Windows/macOS), **Light**, **Dark**. High contrast later, if wanted: it needs a third palette and its own contrast audit.                           |
-| D2  | Keep the automatic "seed file found, import it?" offer on the welcome screen?                           | **Remove it.** _Import a file_ covers the same need with no special file name; the test-only variable stays (renamed, see #5).                                                   |
-| D3  | Where does the privacy check get the real values once the seed file is gone? (#5)                       | Real values from the app's own project (`<app folder>/data/cv.json`); the fictitious replica in `fixtures/` as the hook's self-test. See #5 for why.                             |
-| D4  | Old ADRs that name the seed file                                                                        | Reword them generically ("the private seed"); add ADR 0016 for the new privacy source. The alternative — leaving history untouched — contradicts request 5.                      |
-| D5  | Replace `docs/PLAN.md` with this backlog?                                                               | **Yes.** Phase history stays in git and in the ADRs' "Phase" field.                                                                                                              |
-| D6  | Font formats accepted                                                                                   | **TTF only** (and OTF with TrueType outlines). Word embeds TrueType reliably; WOFF/WOFF2 and CFF-based OTF would work in the PDF but not in the DOCX.                            |
-| D7  | Where custom rating icons live                                                                          | A **library** in the app folder (`icons/`), usable by any theme and chosen per variant, rather than inside one theme folder.                                                     |
-| D8  | Re-run the tutorial from where?                                                                         | Settings → _Repeat tutorial_, the home screen, and the native **Help** menu.                                                                                                     |
-| D9  | Deleting `PROMPT_Claude_Code_CV_Builder_Electron.md` (git-ignored; a deny rule protects it from Claude) | The user deletes it, or approves the deletion explicitly when the cleanup starts.                                                                                                |
-| D10 | Should the app's Spanish and Portuguese UI texts also be labelled es-MX and pt-BR?                      | Keep the `es` / `pt` codes; their wording is already Latin-American Spanish and Brazilian Portuguese. Review them together with the translated guides.                           |
-| D11 | Which licence? (#13)                                                                                    | **MIT**: shortest, compatible with every shipped dependency, maximum reuse. Apache-2.0 if an explicit patent grant matters; GPL-3.0 only to force derivatives open.              |
-| D12 | Who is the copyright holder in LICENSE? (#13)                                                           | The GitHub handle or "CV Builder contributors", not the owner's real name: the privacy rule (and `check:privacy`) treats that name as private.                                   |
-| D13 | Commits carry the author's personal e-mail; publish the history as it is? (#13)                         | Switch to the GitHub no-reply address from now on; before going public, either rewrite the author e-mail (user runs it; needs a force push) or publish a squashed fresh history. |
+| Id  | Question                                                                                                | Recommendation                                                                                                                                                                                                                                                                |
+| --- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Appearance options                                                                                      | **System** (default, follows Windows/macOS), **Light**, **Dark**. High contrast later, if wanted: it needs a third palette and its own contrast audit.                                                                                                                        |
+| D2  | Keep the automatic "seed file found, import it?" offer on the welcome screen?                           | **Remove it.** _Import a file_ covers the same need with no special file name; the test-only variable stays (renamed, see #5).                                                                                                                                                |
+| D3  | Where does the privacy check get the real values once the seed file is gone? (#5)                       | Real values from the app's own project (`<app folder>/data/cv.json`); the fictitious replica in `fixtures/` as the hook's self-test. See #5 for why.                                                                                                                          |
+| D4  | Old ADRs that name the seed file                                                                        | Reword them generically ("the private seed"); add ADR 0016 for the new privacy source. The alternative — leaving history untouched — contradicts request 5.                                                                                                                   |
+| D5  | Replace `docs/PLAN.md` with this backlog?                                                               | **Yes.** Phase history stays in git and in the ADRs' "Phase" field.                                                                                                                                                                                                           |
+| D6  | Font formats accepted                                                                                   | **TTF only** (and OTF with TrueType outlines). Word embeds TrueType reliably; WOFF/WOFF2 and CFF-based OTF would work in the PDF but not in the DOCX.                                                                                                                         |
+| D7  | Where custom rating icons live                                                                          | A **library** in the app folder (`icons/`), usable by any theme and chosen per variant, rather than inside one theme folder.                                                                                                                                                  |
+| D8  | Re-run the tutorial from where?                                                                         | Settings → _Repeat tutorial_, the home screen, and the native **Help** menu.                                                                                                                                                                                                  |
+| D9  | Deleting `PROMPT_Claude_Code_CV_Builder_Electron.md` (git-ignored; a deny rule protects it from Claude) | The user deletes it, or approves the deletion explicitly when the cleanup starts.                                                                                                                                                                                             |
+| D10 | Should the app's Spanish and Portuguese UI texts also be labelled es-MX and pt-BR?                      | Keep the `es` / `pt` codes; their wording is already Latin-American Spanish and Brazilian Portuguese. Review them together with the translated guides.                                                                                                                        |
+| D11 | Which licence? (#13)                                                                                    | **MIT**: shortest, compatible with every shipped dependency, maximum reuse. Apache-2.0 if an explicit patent grant matters; GPL-3.0 only to force derivatives open.                                                                                                           |
+| D12 | Who is the copyright holder in LICENSE? (#13)                                                           | The GitHub handle or "CV Builder contributors", not the owner's real name: the privacy rule (and `check:privacy`) treats that name as private.                                                                                                                                |
+| D13 | Commits carry the author's personal e-mail; publish the history as it is? (#13)                         | Switch to the GitHub no-reply address from now on; before going public, either rewrite the author e-mail (user runs it; needs a force push) or publish a squashed fresh history.                                                                                              |
+| D14 | Which format does the starter kit's example use? (#14)                                                  | The **seed format** (top-level `person`, `experience`, `education`…, texts as `{ "en": …, "es": … }`): short, readable, multilingual, and what an AI fills in reliably. The app keeps importing CV Builder projects and JSON Resume too; the guide says so. Not yet accepted. |
+| D15 | Hover tooltips or click/keyboard help buttons? (#15)                                                    | A small **"?" button** next to the term that opens a short explanation (a "toggletip"): works with keyboard, screen readers and touch, unlike hover-only tooltips. Not yet accepted.                                                                                          |
 
 ---
 
@@ -398,3 +404,66 @@ dependency forces a copyleft licence on the project (D11).
 
 **Impact.** Docs, package metadata, electron-builder `extraResources`, a notices script, a licence rule in
 `check:compat`, an About entry. No app logic. **S–M.**
+
+## 14. Starter kit: example JSON, a guide and an AI prompt
+
+**Request** (2026-12-19). Next to _Import JSON file…_ on the welcome screen, a link that downloads a zip with
+an example JSON and a README in the interface language explaining how to fill it in, plus a prompt to use
+with an AI so a CV the user already has (PDF or Word) can be turned into that JSON and imported.
+
+**Today.** The welcome screen says "A CV Builder seed or project file, or a JSON Resume file": correct, but a new
+user knows none of these formats. The import validates and reports errors, but nothing shows what a valid file
+looks like. The fictitious `fixtures/cv-fixture.json` is a test fixture, not a teaching example.
+
+**Proposal.**
+
+- **Kit contents** (`cv-builder-starter-<lang>.zip`), one per interface language, all fictitious:
+  - `cv-example.json` — a short, complete example in the seed format (D14): every kind of section the app knows
+    (summary, skills with ratings, experience, education, certifications, languages…), texts in the chosen
+    language plus a second one, comments replaced by a field-by-field explanation in the README (JSON has no
+    comments).
+  - `README.md` — what each field means, date formats (`2024`, `2024-03`, an empty end = "current"), ratings
+    (0–5 in halves), how to add a language, what is optional, and how to import; also that CV Builder
+    projects and JSON Resume files import too.
+  - `AI-PROMPT.md` — a ready-to-paste prompt: "attach your CV (PDF or Word) and this example; return only JSON
+    with exactly these keys; never invent data; leave unknown fields empty; dates as yyyy or yyyy-mm…". It
+    ends with how to check the result (import it; the app lists what is wrong).
+  - A **privacy note** in the README and the prompt: using an online AI means sending your CV to that service
+    — the app itself sends nothing; remove what you do not want to share.
+- **Where**: a _Download an example (zip)_ link beside _Import JSON file…_ on the welcome screen and on Home's
+  _Start from another CV_; it uses the language chosen in step 1 of the first run.
+- **How**: the kit files are bundled resources (`extraResources`); main builds the zip with jszip (already a
+  dependency) and offers the save dialog (in tests, `CV_BUILDER_E2E_EXPORT_DIR`).
+- **Kept honest by tests**: a unit test imports every language's `cv-example.json` through the real import
+  path (migration + validation) and checks no field is lost, so a schema change cannot leave a broken example;
+  E2E downloads the kit and checks the three files; `check:privacy` covers the kit like any versioned file.
+
+**Impact.** Resources (3 × 3 files), a main handler (zip + save), a link on two screens, i18n, tests, USER_GUIDE.
+No change to the import itself. **M.**
+
+## 15. Help tips on technical terms
+
+**Request** (2026-12-19). Help next to technical or unusual terms — "What the parser sees", "ATS review" and
+others — so the user understands what they are and why they are there.
+
+**Today.** Some panels have a one-line hint once opened (the parser view, metadata), but the terms themselves
+("parser", "ATS", "JSON Resume", "metadata"…) are never explained, and labels in tabs and selects have no room
+for it.
+
+**Proposal.**
+
+- A **`HelpTip` component** (D15): a small "?" button right after the term; click, Enter or Space opens a short
+  explanation (1–3 sentences: what it is and why it matters for a CV), Escape or a click outside closes it.
+  Accessible name "Help: <term>", the text announced when it opens; nothing depends on hover.
+- **Where** (first inventory, to confirm while building): Export — _What the parser sees_, _ATS review_,
+  _ATS text_, _JSON Resume_, _JSON (CV Builder)_, file metadata (title, subject, keywords, custom
+  properties), file-name placeholders; Editor — content language and _main_ language, translation status;
+  Variants — _Target role_, _Offer_ (matching), _Compare_, limits; Themes — _metric-compatible_ fonts
+  ("≈ Arial"), rating style, contrast warnings; Settings — backups and the project zip.
+- **Texts** in es/pt/en, written for someone applying for jobs, not for developers ("An ATS — applicant
+  tracking system — is the software many companies use to read CVs before a person does…"). A short glossary
+  with the same definitions goes into the USER_GUIDE.
+- **Tests**: every help key exists in the three languages (the existing locale parity test), E2E opens a tip
+  with the keyboard and reads it, and the tips do not change the layout tests' measurements.
+
+**Impact.** One renderer component, i18n texts, small edits on four screens, USER_GUIDE glossary. **M.**
