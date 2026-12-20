@@ -43,6 +43,7 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
       'exportProjectZip',
       'getAppInfo',
       'getLegal',
+      'getPreferences',
       'importProject',
       'importProjectZip',
       'listBackups',
@@ -59,6 +60,7 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
       'revealExport',
       'saveProject',
       'saveTheme',
+      'setPreferences',
     ],
   });
 });
@@ -144,6 +146,23 @@ test('IPC rejects invalid payloads and disallowed URLs', async () => {
       jobs: [{ variant: { id: '../x' }, format: 'pdf', fileName: 'a' }],
     });
     const cancelWhenIdle = (await api.cancelExportBatch()).ok;
+    // Preferences: unknown values, unknown keys and an empty change are refused.
+    const setPrefs = (r: unknown) =>
+      (api as unknown as { setPreferences: (x: unknown) => Promise<unknown> }).setPreferences(r);
+    const prefsRejected = async (request: unknown) => {
+      try {
+        await setPrefs(request);
+        return 'accepted';
+      } catch {
+        return 'rejected';
+      }
+    };
+    const badPrefs = [
+      await prefsRejected({ appearance: 'purple' }),
+      await prefsRejected({ language: 'fr' }),
+      await prefsRejected({ appearance: 'dark', path: 'C:/x' }),
+      await prefsRejected({}),
+    ];
     return {
       fileUrl: fileUrl.opened,
       jsUrl: jsUrl.opened,
@@ -151,6 +170,7 @@ test('IPC rejects invalid payloads and disallowed URLs', async () => {
       emptyBatch,
       badVariant,
       cancelWhenIdle,
+      badPrefs,
     };
   });
   expect(outcome).toEqual({
@@ -160,6 +180,7 @@ test('IPC rejects invalid payloads and disallowed URLs', async () => {
     emptyBatch: 'rejected',
     badVariant: 'rejected',
     cancelWhenIdle: false,
+    badPrefs: ['rejected', 'rejected', 'rejected', 'rejected'],
   });
 });
 

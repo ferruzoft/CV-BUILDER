@@ -18,6 +18,11 @@ export interface LaunchOptions {
   openFile?: string;
   /** Fixed device scale factor (CV_BUILDER_E2E_SCALE), for pixel comparisons. */
   scale?: number;
+  /**
+   * Let the app's own light/dark choice reach the page. By default Playwright emulates
+   * `prefers-color-scheme: light`, which hides the appearance setting (ADR 0018).
+   */
+  realColorScheme?: boolean;
 }
 
 export interface CvJson {
@@ -65,10 +70,11 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   delete env.CV_BUILDER_E2E_SCALE;
   if (options.scale !== undefined) env.CV_BUILDER_E2E_SCALE = String(options.scale);
 
+  const colorScheme = options.realColorScheme === true ? { colorScheme: null } : {};
   const app =
     executablePath !== undefined && executablePath !== ''
-      ? await electron.launch({ executablePath, env })
-      : await electron.launch({ args: [ROOT], env });
+      ? await electron.launch({ executablePath, env, ...colorScheme })
+      : await electron.launch({ args: [ROOT], env, ...colorScheme });
 
   const window = await app.firstWindow();
   await window.waitForLoadState('domcontentloaded');
