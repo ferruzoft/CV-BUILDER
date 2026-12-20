@@ -16,7 +16,16 @@ export interface HtmlRenderOptions {
   fontFaces: string;
   /** Extra CSS appended last (theme editor live tokens, Phase 3). */
   extraCss?: string;
+  /** Content-Security-Policy written into the document itself (standalone HTML files, ADR 0021). */
+  csp?: string;
 }
+
+/**
+ * The CSP of a standalone HTML CV: it may only use its own inline styles and the data: fonts and pictures
+ * inside it, so a theme's stylesheet cannot make the file fetch anything when a recruiter opens it.
+ */
+export const STANDALONE_HTML_CSP =
+  "default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'";
 
 function link(l: ResolvedLink, text = l.display): string {
   return l.safe ? `<a href="${esc(l.url)}">${esc(text)}</a>` : esc(text);
@@ -264,6 +273,7 @@ export function renderHtml(cv: ResolvedCv, theme: Theme, options: HtmlRenderOpti
   const width = PAGE_DIMENSIONS_MM[cv.pageSize].width;
   return (
     `<!doctype html><html lang="${esc(cv.locale)}"><head><meta charset="utf-8">` +
+    (options.csp ? `<meta http-equiv="Content-Security-Policy" content="${esc(options.csp)}">` : '') +
     `<meta name="viewport" content="width=device-width, initial-scale=1">` +
     `<title>${esc(meta.title)}</title>` +
     (meta.author ? `<meta name="author" content="${esc(meta.author)}">` : '') +

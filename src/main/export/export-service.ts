@@ -22,7 +22,7 @@ import {
 import { writePdfMetadata } from '@core/export/pdf-metadata';
 import { renderMarkdown, renderPlainText } from '@core/export/text-formats';
 import type { CvDocument } from '@core/model/schema';
-import { renderHtml } from '@core/render/html';
+import { renderHtml, STANDALONE_HTML_CSP } from '@core/render/html';
 import { resolveCv } from '@core/resolver/resolve';
 import type { ResolvedCv } from '@core/resolver/types';
 import { BUNDLED_FONTS, findFont, fontFaceCss } from '@core/themes/fonts';
@@ -87,7 +87,10 @@ export class ExportService {
       for (const file of Object.values(font.files)) uris.set(file, await this.dataUri(file));
       fontFaces = fontFaceCss(font, (file) => uris.get(file) ?? '');
     }
-    return renderHtml(cv, theme, { fontFaces });
+    return renderHtml(cv, theme, {
+      fontFaces,
+      ...(mode === 'standalone' ? { csp: STANDALONE_HTML_CSP } : {}),
+    });
   }
 
   /** The theme font's files for embedding in DOCX, and its metric-compatible system font. */
