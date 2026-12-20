@@ -4,6 +4,7 @@
  * layout, tokens and a DISPLAY MODE per section role, and the stylesheet styles the classes.
  * New themes are added by copying a folder (built-in `themes/` or `<userData>/themes/`).
  */
+import { SAFE_FAMILY_NAME } from './fonts';
 import { z } from 'zod';
 import { idSchema, localizedTextSchema, type SectionType } from '../model/schema';
 import { RATING_STYLES } from '../variants/schema';
@@ -98,8 +99,8 @@ export const themeManifestSchema = z.strictObject({
   version: z.string(),
   layout: z.enum(LAYOUTS),
   ratingStyle: z.enum(RATING_STYLES),
-  /** Must be a bundled font family (see fonts.ts). */
-  font: z.string(),
+  /** A bundled family or one of the user's fonts (see fonts.ts); only characters safe inside CSS. */
+  font: z.string().regex(SAFE_FAMILY_NAME),
   tokens: z.strictObject({
     fontSize: z.number().min(7).max(16),
     lineHeight: z.number().min(1).max(2),
@@ -178,7 +179,7 @@ export type ColorKey = (typeof COLOR_KEYS)[number];
  * re-validates the result, so a patch can never produce an invalid theme.
  */
 export const themePatchSchema = z.strictObject({
-  font: z.string().optional(),
+  font: z.string().regex(SAFE_FAMILY_NAME).optional(),
   ratingStyle: z.enum(RATING_STYLES).optional(),
   tokens: z
     .strictObject({
