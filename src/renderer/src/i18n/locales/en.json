@@ -190,7 +190,9 @@
     "zoomOut": "Zoom out",
     "zoomReset": "Fit to width (100 %)",
     "lens": "Magnifier",
-    "lensHint": "Magnify the page under the mouse pointer"
+    "lensHint": "Magnify the page under the mouse pointer",
+    "openWindow": "Open in window",
+    "openWindowHint": "Show this preview in its own window (for example on a second screen); it follows your changes."
   },
   "aside": {
     "preview": "Preview",
@@ -813,7 +815,7 @@
       },
       "preview": {
         "title": "Preview and translations",
-        "body": "The pages exactly as they will print, with zoom and a magnifier, and what is still missing in each language."
+        "body": "The pages exactly as they will print, with zoom and a magnifier, and what is still missing in each language. \"Open in window\" shows them in a window of their own (on a second screen, say), kept up to date as you edit."
       },
       "variants": {
         "title": "Variants",
@@ -861,5 +863,9 @@
     "fonts": "Fonts marked “≈ Arial” or “≈ Calibri” have the same measurements as those fonts, so a Word file keeps its layout even where they are replaced. You can also add your own TrueType fonts below.",
     "backups": "Automatic copies of your CV kept on this computer: one a day (the last 20) and one before every import, restore or migration. Restore one if something goes wrong.",
     "projectZip": "One file with your CV in every language plus your own themes and fonts: to keep it safe or move it to another computer. Importing it replaces the current CV, which is backed up first."
+  },
+  "previewWindow": {
+    "waiting": "Waiting for the main window…",
+    "noProject": "Open a CV in the main window to see its preview here."
   }
 }

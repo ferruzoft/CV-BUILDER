@@ -9,6 +9,7 @@ import { SectionTree } from '../editor/SectionTree';
 import { TranslationPanel } from '../editor/TranslationPanel';
 import { PreviewPane } from '../preview/PreviewPane';
 import { fieldDomId, useProjectStore } from '../store/project-store';
+import { FOLLOW_ACTIVE } from '../preview/preview-window';
 
 export function EditorScreen() {
   const { t } = useTranslation();
@@ -97,7 +98,7 @@ export function EditorScreen() {
             aria-labelledby="aside-tab-preview"
             hidden={asideTab !== 'preview'}
           >
-            <PreviewPane locale={editLocale} hideTitle />
+            <PreviewPane locale={editLocale} hideTitle windowSource={FOLLOW_ACTIVE} />
           </div>
           <div
             role="tabpanel"

@@ -190,7 +190,9 @@
     "zoomOut": "Afastar",
     "zoomReset": "Ajustar à largura (100 %)",
     "lens": "Lupa",
-    "lensHint": "Ampliar a parte da página sob o ponteiro do mouse"
+    "lensHint": "Ampliar a parte da página sob o ponteiro do mouse",
+    "openWindow": "Abrir em janela",
+    "openWindowHint": "Mostra esta pré-visualização em uma janela própria (por exemplo, em outra tela); ela acompanha suas alterações."
   },
   "aside": {
     "preview": "Pré-visualização",
@@ -813,7 +815,7 @@
       },
       "preview": {
         "title": "Prévia e traduções",
-        "body": "As páginas exatamente como serão impressas, com zoom e lupa, e o que ainda falta em cada idioma."
+        "body": "As páginas exatamente como serão impressas, com zoom e lupa, e o que ainda falta em cada idioma. \"Abrir em janela\" as mostra em uma janela própria (em outra tela, por exemplo), atualizada enquanto você edita."
       },
       "variants": {
         "title": "Variantes",
@@ -861,5 +863,9 @@
     "fonts": "As fontes marcadas “≈ Arial” ou “≈ Calibri” têm as mesmas medidas dessas fontes, então um Word mantém o layout mesmo onde elas são substituídas. Você também pode adicionar suas próprias fontes TrueType abaixo.",
     "backups": "Cópias automáticas do seu currículo guardadas neste computador: uma por dia (as últimas 20) e uma antes de cada importação, restauração ou migração. Restaure uma se algo der errado.",
     "projectZip": "Um único arquivo com seu currículo em todos os idiomas, mais seus temas e fontes: para guardá-lo em segurança ou levá-lo para outro computador. Importá-lo substitui o currículo atual, do qual antes é feita uma cópia."
+  },
+  "previewWindow": {
+    "waiting": "Aguardando a janela principal…",
+    "noProject": "Abra um CV na janela principal para ver a pré-visualização aqui."
   }
 }

@@ -379,7 +379,12 @@ export function ExportScreen() {
                 aria-labelledby={`${ids}-tab-preview`}
                 hidden={tab !== 'preview'}
               >
-                <PreviewPane locale={exportLocale} hideTitle onRendered={onRendered} />
+                <PreviewPane
+                  locale={exportLocale}
+                  hideTitle
+                  onRendered={onRendered}
+                  windowSource={{ origin: 'export', kind: 'single', variantId: null, locale: exportLocale }}
+                />
               </div>
               <div
                 role="tabpanel"

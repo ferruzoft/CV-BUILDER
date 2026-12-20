@@ -17,6 +17,7 @@ import { adoptLegacyOutputSettings } from './store/variants';
 import { TourOffer } from './tour/TourOffer';
 import { TourOverlay } from './tour/TourOverlay';
 import { useTour } from './tour/tour-store';
+import { startPreviewWindowSync, usePreviewWindow } from './preview/preview-window';
 
 export function App() {
   const { t } = useTranslation();
@@ -32,8 +33,15 @@ export function App() {
     const stopCommands = window.cvApi.onAppCommand((command) => {
       if (useProjectStore.getState().phase !== 'ready') return;
       if (command === 'home') useNavigation.getState().go('home');
-      else useTour.getState().start();
+      else if (command === 'tutorial') useTour.getState().start();
+      else
+        void usePreviewWindow
+          .getState()
+          .show(usePreviewWindow.getState().source)
+          .catch(() => undefined);
     });
+    // The preview window follows what the main window shows (ADR 0025).
+    const stopPreviewSync = startPreviewWindowSync();
     // Edit → Undo / Redo (menu and its shortcuts) act on the project history.
     const stopHistory = window.cvApi.onHistoryCommand((command) => {
       if (command === 'undo') useProjectStore.getState().undo();
@@ -57,6 +65,7 @@ export function App() {
     const stopFlush = window.cvApi.onFlushRequest(() => useProjectStore.getState().flush());
     return () => {
       window.removeEventListener('keydown', onKey, { capture: true });
+      stopPreviewSync();
       stopHistory();
       stopCommands();
       stopFlush();

@@ -1954,3 +1954,32 @@ input[aria-invalid='true'] {
   align-items: flex-start;
   gap: var(--space-1);
 }
+
+/* The preview window (ADR 0025): one preview, or two side by side, filling the window. */
+.preview-window {
+  display: grid;
+  gap: var(--space-4);
+  height: 100vh;
+  padding: var(--space-3);
+  box-sizing: border-box;
+}
+
+.preview-window--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.preview-window > .preview {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.preview-window .preview__pages {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.preview-window--empty {
+  place-items: center;
+}

@@ -190,7 +190,9 @@
     "zoomOut": "Alejar",
     "zoomReset": "Ajustar al ancho (100 %)",
     "lens": "Lupa",
-    "lensHint": "Ampliar la parte de la página bajo el puntero del ratón"
+    "lensHint": "Ampliar la parte de la página bajo el puntero del ratón",
+    "openWindow": "Abrir en ventana",
+    "openWindowHint": "Muestra esta vista previa en su propia ventana (por ejemplo, en otra pantalla); sigue tus cambios."
   },
   "aside": {
     "preview": "Vista previa",
@@ -813,7 +815,7 @@
       },
       "preview": {
         "title": "Vista previa y traducciones",
-        "body": "Las páginas tal como se imprimirán, con zoom y lupa, y lo que todavía falta en cada idioma."
+        "body": "Las páginas tal como se imprimirán, con zoom y lupa, y lo que todavía falta en cada idioma. «Abrir en ventana» las muestra en una ventana propia (por ejemplo, en otra pantalla), al día mientras editas."
       },
       "variants": {
         "title": "Variantes",
@@ -861,5 +863,9 @@
     "fonts": "Las fuentes marcadas «≈ Arial» o «≈ Calibri» tienen las mismas medidas que esas fuentes, así que un Word conserva su diseño aunque se reemplacen. También puedes agregar tus propias fuentes TrueType más abajo.",
     "backups": "Copias automáticas de tu CV guardadas en esta computadora: una al día (las últimas 20) y una antes de cada importación, restauración o migración. Restaura una si algo sale mal.",
     "projectZip": "Un solo archivo con tu CV en todos los idiomas, más tus temas y fuentes propias: para guardarlo a salvo o llevarlo a otra computadora. Importarlo reemplaza el CV actual, del que antes se guarda una copia."
+  },
+  "previewWindow": {
+    "waiting": "Esperando a la ventana principal…",
+    "noProject": "Abre un CV en la ventana principal para ver aquí su vista previa."
   }
 }

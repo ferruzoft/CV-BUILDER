@@ -24,6 +24,7 @@ import { editActiveVariant, useActiveVariant } from '../store/variants';
 import { replaceVariantTheme } from '@core/variants/operations';
 import { useProjectStore } from '../store/project-store';
 import { HelpTip } from '../help/HelpTip';
+import { FOLLOW_ACTIVE } from '../preview/preview-window';
 
 type Margin = 'top' | 'right' | 'bottom' | 'left';
 
@@ -506,7 +507,7 @@ export function ThemesScreen() {
       </section>
 
       <aside className="themes__preview">
-        <PreviewPane locale={editLocale} />
+        <PreviewPane locale={editLocale} windowSource={FOLLOW_ACTIVE} />
       </aside>
     </div>
   );

@@ -22,6 +22,7 @@ import { useProjectStore } from '../store/project-store';
 import { activeVariantOf, editVariant } from '../store/variants';
 import { OfferMatch } from '../variants/OfferMatch';
 import { HelpTip } from '../help/HelpTip';
+import type { PreviewSource } from '../preview/preview-window';
 
 type Tab = 'settings' | 'content' | 'compare' | 'offer';
 
@@ -183,7 +184,11 @@ export function VariantsScreen() {
 
       {tab !== 'compare' && (
         <aside className="variants__preview">
-          <PreviewPane locale={locale} variant={variant} />
+          <PreviewPane
+            locale={locale}
+            variant={variant}
+            windowSource={{ origin: 'variants', kind: 'single', variantId: variant.id, locale }}
+          />
         </aside>
       )}
     </div>
@@ -560,6 +565,13 @@ function VariantCompare({ doc, variant, locale }: { doc: CvDocument; variant: Va
   const [otherId, setOtherId] = useState(others[0]?.id ?? '');
   const other = doc.variants.find((v) => v.id === otherId && v.id !== variant.id) ?? others[0];
   if (!other) return <p className="muted card">{t('variants.compareNeedsTwo')}</p>;
+  // The preview window shows both, side by side, as here (ADR 0025).
+  const compareSource: PreviewSource = {
+    origin: 'compare',
+    kind: 'compare',
+    variantIds: [variant.id, other.id],
+    locale,
+  };
   return (
     <section className="variant-compare" aria-label={t('variants.tab.compare')}>
       <label className="inline-field" htmlFor={`${ids}-with`}>
@@ -580,8 +592,20 @@ function VariantCompare({ doc, variant, locale }: { doc: CvDocument; variant: Va
         </select>
       </label>
       <div className="variant-compare__panes">
-        <PreviewPane locale={locale} variant={variant} title={variant.name} testId="compare-a" />
-        <PreviewPane locale={locale} variant={other} title={other.name} testId="compare-b" />
+        <PreviewPane
+          locale={locale}
+          variant={variant}
+          title={variant.name}
+          testId="compare-a"
+          windowSource={compareSource}
+        />
+        <PreviewPane
+          locale={locale}
+          variant={other}
+          title={other.name}
+          testId="compare-b"
+          windowSource={compareSource}
+        />
       </div>
     </section>
   );

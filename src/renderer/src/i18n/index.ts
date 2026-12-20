@@ -20,6 +20,8 @@ function systemLanguage(): UiLanguage {
  * Never throws: the first render must not depend on the preferences file being readable or writable.
  */
 async function initialLanguage(): Promise<UiLanguage> {
+  // The preview window has no app bridge: it starts in the system language and takes the main window's.
+  if (!('cvApi' in window)) return systemLanguage();
   const stored = window.localStorage.getItem(LEGACY_STORAGE_KEY);
   const legacy = isUiLanguage(stored) ? stored : null;
   try {
@@ -46,6 +48,13 @@ export async function initI18n(): Promise<void> {
     fallbackLng: 'es',
     interpolation: { escapeValue: false },
   });
+  document.documentElement.lang = lng;
+}
+
+/** Shows the interface in `lng` without saving it (the preview window follows the main window's choice). */
+export async function applyUiLanguage(lng: UiLanguage): Promise<void> {
+  if (i18next.language === lng) return;
+  await i18next.changeLanguage(lng);
   document.documentElement.lang = lng;
 }
 

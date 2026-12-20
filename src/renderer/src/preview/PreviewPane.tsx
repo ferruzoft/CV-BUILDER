@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Variant } from '@core/model/schema';
+import type { CvDocument, Variant } from '@core/model/schema';
+import type { ThemePatch } from '@core/themes/manifest';
 import { inLocale } from '@core/variants/schema';
+import type { PreviewApi } from '@shared/api';
 import { draftFor, useOutputSettings } from '../store/output-settings';
 import { useProjectStore } from '../store/project-store';
 import { useActiveVariant } from '../store/variants';
+import { followSource, usePreviewWindow, type PreviewSource } from './preview-window';
 import {
   drawLens,
   LENS_HEIGHT,
@@ -19,8 +22,10 @@ import { loadPdf, renderPages } from './pdf';
 
 export const PREVIEW_DEBOUNCE_MS = 500;
 
-/** Zoom relative to "fit the pane width" (100 %). Remembered on this machine for every preview. */
-const ZOOM_KEY = 'cv-builder.previewZoom';
+/** Zoom relative to "fit the pane width" (100 %). Remembered on this machine for every docked preview. */
+export const ZOOM_KEY = 'cv-builder.previewZoom';
+/** The preview window remembers its own zoom (ADR 0025). */
+export const WINDOW_ZOOM_KEY = 'cv-builder.previewWindowZoom';
 const ZOOM_MIN = 0.5;
 const ZOOM_MAX = 3;
 const ZOOM_STEP = 0.25;
@@ -29,13 +34,13 @@ function clampZoom(z: number): number {
   return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(z * 100) / 100));
 }
 
-function loadZoom(): number {
-  const z = Number(window.localStorage.getItem(ZOOM_KEY));
+function loadZoom(key: string): number {
+  const z = Number(window.localStorage.getItem(key));
   return Number.isFinite(z) && z > 0 ? clampZoom(z) : 1;
 }
 
-function saveZoom(z: number): void {
-  window.localStorage.setItem(ZOOM_KEY, String(z));
+function saveZoom(key: string, z: number): void {
+  window.localStorage.setItem(key, String(z));
 }
 
 type Status = 'rendering' | 'ready' | 'error';
@@ -49,29 +54,40 @@ export interface RenderedPreview {
   pageCount: number;
 }
 
-export function PreviewPane({
-  locale,
-  variant: given,
+export type RenderPreview = PreviewApi['renderPreview'];
+
+/**
+ * The paginated preview of one document × variant: asks main for the PDF (debounced), draws it with pdf.js at
+ * the pane's width × zoom, with the magnifier. Used docked (PreviewPane) and in the preview window.
+ */
+export function PreviewView({
+  doc,
+  variant,
+  themePatch,
+  render,
   hideTitle = false,
   title,
   testId = 'preview',
+  zoomKey = ZOOM_KEY,
+  actions,
   onRendered,
 }: {
-  locale: string;
-  /** Defaults to the active variant. */
-  variant?: Variant;
+  doc: CvDocument | null;
+  /** Already in the language to show. */
+  variant: Variant | null;
+  themePatch: ThemePatch | undefined;
+  render: RenderPreview;
   hideTitle?: boolean;
   title?: string;
   testId?: string;
+  zoomKey?: string;
+  /** More buttons for the toolbar (e.g. "Open in window"). */
+  actions?: ReactNode;
   /** Receives each rendered PDF (parser view, ATS checks, page estimate). */
   onRendered?: (result: RenderedPreview) => void;
 }) {
   const { t } = useTranslation();
-  const doc = useProjectStore((s) => s.document);
-  const active = useActiveVariant();
-  const base = given ?? active;
-  const variant = useMemo(() => (base ? inLocale(base, locale) : null), [base, locale]);
-  const themePatch = useOutputSettings((s) => (variant ? draftFor(s.draft, variant.themeId) : undefined));
+  const locale = variant?.locale ?? '';
   // Latest callback, updated after render so the render effect does not re-run when it changes.
   const rendered = useRef(onRendered);
   useEffect(() => {
@@ -89,7 +105,7 @@ export function PreviewPane({
   const [drawnFor, setDrawnFor] = useState('');
   /** Width of the pages area; 0 while the pane is hidden (e.g. another tab is open). */
   const [width, setWidth] = useState(0);
-  const [zoom, setZoom] = useState(loadZoom);
+  const [zoom, setZoom] = useState(() => loadZoom(zoomKey));
   const request = useRef(0);
 
   // 1. Ask main for the PDF after edits (debounced).
@@ -100,7 +116,7 @@ export function PreviewPane({
       setStatus('rendering');
       void (async () => {
         try {
-          const result = await window.cvApi.renderPreview(doc, variant, themePatch);
+          const result = await render(doc, variant, themePatch);
           if (id !== request.current) return;
           rendered.current?.({ pdf: result.pdf.slice(), pageCount: result.pageCount });
           setPageCount(result.pageCount);
@@ -117,7 +133,7 @@ export function PreviewPane({
     return () => {
       clearTimeout(timer);
     };
-  }, [doc, variant, themePatch]);
+  }, [doc, variant, themePatch, render]);
 
   // 2. Follow the real width of the pane (it is 0 while hidden, so drawing waits until it is shown).
   useEffect(() => {
@@ -171,7 +187,7 @@ export function PreviewPane({
   const changeZoom = (next: number) => {
     const z = clampZoom(next);
     setZoom(z);
-    saveZoom(z);
+    saveZoom(zoomKey, z);
   };
 
   // ------------------------------------------------------------ magnifier
@@ -307,6 +323,7 @@ export function PreviewPane({
           >
             {t('preview.lens')}
           </button>
+          {actions}
         </span>
       </div>
       {status === 'ready' && missing > 0 && (
@@ -337,5 +354,79 @@ export function PreviewPane({
         <canvas ref={lensCanvas} style={{ width: LENS_WIDTH, height: LENS_HEIGHT }} />
       </div>
     </section>
+  );
+}
+
+const renderInMain: RenderPreview = (doc, variant, themePatch) =>
+  window.cvApi.renderPreview(doc, variant, themePatch);
+
+/**
+ * The docked preview of a screen: the project's document (unsaved edits included), the given or active
+ * variant in `locale`, the theme editor's unsaved changes — and a button that shows the same in the preview
+ * window (ADR 0025). `windowSource` says what that window follows; by default this pane's variant and language.
+ */
+export function PreviewPane({
+  locale,
+  variant: given,
+  hideTitle = false,
+  title,
+  testId = 'preview',
+  windowSource,
+  onRendered,
+}: {
+  locale: string;
+  /** Defaults to the active variant. */
+  variant?: Variant;
+  hideTitle?: boolean;
+  title?: string;
+  testId?: string;
+  windowSource?: PreviewSource;
+  /** Receives each rendered PDF (parser view, ATS checks, page estimate). */
+  onRendered?: (result: RenderedPreview) => void;
+}) {
+  const { t } = useTranslation();
+  const doc = useProjectStore((s) => s.document);
+  const active = useActiveVariant();
+  const base = given ?? active;
+  const variant = useMemo(() => (base ? inLocale(base, locale) : null), [base, locale]);
+  const themePatch = useOutputSettings((s) => (variant ? draftFor(s.draft, variant.themeId) : undefined));
+  const source: PreviewSource = windowSource ?? {
+    origin: testId,
+    kind: 'single',
+    variantId: given?.id ?? null,
+    locale,
+  };
+  // While the window shows this screen, it follows what this preview shows.
+  const sourceKey = JSON.stringify(source);
+  useEffect(() => {
+    followSource(JSON.parse(sourceKey) as PreviewSource);
+  }, [sourceKey]);
+  return (
+    <PreviewView
+      doc={doc}
+      variant={variant}
+      themePatch={themePatch}
+      render={renderInMain}
+      hideTitle={hideTitle}
+      {...(title !== undefined ? { title } : {})}
+      testId={testId}
+      {...(onRendered ? { onRendered } : {})}
+      actions={
+        <button
+          type="button"
+          className="button button--small"
+          data-testid={`${testId}-open-window`}
+          title={t('preview.openWindowHint')}
+          onClick={() => {
+            void usePreviewWindow
+              .getState()
+              .show(source)
+              .catch(() => undefined);
+          }}
+        >
+          {t('preview.openWindow')}
+        </button>
+      }
+    />
   );
 }
