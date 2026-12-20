@@ -300,7 +300,16 @@
       "empty": "empty",
       "tooLong": "too long (max. {{limit}})",
       "duplicateKey": "duplicate name"
-    }
+    },
+    "modes": "Export",
+    "mode": {
+      "single": "Single file",
+      "batch": "Batch",
+      "inspect": "Inspect a file"
+    },
+    "formatStep": "Format and file name",
+    "metaReady": "Ready",
+    "metaWarnings": "{{count}} to review"
   },
   "themes": {
     "loading": "Loading themes…",
@@ -385,7 +394,17 @@
     "busy": "Another batch export is running.",
     "variant": "Variant",
     "size": "Size",
-    "check": "Check"
+    "check": "Check",
+    "planTitle": "Files to write ({{count}})",
+    "planEmpty": "Choose at least one variant, language and format.",
+    "preflightTitle": "Before exporting",
+    "preflightHint": "Each variant uses its own file properties and translations. Rows with warnings can be fixed in the Single file tab.",
+    "status": "Status",
+    "actions": "Actions",
+    "ready": "Ready",
+    "untranslated": "{{count}} untranslated",
+    "metaWarnings": "{{count}} properties to review",
+    "editProperties": "Review properties"
   },
   "inspect": {
     "title": "Inspect file",

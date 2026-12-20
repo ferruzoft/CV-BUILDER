@@ -30,6 +30,7 @@ function TourStepView({ index }: { index: number }) {
   const def = TOUR_STEPS[index] ?? TOUR_STEPS[0];
   const { next, back, stop } = useTour();
   const go = useNavigation((s) => s.go);
+  const setExportMode = useNavigation((s) => s.setExportMode);
   const bubble = useRef<HTMLDivElement>(null);
   /** null while looking for the element; 'none' when it never appeared (the bubble is centered then). */
   const [target, setTarget] = useState<Box | 'none' | null>(null);
@@ -40,6 +41,8 @@ function TourStepView({ index }: { index: number }) {
   // Show the step's screen, then wait for its element (screens render after navigation).
   useEffect(() => {
     if (def?.screen) go(def.screen);
+    // The export steps describe the single-file tab (form, preview, ATS review).
+    if (def?.screen === 'export') setExportMode('single');
     const selector = def?.target;
     let frame = 0;
     let tries = 0;
@@ -66,7 +69,7 @@ function TourStepView({ index }: { index: number }) {
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', onResize);
     };
-  }, [def, go]);
+  }, [def, go, setExportMode]);
 
   // Place the bubble beside the element: right, left, below or above — whichever fits — else centered.
   useLayoutEffect(() => {

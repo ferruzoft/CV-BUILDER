@@ -35,6 +35,11 @@ interface Props {
   fileName: string;
   pageSize: string;
   pageCount: number | null;
+  /** Step number shown in the heading (the single-file tab numbers its steps). */
+  step?: number;
+  /** Collapsed, the panel shows only its heading and a status badge (ADR 0020). */
+  open: boolean;
+  onToggle: () => void;
 }
 
 const apply = (op: (doc: CvDocument) => CvDocument) => {
@@ -61,7 +66,19 @@ function Warnings({ list, field }: { list: MetadataWarning[]; field: string }) {
  * Edits are stored in the variant for this language; an empty field uses the automatic proposal
  * (shown as the placeholder), and "Reset" goes back to it.
  */
-export function MetadataPanel({ doc, variant, locale, format, meta, fileName, pageSize, pageCount }: Props) {
+export function MetadataPanel({
+  doc,
+  variant,
+  locale,
+  format,
+  meta,
+  fileName,
+  pageSize,
+  pageCount,
+  step,
+  open,
+  onToggle,
+}: Props) {
   const { t } = useTranslation();
   const ids = useId();
   const proposal = proposeMetadata(doc, locale);
@@ -115,148 +132,171 @@ export function MetadataPanel({ doc, variant, locale, format, meta, fileName, pa
   };
 
   return (
-    <section className="card" aria-labelledby={`${ids}-title`} data-testid="export-metadata">
-      <h2 id={`${ids}-title`}>{t('export.metadataTitle')}</h2>
-      <p className="muted">
-        {t('export.metadataHint', { variant: variant.name, locale })}{' '}
-        {t('export.placeholders', { list: METADATA_PLACEHOLDERS.map((p) => `{${p}}`).join(' ') })}
-      </p>
-
-      {!writesProperties && <p className="notice">{t('export.noPropertiesFormat')}</p>}
-
-      {textField('title', t('export.meta.title'))}
-      {textField('subject', t('export.meta.subject'))}
-      <div className="field meta-field">
-        <label className="field-label" htmlFor={`${ids}-author`}>
-          {t('export.meta.author')}
-        </label>
-        <div className="meta-field__input">
-          <input
-            id={`${ids}-author`}
-            data-testid="meta-author"
-            value={own.author ?? ''}
-            placeholder={proposal.author}
-            onChange={(e) => {
-              const v = e.target.value;
-              apply((d) => setVariantAuthor(d, variant.id, v === '' ? undefined : v));
-            }}
-          />
-        </div>
-        <p className="field-help meta-field__result">
-          <span className="muted">{t('export.finalValue')}</span>{' '}
-          <span data-testid="meta-final-author">{meta.author}</span>{' '}
-          <Warnings list={warnings} field="author" />
-        </p>
-      </div>
-      <KeywordsField
-        key={`${variant.id}|${locale}|${String(resets)}`}
-        initial={own.keywords?.[locale]}
-        proposal={proposal.keywords}
-        final={cleanKeywords(meta.keywords).join(', ')}
-        warnings={<Warnings list={warnings} field="keywords" />}
-        onChange={(list) => {
-          apply((d) => setVariantKeywords(d, variant.id, locale, list));
-        }}
-      />
-      {textField('description', t('export.meta.description'), true)}
-      {isDocx && textField('category', t('export.meta.category'))}
-
-      <table className="meta-table" data-testid="export-meta-fixed">
-        <tbody>
-          <tr>
-            <th scope="row">{t('export.meta.language')}</th>
-            <td>{meta.language}</td>
-          </tr>
-          {format === 'pdf' && (
-            <tr>
-              <th scope="row">Creator / Producer</th>
-              <td>{meta.generator || t('export.omitted')}</td>
-            </tr>
-          )}
-          {isDocx && (
-            <>
-              <tr>
-                <th scope="row">{t('export.meta.lastModifiedBy')}</th>
-                <td>{meta.author}</td>
-              </tr>
-              <tr>
-                <th scope="row">{t('export.meta.creator')}</th>
-                <td>{meta.generator || t('export.omitted')}</td>
-              </tr>
-            </>
-          )}
-          {writesProperties && (
-            <tr>
-              <th scope="row">{t('export.meta.dates')}</th>
-              <td>{t('export.atExportTime')}</td>
-            </tr>
-          )}
-          <tr>
-            <th scope="row">{t('export.fileName')}</th>
-            <td>
-              <code data-testid="export-filename">{fileName}</code>
-            </td>
-          </tr>
-          <tr>
-            <th scope="row">{t('export.pageSize')}</th>
-            <td>{pageSize}</td>
-          </tr>
-          <tr>
-            <th scope="row">{t('export.estimatedPages')}</th>
-            <td data-testid="export-page-estimate">
-              {(format === 'pdf' || isDocx) && pageCount !== null ? pageCount : '—'}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-      {writesProperties && (
-        <CustomProperties
-          doc={doc}
-          variant={variant}
-          locale={locale}
-          format={format}
-          props={own.customProperties ?? doc.metadata.customProperties}
-          inherited={own.customProperties === undefined}
-          warnings={warnings}
-        />
-      )}
-
-      <fieldset className="field meta-privacy">
-        <legend className="field-label">{t('export.privacy')}</legend>
-        <label className="checkbox">
-          <input
-            type="checkbox"
-            data-testid="meta-omit-generator"
-            checked={own.omitGenerator ?? false}
-            onChange={(e) => {
-              const omit = e.target.checked;
-              apply((d) => setVariantOmitGenerator(d, variant.id, omit));
-            }}
-          />
-          <span>{t('export.omitGenerator')}</span>
-        </label>
-        <p className="field-help" data-testid="meta-privacy-notice">
-          {t('export.privacyNotice', {
-            author: meta.author || '—',
-            props: meta.customProperties.map((p) => p.key).join(', ') || '—',
-          })}
-        </p>
-      </fieldset>
-
-      <div className="button-row">
+    <section className="card" aria-labelledby={`${ids}-title`} data-testid="export-metadata" data-open={open}>
+      <h2 id={`${ids}-title`} className="export-step__title">
         <button
           type="button"
-          className="button"
-          data-testid="meta-reset-all"
-          disabled={variant.metadata === undefined}
-          onClick={() => {
-            apply((d) => updateVariant(d, variant.id, (v) => withoutKey(v, 'metadata')));
-            setResets((n) => n + 1);
-          }}
+          className="disclosure"
+          aria-expanded={open}
+          aria-controls={`${ids}-body`}
+          data-testid="meta-toggle"
+          onClick={onToggle}
         >
-          {t('export.resetAll')}
+          {step !== undefined && <span className="export-step__number">{step}</span>}
+          {t('export.metadataTitle')}
         </button>
+        {warnings.length === 0 ? (
+          <span className="badge badge--ok" data-testid="meta-status" data-warnings={0}>
+            {t('export.metaReady')}
+          </span>
+        ) : (
+          <span className="badge badge--warning" data-testid="meta-status" data-warnings={warnings.length}>
+            {t('export.metaWarnings', { count: warnings.length })}
+          </span>
+        )}
+      </h2>
+      <div id={`${ids}-body`} hidden={!open}>
+        <p className="muted">
+          {t('export.metadataHint', { variant: variant.name, locale })}{' '}
+          {t('export.placeholders', { list: METADATA_PLACEHOLDERS.map((p) => `{${p}}`).join(' ') })}
+        </p>
+
+        {!writesProperties && <p className="notice">{t('export.noPropertiesFormat')}</p>}
+
+        {textField('title', t('export.meta.title'))}
+        {textField('subject', t('export.meta.subject'))}
+        <div className="field meta-field">
+          <label className="field-label" htmlFor={`${ids}-author`}>
+            {t('export.meta.author')}
+          </label>
+          <div className="meta-field__input">
+            <input
+              id={`${ids}-author`}
+              data-testid="meta-author"
+              value={own.author ?? ''}
+              placeholder={proposal.author}
+              onChange={(e) => {
+                const v = e.target.value;
+                apply((d) => setVariantAuthor(d, variant.id, v === '' ? undefined : v));
+              }}
+            />
+          </div>
+          <p className="field-help meta-field__result">
+            <span className="muted">{t('export.finalValue')}</span>{' '}
+            <span data-testid="meta-final-author">{meta.author}</span>{' '}
+            <Warnings list={warnings} field="author" />
+          </p>
+        </div>
+        <KeywordsField
+          key={`${variant.id}|${locale}|${String(resets)}`}
+          initial={own.keywords?.[locale]}
+          proposal={proposal.keywords}
+          final={cleanKeywords(meta.keywords).join(', ')}
+          warnings={<Warnings list={warnings} field="keywords" />}
+          onChange={(list) => {
+            apply((d) => setVariantKeywords(d, variant.id, locale, list));
+          }}
+        />
+        {textField('description', t('export.meta.description'), true)}
+        {isDocx && textField('category', t('export.meta.category'))}
+
+        <table className="meta-table" data-testid="export-meta-fixed">
+          <tbody>
+            <tr>
+              <th scope="row">{t('export.meta.language')}</th>
+              <td>{meta.language}</td>
+            </tr>
+            {format === 'pdf' && (
+              <tr>
+                <th scope="row">Creator / Producer</th>
+                <td>{meta.generator || t('export.omitted')}</td>
+              </tr>
+            )}
+            {isDocx && (
+              <>
+                <tr>
+                  <th scope="row">{t('export.meta.lastModifiedBy')}</th>
+                  <td>{meta.author}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{t('export.meta.creator')}</th>
+                  <td>{meta.generator || t('export.omitted')}</td>
+                </tr>
+              </>
+            )}
+            {writesProperties && (
+              <tr>
+                <th scope="row">{t('export.meta.dates')}</th>
+                <td>{t('export.atExportTime')}</td>
+              </tr>
+            )}
+            <tr>
+              <th scope="row">{t('export.fileName')}</th>
+              <td>
+                <code data-testid="export-filename">{fileName}</code>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">{t('export.pageSize')}</th>
+              <td>{pageSize}</td>
+            </tr>
+            <tr>
+              <th scope="row">{t('export.estimatedPages')}</th>
+              <td data-testid="export-page-estimate">
+                {(format === 'pdf' || isDocx) && pageCount !== null ? pageCount : '—'}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        {writesProperties && (
+          <CustomProperties
+            doc={doc}
+            variant={variant}
+            locale={locale}
+            format={format}
+            props={own.customProperties ?? doc.metadata.customProperties}
+            inherited={own.customProperties === undefined}
+            warnings={warnings}
+          />
+        )}
+
+        <fieldset className="field meta-privacy">
+          <legend className="field-label">{t('export.privacy')}</legend>
+          <label className="checkbox">
+            <input
+              type="checkbox"
+              data-testid="meta-omit-generator"
+              checked={own.omitGenerator ?? false}
+              onChange={(e) => {
+                const omit = e.target.checked;
+                apply((d) => setVariantOmitGenerator(d, variant.id, omit));
+              }}
+            />
+            <span>{t('export.omitGenerator')}</span>
+          </label>
+          <p className="field-help" data-testid="meta-privacy-notice">
+            {t('export.privacyNotice', {
+              author: meta.author || '—',
+              props: meta.customProperties.map((p) => p.key).join(', ') || '—',
+            })}
+          </p>
+        </fieldset>
+
+        <div className="button-row">
+          <button
+            type="button"
+            className="button"
+            data-testid="meta-reset-all"
+            disabled={variant.metadata === undefined}
+            onClick={() => {
+              apply((d) => updateVariant(d, variant.id, (v) => withoutKey(v, 'metadata')));
+              setResets((n) => n + 1);
+            }}
+          >
+            {t('export.resetAll')}
+          </button>
+        </div>
       </div>
     </section>
   );

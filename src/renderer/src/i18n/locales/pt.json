@@ -300,7 +300,16 @@
       "empty": "vazio",
       "tooLong": "longo demais (máx. {{limit}})",
       "duplicateKey": "nome repetido"
-    }
+    },
+    "modes": "Exportar",
+    "mode": {
+      "single": "Um arquivo",
+      "batch": "Em lote",
+      "inspect": "Inspecionar um arquivo"
+    },
+    "formatStep": "Formato e nome do arquivo",
+    "metaReady": "Pronto",
+    "metaWarnings": "{{count}} para revisar"
   },
   "themes": {
     "loading": "Carregando temas…",
@@ -385,7 +394,17 @@
     "busy": "Já há uma exportação em lote em andamento.",
     "variant": "Variante",
     "size": "Tamanho",
-    "check": "Verificação"
+    "check": "Verificação",
+    "planTitle": "Arquivos que serão gravados ({{count}})",
+    "planEmpty": "Escolha pelo menos uma variante, um idioma e um formato.",
+    "preflightTitle": "Antes de exportar",
+    "preflightHint": "Cada variante usa suas próprias propriedades de arquivo e traduções. As linhas com avisos são corrigidas na aba Um arquivo.",
+    "status": "Status",
+    "actions": "Ações",
+    "ready": "Pronto",
+    "untranslated": "{{count}} sem tradução",
+    "metaWarnings": "{{count}} propriedades para revisar",
+    "editProperties": "Revisar propriedades"
   },
   "inspect": {
     "title": "Inspecionar arquivo",

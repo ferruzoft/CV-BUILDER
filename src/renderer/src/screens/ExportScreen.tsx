@@ -1,18 +1,20 @@
-import { useCallback, useId, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { renderFilename } from '@core/export/filename';
 import { EXPORT_FORMATS, FORMAT_EXTENSION, themeResolveOptions } from '@core/export/formats';
 import { textWithFallback } from '@core/i18n/locales';
+import { metadataWarnings } from '@core/metadata/propose';
 import { resolveCv } from '@core/resolver/resolve';
 import { applyThemePatch, type ThemeManifest } from '@core/themes/manifest';
 import { DEFAULT_FILENAME_TEMPLATE, inLocale, PAGE_SIZES, type PageSize } from '@core/variants/schema';
 import { AtsPanel } from '../export/AtsPanel';
-import { BatchExport } from '../export/BatchExport';
+import { BatchExport, BatchPlan, useBatchSelection } from '../export/BatchExport';
 import { InspectFile } from '../export/InspectFile';
 import { MetadataPanel } from '../export/MetadataPanel';
 import { ParserView } from '../export/ParserView';
 import { ExportResultCard, type ExportResult } from '../export/ResultCard';
 import { PreviewPane, type RenderedPreview } from '../preview/PreviewPane';
+import { EXPORT_MODES, useNavigation } from '../store/navigation';
 import { draftFor, useOutputSettings } from '../store/output-settings';
 import { useProjectStore } from '../store/project-store';
 import { activeVariantOf, editVariant } from '../store/variants';
@@ -35,6 +37,16 @@ export function ExportScreen() {
     setRendered(r);
     setParserText(null);
   }, []);
+  const mode = useNavigation((s) => s.exportMode);
+  const setMode = useNavigation((s) => s.setExportMode);
+  const batch = useBatchSelection(doc);
+  /** null = not chosen yet: the properties step opens by itself only when something needs attention. */
+  const [metaOpen, setMetaOpen] = useState<boolean | null>(null);
+  const metaStep = useRef<HTMLDivElement>(null);
+  const [showMeta, setShowMeta] = useState(0);
+  useEffect(() => {
+    if (showMeta > 0) metaStep.current?.scrollIntoView({ block: 'start' });
+  }, [showMeta]);
 
   const themeSummary = settings.themes.find((th) => th.id === stored?.themeId);
   const manifest: ThemeManifest | null = useMemo(() => {
@@ -69,6 +81,16 @@ export function ExportScreen() {
     ext: FORMAT_EXTENSION[settings.format],
   });
   const themeName = themeSummary ? textWithFallback(themeSummary.name, i18n.language, 'en') : stored.themeId;
+  const metaIsOpen = metaOpen ?? metadataWarnings(resolved.metadata).length > 0;
+
+  /** From the batch's pre-flight list: open that variant and language in the single-file tab, at step 3. */
+  const editFromBatch = (variantId: string, rowLocale: string) => {
+    settings.update({ activeVariantId: variantId });
+    setLocale(rowLocale);
+    setMetaOpen(true);
+    setMode('single');
+    setShowMeta((n) => n + 1);
+  };
 
   const run = async () => {
     setBusy(true);
@@ -93,225 +115,293 @@ export function ExportScreen() {
   };
 
   return (
-    <div className="export">
-      <div className="export__form">
-        <section className="card" aria-labelledby={`${ids}-what`}>
-          <h2 id={`${ids}-what`}>{t('export.what')}</h2>
-          <div className="field-row field-row--4">
-            <div className="field">
-              <label className="field-label" htmlFor={`${ids}-variant`}>
-                {t('export.variant')}
-              </label>
-              <select
-                id={`${ids}-variant`}
-                data-testid="export-variant"
-                value={stored.id}
-                onChange={(e) => {
-                  const next = doc.variants.find((v) => v.id === e.target.value);
-                  settings.update({ activeVariantId: e.target.value });
-                  if (next) setLocale(next.locale);
-                }}
-              >
-                {doc.variants.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label className="field-label" htmlFor={`${ids}-locale`}>
-                {t('export.language')}
-              </label>
-              <select
-                id={`${ids}-locale`}
-                data-testid="export-locale"
-                value={exportLocale}
-                onChange={(e) => {
-                  setLocale(e.target.value);
-                }}
-              >
-                {doc.locales.available.map((l) => (
-                  <option key={l} value={l}>
-                    {l}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label className="field-label" htmlFor={`${ids}-theme`}>
-                {t('export.theme')}
-              </label>
-              <select
-                id={`${ids}-theme`}
-                data-testid="export-theme"
-                value={stored.themeId}
-                onChange={(e) => {
-                  const themeId = e.target.value;
-                  editVariant(stored.id, (v) => ({ ...v, themeId }));
-                }}
-              >
-                {settings.themes.map((th) => (
-                  <option key={th.id} value={th.id}>
-                    {textWithFallback(th.name, i18n.language, 'en')}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label className="field-label" htmlFor={`${ids}-page`}>
-                {t('export.pageSize')}
-              </label>
-              <select
-                id={`${ids}-page`}
-                data-testid="export-page-size"
-                value={stored.pageSize}
-                onChange={(e) => {
-                  const pageSize = e.target.value as PageSize;
-                  editVariant(stored.id, (v) => ({ ...v, pageSize }));
-                }}
-              >
-                {PAGE_SIZES.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <p className="field-help">{t('export.variantHint')}</p>
-
-          <fieldset className="field">
-            <legend className="field-label">{t('export.format')}</legend>
-            <div className="format-list">
-              {EXPORT_FORMATS.map((f) => (
-                <label key={f} className="format-option">
-                  <input
-                    type="radio"
-                    name={`${ids}-format`}
-                    value={f}
-                    data-testid={`export-format-${f}`}
-                    checked={settings.format === f}
-                    onChange={() => {
-                      settings.update({ format: f });
-                    }}
-                  />
-                  <span>
-                    <strong>{t(`export.formats.${f}.name`)}</strong>
-                    <span className="muted"> — {t(`export.formats.${f}.hint`)}</span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="field">
-            <label className="field-label" htmlFor={`${ids}-template`}>
-              {t('export.filenameTemplate')}
-            </label>
-            <input
-              id={`${ids}-template`}
-              data-testid="export-template"
-              value={stored.filenameTemplate ?? DEFAULT_FILENAME_TEMPLATE}
-              onChange={(e) => {
-                const template = e.target.value;
-                editVariant(stored.id, (v) => ({ ...v, filenameTemplate: template }));
-              }}
-              aria-describedby={`${ids}-template-help`}
-            />
-            <span id={`${ids}-template-help`} className="field-help">
-              {t('export.filenameHelp')}
-            </span>
-          </div>
-        </section>
-
-        <MetadataPanel
-          doc={doc}
-          variant={stored}
-          locale={exportLocale}
-          format={settings.format}
-          meta={resolved.metadata}
-          fileName={fileName}
-          pageSize={stored.pageSize}
-          pageCount={rendered?.pageCount ?? null}
-        />
-
-        {resolved.missingTranslations.length > 0 && (
-          <p className="badge badge--warning">
-            {t('preview.missing', { count: resolved.missingTranslations.length, locale: exportLocale })}
-          </p>
-        )}
-        {draftFor(settings.draft, stored.themeId) && <p className="notice">{t('export.unsavedTheme')}</p>}
-        <div className="export__actions">
+    <div className="export-screen">
+      <div role="tablist" aria-label={t('export.modes')} className="aside-tabs export-modes">
+        {EXPORT_MODES.map((m) => (
           <button
+            key={m}
             type="button"
-            className="button button--primary"
-            data-testid="export-run"
-            disabled={busy}
-            onClick={() => void run()}
+            role="tab"
+            id={`${ids}-mode-${m}`}
+            aria-selected={mode === m}
+            aria-controls={`${ids}-mode-panel`}
+            className="aside-tabs__tab"
+            data-testid={`export-mode-${m}`}
+            onClick={() => {
+              setMode(m);
+            }}
           >
-            {busy
-              ? t('export.exporting')
-              : t('export.run', { format: t(`export.formats.${settings.format}.name`) })}
+            {t(`export.mode.${m}`)}
           </button>
-          <span className="muted">
-            {stored.name} · {themeName} · {stored.pageSize} · {exportLocale}
-          </span>
-        </div>
-
-        {result && <ExportResultCard result={result} />}
-
-        <BatchExport doc={doc} />
-        <InspectFile />
+        ))}
       </div>
-      <aside className="export__preview">
-        <div role="tablist" aria-label={t('export.reviewTabs')} className="aside-tabs">
-          {(['preview', 'parser', 'ats'] as const).map((id) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              id={`${ids}-tab-${id}`}
-              aria-selected={tab === id}
-              aria-controls={`${ids}-panel-${id}`}
-              className="aside-tabs__tab"
-              data-testid={`export-tab-${id}`}
-              onClick={() => {
-                setTab(id);
-              }}
-            >
-              {t(`export.tabs.${id}`)}
-            </button>
-          ))}
-        </div>
-        {/* The preview stays mounted: the parser view and the ATS checks read the PDF it renders. */}
-        <div
-          role="tabpanel"
-          id={`${ids}-panel-preview`}
-          aria-labelledby={`${ids}-tab-preview`}
-          hidden={tab !== 'preview'}
-        >
-          <PreviewPane locale={exportLocale} hideTitle onRendered={onRendered} />
-        </div>
-        <div
-          role="tabpanel"
-          id={`${ids}-panel-parser`}
-          aria-labelledby={`${ids}-tab-parser`}
-          hidden={tab !== 'parser'}
-        >
-          {tab !== 'preview' && <ParserView pdf={rendered?.pdf ?? null} onText={setParserText} />}
-        </div>
-        <div
-          role="tabpanel"
-          id={`${ids}-panel-ats`}
-          aria-labelledby={`${ids}-tab-ats`}
-          hidden={tab !== 'ats'}
-        >
-          {tab === 'ats' && (
-            <AtsPanel cv={resolved} theme={manifest} pdf={rendered?.pdf ?? null} text={parserText} />
-          )}
-        </div>
-      </aside>
+      <div
+        role="tabpanel"
+        id={`${ids}-mode-panel`}
+        aria-labelledby={`${ids}-mode-${mode}`}
+        className="export-screen__panel"
+      >
+        {mode === 'single' ? (
+          <div className="export">
+            <div className="export__form">
+              <section className="card" aria-labelledby={`${ids}-what`}>
+                <h2 id={`${ids}-what`} className="export-step__title">
+                  <span className="export-step__number">1</span>
+                  {t('export.what')}
+                </h2>
+                <div className="field-row field-row--4">
+                  <div className="field">
+                    <label className="field-label" htmlFor={`${ids}-variant`}>
+                      {t('export.variant')}
+                    </label>
+                    <select
+                      id={`${ids}-variant`}
+                      data-testid="export-variant"
+                      value={stored.id}
+                      onChange={(e) => {
+                        const next = doc.variants.find((v) => v.id === e.target.value);
+                        settings.update({ activeVariantId: e.target.value });
+                        if (next) setLocale(next.locale);
+                      }}
+                    >
+                      {doc.variants.map((v) => (
+                        <option key={v.id} value={v.id}>
+                          {v.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label className="field-label" htmlFor={`${ids}-locale`}>
+                      {t('export.language')}
+                    </label>
+                    <select
+                      id={`${ids}-locale`}
+                      data-testid="export-locale"
+                      value={exportLocale}
+                      onChange={(e) => {
+                        setLocale(e.target.value);
+                      }}
+                    >
+                      {doc.locales.available.map((l) => (
+                        <option key={l} value={l}>
+                          {l}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label className="field-label" htmlFor={`${ids}-theme`}>
+                      {t('export.theme')}
+                    </label>
+                    <select
+                      id={`${ids}-theme`}
+                      data-testid="export-theme"
+                      value={stored.themeId}
+                      onChange={(e) => {
+                        const themeId = e.target.value;
+                        editVariant(stored.id, (v) => ({ ...v, themeId }));
+                      }}
+                    >
+                      {settings.themes.map((th) => (
+                        <option key={th.id} value={th.id}>
+                          {textWithFallback(th.name, i18n.language, 'en')}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label className="field-label" htmlFor={`${ids}-page`}>
+                      {t('export.pageSize')}
+                    </label>
+                    <select
+                      id={`${ids}-page`}
+                      data-testid="export-page-size"
+                      value={stored.pageSize}
+                      onChange={(e) => {
+                        const pageSize = e.target.value as PageSize;
+                        editVariant(stored.id, (v) => ({ ...v, pageSize }));
+                      }}
+                    >
+                      {PAGE_SIZES.map((p) => (
+                        <option key={p} value={p}>
+                          {p}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <p className="field-help">{t('export.variantHint')}</p>
+              </section>
+
+              <section className="card" aria-labelledby={`${ids}-format`}>
+                <h2 id={`${ids}-format`} className="export-step__title">
+                  <span className="export-step__number">2</span>
+                  {t('export.formatStep')}
+                </h2>
+                <fieldset className="field">
+                  <legend className="field-label">{t('export.format')}</legend>
+                  <div className="format-list">
+                    {EXPORT_FORMATS.map((f) => (
+                      <label key={f} className="format-option">
+                        <input
+                          type="radio"
+                          name={`${ids}-format`}
+                          value={f}
+                          data-testid={`export-format-${f}`}
+                          checked={settings.format === f}
+                          onChange={() => {
+                            settings.update({ format: f });
+                          }}
+                        />
+                        <span>
+                          <strong>{t(`export.formats.${f}.name`)}</strong>
+                          <span className="muted"> — {t(`export.formats.${f}.hint`)}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <div className="field">
+                  <label className="field-label" htmlFor={`${ids}-template`}>
+                    {t('export.filenameTemplate')}
+                  </label>
+                  <input
+                    id={`${ids}-template`}
+                    data-testid="export-template"
+                    value={stored.filenameTemplate ?? DEFAULT_FILENAME_TEMPLATE}
+                    onChange={(e) => {
+                      const template = e.target.value;
+                      editVariant(stored.id, (v) => ({ ...v, filenameTemplate: template }));
+                    }}
+                    aria-describedby={`${ids}-template-help`}
+                  />
+                  <span id={`${ids}-template-help`} className="field-help">
+                    {t('export.filenameHelp')}
+                  </span>
+                </div>
+              </section>
+
+              <div
+                ref={metaStep}
+                className="export-step"
+                // Once the user is inside the step, its open/closed state stops following the warnings, so fixing
+                // the last warning does not fold away the field being typed in.
+                onFocus={() => {
+                  setMetaOpen((current) => current ?? metaIsOpen);
+                }}
+              >
+                <MetadataPanel
+                  step={3}
+                  open={metaIsOpen}
+                  onToggle={() => {
+                    setMetaOpen(!metaIsOpen);
+                  }}
+                  doc={doc}
+                  variant={stored}
+                  locale={exportLocale}
+                  format={settings.format}
+                  meta={resolved.metadata}
+                  fileName={fileName}
+                  pageSize={stored.pageSize}
+                  pageCount={rendered?.pageCount ?? null}
+                />
+              </div>
+
+              {resolved.missingTranslations.length > 0 && (
+                <p className="badge badge--warning">
+                  {t('preview.missing', { count: resolved.missingTranslations.length, locale: exportLocale })}
+                </p>
+              )}
+              {draftFor(settings.draft, stored.themeId) && (
+                <p className="notice">{t('export.unsavedTheme')}</p>
+              )}
+              <div className="export__actions export__actions--sticky">
+                <button
+                  type="button"
+                  className="button button--primary"
+                  data-testid="export-run"
+                  disabled={busy}
+                  onClick={() => void run()}
+                >
+                  {busy
+                    ? t('export.exporting')
+                    : t('export.run', { format: t(`export.formats.${settings.format}.name`) })}
+                </button>
+                <span className="muted">
+                  {stored.name} · {themeName} · {stored.pageSize} · {exportLocale}
+                </span>
+              </div>
+
+              {result && <ExportResultCard result={result} />}
+            </div>
+            <aside className="export__preview">
+              <div role="tablist" aria-label={t('export.reviewTabs')} className="aside-tabs">
+                {(['preview', 'parser', 'ats'] as const).map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    id={`${ids}-tab-${id}`}
+                    aria-selected={tab === id}
+                    aria-controls={`${ids}-panel-${id}`}
+                    className="aside-tabs__tab"
+                    data-testid={`export-tab-${id}`}
+                    onClick={() => {
+                      setTab(id);
+                    }}
+                  >
+                    {t(`export.tabs.${id}`)}
+                  </button>
+                ))}
+              </div>
+              {/* The preview stays mounted: the parser view and the ATS checks read the PDF it renders. */}
+              <div
+                role="tabpanel"
+                id={`${ids}-panel-preview`}
+                aria-labelledby={`${ids}-tab-preview`}
+                hidden={tab !== 'preview'}
+              >
+                <PreviewPane locale={exportLocale} hideTitle onRendered={onRendered} />
+              </div>
+              <div
+                role="tabpanel"
+                id={`${ids}-panel-parser`}
+                aria-labelledby={`${ids}-tab-parser`}
+                hidden={tab !== 'parser'}
+              >
+                {tab !== 'preview' && <ParserView pdf={rendered?.pdf ?? null} onText={setParserText} />}
+              </div>
+              <div
+                role="tabpanel"
+                id={`${ids}-panel-ats`}
+                aria-labelledby={`${ids}-tab-ats`}
+                hidden={tab !== 'ats'}
+              >
+                {tab === 'ats' && (
+                  <AtsPanel cv={resolved} theme={manifest} pdf={rendered?.pdf ?? null} text={parserText} />
+                )}
+              </div>
+            </aside>
+          </div>
+        ) : mode === 'batch' ? (
+          <div className="export">
+            <div className="export__form">
+              <BatchExport doc={doc} batch={batch} onEdit={editFromBatch} />
+            </div>
+            <aside className="export__preview">
+              <BatchPlan jobs={batch.jobs} />
+            </aside>
+          </div>
+        ) : (
+          <div className="export export--one-column">
+            <div className="export__form">
+              <InspectFile />
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

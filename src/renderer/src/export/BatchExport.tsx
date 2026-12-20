@@ -1,8 +1,16 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { renderFilename } from '@core/export/filename';
-import { EXPORT_FORMATS, FORMAT_EXTENSION, type ExportFormat } from '@core/export/formats';
+import { renderFilename, safeFileName, uniqueFileNames } from '@core/export/filename';
+import {
+  EXPORT_FORMATS,
+  FORMAT_EXTENSION,
+  themeResolveOptions,
+  type ExportFormat,
+} from '@core/export/formats';
+import { textWithFallback } from '@core/i18n/locales';
+import { metadataWarnings } from '@core/metadata/propose';
 import type { CvDocument } from '@core/model/schema';
+import { resolveCv } from '@core/resolver/resolve';
 import { DEFAULT_FILENAME_TEMPLATE, inLocale } from '@core/variants/schema';
 import type { CvApi } from '@shared/api';
 import { useOutputSettings } from '../store/output-settings';
@@ -15,12 +23,33 @@ function toggle<T>(list: T[], value: T, on: boolean): T[] {
   return on ? [...new Set([...list, value])] : list.filter((x) => x !== value);
 }
 
-/** Batch export: variants × languages × formats into one folder, with progress and verification. */
-export function BatchExport({ doc }: { doc: CvDocument }) {
-  const { t } = useTranslation();
-  const ids = useId();
-  const [variants, setVariants] = useState<string[]>(() => doc.variants.map((v) => v.id));
-  const [locales, setLocales] = useState<string[]>(() => [doc.locales.default]);
+export interface BatchJob {
+  variant: ReturnType<typeof inLocale>;
+  format: ExportFormat;
+  fileName: string;
+}
+
+export interface BatchSelection {
+  variants: string[];
+  setVariants: (update: (list: string[]) => string[]) => void;
+  locales: string[];
+  setLocales: (update: (list: string[]) => string[]) => void;
+  formats: ExportFormat[];
+  setFormats: (update: (list: ExportFormat[]) => ExportFormat[]) => void;
+  jobs: BatchJob[];
+  running: boolean;
+  progress: { done: number; total: number; fileName: string } | null;
+  result: BatchResult | null;
+  run: () => Promise<void>;
+}
+
+/**
+ * What the batch will export, and the run itself (progress and results): kept by the Export screen, so it
+ * survives switching tabs while a batch runs.
+ */
+export function useBatchSelection(doc: CvDocument | null): BatchSelection {
+  const [variants, setVariants] = useState<string[]>(() => doc?.variants.map((v) => v.id) ?? []);
+  const [locales, setLocales] = useState<string[]>(() => (doc ? [doc.locales.default] : []));
   const [formats, setFormats] = useState<ExportFormat[]>(['pdf', 'docx']);
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number; fileName: string } | null>(null);
@@ -34,26 +63,31 @@ export function BatchExport({ doc }: { doc: CvDocument }) {
     [],
   );
 
-  const chosen = doc.variants.filter((v) => variants.includes(v.id));
-  const jobs = chosen.flatMap((v) =>
-    locales
-      .filter((l) => doc.locales.available.includes(l))
-      .flatMap((locale) =>
-        formats.map((format) => ({
-          variant: inLocale(v, locale),
-          format,
-          fileName: renderFilename(v.filenameTemplate ?? DEFAULT_FILENAME_TEMPLATE, {
-            name: doc.profile.name,
-            variant: v.name,
-            locale,
-            theme: v.themeId,
-            ext: FORMAT_EXTENSION[format],
-          }),
-        })),
-      ),
-  );
+  const jobs = useMemo(() => {
+    if (!doc) return [];
+    return doc.variants
+      .filter((v) => variants.includes(v.id))
+      .flatMap((v) =>
+        locales
+          .filter((l) => doc.locales.available.includes(l))
+          .flatMap((locale) =>
+            formats.map((format) => ({
+              variant: inLocale(v, locale),
+              format,
+              fileName: renderFilename(v.filenameTemplate ?? DEFAULT_FILENAME_TEMPLATE, {
+                name: doc.profile.name,
+                variant: v.name,
+                locale,
+                theme: v.themeId,
+                ext: FORMAT_EXTENSION[format],
+              }),
+            })),
+          ),
+      );
+  }, [doc, variants, locales, formats]);
 
   const run = async () => {
+    if (!doc) return;
     setRunning(true);
     setResult(null);
     setProgress({ done: 0, total: jobs.length, fileName: '' });
@@ -72,6 +106,175 @@ export function BatchExport({ doc }: { doc: CvDocument }) {
     }
   };
 
+  return {
+    variants,
+    setVariants,
+    locales,
+    setLocales,
+    formats,
+    setFormats,
+    jobs,
+    running,
+    progress,
+    result,
+    run,
+  };
+}
+
+/** The files a batch will write, listed beside the batch form — the final names, as main will write them. */
+export function BatchPlan({ jobs }: { jobs: BatchJob[] }) {
+  const { t } = useTranslation();
+  const names = uniqueFileNames(jobs.map((j) => safeFileName(j.fileName, FORMAT_EXTENSION[j.format])));
+  return (
+    <section className="batch-plan" data-testid="batch-plan" data-count={jobs.length}>
+      <h2>{t('batch.planTitle', { count: jobs.length })}</h2>
+      {jobs.length === 0 ? (
+        <p className="muted">{t('batch.planEmpty')}</p>
+      ) : (
+        <ul>
+          {names.map((name) => (
+            <li key={name}>
+              <code>{name}</code>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Before the batch: one row per variant and language with what could need attention — untranslated texts
+ * and file-property warnings — and a way to fix them in the single-file tab.
+ */
+function BatchPreflight({
+  doc,
+  batch,
+  onEdit,
+}: {
+  doc: CvDocument;
+  batch: BatchSelection;
+  onEdit: (variantId: string, locale: string) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const themes = useOutputSettings((s) => s.themes);
+  const rows = useMemo(
+    () =>
+      doc.variants
+        .filter((v) => batch.variants.includes(v.id))
+        .flatMap((v) =>
+          batch.locales
+            .filter((l) => doc.locales.available.includes(l))
+            .map((locale) => {
+              const theme = themes.find((th) => th.id === v.themeId);
+              const resolved = resolveCv(
+                doc,
+                inLocale(v, locale),
+                theme ? themeResolveOptions({ manifest: theme.manifest, css: '', source: 'builtin' }) : {},
+              );
+              return {
+                variant: v,
+                locale,
+                themeName: theme ? textWithFallback(theme.name, i18n.language, 'en') : v.themeId,
+                missing: resolved.missingTranslations.length,
+                warnings: metadataWarnings(resolved.metadata).length,
+              };
+            }),
+        ),
+    [doc, batch.variants, batch.locales, themes, i18n.language],
+  );
+  if (rows.length === 0) return null;
+  return (
+    <div className="batch-preflight" data-testid="batch-preflight">
+      <h3>{t('batch.preflightTitle')}</h3>
+      <p className="muted">{t('batch.preflightHint')}</p>
+      <table className="meta-table">
+        <thead>
+          <tr>
+            <th scope="col">{t('batch.variant')}</th>
+            <th scope="col">{t('export.language')}</th>
+            <th scope="col">{t('export.theme')}</th>
+            <th scope="col">{t('batch.status')}</th>
+            <th scope="col">
+              <span className="visually-hidden">{t('batch.actions')}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr
+              key={`${row.variant.id}-${row.locale}`}
+              data-testid={`batch-row-${row.variant.id}-${row.locale}`}
+              data-ready={row.missing === 0 && row.warnings === 0}
+            >
+              <td>{row.variant.name}</td>
+              <td>{row.locale}</td>
+              <td>
+                {row.themeName} · {row.variant.pageSize}
+              </td>
+              <td>
+                {row.missing === 0 && row.warnings === 0 ? (
+                  <span className="badge badge--ok">{t('batch.ready')}</span>
+                ) : (
+                  <>
+                    {row.missing > 0 && (
+                      <span className="badge badge--warning">
+                        {t('batch.untranslated', { count: row.missing })}
+                      </span>
+                    )}{' '}
+                    {row.warnings > 0 && (
+                      <span className="badge badge--warning">
+                        {t('batch.metaWarnings', { count: row.warnings })}
+                      </span>
+                    )}
+                  </>
+                )}
+              </td>
+              <td>
+                <button
+                  type="button"
+                  className="button button--small"
+                  data-testid={`batch-edit-${row.variant.id}-${row.locale}`}
+                  onClick={() => {
+                    onEdit(row.variant.id, row.locale);
+                  }}
+                >
+                  {t('batch.editProperties')}
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Batch export: variants × languages × formats into one folder, with progress and verification. */
+export function BatchExport({
+  doc,
+  batch,
+  onEdit,
+}: {
+  doc: CvDocument;
+  batch: BatchSelection;
+  onEdit: (variantId: string, locale: string) => void;
+}) {
+  const { t } = useTranslation();
+  const ids = useId();
+  const {
+    variants,
+    setVariants,
+    locales,
+    setLocales,
+    formats,
+    setFormats,
+    jobs,
+    running,
+    progress,
+    result,
+    run,
+  } = batch;
   return (
     <section className="card" aria-labelledby={`${ids}-title`} data-testid="export-batch">
       <h2 id={`${ids}-title`}>{t('batch.title')}</h2>
@@ -126,6 +329,7 @@ export function BatchExport({ doc }: { doc: CvDocument }) {
           ))}
         </fieldset>
       </div>
+      <BatchPreflight doc={doc} batch={batch} onEdit={onEdit} />
       <div className="export__actions">
         <button
           type="button"
