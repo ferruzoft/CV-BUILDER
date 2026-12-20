@@ -72,3 +72,88 @@ test('help tips explain technical terms, by mouse and by keyboard, in the interf
     await ctx.dispose();
   }
 });
+
+test('at the smallest window every help bubble stays inside the window, and no panel scrolls sideways', async () => {
+  const ctx = await launchWithFixtureProject();
+  try {
+    const { app, window } = ctx;
+    await app.evaluate(({ BrowserWindow }) => {
+      const win = BrowserWindow.getAllWindows().find((w) => w.isVisible());
+      win?.unmaximize();
+      win?.setSize(1024, 640);
+    });
+    await expect
+      .poll(() => window.evaluate(() => document.documentElement.clientWidth))
+      .toBeLessThanOrEqual(1024);
+    const seen = new Set<string>();
+
+    const checkVisibleTips = async () => {
+      const buttons = window.locator('button.help-tip__button:visible');
+      for (let i = 0; i < (await buttons.count()); i++) {
+        const button = buttons.nth(i);
+        const topic = ((await button.getAttribute('data-testid')) ?? '').replace(/^help-/, '');
+        await button.scrollIntoViewIfNeeded();
+        await button.click();
+        const bubble = window.getByTestId(`help-${topic}-bubble`);
+        await expect(bubble).toBeVisible();
+        const fits = await bubble.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return (
+            r.left >= 0 &&
+            r.top >= 0 &&
+            r.right <= document.documentElement.clientWidth &&
+            r.bottom <= document.documentElement.clientHeight
+          );
+        });
+        expect(fits, `bubble of ${topic} inside the window`).toBe(true);
+        const sideways = await window.evaluate(() =>
+          [...document.querySelectorAll('*')]
+            .filter((el) => /(auto|scroll)/.test(getComputedStyle(el).overflowX))
+            // The preview's pages scroll sideways by design when zoomed in.
+            .filter((el) => !el.classList.contains('preview__pages'))
+            .filter((el) => el.scrollWidth > el.clientWidth + 1)
+            .map((el) => el.className),
+        );
+        expect(sideways, `no panel scrolls sideways with ${topic} open`).toEqual([]);
+        await window.keyboard.press('Escape');
+        await expect(bubble).toBeHidden();
+        seen.add(topic);
+      }
+    };
+
+    const visits: [string, string[]][] = [
+      ['nav-editor', []],
+      ['nav-export', ['export-tab-preview', 'export-tab-parser', 'export-tab-ats']],
+      ['nav-variants', ['variant-tab-settings', 'variant-tab-offer']],
+      ['nav-themes', []],
+      ['nav-settings', []],
+    ];
+    for (const [screen, tabs] of visits) {
+      await window.getByTestId(screen).click();
+      await checkVisibleTips();
+      for (const tab of tabs) {
+        await window.getByTestId(tab).click();
+        await checkVisibleTips();
+      }
+    }
+    expect([...seen].sort()).toEqual(
+      [
+        'ats',
+        'atsText',
+        'backups',
+        'contentLanguage',
+        'cvBuilderJson',
+        'filenameTemplate',
+        'fonts',
+        'jsonResume',
+        'metadata',
+        'offer',
+        'parser',
+        'projectZip',
+        'targetRole',
+      ].sort(),
+    );
+  } finally {
+    await ctx.dispose();
+  }
+});

@@ -535,6 +535,9 @@ input[aria-invalid='true'] {
 
 .section-tree__item {
   flex: 1;
+  /* Long section names wrap instead of pushing the visibility checkbox out of a narrow tree. */
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   justify-content: space-between;
   gap: var(--space-2);
@@ -827,11 +830,13 @@ input[aria-invalid='true'] {
 /* ------------------------------------------------------------------ preview & export */
 
 .editor__body {
-  grid-template-columns: 220px minmax(0, 1fr) minmax(340px, 400px);
+  /* Every column gives way at the smallest window (1024 px): with fixed widths the form shrank to ~70 px. */
+  grid-template-columns: minmax(150px, 220px) minmax(260px, 1fr) minmax(240px, 400px);
 }
 
 .aside-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-1);
   border-bottom: 1px solid var(--border);
 }
@@ -1108,7 +1113,8 @@ input[aria-invalid='true'] {
 
 .themes {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr) minmax(340px, 400px);
+  /* Every column gives way at the smallest window (1024 px), as in the editor. */
+  grid-template-columns: minmax(170px, 260px) minmax(280px, 1fr) minmax(240px, 400px);
   gap: var(--space-4);
   /* Fills what the title and any notice leave (.app-main is a flex column). */
   flex: 1;
@@ -1245,7 +1251,8 @@ input[aria-invalid='true'] {
 
 .variants {
   display: grid;
-  grid-template-columns: minmax(200px, 240px) minmax(0, 1fr) minmax(320px, 400px);
+  /* Every column gives way at the smallest window (1024 px), as in the editor. */
+  grid-template-columns: minmax(160px, 240px) minmax(280px, 1fr) minmax(240px, 400px);
   gap: var(--space-4);
   /* Fills what the title and any notice leave (.app-main is a flex column). */
   flex: 1;
@@ -1253,7 +1260,7 @@ input[aria-invalid='true'] {
 }
 
 .variants--wide {
-  grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
+  grid-template-columns: minmax(160px, 240px) minmax(0, 1fr);
 }
 
 .variants__list,
@@ -1908,12 +1915,20 @@ input[aria-invalid='true'] {
   color: var(--accent-contrast);
 }
 
-/* Closed: an empty inline span that stays in the accessibility tree, so the text is announced when it fills. */
-.help-tip__bubble[data-open='true'] {
-  position: absolute;
-  z-index: 50;
-  top: calc(100% + 6px);
-  left: 0;
+/*
+ * A popover in the top layer, placed under the "?" (ADR 0025): it flips to the left and/or above when it would
+ * leave the window, so no scrolling panel clips it; hidden while its "?" is scrolled out of sight.
+ */
+.help-tip__bubble:popover-open {
+  position: fixed;
+  inset: auto;
+  margin: 6px 0;
+  position-area: bottom span-right;
+  position-try-fallbacks:
+    flip-inline,
+    flip-block,
+    flip-block flip-inline;
+  position-visibility: anchors-visible;
   width: max-content;
   max-width: min(320px, 80vw);
   padding: var(--space-2) var(--space-3);
