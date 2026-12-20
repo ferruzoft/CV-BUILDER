@@ -535,7 +535,8 @@ its minimum width of 1024 px).
 
 **Status.** ✅ Done 2026-12-20 (ADR 0025), as proposed. The window follows its screen's later changes too (another
 compared variant, Export's language); the preview window gets only three bridge functions and main gates IPC
-by window.
+by window. Changed after delivery at the user's request (2026-12-20): the window has **no zoom or magnifier** —
+its zoom ran away — and its pages always fit its width; both stay in the docked previews.
 
 **Request** (2026-12-20). An option to open the CV preview in a separate window — with zoom in, zoom out and
 the magnifier — to see it better (for example on a second screen), while it keeps following the changes. The

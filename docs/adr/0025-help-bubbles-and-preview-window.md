@@ -62,7 +62,13 @@ that break too.
   serves both, `preview-window:current` the preview window only; a sender without a role is refused. Menu
   commands (undo, Home, tutorial) always go to the main window.
 - The preview component was split into `PreviewView` (prints and draws one document: zoom, magnifier, pages)
-  and `PreviewPane` (reads the stores and adds _Open in window_). The window remembers its zoom separately.
+  and `PreviewPane` (reads the stores and adds _Open in window_).
+- **No zoom or magnifier in the window** (changed after delivery, at the user's request): its pages always fit
+  its width, so a bigger window shows them bigger; zoom and the magnifier stay in the docked previews. The
+  zoom there ran away: a single preview sat in an `auto` grid column, which grew with the drawn pages, so the
+  next drawing was wider still. The column is now `minmax(0, 1fr)` as well, and an E2E checks that the pages
+  fit and keep their width while the window is resized. The E2E delivered with the window only checked that
+  one zoom click changed the zoom value, so it could not catch the loop.
 
 ## Alternatives considered
 
