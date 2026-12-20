@@ -21,6 +21,7 @@ No accounts, no servers, no telemetry: everything stays on your machine.
 - **File metadata** edited before exporting and **verified after**; ATS checks, "what the parser sees" and
   local job-offer matching.
 - **Safe data**: readable JSON, automatic backups, the whole project as a zip.
+- **Your interface**: Spanish, Portuguese or English; light, dark or the system's appearance.
 
 ## Install
 

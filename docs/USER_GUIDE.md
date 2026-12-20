@@ -4,7 +4,9 @@ CV Builder keeps your CV as data — every text in each of your languages — an
 (PDF, Word, HTML, Markdown, ATS text, JSON) in the design and language you choose. Everything stays on your
 computer: no account, no server, no telemetry.
 
-The interface is in Spanish, Portuguese or English (Settings → Interface language).
+The interface is in Spanish, Portuguese or English, and its appearance is _System_ (follows your computer's
+light or dark setting), _Light_ or _Dark_. Choose both on the welcome screen or in Settings → _Interface_; they
+apply at once and are remembered. The appearance changes only the app: your CV keeps the colors of its theme.
 
 ## 1. First start
 

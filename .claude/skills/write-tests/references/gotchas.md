@@ -49,3 +49,7 @@
 - Pixel tests need a fixed window size and `launchWithFixtureProject({ scale: 1 })` (forces the device
   scale factor), or the page images change with the monitor.
 - Unused fixture params: `test.info()` instead of `async ({}, testInfo)` (`no-empty-pattern`).
+- Playwright's Electron launch emulates `prefers-color-scheme: light`, so the app's own appearance setting never
+  reaches the page: launch with `realColorScheme: true` (helper option → `colorScheme: null`) to test it.
+- Each launch gets a fresh profile, so preferences (language, appearance) start from defaults; to test
+  persistence, pass the same `userDataDir`, `close()` and launch again, and delete the folder yourself.

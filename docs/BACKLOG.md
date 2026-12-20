@@ -29,7 +29,7 @@ Suggested order (each is a work package with its own review and commits):
 
 1. **Cleanup** — #4 and #5, so later docs changes land on a clean base. ✅ Done 2026-12-19 (ADR 0016).
 2. **Licence and publishing readiness** — #13 (depends on the privacy work of #5). ✅ Done 2026-12-19 (ADR 0017).
-3. **Preferences** — #1 and #2: they are the base of the wizard.
+3. **Preferences** — #1 and #2: they are the base of the wizard. ✅ Done 2026-12-19 (ADR 0018).
 4. **Home and tutorial** — #9 and #10, designed together (the wizard's first step is the home screen).
 5. **Export tabs** — #3.
 6. **Themes** — #6.
@@ -61,6 +61,8 @@ All recommendations below were accepted by the user on 2026-12-19.
 
 ## 1. Language and appearance on the welcome screen
 
+**Status.** ✅ Done 2026-12-19 (ADR 0018), as proposed. The native menu's language stays with item 10.
+
 **Today.** `WelcomeScreen.tsx` offers import / start empty only. The UI language is chosen in Settings and
 stored in `localStorage` (`src/renderer/src/i18n/index.ts`). The app **already has a dark palette**
 (`global.css`, `@media (prefers-color-scheme: dark)`, contrast ratios noted), but it only follows the OS.
@@ -88,6 +90,9 @@ persists after restart; choose a language → UI text changes and persists. Visu
 unaffected (they render PDF pages, not UI).
 
 ## 2. Appearance in Settings
+
+**Status.** ✅ Done 2026-12-19 (Settings → _Interface_, same component as #1). The optional View → Appearance
+menu item was left out: the menu is localized in item 10, so it waits for that.
 
 **Proposal.** An _Appearance_ card next to _Interface language_ in `SettingsScreen.tsx`, reusing the same
 component as #1 (one control, two places). Optionally also **View → Appearance** in the native menu.

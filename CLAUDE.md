@@ -36,6 +36,9 @@ only in the session scratchpad, and those files are deleted afterwards.
   import on the welcome screen; the app never looks for one on its own), `CV_BUILDER_E2E_EXPORT_DIR` (exports without the save dialog), `CV_BUILDER_E2E_OPEN_FILE` (file opened instead of
   the open dialog, e.g. a project zip), `CV_BUILDER_E2E_EXECUTABLE` (packaged app),
   `CV_BUILDER_E2E_SCALE` (fixed device scale factor for visual snapshots).
+- Interface language and appearance live in `<userData>/preferences.json`, owned by main and applied before
+  the window opens (ADR 0018). Playwright emulates `prefers-color-scheme: light`: E2E that checks the
+  appearance launches with `realColorScheme: true`.
 - Windows is the primary platform. Native Windows has no Claude Code sandbox, so the guards are the deny
   rules and hooks in `.claude/settings.json`.
 - TypeScript is held at 6.0.x on purpose (typescript-eslint's peer range), see ADR 0001.
