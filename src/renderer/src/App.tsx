@@ -31,6 +31,11 @@ export function App() {
     void useTour.getState().load();
     // File → Home and Help → Tutorial (native menu). Both need an open project.
     const stopCommands = window.cvApi.onAppCommand((command) => {
+      // The manual needs no open CV.
+      if (command === 'manual') {
+        void window.cvApi.openManual().catch(() => undefined);
+        return;
+      }
       if (useProjectStore.getState().phase !== 'ready') return;
       if (command === 'home') useNavigation.getState().go('home');
       else if (command === 'tutorial') useTour.getState().start();

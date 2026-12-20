@@ -757,7 +757,7 @@
   },
   "projectZip": {
     "title": "Whole project (zip)",
-    "hint": "Your data in every language plus your own themes, in one file: to move the CV to another computer or keep it safe.",
+    "hint": "Your data in every language plus your own themes, fonts and rating icons, in one file: to move the CV to another computer or keep it safe.",
     "export": "Export project (.zip)…",
     "import": "Import project (.zip)…",
     "importConfirm": "Replace the current project (a backup is kept)",
@@ -867,5 +867,18 @@
   "previewWindow": {
     "waiting": "Waiting for the main window…",
     "noProject": "Open a CV in the main window to see its preview here."
+  },
+  "manual": {
+    "title": "User manual",
+    "open": "User manual",
+    "openHint": "Step-by-step guide with pictures, in its own window",
+    "chapters": "Chapters",
+    "language": "Language",
+    "search": "Search the manual",
+    "noResults": "No chapter mentions that.",
+    "empty": "The manual is not available in this language.",
+    "previous": "← Previous",
+    "next": "Next →",
+    "video": "▶ Watch the video"
   }
 }

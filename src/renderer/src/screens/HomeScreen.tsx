@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { InterfacePreferences } from '../settings/InterfacePreferences';
 import { StarterKitLink } from '../settings/StarterKitLink';
+import { ManualButton } from '../manual/ManualButton';
 import { useNavigation } from '../store/navigation';
 import { useProjectStore } from '../store/project-store';
 import { useTour } from '../tour/tour-store';
@@ -47,16 +48,19 @@ export function HomeScreen() {
           {' · '}
           {t('home.summary', { sections: doc?.sections.length ?? 0, items })}
         </p>
-        <button
-          type="button"
-          className="button button--primary"
-          data-testid="home-continue"
-          onClick={() => {
-            go('editor');
-          }}
-        >
-          {t('home.continue')}
-        </button>
+        <div className="button-row">
+          <button
+            type="button"
+            className="button button--primary"
+            data-testid="home-continue"
+            onClick={() => {
+              go('editor');
+            }}
+          >
+            {t('home.continue')}
+          </button>
+          <ManualButton testId="home-manual" />
+        </div>
       </section>
 
       <section className="card" aria-labelledby={`${ids}-other`}>

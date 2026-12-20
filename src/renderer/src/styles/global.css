@@ -1988,3 +1988,107 @@ input[aria-invalid='true'] {
 .preview-window--empty {
   place-items: center;
 }
+
+/* The user manual's window (ADR 0027). */
+.manual {
+  display: grid;
+  grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
+  height: 100vh;
+}
+
+.manual__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-right: 1px solid var(--border);
+  overflow: auto;
+}
+
+.manual__languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.manual__search {
+  width: 100%;
+}
+
+.manual__chapters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.manual__chapter {
+  width: 100%;
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.manual__chapter:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.manual__chapter[aria-current='page'] {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  font-weight: 600;
+}
+
+.manual__content {
+  overflow: auto;
+  padding: var(--space-6);
+  line-height: 1.6;
+  max-width: 920px;
+}
+
+.manual__content h1 {
+  margin-top: 0;
+}
+
+.manual__content li + li {
+  margin-top: var(--space-1);
+}
+
+.manual__figure {
+  margin: var(--space-4) 0;
+}
+
+.manual__figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.12);
+}
+
+.manual__figure figcaption {
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.manual__note {
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border-radius: var(--radius);
+}
+
+.manual__pager {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}

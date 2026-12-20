@@ -757,7 +757,7 @@
   },
   "projectZip": {
     "title": "Projeto completo (zip)",
-    "hint": "Seus dados em todos os idiomas e seus temas próprios em um só arquivo: para levar o CV a outro computador ou guardá-lo em segurança.",
+    "hint": "Seus dados em todos os idiomas e seus temas, fontes e ícones próprios em um só arquivo: para levar o currículo a outro computador ou guardá-lo em segurança.",
     "export": "Exportar projeto (.zip)…",
     "import": "Importar projeto (.zip)…",
     "importConfirm": "Substituir o projeto atual (uma cópia é guardada)",
@@ -867,5 +867,18 @@
   "previewWindow": {
     "waiting": "Aguardando a janela principal…",
     "noProject": "Abra um CV na janela principal para ver a pré-visualização aqui."
+  },
+  "manual": {
+    "title": "Manual do usuário",
+    "open": "Manual do usuário",
+    "openHint": "Guia passo a passo com imagens, em uma janela própria",
+    "chapters": "Capítulos",
+    "language": "Idioma",
+    "search": "Pesquisar no manual",
+    "noResults": "Nenhum capítulo menciona isso.",
+    "empty": "O manual não está disponível neste idioma.",
+    "previous": "← Anterior",
+    "next": "Próximo →",
+    "video": "▶ Assistir ao vídeo"
   }
 }

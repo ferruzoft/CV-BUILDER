@@ -4,6 +4,7 @@ import { useProjectStore } from '../store/project-store';
 import { useTour } from '../tour/tour-store';
 import { InterfacePreferences } from '../settings/InterfacePreferences';
 import { StarterKitLink } from '../settings/StarterKitLink';
+import { ManualButton } from '../manual/ManualButton';
 import { NoticeBanner } from './NoticeBanner';
 
 /** First launch (no project yet) or a project that could not be opened. */
@@ -66,6 +67,9 @@ export function WelcomeScreen() {
         ) : (
           <p>{t('welcome.intro')}</p>
         )}
+        <p>
+          <ManualButton testId="welcome-manual" variant="link" />
+        </p>
         <NoticeBanner />
         <div className="welcome__actions">
           {seedCandidate && (

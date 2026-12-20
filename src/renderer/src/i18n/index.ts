@@ -20,7 +20,8 @@ function systemLanguage(): UiLanguage {
  * Never throws: the first render must not depend on the preferences file being readable or writable.
  */
 async function initialLanguage(): Promise<UiLanguage> {
-  // The preview window has no app bridge: it starts in the system language and takes the main window's.
+  // The preview and manual windows have no app bridge: they start in the system language and take the one
+  // main gives them.
   if (!('cvApi' in window)) return systemLanguage();
   const stored = window.localStorage.getItem(LEGACY_STORAGE_KEY);
   const legacy = isUiLanguage(stored) ? stored : null;
