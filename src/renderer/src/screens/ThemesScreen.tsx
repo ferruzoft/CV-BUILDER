@@ -16,6 +16,7 @@ import {
   type PageSize,
   type RatingStyle,
 } from '@core/variants/schema';
+import { UserFonts } from '../themes/UserFonts';
 import { PreviewPane } from '../preview/PreviewPane';
 import { draftFor, mergePatch, useOutputSettings } from '../store/output-settings';
 import { editActiveVariant, useActiveVariant } from '../store/variants';
@@ -52,18 +53,27 @@ export function ThemesScreen() {
       const reason = t(`themes.importErrorReason.${result.reason}`);
       setListMessage({
         kind: 'error',
-        text: result.reason === 'invalid' ? `${reason} ${result.message}` : reason,
+        text:
+          result.reason === 'invalid'
+            ? `${reason} ${result.message}`
+            : result.reason === 'fontUnavailable'
+              ? `${reason} ${result.font ?? ''}`
+              : reason,
       });
       return;
     }
     await settings.loadThemes();
     const importedName = name(result.name);
+    const text =
+      result.renamedFrom === null
+        ? t('themes.imported', { name: importedName })
+        : t('themes.importedRenamed', { name: importedName, id: result.renamedFrom });
     setListMessage({
       kind: 'ok',
       text:
-        result.renamedFrom === null
-          ? t('themes.imported', { name: importedName })
-          : t('themes.importedRenamed', { name: importedName, id: result.renamedFrom }),
+        result.fontAdded === null
+          ? text
+          : `${text} ${t('themes.importedFont', { family: result.fontAdded })}`,
     });
   };
   const [naming, setNaming] = useState(false);
@@ -209,6 +219,7 @@ export function ThemesScreen() {
                   <option key={f.family} value={f.family}>
                     {f.family}
                     {f.metricCompatibleWith ? ` (≈ ${f.metricCompatibleWith})` : ''}
+                    {f.source === 'user' ? ` — ${t('themes.fonts.yours')}` : ''}
                   </option>
                 ))}
               </select>
@@ -244,6 +255,11 @@ export function ThemesScreen() {
             </label>
           </div>
           <p className="field-help">{settings.fonts.find((f) => f.family === effective.font)?.license}</p>
+          <UserFonts
+            onAdded={(family) => {
+              change({ font: family });
+            }}
+          />
           <label className="field">
             <span className="field-label">{t('themes.ratingStyle')}</span>
             <select

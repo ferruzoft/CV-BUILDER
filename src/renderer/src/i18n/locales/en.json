@@ -390,8 +390,40 @@
       "invalid": "This is not a valid theme:",
       "notTheme": "That is not a theme: choose a theme .zip, or the manifest.json inside a theme folder.",
       "remoteContent": "The theme was refused: its stylesheet loads files from the internet (@import or url()), which could track who opens your CV.",
-      "io": "The theme could not be read or saved."
-    }
+      "io": "The theme could not be read or saved.",
+      "fontUnavailable": "The theme needs a font that is not available and could not be added:"
+    },
+    "fonts": {
+      "yours": "your font",
+      "add": "Add a font…",
+      "requirements": "TrueType (.ttf) files of one family: the regular one, plus bold and italic if you have them. Its licence must allow embedding (open licences such as SIL OFL do), and it must have the accents of Spanish and Portuguese.",
+      "added": "Font “{{family}}” added ({{styles}}) and chosen for this theme.",
+      "deleted": "Font “{{family}}” moved to the recycle bin.",
+      "inUse": "“{{family}}” is still used by {{themes}}: choose another font in those themes first.",
+      "delete": "Delete the font {{family}}",
+      "deleteShort": "Delete",
+      "style": {
+        "regular": "regular",
+        "bold": "bold",
+        "italic": "italic",
+        "boldItalic": "bold italic"
+      },
+      "error": {
+        "notFont": "That is not a font file the app can read.",
+        "postscriptOutlines": "The font has PostScript (CFF) outlines, which Word cannot embed: use the TrueType (.ttf) version.",
+        "restricted": "The font’s licence does not allow embedding it in documents.",
+        "missingCharacters": "The font lacks characters a CV needs:",
+        "mixedFamilies": "The files belong to different families:",
+        "noRegular": "The regular file (upright, normal weight) is required.",
+        "duplicateStyle": "Two files have the same style.",
+        "bundled": "That font is already included with the app.",
+        "exists": "That font is already among yours; delete it first to replace it.",
+        "tooLarge": "A font file is larger than 10 MB.",
+        "io": "The font could not be read or saved."
+      },
+      "notFound": "“{{family}}” is no longer among your fonts."
+    },
+    "importedFont": "Its font “{{family}}” was added to your fonts."
   },
   "batch": {
     "title": "Batch export",
@@ -691,7 +723,8 @@
     "importConfirm": "Replace the current project (a backup is kept)",
     "saved": "Saved {{file}} (user themes: {{themes}}).",
     "imported": "Project imported. Themes added: {{themes}}; kept as they were: {{skipped}}.",
-    "exportFailed": "The project could not be saved as a zip: {{message}}"
+    "exportFailed": "The project could not be saved as a zip: {{message}}",
+    "fonts": "Fonts added: {{fonts}}."
   },
   "home": {
     "current": "Your CV",

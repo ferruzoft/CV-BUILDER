@@ -390,8 +390,40 @@
       "invalid": "No es un tema válido:",
       "notTheme": "Eso no es un tema: elige el .zip de un tema, o el manifest.json de la carpeta de un tema.",
       "remoteContent": "Se rechazó el tema: su hoja de estilos carga archivos de internet (@import o url()), lo que podría rastrear a quien abra tu CV.",
-      "io": "No se pudo leer o guardar el tema."
-    }
+      "io": "No se pudo leer o guardar el tema.",
+      "fontUnavailable": "El tema necesita una fuente que no está disponible y no se pudo agregar:"
+    },
+    "fonts": {
+      "yours": "tu fuente",
+      "add": "Agregar una fuente…",
+      "requirements": "Archivos TrueType (.ttf) de una misma familia: la normal y, si los tienes, negrita y cursiva. Su licencia debe permitir incrustarla (las abiertas, como SIL OFL, lo permiten) y debe tener las tildes del español y el portugués.",
+      "added": "Fuente «{{family}}» agregada ({{styles}}) y elegida para este tema.",
+      "deleted": "Fuente «{{family}}» enviada a la papelera.",
+      "inUse": "«{{family}}» todavía se usa en {{themes}}: elige otra fuente en esos temas primero.",
+      "delete": "Eliminar la fuente {{family}}",
+      "deleteShort": "Eliminar",
+      "style": {
+        "regular": "normal",
+        "bold": "negrita",
+        "italic": "cursiva",
+        "boldItalic": "negrita cursiva"
+      },
+      "error": {
+        "notFont": "Ese no es un archivo de fuente que la app pueda leer.",
+        "postscriptOutlines": "La fuente tiene contornos PostScript (CFF), que Word no puede incrustar: usa la versión TrueType (.ttf).",
+        "restricted": "La licencia de la fuente no permite incrustarla en documentos.",
+        "missingCharacters": "A la fuente le faltan caracteres que un CV necesita:",
+        "mixedFamilies": "Los archivos son de familias distintas:",
+        "noRegular": "Hace falta el archivo normal (recto, peso normal).",
+        "duplicateStyle": "Dos archivos tienen el mismo estilo.",
+        "bundled": "Esa fuente ya viene incluida con la app.",
+        "exists": "Esa fuente ya está entre las tuyas; elimínala primero para reemplazarla.",
+        "tooLarge": "Un archivo de fuente pesa más de 10 MB.",
+        "io": "No se pudo leer o guardar la fuente."
+      },
+      "notFound": "«{{family}}» ya no está entre tus fuentes."
+    },
+    "importedFont": "Su fuente «{{family}}» se agregó a tus fuentes."
   },
   "batch": {
     "title": "Exportación en lote",
@@ -691,7 +723,8 @@
     "importConfirm": "Reemplazar el proyecto actual (se guarda una copia)",
     "saved": "Se guardó {{file}} (temas propios: {{themes}}).",
     "imported": "Proyecto importado. Temas agregados: {{themes}}; conservados como estaban: {{skipped}}.",
-    "exportFailed": "No se pudo guardar el proyecto como zip: {{message}}"
+    "exportFailed": "No se pudo guardar el proyecto como zip: {{message}}",
+    "fonts": "Fuentes agregadas: {{fonts}}."
   },
   "home": {
     "current": "Tu CV",

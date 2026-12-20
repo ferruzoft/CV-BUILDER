@@ -390,8 +390,40 @@
       "invalid": "Não é um tema válido:",
       "notTheme": "Isso não é um tema: escolha o .zip de um tema, ou o manifest.json da pasta de um tema.",
       "remoteContent": "O tema foi recusado: a folha de estilos carrega arquivos da internet (@import ou url()), o que poderia rastrear quem abre seu currículo.",
-      "io": "Não foi possível ler ou salvar o tema."
-    }
+      "io": "Não foi possível ler ou salvar o tema.",
+      "fontUnavailable": "O tema precisa de uma fonte que não está disponível e não pôde ser adicionada:"
+    },
+    "fonts": {
+      "yours": "sua fonte",
+      "add": "Adicionar uma fonte…",
+      "requirements": "Arquivos TrueType (.ttf) de uma mesma família: a normal e, se você tiver, negrito e itálico. A licença deve permitir incorporá-la (as abertas, como SIL OFL, permitem) e ela deve ter os acentos do espanhol e do português.",
+      "added": "Fonte “{{family}}” adicionada ({{styles}}) e escolhida para este tema.",
+      "deleted": "Fonte “{{family}}” enviada para a lixeira.",
+      "inUse": "“{{family}}” ainda é usada em {{themes}}: escolha outra fonte nesses temas primeiro.",
+      "delete": "Excluir a fonte {{family}}",
+      "deleteShort": "Excluir",
+      "style": {
+        "regular": "normal",
+        "bold": "negrito",
+        "italic": "itálico",
+        "boldItalic": "negrito itálico"
+      },
+      "error": {
+        "notFont": "Esse não é um arquivo de fonte que o aplicativo consiga ler.",
+        "postscriptOutlines": "A fonte tem contornos PostScript (CFF), que o Word não consegue incorporar: use a versão TrueType (.ttf).",
+        "restricted": "A licença da fonte não permite incorporá-la em documentos.",
+        "missingCharacters": "Faltam à fonte caracteres de que um currículo precisa:",
+        "mixedFamilies": "Os arquivos são de famílias diferentes:",
+        "noRegular": "O arquivo normal (reto, peso normal) é obrigatório.",
+        "duplicateStyle": "Dois arquivos têm o mesmo estilo.",
+        "bundled": "Essa fonte já vem incluída no aplicativo.",
+        "exists": "Essa fonte já está entre as suas; exclua-a primeiro para substituí-la.",
+        "tooLarge": "Um arquivo de fonte tem mais de 10 MB.",
+        "io": "Não foi possível ler ou salvar a fonte."
+      },
+      "notFound": "“{{family}}” já não está entre as suas fontes."
+    },
+    "importedFont": "A fonte dele, “{{family}}”, foi adicionada às suas fontes."
   },
   "batch": {
     "title": "Exportação em lote",
@@ -691,7 +723,8 @@
     "importConfirm": "Substituir o projeto atual (uma cópia é guardada)",
     "saved": "{{file}} salvo (temas próprios: {{themes}}).",
     "imported": "Projeto importado. Temas adicionados: {{themes}}; mantidos como estavam: {{skipped}}.",
-    "exportFailed": "Não foi possível salvar o projeto como zip: {{message}}"
+    "exportFailed": "Não foi possível salvar o projeto como zip: {{message}}",
+    "fonts": "Fontes adicionadas: {{fonts}}."
   },
   "home": {
     "current": "Seu currículo",

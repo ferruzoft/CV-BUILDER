@@ -1830,3 +1830,19 @@ input[aria-invalid='true'] {
     transition: none;
   }
 }
+
+/* Themes → Typography: the user's own fonts (ADR 0022). */
+.user-fonts__list {
+  list-style: none;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+}
+
+.user-fonts__list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border);
+}
