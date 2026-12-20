@@ -13,6 +13,7 @@ import JSZip from 'jszip';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { setProfileField } from '@core/model/operations';
 import { AUTO_BACKUPS_KEPT, ProjectStore } from '../../src/main/storage/project-store';
+import { addFontFamily } from '../../src/main/fonts/font-library';
 import { exportProjectZip, importProjectZip, ZIP_MARKER } from '../../src/main/storage/project-zip';
 import { loadTheme } from './core/helpers';
 
@@ -126,6 +127,44 @@ describe('project zip', () => {
     const again = await importProjectZip(other, otherThemes, zipPath);
     expect(again).toMatchObject({ status: 'imported', themesImported: [], themesSkipped: ['my-theme'] });
     expect((await other.listBackups()).some((b) => b.reason === 'before-import-zip')).toBe(true);
+  });
+
+  it('carries the user fonts its themes use, and adds them where they are missing', async () => {
+    const ATKINSON = resolve(__dirname, '../../fixtures/fonts/atkinson-hyperlegible');
+    const fontsDir = join(dir, 'fonts');
+    await addFontFamily(
+      fontsDir,
+      [
+        {
+          name: 'r.ttf',
+          bytes: new Uint8Array(readFileSync(join(ATKINSON, 'AtkinsonHyperlegible-Regular.ttf'))),
+        },
+      ],
+      [],
+    );
+    const theme = loadTheme('minimal-ats');
+    mkdirSync(join(themesDir, 'readable'), { recursive: true });
+    writeFileSync(
+      join(themesDir, 'readable', 'manifest.json'),
+      JSON.stringify({ ...theme.manifest, id: 'readable', font: 'Atkinson Hyperlegible' }),
+    );
+    writeFileSync(join(themesDir, 'readable', theme.manifest.stylesheet), theme.css);
+    const zipPath = join(dir, 'with-font.zip');
+    await exportProjectZip(store, themesDir, zipPath, new Date(), fontsDir);
+    const zip = await JSZip.loadAsync(readFileSync(zipPath));
+    expect(Object.keys(zip.files)).toContain('fonts/atkinson-hyperlegible/Regular.ttf');
+
+    const other = new ProjectStore(join(dir, 'other2'));
+    const otherFonts = join(dir, 'other-fonts');
+    const result = await importProjectZip(other, join(dir, 'other-themes2'), zipPath, otherFonts);
+    expect(result).toMatchObject({
+      status: 'imported',
+      themesImported: ['readable'],
+      fontsImported: ['Atkinson Hyperlegible'],
+    });
+    // Again: the font is already there, so nothing is added (and nothing replaced).
+    const again = await importProjectZip(other, join(dir, 'other-themes2'), zipPath, otherFonts);
+    expect(again).toMatchObject({ status: 'imported', fontsImported: [] });
   });
 
   async function craft(files: Record<string, string>): Promise<string> {

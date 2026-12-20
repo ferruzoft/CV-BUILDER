@@ -34,9 +34,11 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
     module: 'undefined',
     cvApi: 'object',
     cvApiKeys: [
+      'addFont',
       'cancelExportBatch',
       'createBackup',
       'createEmptyProject',
+      'deleteFont',
       'deleteTheme',
       'exportBatch',
       'exportCv',

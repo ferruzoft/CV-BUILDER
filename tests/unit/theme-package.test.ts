@@ -1,10 +1,20 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import JSZip from 'jszip';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { exportThemePackage, importThemePackage, THEME_MARKER } from '../../src/main/themes/theme-package';
 import { loadThemes } from '../../src/main/themes/theme-registry';
+import { registerUserFonts } from '@core/themes/fonts';
+import { addFontFamily, loadUserFonts } from '../../src/main/fonts/font-library';
 import { loadTheme } from './core/helpers';
 
 const BUILTIN = resolve(__dirname, '../../themes');
@@ -98,7 +108,7 @@ describe('theme packages (ADR 0021)', () => {
     [
       'a font the app does not have',
       { 'manifest.json': minimalManifest({ font: 'Comic Sans' }), 'theme.css': '' },
-      'invalid',
+      'fontUnavailable',
     ],
     ['a broken manifest', { 'manifest.json': '{', 'theme.css': '' }, 'corrupt'],
     ['a project zip', { 'cv-builder-project.json': '{}', 'cv.json': '{}' }, 'notTheme'],
@@ -174,5 +184,84 @@ describe('theme packages (ADR 0021)', () => {
     const path = join(work, 'not.zip');
     writeFileSync(path, 'hello');
     expect(await importThemePackage(path, userDir, [])).toMatchObject({ status: 'error', reason: 'corrupt' });
+  });
+
+  describe("with one of the user's fonts (ADR 0022)", () => {
+    const ATKINSON = resolve(__dirname, '../../fixtures/fonts/atkinson-hyperlegible');
+    const fontFiles = ['Regular', 'Bold'].map((style) => ({
+      name: `AtkinsonHyperlegible-${style}.ttf`,
+      bytes: new Uint8Array(readFileSync(join(ATKINSON, `AtkinsonHyperlegible-${style}.ttf`))),
+    }));
+    afterEach(() => {
+      registerUserFonts([]);
+    });
+
+    it('carries the font, and installs it on a computer that does not have it', async () => {
+      const fontsHere = join(work, 'fonts-here');
+      await addFontFamily(fontsHere, fontFiles, []);
+      registerUserFonts((await loadUserFonts(fontsHere)).fonts);
+      const base = loadTheme('minimal-ats');
+      const theme = {
+        ...base,
+        manifest: { ...base.manifest, id: 'readable', font: 'Atkinson Hyperlegible' },
+      };
+      const target = join(work, 'readable.zip');
+      await exportThemePackage(theme, target, fontsHere);
+      const entries = Object.keys((await JSZip.loadAsync(readFileSync(target))).files).sort();
+      expect(entries).toEqual(expect.arrayContaining(['fonts/Regular.ttf', 'fonts/Bold.ttf']));
+
+      // Elsewhere: no such font yet.
+      registerUserFonts([]);
+      const fontsThere = join(work, 'fonts-there');
+      const result = await importThemePackage(target, userDir, [], { dir: fontsThere, existing: [] });
+      expect(result).toMatchObject({
+        status: 'imported',
+        id: 'readable',
+        fontAdded: 'Atkinson Hyperlegible',
+      });
+      expect((await loadUserFonts(fontsThere)).fonts.map((f) => f.family)).toEqual(['Atkinson Hyperlegible']);
+    });
+
+    it('refuses a theme whose included font is not the one it names, and adds nothing', async () => {
+      const path = await zipOf({
+        'manifest.json': minimalManifest({ font: 'Someone Else' }),
+        'theme.css': '',
+      });
+      const zip = await JSZip.loadAsync(readFileSync(path));
+      zip.file('fonts/Regular.ttf', fontFiles[0]?.bytes ?? new Uint8Array());
+      writeFileSync(path, await zip.generateAsync({ type: 'nodebuffer' }));
+      const fonts = join(work, 'f-mismatch');
+      expect(await importThemePackage(path, userDir, [], { dir: fonts, existing: [] })).toMatchObject({
+        status: 'error',
+        reason: 'fontUnavailable',
+        font: 'Someone Else',
+      });
+      // Refused before anything was written: not even the fonts folder exists.
+      expect(existsSync(fonts) ? readdirSync(fonts) : []).toEqual([]);
+    });
+
+    it('refuses a manifest whose font name could break out of CSS', async () => {
+      const path = await zipOf({
+        'manifest.json': minimalManifest({ font: 'x"}</style>' }),
+        'theme.css': '',
+      });
+      expect(await importThemePackage(path, userDir, [])).toMatchObject({
+        status: 'error',
+        reason: 'invalid',
+      });
+    });
+
+    it('refuses a theme whose font is neither available nor included', async () => {
+      const path = await zipOf({
+        'manifest.json': minimalManifest({ font: 'Atkinson Hyperlegible' }),
+        'theme.css': '',
+      });
+      expect(
+        await importThemePackage(path, userDir, [], { dir: join(work, 'f'), existing: [] }),
+      ).toMatchObject({
+        status: 'error',
+        reason: 'fontUnavailable',
+      });
+    });
   });
 });

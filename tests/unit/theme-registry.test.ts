@@ -42,12 +42,12 @@ describe('loadThemes', () => {
     expect(errors[1]?.message).toMatch(/already exists/);
   });
 
-  it('rejects themes whose font is not bundled', async () => {
+  it('rejects themes whose font is neither bundled nor one of the user fonts', async () => {
     cpSync(join(BUILTIN, 'minimal-ats'), join(userDir, 'font'), { recursive: true });
     const manifestPath = join(userDir, 'font', 'manifest.json');
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as Record<string, unknown>;
     writeFileSync(manifestPath, JSON.stringify({ ...manifest, id: 'font-theme', font: 'Comic Sans MS' }));
     const { errors } = await loadThemes(BUILTIN, userDir);
-    expect(errors[0]?.message).toMatch(/not bundled/);
+    expect(errors[0]?.message).toMatch(/not available/);
   });
 });
