@@ -18,8 +18,16 @@ import { EXPORT_MODES, useNavigation } from '../store/navigation';
 import { draftFor, useOutputSettings } from '../store/output-settings';
 import { useProjectStore } from '../store/project-store';
 import { activeVariantOf, editVariant } from '../store/variants';
+import { HelpTip, type HelpTopic } from '../help/HelpTip';
 
 type Tab = 'preview' | 'parser' | 'ats';
+
+/** Formats whose name needs an explanation (help tips, ADR 0023). */
+const FORMAT_HELP: Partial<Record<(typeof EXPORT_FORMATS)[number], HelpTopic>> = {
+  txt: 'atsText',
+  json: 'cvBuilderJson',
+  jsonresume: 'jsonResume',
+};
 
 export function ExportScreen() {
   const { t, i18n } = useTranslation();
@@ -243,30 +251,38 @@ export function ExportScreen() {
                   <legend className="field-label">{t('export.format')}</legend>
                   <div className="format-list">
                     {EXPORT_FORMATS.map((f) => (
-                      <label key={f} className="format-option">
-                        <input
-                          type="radio"
-                          name={`${ids}-format`}
-                          value={f}
-                          data-testid={`export-format-${f}`}
-                          checked={settings.format === f}
-                          onChange={() => {
-                            settings.update({ format: f });
-                          }}
-                        />
-                        <span>
-                          <strong>{t(`export.formats.${f}.name`)}</strong>
-                          <span className="muted"> — {t(`export.formats.${f}.hint`)}</span>
-                        </span>
-                      </label>
+                      <span key={f} className="format-option-row">
+                        <label className="format-option">
+                          <input
+                            type="radio"
+                            name={`${ids}-format`}
+                            value={f}
+                            data-testid={`export-format-${f}`}
+                            checked={settings.format === f}
+                            onChange={() => {
+                              settings.update({ format: f });
+                            }}
+                          />
+                          <span>
+                            <strong>{t(`export.formats.${f}.name`)}</strong>
+                            <span className="muted"> — {t(`export.formats.${f}.hint`)}</span>
+                          </span>
+                        </label>
+                        {FORMAT_HELP[f] && (
+                          <HelpTip topic={FORMAT_HELP[f]} term={t(`export.formats.${f}.name`)} />
+                        )}
+                      </span>
                     ))}
                   </div>
                 </fieldset>
 
                 <div className="field">
-                  <label className="field-label" htmlFor={`${ids}-template`}>
-                    {t('export.filenameTemplate')}
-                  </label>
+                  <span className="label-with-help">
+                    <label className="field-label" htmlFor={`${ids}-template`}>
+                      {t('export.filenameTemplate')}
+                    </label>
+                    <HelpTip topic="filenameTemplate" term={t('export.filenameTemplate')} />
+                  </span>
                   <input
                     id={`${ids}-template`}
                     data-testid="export-template"

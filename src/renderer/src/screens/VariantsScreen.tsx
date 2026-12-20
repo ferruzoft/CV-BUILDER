@@ -21,6 +21,7 @@ import { useOutputSettings } from '../store/output-settings';
 import { useProjectStore } from '../store/project-store';
 import { activeVariantOf, editVariant } from '../store/variants';
 import { OfferMatch } from '../variants/OfferMatch';
+import { HelpTip } from '../help/HelpTip';
 
 type Tab = 'settings' | 'content' | 'compare' | 'offer';
 
@@ -305,9 +306,12 @@ function VariantSettings({ doc, variant, locale }: { doc: CvDocument; variant: V
         </div>
       </div>
       <div className="field">
-        <label className="field-label" htmlFor={`${ids}-role`}>
-          {t('variants.targetRole', { locale })}
-        </label>
+        <span className="label-with-help">
+          <label className="field-label" htmlFor={`${ids}-role`}>
+            {t('variants.targetRole', { locale })}
+          </label>
+          <HelpTip topic="targetRole" term={t('variants.targetRole', { locale })} />
+        </span>
         <input
           id={`${ids}-role`}
           data-testid="variant-target-role"

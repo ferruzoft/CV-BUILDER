@@ -801,5 +801,26 @@
         "body": "Desde Inicio sigues editando, empiezas con otro CV o repites este recorrido. También está en Archivo → Inicio y Ayuda → Tutorial."
       }
     }
+  },
+  "starterKit": {
+    "download": "¿No sabes qué archivo? Descarga un ejemplo (zip) con una guía y un prompt para IA",
+    "saved": "Guardado como {{file}}: abre el README.md que trae para empezar.",
+    "error": "No se pudo guardar el ejemplo."
+  },
+  "help": {
+    "about": "Ayuda: {{term}}",
+    "parser": "Un parser es el programa que usa un sistema de seguimiento de candidatos (ATS) para leer tu CV antes que una persona. Esta pestaña muestra el texto que obtiene de tu PDF, en el orden en que lo lee: si una sección aparece fuera de lugar aquí, puede quedar guardada en el campo equivocado.",
+    "ats": "Un ATS (sistema de seguimiento de candidatos) es el software que muchas empresas usan para recibir y filtrar CV. Estas comprobaciones buscan lo que hace que un ATS lea mal un CV —columnas, fuentes poco comunes, fechas o títulos— y te avisan; nunca impiden exportar.",
+    "atsText": "Texto simple, sin ningún diseño, para portales de empleo que piden pegar tu CV en un formulario o subir un archivo .txt.",
+    "cvBuilderJson": "Todos tus datos en todos los idiomas, en el formato propio de la app. Sirve como respaldo o para llevar tu CV a otra computadora; no está pensado para reclutadores.",
+    "jsonResume": "Un estándar abierto para CV como datos (jsonresume.org), en el idioma elegido. Algunos sitios y herramientas lo importan para armar un CV o un perfil.",
+    "filenameTemplate": "Cómo se llama el archivo exportado. Las palabras entre llaves se reemplazan: {nombre} tu nombre, {variante} la variante, {idioma} el idioma, {tema} el diseño, {fecha} la fecha de hoy, {ext} la extensión.",
+    "metadata": "Información guardada dentro del PDF o del Word que no se imprime en la página: título, autor, palabras clave… Los exploradores de archivos y el software de los reclutadores la muestran, y algunos ATS la usan. Los campos vacíos usan una propuesta automática.",
+    "contentLanguage": "El idioma en el que escribes tu CV. Cada texto se escribe una vez por idioma; fechas, niveles y enlaces se comparten. El idioma principal se usa donde falta una traducción.",
+    "targetRole": "El puesto al que te postulas con esta variante. Puede ir en el título y las propiedades del archivo con {puesto_objetivo}.",
+    "offer": "Pega una oferta de trabajo: la app compara sus palabras con tu CV, solo en esta computadora, y sugiere qué elementos ocultos mostrar. No se envía nada a ningún lado.",
+    "fonts": "Las fuentes marcadas «≈ Arial» o «≈ Calibri» tienen las mismas medidas que esas fuentes, así que un Word conserva su diseño aunque se reemplacen. También puedes agregar tus propias fuentes TrueType más abajo.",
+    "backups": "Copias automáticas de tu CV guardadas en esta computadora: una al día (las últimas 20) y una antes de cada importación, restauración o migración. Restaura una si algo sale mal.",
+    "projectZip": "Un solo archivo con tu CV en todos los idiomas, más tus temas y fuentes propias: para guardarlo a salvo o llevarlo a otra computadora. Importarlo reemplaza el CV actual, del que antes se guarda una copia."
   }
 }

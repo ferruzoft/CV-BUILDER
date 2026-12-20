@@ -23,6 +23,7 @@ import {
 } from '@core/variants/operations';
 import { withoutKey } from '@core/util/object';
 import { useProjectStore } from '../store/project-store';
+import { HelpTip } from '../help/HelpTip';
 
 interface Props {
   doc: CvDocument;
@@ -145,6 +146,7 @@ export function MetadataPanel({
           {step !== undefined && <span className="export-step__number">{step}</span>}
           {t('export.metadataTitle')}
         </button>
+        <HelpTip topic="metadata" term={t('export.metadataTitle')} />
         {warnings.length === 0 ? (
           <span className="badge badge--ok" data-testid="meta-status" data-warnings={0}>
             {t('export.metaReady')}

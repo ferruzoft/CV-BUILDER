@@ -4,6 +4,7 @@ import { matchOffer, rankVariants, showItems, type TermMatch } from '@core/match
 import type { CvDocument, Variant } from '@core/model/schema';
 import { updateVariant } from '@core/variants/operations';
 import { useProjectStore } from '../store/project-store';
+import { HelpTip } from '../help/HelpTip';
 
 const MAX_OFFER = 50_000;
 
@@ -33,7 +34,10 @@ export function OfferMatch(props: { doc: CvDocument; variant: Variant; onUseVari
 
   return (
     <section className="card offer" aria-labelledby={`${ids}-title`}>
-      <h2 id={`${ids}-title`}>{t('offer.title')}</h2>
+      <div className="label-with-help">
+        <h2 id={`${ids}-title`}>{t('offer.title')}</h2>
+        <HelpTip topic="offer" term={t('offer.title')} />
+      </div>
       <p className="muted">{t('offer.hint')}</p>
       <label className="field">
         <span className="field-label">{t('offer.paste')}</span>

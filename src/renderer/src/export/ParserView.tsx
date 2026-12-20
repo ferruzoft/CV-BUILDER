@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { extractText } from '../preview/pdf';
+import { HelpTip } from '../help/HelpTip';
 
 /**
  * "What the parser sees": the text of the generated PDF in the order a parser (or an ATS) reads it,
@@ -32,7 +33,9 @@ export function ParserView({ pdf, onText }: { pdf: Uint8Array | null; onText?: (
   if (!pdf || (!pages && !error)) return <p className="muted">{t('preview.rendering')}</p>;
   return (
     <section className="parser-view" aria-label={t('parser.title')}>
-      <p className="muted">{t('parser.hint')}</p>
+      <p className="muted">
+        {t('parser.hint')} <HelpTip topic="parser" term={t('parser.title')} />
+      </p>
       {error && <p className="field-error">{error}</p>}
       {pages?.map((text, i) => (
         <figure key={i} className="parser-view__page">

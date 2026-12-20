@@ -22,6 +22,7 @@ import { draftFor, mergePatch, useOutputSettings } from '../store/output-setting
 import { editActiveVariant, useActiveVariant } from '../store/variants';
 import { replaceVariantTheme } from '@core/variants/operations';
 import { useProjectStore } from '../store/project-store';
+import { HelpTip } from '../help/HelpTip';
 
 type Margin = 'top' | 'right' | 'bottom' | 'left';
 
@@ -254,7 +255,10 @@ export function ThemesScreen() {
               />
             </label>
           </div>
-          <p className="field-help">{settings.fonts.find((f) => f.family === effective.font)?.license}</p>
+          <p className="field-help">
+            <HelpTip topic="fonts" term={t('themes.font')} />{' '}
+            {settings.fonts.find((f) => f.family === effective.font)?.license}
+          </p>
           <UserFonts
             onAdded={(family) => {
               change({ font: family });

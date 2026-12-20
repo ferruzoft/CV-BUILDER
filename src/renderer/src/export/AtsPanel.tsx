@@ -4,6 +4,7 @@ import { readPdfFacts } from '@core/ats/pdf-facts';
 import { runAtsChecks, type AtsFinding } from '@core/ats/rules';
 import type { ResolvedCv } from '@core/resolver/types';
 import type { ThemeManifest } from '@core/themes/manifest';
+import { HelpTip } from '../help/HelpTip';
 
 const ICON: Record<AtsFinding['severity'], string> = { ok: '✓', info: 'ℹ', warning: '⚠', error: '✗' };
 
@@ -48,7 +49,9 @@ export function AtsPanel(props: {
       data-testid="ats-panel"
       data-problems={problems}
     >
-      <p className="muted">{t('ats.hint')}</p>
+      <p className="muted">
+        {t('ats.hint')} <HelpTip topic="ats" term={t('ats.title')} />
+      </p>
       <ul className="ats-list">
         {findings.map((f) => (
           <li

@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { InterfacePreferences } from '../settings/InterfacePreferences';
+import { StarterKitLink } from '../settings/StarterKitLink';
 import { useNavigation } from '../store/navigation';
 import { useProjectStore } from '../store/project-store';
 import { useTour } from '../tour/tour-store';
@@ -61,6 +62,9 @@ export function HomeScreen() {
       <section className="card" aria-labelledby={`${ids}-other`}>
         <h2 id={`${ids}-other`}>{t('home.other')}</h2>
         <p className="muted">{t('home.otherHint')}</p>
+        <p>
+          <StarterKitLink />
+        </p>
         <div className="button-row">
           <button
             type="button"

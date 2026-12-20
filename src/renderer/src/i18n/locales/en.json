@@ -801,5 +801,26 @@
         "body": "Home lets you continue, start from another CV or repeat this tour. It is also in File → Home and Help → Tutorial."
       }
     }
+  },
+  "starterKit": {
+    "download": "Not sure which file? Download an example (zip) with a guide and an AI prompt",
+    "saved": "Saved as {{file}}: open README.md inside to get started.",
+    "error": "The example could not be saved."
+  },
+  "help": {
+    "about": "Help: {{term}}",
+    "parser": "A parser is the program an applicant tracking system (ATS) uses to read your CV before a person does. This tab shows the text it gets from your PDF, in the order it reads it: if a section appears out of place here, it may be filed in the wrong field.",
+    "ats": "An ATS (applicant tracking system) is the software many companies use to receive and filter CVs. These checks look for what makes an ATS misread a CV — columns, unusual fonts, dates or headings — and warn you; they never block the export.",
+    "atsText": "Plain text with no design at all, for job portals that ask you to paste your CV into a form or to upload a .txt file.",
+    "cvBuilderJson": "All your data in every language, in the app's own format. Use it as a backup or to move your CV to another computer; it is not meant for recruiters.",
+    "jsonResume": "An open standard for CVs as data (jsonresume.org), in the chosen language. Some websites and tools import it to build a CV or a profile.",
+    "filenameTemplate": "How the exported file is named. Words in braces are replaced: {nombre} your name, {variante} the variant, {idioma} the language, {tema} the design, {fecha} today's date, {ext} the extension.",
+    "metadata": "Information stored inside the PDF or Word file, not printed on the page: title, author, keywords… File browsers and recruiters' software show it, and some ATSs use it. Empty fields use an automatic proposal.",
+    "contentLanguage": "The language you are writing your CV in. Each text is written once per language; dates, levels and links are shared. The main language is used wherever a translation is missing.",
+    "targetRole": "The job you are applying for with this variant. It can go into the file's title and properties with {puesto_objetivo}.",
+    "offer": "Paste a job offer: the app compares its words with your CV, on this computer only, and suggests which hidden items to show. Nothing is sent anywhere.",
+    "fonts": "Fonts marked “≈ Arial” or “≈ Calibri” have the same measurements as those fonts, so a Word file keeps its layout even where they are replaced. You can also add your own TrueType fonts below.",
+    "backups": "Automatic copies of your CV kept on this computer: one a day (the last 20) and one before every import, restore or migration. Restore one if something goes wrong.",
+    "projectZip": "One file with your CV in every language plus your own themes and fonts: to keep it safe or move it to another computer. Importing it replaces the current CV, which is backed up first."
   }
 }

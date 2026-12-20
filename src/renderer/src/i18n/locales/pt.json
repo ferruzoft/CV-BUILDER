@@ -801,5 +801,26 @@
         "body": "No Início você continua editando, começa com outro currículo ou repete este tour. Também está em Arquivo → Início e Ajuda → Tutorial."
       }
     }
+  },
+  "starterKit": {
+    "download": "Não sabe qual arquivo? Baixe um exemplo (zip) com um guia e um prompt para IA",
+    "saved": "Salvo como {{file}}: abra o README.md dentro dele para começar.",
+    "error": "Não foi possível salvar o exemplo."
+  },
+  "help": {
+    "about": "Ajuda: {{term}}",
+    "parser": "Um parser é o programa que um sistema de recrutamento (ATS) usa para ler seu currículo antes de uma pessoa. Esta aba mostra o texto que ele obtém do seu PDF, na ordem em que o lê: se uma seção aparecer fora do lugar aqui, ela pode ser registrada no campo errado.",
+    "ats": "Um ATS (sistema de recrutamento) é o software que muitas empresas usam para receber e filtrar currículos. Estas verificações procuram o que faz um ATS ler mal um currículo — colunas, fontes incomuns, datas ou títulos — e avisam você; nunca impedem a exportação.",
+    "atsText": "Texto simples, sem nenhum design, para portais de emprego que pedem para colar o currículo num formulário ou enviar um arquivo .txt.",
+    "cvBuilderJson": "Todos os seus dados em todos os idiomas, no formato próprio do aplicativo. Serve como cópia de segurança ou para levar seu currículo para outro computador; não é feito para recrutadores.",
+    "jsonResume": "Um padrão aberto para currículos como dados (jsonresume.org), no idioma escolhido. Alguns sites e ferramentas o importam para montar um currículo ou um perfil.",
+    "filenameTemplate": "Como o arquivo exportado é nomeado. As palavras entre chaves são substituídas: {nombre} seu nome, {variante} a variante, {idioma} o idioma, {tema} o modelo, {fecha} a data de hoje, {ext} a extensão.",
+    "metadata": "Informações gravadas dentro do PDF ou do Word que não são impressas na página: título, autor, palavras-chave… Os exploradores de arquivos e o software dos recrutadores as mostram, e alguns ATS as usam. Campos vazios usam uma proposta automática.",
+    "contentLanguage": "O idioma em que você escreve seu currículo. Cada texto é escrito uma vez por idioma; datas, níveis e links são compartilhados. O idioma principal é usado onde falta uma tradução.",
+    "targetRole": "A vaga à qual você se candidata com esta variante. Pode ir no título e nas propriedades do arquivo com {puesto_objetivo}.",
+    "offer": "Cole uma vaga: o aplicativo compara as palavras dela com seu currículo, só neste computador, e sugere quais itens ocultos mostrar. Nada é enviado para lugar nenhum.",
+    "fonts": "As fontes marcadas “≈ Arial” ou “≈ Calibri” têm as mesmas medidas dessas fontes, então um Word mantém o layout mesmo onde elas são substituídas. Você também pode adicionar suas próprias fontes TrueType abaixo.",
+    "backups": "Cópias automáticas do seu currículo guardadas neste computador: uma por dia (as últimas 20) e uma antes de cada importação, restauração ou migração. Restaure uma se algo der errado.",
+    "projectZip": "Um único arquivo com seu currículo em todos os idiomas, mais seus temas e fontes: para guardá-lo em segurança ou levá-lo para outro computador. Importá-lo substitui o currículo atual, do qual antes é feita uma cópia."
   }
 }

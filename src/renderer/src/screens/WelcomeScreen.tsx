@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useProjectStore } from '../store/project-store';
 import { useTour } from '../tour/tour-store';
 import { InterfacePreferences } from '../settings/InterfacePreferences';
+import { StarterKitLink } from '../settings/StarterKitLink';
 import { NoticeBanner } from './NoticeBanner';
 
 /** First launch (no project yet) or a project that could not be opened. */
@@ -81,10 +82,16 @@ export function WelcomeScreen() {
             </div>
           )}
           <div className="welcome__option">
-            <button type="button" className="button" onClick={() => void importProject('dialog')}>
+            <button
+              type="button"
+              className="button"
+              data-testid="welcome-import-file"
+              onClick={() => void importProject('dialog')}
+            >
               {t('welcome.importFile')}
             </button>
             <span className="muted">{t('welcome.importFileHint')}</span>
+            <StarterKitLink />
           </div>
           <div className="welcome__option">
             <button

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { addLocale, removeLocale, setDefaultLocale, type LocaleChangeError } from '@core/model/operations';
 import type { CvDocument } from '@core/model/schema';
 import { useProjectStore } from '../store/project-store';
+import { HelpTip } from '../help/HelpTip';
 
 /** Tabs to pick the language being edited, plus add / remove / make-default. */
 export function LocaleBar({ pendingPerLocale }: { pendingPerLocale: Record<string, number> }) {
@@ -34,6 +35,7 @@ export function LocaleBar({ pendingPerLocale }: { pendingPerLocale: Record<strin
       <span className="locale-bar__label" id="locale-bar-label">
         {t('editor.contentLanguage')}
       </span>
+      <HelpTip topic="contentLanguage" term={t('editor.contentLanguage')} />
       <div role="tablist" aria-labelledby="locale-bar-label" className="locale-bar__tabs">
         {available.map((locale) => (
           <button

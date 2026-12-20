@@ -1846,3 +1846,78 @@ input[aria-invalid='true'] {
   padding: var(--space-1) 0;
   border-bottom: 1px solid var(--border);
 }
+
+/* "Download an example (zip)" next to the import buttons (ADR 0023). */
+.starter-kit {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.starter-kit .button--link {
+  padding-inline: 0;
+  text-align: left;
+  white-space: normal;
+}
+
+/* "?" help next to technical terms (ADR 0023). */
+.help-tip {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: var(--space-1);
+  font-size: 0.875rem;
+  font-weight: normal;
+}
+
+.help-tip__button {
+  width: 1.5em;
+  height: 1.5em;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.help-tip__button[aria-expanded='true'] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* Closed: an empty inline span that stays in the accessibility tree, so the text is announced when it fills. */
+.help-tip__bubble[data-open='true'] {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 6px);
+  left: 0;
+  width: max-content;
+  max-width: min(320px, 80vw);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.2);
+  font-size: 0.875rem;
+  font-weight: normal;
+  line-height: 1.45;
+  text-transform: none;
+  white-space: normal;
+}
+
+.label-with-help {
+  display: flex;
+  align-items: center;
+}
+
+.format-option-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+}

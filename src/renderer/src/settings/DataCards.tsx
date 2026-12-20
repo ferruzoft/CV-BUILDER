@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { CvApi } from '@shared/api';
 import { useOutputSettings } from '../store/output-settings';
 import { useProjectStore } from '../store/project-store';
+import { HelpTip } from '../help/HelpTip';
 
 type Backup = Awaited<ReturnType<CvApi['listBackups']>>[number];
 
@@ -43,7 +44,10 @@ export function BackupsCard() {
 
   return (
     <section className="card" aria-labelledby={`${ids}-title`} data-testid="backups">
-      <h2 id={`${ids}-title`}>{t('backups.title')}</h2>
+      <div className="label-with-help">
+        <h2 id={`${ids}-title`}>{t('backups.title')}</h2>
+        <HelpTip topic="backups" term={t('backups.title')} />
+      </div>
       <p className="muted">{t('backups.hint')}</p>
       <div className="button-row">
         <button
@@ -149,7 +153,10 @@ export function ProjectZipCard() {
   const [confirmImport, setConfirmImport] = useState(false);
   return (
     <section className="card" aria-labelledby={`${ids}-title`} data-testid="project-zip">
-      <h2 id={`${ids}-title`}>{t('projectZip.title')}</h2>
+      <div className="label-with-help">
+        <h2 id={`${ids}-title`}>{t('projectZip.title')}</h2>
+        <HelpTip topic="projectZip" term={t('projectZip.title')} />
+      </div>
       <p className="muted">{t('projectZip.hint')}</p>
       <div className="button-row">
         <button
