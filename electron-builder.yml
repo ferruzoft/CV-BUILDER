@@ -2,7 +2,7 @@
 # and "Packaging" in README.md for which OS can build which target.
 appId: local.cvbuilder.app
 productName: CV Builder
-copyright: Copyright © 2026
+copyright: Copyright © 2026 CV Builder contributors
 
 directories:
   output: release/${version}
@@ -19,6 +19,11 @@ extraResources:
     to: themes
   - from: resources/fonts
     to: fonts
+  # The app's licence and the notices of what it includes (ADR 0017); Settings → About shows them.
+  - from: LICENSE
+    to: legal/LICENSE.txt
+  - from: THIRD_PARTY_NOTICES.md
+    to: legal/THIRD_PARTY_NOTICES.md
 
 asar: true
 publish: null

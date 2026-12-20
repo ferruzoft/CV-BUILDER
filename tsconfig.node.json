@@ -15,6 +15,7 @@
     "src/shared/**/*",
     "src/core/**/*",
     "tests/unit/**/*",
+    "scripts/lib/*.d.mts",
     "fixtures/**/*.json"
   ]
 }

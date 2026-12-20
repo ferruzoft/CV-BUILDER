@@ -7,19 +7,19 @@
  *  2. Electron support window (latest 3 stable majors, per Electron's release policy).
  *  3. `npm outdated`: dependencies with newer versions.
  *  4. `npm audit`: vulnerabilities, split into what ships in the app vs build tooling.
+ *  5. Licences of the shipped packages against an allow-list (permissive licences only, ADR 0017).
  *
  * Every runtime library is a devDependency bundled by Vite (ADR 0015), so `npm audit --omit=dev`
  * sees nothing. "Shipped" packages are the ones the app's source imports (src/, tests excluded)
  * plus their dependency closure in package-lock.json.
  *
  * Exit code 1 when: any CRITICAL vulnerability, any HIGH vulnerability in a shipped package,
- * or the installed Electron major is out of support. Everything else is
+ * a shipped package with a licence outside the allow-list, or the installed Electron major is out of support. Everything else is
  * reported as a warning; accepted findings are justified in docs/COMPATIBILITY.md.
  */
 import { spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { licenseAllowed, shippedPackages } from './lib/shipped-packages.mjs';
 
 const require = createRequire(import.meta.url);
 const isWindows = process.platform === 'win32';
@@ -107,58 +107,8 @@ function auditSummary(extraArgs) {
   return { counts: report.metadata?.vulnerabilities ?? {}, vulns: report.vulnerabilities ?? {} };
 }
 
-/** Bare package names imported by the app's source (main, preload, renderer, core, shared). */
-function importedPackages(dir, found = new Set()) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) importedPackages(path, found);
-    else if (/\.(ts|tsx|mts|cts|js|mjs)$/.test(entry.name)) {
-      const text = readFileSync(path, 'utf8');
-      for (const m of text.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"./][^'"]*)['"]/g)) {
-        const spec = m[1];
-        if (spec.startsWith('node:')) continue;
-        const parts = spec.split('/');
-        found.add(spec.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]);
-      }
-    }
-  }
-  return found;
-}
-
-/** Those packages plus everything they depend on, resolved through package-lock.json. */
-function shippedClosure() {
-  const lock = JSON.parse(readFileSync('package-lock.json', 'utf8')).packages ?? {};
-  const names = new Set();
-  const queue = [...importedPackages('src')].filter((n) => n !== 'electron').map((n) => `node_modules/${n}`);
-  const seen = new Set();
-  while (queue.length > 0) {
-    const key = queue.pop();
-    if (seen.has(key) || !lock[key]) continue;
-    seen.add(key);
-    names.add(key.slice(key.lastIndexOf('node_modules/') + 'node_modules/'.length));
-    const deps = { ...lock[key].dependencies, ...lock[key].optionalDependencies };
-    for (const dep of Object.keys(deps)) {
-      // npm's resolution: nearest node_modules walking up from the dependent package.
-      let base = key;
-      let resolved = null;
-      for (;;) {
-        const candidate = `${base}/node_modules/${dep}`;
-        if (lock[candidate]) {
-          resolved = candidate;
-          break;
-        }
-        const cut = base.lastIndexOf('/node_modules/');
-        if (cut < 0) break;
-        base = base.slice(0, cut);
-      }
-      queue.push(resolved ?? `node_modules/${dep}`);
-    }
-  }
-  return names;
-}
-
 const all = auditSummary('');
-const shipped = shippedClosure();
+const shipped = new Set(shippedPackages(process.cwd()).map((p) => p.name));
 heading(`npm audit (shipped in the app: ${shipped.size} packages)`);
 const shippedFindings = Object.entries(all.vulns).filter(([name]) => shipped.has(name));
 for (const [name, v] of shippedFindings) console.log(`  ${v.severity.padEnd(9)} ${name}`);
@@ -167,6 +117,22 @@ if (shippedFindings.some(([, v]) => v.severity === 'high' || v.severity === 'cri
   failed = true;
 } else {
   console.log('✔ No high/critical vulnerabilities in packages that ship in the app.');
+}
+
+// 5. Licences of what ships ------------------------------------------------
+const shippedCode = shippedPackages(process.cwd(), { optional: false, types: false });
+heading(`Licences (shipped in the app: ${shippedCode.length} packages)`);
+const refused = shippedCode.filter((p) => !licenseAllowed(p.license));
+for (const p of refused) console.log(`  ${p.name}@${p.version}: ${p.license}`);
+if (refused.length > 0) {
+  console.log(
+    '✖ Licence outside the allow-list (scripts/lib/shipped-packages.mjs): review it before shipping.',
+  );
+  failed = true;
+} else {
+  console.log(
+    '✔ Every shipped package has an allowed licence (MIT, ISC, BSD, Apache-2.0, 0BSD, Zlib, OFL…).',
+  );
 }
 
 heading('npm audit (all dependencies, incl. build tooling)');

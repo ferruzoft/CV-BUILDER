@@ -5,7 +5,7 @@
   "description": "Offline-first desktop app to maintain a CV as structured data and export it in multiple designs, formats and languages.",
   "homepage": "https://cv-builder.invalid",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "author": {
     "name": "CV Builder maintainers"
   },
@@ -27,9 +27,11 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "verify": "npm run check:privacy && npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e",
+    "verify": "npm run check:privacy && npm run check:notices && npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e",
     "check:compat": "node scripts/check-compat.mjs",
     "check:privacy": "node scripts/check-privacy.mjs",
+    "check:notices": "node scripts/third-party-notices.mjs --check",
+    "notices": "node scripts/third-party-notices.mjs",
     "prepare": "node scripts/install-git-hooks.mjs",
     "dist:win": "npm run build && electron-builder --win --publish never",
     "dist:mac": "npm run build && electron-builder --mac --publish never",
