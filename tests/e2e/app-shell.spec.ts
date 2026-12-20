@@ -35,10 +35,12 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
     cvApi: 'object',
     cvApiKeys: [
       'addFont',
+      'addIcon',
       'cancelExportBatch',
       'createBackup',
       'createEmptyProject',
       'deleteFont',
+      'deleteIcon',
       'deleteTheme',
       'exportBatch',
       'exportCv',
@@ -67,6 +69,7 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
       'saveStarterKit',
       'saveTheme',
       'setPreferences',
+      'updateIcon',
     ],
   });
 });
