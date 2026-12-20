@@ -119,3 +119,9 @@ export async function launchWithFixtureProject(options: LaunchOptions = {}): Pro
 export async function waitForSaved(window: Page): Promise<void> {
   await expect(window.getByTestId('save-status')).toHaveAttribute('data-status', 'saved');
 }
+
+/** Export → single file: unfolds step 3, the file properties (folded when nothing needs attention). */
+export async function openMetadata(window: Page): Promise<void> {
+  const toggle = window.getByTestId('meta-toggle');
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+}

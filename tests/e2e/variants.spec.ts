@@ -6,7 +6,13 @@ import type * as PdfJs from 'pdfjs-dist';
 import { expect, test, type Page } from '@playwright/test';
 import { readDocxMetadata } from '../../src/core/export/docx-metadata';
 import { readPdfMetadata } from '../../src/core/export/pdf-metadata';
-import { launchWithFixtureProject, ROOT, waitForSaved, type LaunchedApp } from './helpers/launch';
+import {
+  launchWithFixtureProject,
+  ROOT,
+  waitForSaved,
+  type LaunchedApp,
+  openMetadata,
+} from './helpers/launch';
 
 /** Text of a PDF in content order (pdf.js legacy build, as in export.spec.ts). */
 async function pdfText(bytes: Uint8Array): Promise<string> {
@@ -124,6 +130,8 @@ test('edits file metadata before exporting, and the PDF and DOCX carry exactly t
   await window.getByTestId('nav-export').click();
   await expect(window.getByTestId('export-variant')).toHaveValue(secondId);
   await window.getByTestId('export-locale').selectOption('en');
+  await expect(window.getByTestId('meta-status')).toHaveAttribute('data-warnings', '0');
+  await openMetadata(window);
 
   await window.getByTestId('meta-title').fill('{nombre} – {puesto_objetivo} – CV');
   await expect(window.getByTestId('meta-final-title')).toHaveText('Ana Lucía Ejemplo Núñez – QA Lead – CV');
@@ -198,6 +206,7 @@ test('inspects any exported file', async () => {
   const { window } = ctx;
   const pdfName = readdirSync(exportDir).find((f) => f.endsWith('.pdf'));
   if (!pdfName) throw new Error('no exported PDF');
+  await window.getByTestId('export-mode-inspect').click();
   await window.getByTestId('inspect-input').setInputFiles(join(exportDir, pdfName));
   await expect(window.getByTestId('inspect-result')).toContainText('Ana Lucía Ejemplo Núñez – QA Lead – CV');
   await expect(window.getByTestId('inspect-result')).toContainText('Disponibilidad');
@@ -206,7 +215,11 @@ test('inspects any exported file', async () => {
 test('exports variants × languages × formats in one batch, verifying every file', async () => {
   const { window } = ctx;
   const before = new Set(readdirSync(exportDir));
+  await window.getByTestId('export-mode-batch').click();
   await window.getByTestId('batch-locale-es').check();
+  // Beside the form: the files that will be written; above the button: one pre-flight row per variant and language.
+  await expect(window.getByTestId('batch-plan')).toHaveAttribute('data-count', '8');
+  await expect(window.getByTestId('batch-preflight').locator('tbody tr')).toHaveCount(4);
   await expect(window.getByTestId('batch-variant-general')).toBeChecked();
   await expect(window.getByTestId(`batch-variant-${secondId}`)).toBeChecked();
   await expect(window.getByTestId('batch-run')).toContainText('8');
@@ -230,6 +243,58 @@ test('exports variants × languages × formats in one batch, verifying every fil
     new Uint8Array(readFileSync(join(exportDir, 'CV_Ana_Lucia_Ejemplo_Nunez_General_es.pdf'))),
   );
   expect(es.language).toBe('es');
+});
+
+test('"Review properties" in the batch opens that variant and language at step 3 of the single-file tab', async () => {
+  const { window } = ctx;
+  await window.getByTestId('export-mode-batch').click();
+  await window.getByTestId(`batch-edit-${secondId}-es`).click();
+  await expect(window.getByTestId('export-mode-single')).toHaveAttribute('aria-selected', 'true');
+  await expect(window.getByTestId('export-variant')).toHaveValue(secondId);
+  await expect(window.getByTestId('export-locale')).toHaveValue('es');
+  await expect(window.getByTestId('meta-toggle')).toHaveAttribute('aria-expanded', 'true');
+  await expect(window.getByTestId('meta-title')).toBeInViewport();
+  // The tab is remembered when leaving Export and coming back.
+  await window.getByTestId('export-mode-inspect').click();
+  await window.getByTestId('nav-editor').click();
+  await window.getByTestId('nav-export').click();
+  await expect(window.getByTestId('export-mode-inspect')).toHaveAttribute('aria-selected', 'true');
+  await window.getByTestId('export-mode-single').click();
+});
+
+test('the properties step opens by itself only when something needs review, and the batch says which rows', async () => {
+  const { window } = ctx;
+  const reopenExport = async () => {
+    await window.getByTestId('nav-editor').click();
+    await window.getByTestId('nav-export').click();
+  };
+  await window.getByTestId('export-mode-single').click();
+  await window.getByTestId('export-variant').selectOption(secondId);
+  await window.getByTestId('export-locale').selectOption('en');
+  await openMetadata(window);
+  await window.getByTestId('meta-subject').fill('x'.repeat(170));
+  await expect(window.getByTestId('meta-status')).toHaveAttribute('data-warnings', '1');
+
+  // A fresh visit decides by itself: something to review, so step 3 is open.
+  await reopenExport();
+  await expect(window.getByTestId('meta-toggle')).toHaveAttribute('aria-expanded', 'true');
+  await window.getByTestId('export-mode-batch').click();
+  await expect(window.getByTestId(`batch-row-${secondId}-en`)).toHaveAttribute('data-ready', 'false');
+  await expect(window.getByTestId('batch-row-general-en')).toHaveAttribute('data-ready', 'true');
+
+  // Fixing the last warning from inside the step does not fold it away.
+  await window.getByTestId('export-mode-single').click();
+  await window.getByTestId('meta-subject').focus();
+  await window.getByTestId('meta-reset-subject').click();
+  await expect(window.getByTestId('meta-status')).toHaveAttribute('data-warnings', '0');
+  await expect(window.getByTestId('meta-toggle')).toHaveAttribute('aria-expanded', 'true');
+
+  // Nothing left to review: the next visit shows it folded, and the batch row is ready.
+  await reopenExport();
+  await expect(window.getByTestId('meta-toggle')).toHaveAttribute('aria-expanded', 'false');
+  await window.getByTestId('export-mode-batch').click();
+  await expect(window.getByTestId(`batch-row-${secondId}-en`)).toHaveAttribute('data-ready', 'true');
+  await window.getByTestId('export-mode-single').click();
 });
 
 test('a batch can be stopped after the current file, and a second batch meanwhile is refused', async () => {

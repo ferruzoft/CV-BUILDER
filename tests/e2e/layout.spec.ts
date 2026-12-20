@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { launchWithFixtureProject, type LaunchedApp } from './helpers/launch';
+import { type LaunchedApp, launchWithFixtureProject, openMetadata } from './helpers/launch';
 
 let ctx: LaunchedApp;
 
@@ -76,6 +76,7 @@ test('previews zoom in and out, and the zoom is remembered', async () => {
 test('custom property rows are aligned and compact', async () => {
   const { window } = ctx;
   await window.getByTestId('export-format-pdf').check();
+  await openMetadata(window);
   const key = await box(window.getByTestId('prop-key-0'));
   const check = await box(window.getByTestId('prop-pdf-0'));
   const remove = await box(window.getByTestId('prop-remove-0'));

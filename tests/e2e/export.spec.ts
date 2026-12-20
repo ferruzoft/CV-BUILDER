@@ -14,6 +14,7 @@ import {
   launchWithFixtureProject,
   ROOT,
   type LaunchedApp,
+  openMetadata,
 } from './helpers/launch';
 
 /** Text of a PDF in content order, as a parser (or ATS) would read it. */
@@ -147,6 +148,8 @@ test('exports a Word document (theme A, es, A4) with metadata, the embedded font
   await window.getByTestId('export-format-docx').check();
   // The panel shows what will be written, including the DOCX-only properties.
   await window.getByTestId('export-locale').selectOption('es');
+  await openMetadata(window);
+  await expect(window.getByTestId('meta-final-category')).toBeVisible();
   await expect(window.getByTestId('export-metadata')).toContainText('Currículum vítae');
   const { fileName, verified } = await exportAs(window, { format: 'docx', locale: 'es', pageSize: 'A4' });
   expect(fileName).toBe('CV_Ana_Lucia_Ejemplo_Nunez_General_es.docx');
