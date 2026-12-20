@@ -1,0 +1,9 @@
+{
+  "$comment": "Videos of the user manual (ADR 0027): recorded by `npm run manual:videos`, published as assets of a GitHub release (not in git, not in the installer). Set baseUrl to that release's download URL to show the video buttons; null hides them.",
+  "baseUrl": null,
+  "chapters": {
+    "01-first-steps": "first-steps",
+    "04-variants": "compare-variants",
+    "06-export": "export-pdf"
+  }
+}
