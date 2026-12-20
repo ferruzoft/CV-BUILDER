@@ -74,9 +74,14 @@ text would be hard to read. To make a theme from scratch see [CREATING_THEMES.md
 
 ## 5. Export
 
-- Choose the variant, language, theme, page size and format, then _Export_. The file name follows the
-  variant's template (`{nombre}`, `{variante}`, `{idioma}`, `{tema}`, `{fecha}`, `{ext}`).
-- **File metadata**: what is written inside the file (title, subject, author, keywords, description,
+Three tabs: **Single file**, **Batch** and **Inspect a file**. The screen remembers the last one.
+
+- **Single file**, in three numbered steps: ① variant, language, theme and page size; ② format and file
+  name (the variant's template: `{nombre}`, `{variante}`, `{idioma}`, `{tema}`, `{fecha}`, `{ext}`);
+  ③ file metadata. The _Export_ button stays at the bottom of the form, always in view. The preview, _What
+  the parser sees_ and the _ATS review_ are on the right.
+- **File metadata** (step 3, folded when everything is fine; its badge says _Ready_ or how many fields to
+  review): what is written inside the file (title, subject, author, keywords, description,
   category, custom properties such as LinkedIn or availability), editable per variant and language. Empty
   fields use the automatic proposal; placeholders such as `{puesto_objetivo}` are filled in. _Remove
   unnecessary metadata_ leaves out the software name. The notice lists the personal data that travels inside
@@ -86,9 +91,12 @@ text would be hard to read. To make a theme from scratch see [CREATING_THEMES.md
 - **What the parser sees**: the PDF's text in the order an applicant tracking system reads it.
 - **ATS review**: automatic checks (reading order, columns, fonts, headings, date formats, contact, length,
   links, hidden or low-contrast text, translations). They warn; they never block.
-- **Batch export**: several variants × languages × formats into one folder, with progress, verification of
-  every file and a Stop button. Files with the same name in that folder are replaced.
-- **Inspect file**: open any PDF or Word file to see the metadata it carries.
+- **Batch**: several variants × languages × formats into one folder, with progress, verification of every
+  file and a Stop button. Files with the same name in that folder are replaced. Before exporting, _Before
+  exporting_ shows one row per variant and language — untranslated texts and metadata warnings — and _Review
+  properties_ opens that variant and language at step 3 of the Single file tab. The list on the right shows
+  every file the batch will write.
+- **Inspect a file**: open any PDF or Word file to see the metadata it carries.
 
 ## 6. Settings, backups and moving to another computer
 

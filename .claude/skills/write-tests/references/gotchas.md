@@ -58,3 +58,6 @@
   `Menu.getApplicationMenu()?.getMenuItemById('app-home' | 'app-tutorial')?.click()` from `app.evaluate`.
 - A test that relaunches with the same `userDataDir` must close the app in `finally` before deleting the
   folder; otherwise the EPERM from the still-open app hides the assertion that really failed.
+- Export has tabs (`export-mode-single|batch|inspect`; the aside's `export-tab-*` are the preview/parser/ATS
+  tabs). The metadata step is folded when it has no warnings: call `openMetadata(window)` from the launch
+  helper before touching `meta-*` fields.
