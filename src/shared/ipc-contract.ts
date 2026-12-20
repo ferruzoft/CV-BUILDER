@@ -29,6 +29,7 @@ const platformSchema = z.enum([
 const preferencesSchema = z.strictObject({
   language: z.enum(UI_LANGUAGES).nullable(),
   appearance: z.enum(APPEARANCES),
+  tutorialDone: z.boolean(),
 });
 
 const loadResponse = z.discriminatedUnion('status', [
@@ -206,8 +207,12 @@ export const ipcContract = {
   [IpcChannel.PreferencesSet]: {
     /** Only the fields being changed. */
     request: z
-      .strictObject({ language: z.enum(UI_LANGUAGES).optional(), appearance: z.enum(APPEARANCES).optional() })
-      .refine((patch) => patch.language !== undefined || patch.appearance !== undefined),
+      .strictObject({
+        language: z.enum(UI_LANGUAGES).optional(),
+        appearance: z.enum(APPEARANCES).optional(),
+        tutorialDone: z.boolean().optional(),
+      })
+      .refine((p) => p.language !== undefined || p.appearance !== undefined || p.tutorialDone !== undefined),
     response: preferencesSchema,
   },
   [IpcChannel.AppGetLegal]: {

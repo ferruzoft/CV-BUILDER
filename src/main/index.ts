@@ -8,6 +8,7 @@ import { createIpcRegistrar } from './ipc';
 import { buildApplicationMenuTemplate } from './menu';
 import { registerExportHandlers } from './export/export-handlers';
 import { registerProjectHandlers } from './project-handlers';
+import { isUiLanguage, type Preferences, type UiLanguage } from '@shared/preferences';
 import { PreferencesStore } from './preferences';
 import { fontsDir, legalFiles } from './resources';
 import { applySessionSecurity, hardenAllWebContents, openExternalSafely } from './security';
@@ -101,6 +102,25 @@ function guardCloseWithFlush(window: BrowserWindow): void {
 
 let mainWindow: BrowserWindow | null = null;
 
+/** The interface language: the chosen one, else the system's (same rule as the renderer), else Spanish. */
+function interfaceLanguage(preferences: Preferences): UiLanguage {
+  if (preferences.language !== null) return preferences.language;
+  const system = app.getLocale().slice(0, 2);
+  return isUiLanguage(system) ? system : 'es';
+}
+
+function applyMenu(language: UiLanguage): void {
+  Menu.setApplicationMenu(Menu.buildFromTemplate(buildApplicationMenuTemplate(!app.isPackaged, language)));
+}
+
+/**
+ * E2E tests start every app with a fresh profile; CV_BUILDER_E2E_SKIP_INTRO=1 makes the first-run setup and
+ * the tour offer behave as already seen, without writing it (ADR 0019).
+ */
+const skipIntro = process.env.CV_BUILDER_E2E_SKIP_INTRO === '1';
+const forRenderer = (preferences: Preferences): Preferences =>
+  skipIntro ? { ...preferences, tutorialDone: true } : preferences;
+
 /** The window's own background (seen while resizing) follows the appearance in use. */
 function syncWindowBackground(): void {
   mainWindow?.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#111114' : '#f7f7f8');
@@ -138,13 +158,14 @@ function registerIpcHandlers(preferences: PreferencesStore): void {
     isPackaged: app.isPackaged,
   }));
 
-  handle(IpcChannel.PreferencesGet, () => preferences.get());
+  handle(IpcChannel.PreferencesGet, () => forRenderer(preferences.get()));
   handle(IpcChannel.PreferencesSet, async (patch) => {
     const saved = await preferences.update(patch);
     // Chromium follows it: prefers-color-scheme in the page, and native parts of the window.
     nativeTheme.themeSource = saved.appearance;
     syncWindowBackground();
-    return saved;
+    if (patch.language !== undefined) applyMenu(interfaceLanguage(saved));
+    return forRenderer(saved);
   });
 
   handle(IpcChannel.AppGetLegal, async () => {
@@ -177,7 +198,7 @@ if (!gotLock) {
     nativeTheme.on('updated', syncWindowBackground);
     applySessionSecurity(devServerUrl);
     handleAppScheme(join(__dirname, '../renderer'), fontsDir());
-    Menu.setApplicationMenu(Menu.buildFromTemplate(buildApplicationMenuTemplate(!app.isPackaged)));
+    applyMenu(interfaceLanguage(preferences.get()));
     registerIpcHandlers(preferences);
     openMainWindow();
 

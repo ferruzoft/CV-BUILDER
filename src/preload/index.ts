@@ -24,6 +24,15 @@ const api: CvApi = {
   listBackups: () => ipcRenderer.invoke(IpcChannel.BackupsList),
   createBackup: () => ipcRenderer.invoke(IpcChannel.BackupsCreate),
   restoreBackup: (name) => ipcRenderer.invoke(IpcChannel.BackupsRestore, { name }),
+  onAppCommand: (callback) => {
+    const listener = (_event: unknown, command: unknown): void => {
+      if (command === 'home' || command === 'tutorial') callback(command);
+    };
+    ipcRenderer.on(IpcEvent.AppCommand, listener);
+    return () => {
+      ipcRenderer.removeListener(IpcEvent.AppCommand, listener);
+    };
+  },
   onHistoryCommand: (callback) => {
     const listener = (_event: unknown, command: unknown): void => {
       if (command === 'undo' || command === 'redo') callback(command);

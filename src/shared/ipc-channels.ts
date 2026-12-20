@@ -40,4 +40,6 @@ export const IpcEvent = {
   ExportProgress: 'export:progress',
   /** Edit → Undo / Redo from the native menu (Ctrl/Cmd+Z, Ctrl+Y / Shift+Cmd+Z): payload 'undo' | 'redo'. */
   HistoryCommand: 'app:history',
+  /** File → Home, Help → Tutorial from the native menu: payload 'home' | 'tutorial'. */
+  AppCommand: 'app:command',
 } as const;

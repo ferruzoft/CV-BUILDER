@@ -30,6 +30,8 @@ export class PreferencesStore {
     this.current = {
       language: isUiLanguage(value.language) ? value.language : DEFAULT_PREFERENCES.language,
       appearance: isAppearance(value.appearance) ? value.appearance : DEFAULT_PREFERENCES.appearance,
+      tutorialDone:
+        typeof value.tutorialDone === 'boolean' ? value.tutorialDone : DEFAULT_PREFERENCES.tutorialDone,
     };
     return this.get();
   }
@@ -46,11 +48,13 @@ export class PreferencesStore {
   update(patch: {
     language?: UiLanguage | undefined;
     appearance?: Appearance | undefined;
+    tutorialDone?: boolean | undefined;
   }): Promise<Preferences> {
     const run = this.queue.then(async () => {
       const next: Preferences = {
         language: patch.language ?? this.current.language,
         appearance: patch.appearance ?? this.current.appearance,
+        tutorialDone: patch.tutorialDone ?? this.current.tutorialDone,
       };
       await atomicWriteFile(this.filePath, toPrettyJson(next));
       this.current = next;

@@ -15,9 +15,15 @@ export interface Preferences {
   /** null = never chosen: the interface follows the system language. */
   language: UiLanguage | null;
   appearance: Appearance;
+  /** The first-run setup and the tour were finished or dismissed for good (ADR 0019). */
+  tutorialDone: boolean;
 }
 
-export const DEFAULT_PREFERENCES: Preferences = { language: null, appearance: 'system' };
+export const DEFAULT_PREFERENCES: Preferences = { language: null, appearance: 'system', tutorialDone: false };
+
+/** Commands the native menu sends to the window (File → Home, Help → Tutorial). */
+export const APP_COMMANDS = ['home', 'tutorial'] as const;
+export type AppCommand = (typeof APP_COMMANDS)[number];
 
 export function isUiLanguage(value: unknown): value is UiLanguage {
   return typeof value === 'string' && (UI_LANGUAGES as readonly string[]).includes(value);

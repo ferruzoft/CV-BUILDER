@@ -26,6 +26,19 @@ export async function findSeedCandidate(): Promise<string | null> {
   return (await isFile(fromEnv)) ? fromEnv : null;
 }
 
+/**
+ * The native open dialog, or — in tests — CV_BUILDER_E2E_OPEN_FILE: a path used as the picked file, or
+ * `:cancel` to act as if the dialog was cancelled. Returns null when nothing was picked.
+ */
+async function pickFile(sender: Electron.WebContents, filter: Electron.FileFilter): Promise<string | null> {
+  const forced = process.env.CV_BUILDER_E2E_OPEN_FILE;
+  if (forced !== undefined && forced !== '') return forced === ':cancel' ? null : forced;
+  const parent = BrowserWindow.fromWebContents(sender);
+  const options: Electron.OpenDialogOptions = { properties: ['openFile'], filters: [filter] };
+  const picked = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options);
+  return picked.canceled ? null : (picked.filePaths[0] ?? null);
+}
+
 export function registerProjectHandlers(handle: ReturnType<typeof createIpcRegistrar>): ProjectStore {
   const store = new ProjectStore(join(app.getPath('userData'), 'data'));
 
@@ -83,21 +96,8 @@ export function registerProjectHandlers(handle: ReturnType<typeof createIpcRegis
   });
 
   handle(IpcChannel.ProjectImportZip, async (_request, event) => {
-    // Tests pick the file through this variable instead of the native dialog.
-    let zipPath = process.env.CV_BUILDER_E2E_OPEN_FILE;
-    if (zipPath === undefined || zipPath === '') {
-      const parent = BrowserWindow.fromWebContents(event.sender);
-      const options: Electron.OpenDialogOptions = {
-        properties: ['openFile'],
-        filters: [{ name: 'ZIP', extensions: ['zip'] }],
-      };
-      const picked = parent
-        ? await dialog.showOpenDialog(parent, options)
-        : await dialog.showOpenDialog(options);
-      const chosen = picked.filePaths[0];
-      if (picked.canceled || chosen === undefined) return { status: 'cancelled' } as const;
-      zipPath = chosen;
-    }
+    const zipPath = await pickFile(event.sender, { name: 'ZIP', extensions: ['zip'] });
+    if (zipPath === null) return { status: 'cancelled' } as const;
     return importProjectZip(store, userThemesDir(), zipPath);
   });
 
@@ -109,16 +109,7 @@ export function registerProjectHandlers(handle: ReturnType<typeof createIpcRegis
         return { status: 'error', reason: 'noCandidate', message: 'No seed file found.' } as const;
       }
     } else {
-      const parent = BrowserWindow.fromWebContents(event.sender);
-      const options: Electron.OpenDialogOptions = {
-        properties: ['openFile'],
-        filters: [{ name: 'JSON', extensions: ['json'] }],
-      };
-      const picked = parent
-        ? await dialog.showOpenDialog(parent, options)
-        : await dialog.showOpenDialog(options);
-      if (picked.canceled || picked.filePaths.length === 0) return { status: 'cancelled' } as const;
-      filePath = picked.filePaths[0] ?? null;
+      filePath = await pickFile(event.sender, { name: 'JSON', extensions: ['json'] });
     }
     if (filePath === null) return { status: 'cancelled' } as const;
     return store.importFile(filePath);

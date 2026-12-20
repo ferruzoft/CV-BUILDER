@@ -3,6 +3,7 @@ import type { CvDocument } from '@core/model/schema';
 import type { ThemePatch } from '@core/themes/manifest';
 import type { Variant } from '@core/variants/schema';
 import type { IpcChannel } from './ipc-channels';
+import type { AppCommand } from './preferences';
 import type { IpcRequest, IpcResponse } from './ipc-contract';
 
 type R<C extends IpcChannel> = Promise<IpcResponse<C>>;
@@ -31,6 +32,7 @@ export interface CvApi {
   restoreBackup(name: string): R<typeof IpcChannel.BackupsRestore>;
   /** Undo/Redo chosen in the native Edit menu (or its shortcuts). Returns an unsubscribe. */
   onHistoryCommand(callback: (command: 'undo' | 'redo') => void): () => void;
+  onAppCommand(callback: (command: AppCommand) => void): () => void;
 
   listThemes(): R<typeof IpcChannel.ThemesList>;
   saveTheme(request: {
