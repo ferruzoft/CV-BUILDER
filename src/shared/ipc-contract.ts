@@ -4,6 +4,7 @@ import { cvDocumentSchema, localeCodeSchema, localizedTextSchema } from '@core/m
 import { LAYOUTS, themeManifestSchema, themePatchSchema } from '@core/themes/manifest';
 import { RATING_STYLES, variantSchema } from '@core/variants/schema';
 import { IpcChannel } from './ipc-channels';
+import { APPEARANCES, UI_LANGUAGES } from './preferences';
 
 /**
  * Zod schemas for every IPC request and response. The main process validates
@@ -24,6 +25,11 @@ const platformSchema = z.enum([
   'netbsd',
   'haiku',
 ]);
+
+const preferencesSchema = z.strictObject({
+  language: z.enum(UI_LANGUAGES).nullable(),
+  appearance: z.enum(APPEARANCES),
+});
 
 const loadResponse = z.discriminatedUnion('status', [
   z.object({
@@ -192,6 +198,17 @@ export const ipcContract = {
       platform: platformSchema,
       isPackaged: z.boolean(),
     }),
+  },
+  [IpcChannel.PreferencesGet]: {
+    request: z.undefined(),
+    response: preferencesSchema,
+  },
+  [IpcChannel.PreferencesSet]: {
+    /** Only the fields being changed. */
+    request: z
+      .strictObject({ language: z.enum(UI_LANGUAGES).optional(), appearance: z.enum(APPEARANCES).optional() })
+      .refine((patch) => patch.language !== undefined || patch.appearance !== undefined),
+    response: preferencesSchema,
   },
   [IpcChannel.AppGetLegal]: {
     request: z.undefined(),

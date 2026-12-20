@@ -14,6 +14,8 @@ type R<C extends IpcChannel> = Promise<IpcResponse<C>>;
 export interface CvApi {
   getAppInfo(): R<typeof IpcChannel.AppGetInfo>;
   getLegal(): R<typeof IpcChannel.AppGetLegal>;
+  getPreferences(): R<typeof IpcChannel.PreferencesGet>;
+  setPreferences(patch: IpcRequest<typeof IpcChannel.PreferencesSet>): R<typeof IpcChannel.PreferencesSet>;
   openExternal(url: string): R<typeof IpcChannel.ShellOpenExternal>;
 
   loadProject(): R<typeof IpcChannel.ProjectLoad>;

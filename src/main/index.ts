@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { app, BrowserWindow, Menu } from 'electron';
+import { app, BrowserWindow, Menu, nativeTheme } from 'electron';
 import { IpcChannel, IpcEvent } from '@shared/ipc-channels';
 import { APP_ORIGIN } from '@shared/url-policy';
 import { handleAppScheme, registerAppSchemeAsPrivileged } from './app-protocol';
@@ -8,6 +8,7 @@ import { createIpcRegistrar } from './ipc';
 import { buildApplicationMenuTemplate } from './menu';
 import { registerExportHandlers } from './export/export-handlers';
 import { registerProjectHandlers } from './project-handlers';
+import { PreferencesStore } from './preferences';
 import { fontsDir, legalFiles } from './resources';
 import { applySessionSecurity, hardenAllWebContents, openExternalSafely } from './security';
 
@@ -38,7 +39,8 @@ function createMainWindow(): BrowserWindow {
     minHeight: 640,
     show: false,
     title: 'CV Builder',
-    backgroundColor: '#f7f7f8',
+    // Matches --bg of the chosen appearance (global.css), so the window never flashes the other one.
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#111114' : '#f7f7f8',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
@@ -98,6 +100,11 @@ function guardCloseWithFlush(window: BrowserWindow): void {
 }
 
 let mainWindow: BrowserWindow | null = null;
+
+/** The window's own background (seen while resizing) follows the appearance in use. */
+function syncWindowBackground(): void {
+  mainWindow?.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#111114' : '#f7f7f8');
+}
 let exportHandlers: { dispose(): void } | null = null;
 
 function openMainWindow(): void {
@@ -110,7 +117,7 @@ function openMainWindow(): void {
   });
 }
 
-function registerIpcHandlers(): void {
+function registerIpcHandlers(preferences: PreferencesStore): void {
   const handle = createIpcRegistrar(devServerUrl);
 
   handle(IpcChannel.AppFlushDone, (_request, event) => {
@@ -130,6 +137,15 @@ function registerIpcHandlers(): void {
     platform: process.platform,
     isPackaged: app.isPackaged,
   }));
+
+  handle(IpcChannel.PreferencesGet, () => preferences.get());
+  handle(IpcChannel.PreferencesSet, async (patch) => {
+    const saved = await preferences.update(patch);
+    // Chromium follows it: prefers-color-scheme in the page, and native parts of the window.
+    nativeTheme.themeSource = saved.appearance;
+    syncWindowBackground();
+    return saved;
+  });
 
   handle(IpcChannel.AppGetLegal, async () => {
     const files = legalFiles();
@@ -153,11 +169,16 @@ if (!gotLock) {
     }
   });
 
-  void app.whenReady().then(() => {
+  void app.whenReady().then(async () => {
+    // Before any window: the first paint already uses the chosen appearance (ADR 0018).
+    const preferences = new PreferencesStore(join(app.getPath('userData'), 'preferences.json'));
+    nativeTheme.themeSource = (await preferences.load()).appearance;
+    // On "System", the operating system can switch while the app runs.
+    nativeTheme.on('updated', syncWindowBackground);
     applySessionSecurity(devServerUrl);
     handleAppScheme(join(__dirname, '../renderer'), fontsDir());
     Menu.setApplicationMenu(Menu.buildFromTemplate(buildApplicationMenuTemplate(!app.isPackaged)));
-    registerIpcHandlers();
+    registerIpcHandlers(preferences);
     openMainWindow();
 
     app.on('activate', () => {

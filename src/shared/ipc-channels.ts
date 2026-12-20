@@ -5,6 +5,8 @@
 export const IpcChannel = {
   AppGetInfo: 'app:get-info',
   AppGetLegal: 'app:get-legal',
+  PreferencesGet: 'preferences:get',
+  PreferencesSet: 'preferences:set',
   AppFlushDone: 'app:flush-done',
   ShellOpenExternal: 'shell:open-external',
   ProjectLoad: 'project:load',
