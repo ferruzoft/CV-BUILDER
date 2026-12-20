@@ -64,5 +64,12 @@
 - User fonts: `fixtures/fonts/atkinson-hyperlegible/` is a real OFL font for tests (not bundled). Several files
   for one dialog go through `CV_BUILDER_E2E_OPEN_FILE` joined with `|`. `registerUserFonts([])` in `afterEach`
   when a unit test registers fonts (the registry in `@core/themes/fonts` is module state).
-- Help tips: `help-<topic>` (button, `aria-expanded`) and `help-<topic>-text` (live region, empty when closed).
+- Help tips: `help-<topic>` (button, `aria-expanded`), `help-<topic>-text` (visually hidden live region, empty
+  when closed) and `help-<topic>-bubble` (the popover you see; check its box against the window).
+- Preview window (ADR 0025): find it with `app.windows().find((w) => w.url().endsWith('#preview'))` inside an
+  `expect.poll` (the hidden print window is a window too); its panes are `preview-window-<n>-*`. The docked
+  previews' "Open in window" is `<testId>-open-window`.
+- Two preload entries must not share runtime imports (`@shared/ipc-channels` constants): the bundler then
+  emits a shared chunk that a sandboxed preload cannot load and the window gets no bridge at all. Use
+  `import type` and literals typed against the contract (see `src/preload/preview.ts`).
   Starter kit: `starter-kit` / `starter-kit-result`; the zip lands in `CV_BUILDER_E2E_EXPORT_DIR`.

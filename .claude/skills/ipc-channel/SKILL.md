@@ -26,6 +26,10 @@ function; main validates who is calling and what they send, and also what it sen
 
 ## Rules
 
+- `handle(channel, fn)` serves the **main window only**; pass `['main', 'preview']` (or `['preview']`) as the
+  third argument for the preview window (ADR 0025), and add the function to `PreviewApi` / `src/preload/preview.ts`
+  only if that window needs it. A window without a role (`assignWindowRole`) is refused.
+
 - The renderer never sends file system paths. Main picks files with native dialogs, from known folders
   (`app.getPath`, resources), or from an allow-list of paths it produced itself (see `ExportReveal`).
   When the renderer proposes a name, main reduces it to a bare file name.

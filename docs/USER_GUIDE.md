@@ -58,6 +58,13 @@ tutorial.
   every change: texts, structure, variants, metadata.
 - **Preview** (right): the real PDF, page by page. − / + zoom, the percentage returns to "fit width"; the
   _Magnifier_ enlarges the part of the page under the mouse.
+- **Preview in a window of its own**: _Open in window_ in any preview's toolbar (or View → _Preview in Window_,
+  Ctrl+Shift+P) shows the same pages in a separate window — on a second screen, for example — with its own zoom
+  and magnifier. It follows what you do in the main window as you type, unsaved theme changes included: from
+  the editor and Themes the active variant in the language you are editing, from Export the language chosen
+  there, from Variants → _Compare_ both variants side by side. There is one such window; opening it again
+  brings it to the front and switches what it shows. It remembers its size and place, and closes with the
+  app.
 
 ## 3. Variants
 

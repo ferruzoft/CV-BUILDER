@@ -46,7 +46,7 @@ Suggested order (each is a work package with its own review and commits):
 9. **Rating icons** — #8 (reuses the import, validation and zip plumbing built for fonts). ✅ Done 2026-12-20
    (ADR 0024).
 10. **Help tip fix and preview window** — #16 and #17, before the translated docs as the user asked
-    (2026-12-20), so the guides describe the window once.
+    (2026-12-20), so the guides describe the window once. ✅ Done 2026-12-20 (ADR 0025).
 11. **Docs in three languages** — #12: the README only, since the manual becomes the user guide (D21).
 12. **Illustrated user manual** — #18, last as the user asked (2026-12-20); see D21 on how it relates to #12.
 
@@ -505,7 +505,9 @@ for it.
 
 ## 16. Help tip cut off at the edge of a panel (bug in item 15)
 
-**Status.** Proposal accepted by the user (2026-12-20), D16 included.
+**Status.** ✅ Done 2026-12-20 (ADR 0025), as proposed (popover + anchor positioning; no fallback needed). The
+new E2E also found the editor, Themes and Variants columns crushed at the smallest window (the form ~70 px
+wide): their columns now give way.
 
 **Reported** (2026-12-20, with a screenshot). In Export → _ATS review_, the explanation of the "?" next to
 the panel's hint is cut off on the right: the user has to scroll the panel sideways to read it.
@@ -531,7 +533,9 @@ its minimum width of 1024 px).
 
 ## 17. CV preview in its own window, kept in sync
 
-**Status.** Proposal accepted by the user (2026-12-20), D17 included.
+**Status.** ✅ Done 2026-12-20 (ADR 0025), as proposed. The window follows its screen's later changes too (another
+compared variant, Export's language); the preview window gets only three bridge functions and main gates IPC
+by window.
 
 **Request** (2026-12-20). An option to open the CV preview in a separate window — with zoom in, zoom out and
 the magnifier — to see it better (for example on a second screen), while it keeps following the changes. The

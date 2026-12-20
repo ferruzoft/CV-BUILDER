@@ -13,6 +13,8 @@ No accounts, no servers, no telemetry: everything stays on your machine.
   missing translations.
 - **Your own structure**: sections and fields are data — create, retype, reorder or hide them from the
   editor; type changes never lose values; undo/redo for everything.
+- **Live preview** of the real PDF with zoom and a magnifier, also in a window of its own (a second screen)
+  that follows your edits.
 - **Variants**: versions of the CV per kind of application (sections, items, limits, a different summary,
   language, theme, file name), compared side by side.
 - **Three designs** (Navy Executive, Teal Sidebar, Minimal ATS) and a theme editor; new themes are folders.
