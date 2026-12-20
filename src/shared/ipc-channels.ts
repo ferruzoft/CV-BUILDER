@@ -12,6 +12,7 @@ export const IpcChannel = {
   ProjectLoad: 'project:load',
   ProjectSave: 'project:save',
   ProjectImport: 'project:import',
+  StarterKitSave: 'starter-kit:save',
   ProjectCreateEmpty: 'project:create-empty',
   ProjectRevealDataFolder: 'project:reveal-data-folder',
   ProjectExportZip: 'project:export-zip',

@@ -242,6 +242,15 @@ export const ipcContract = {
     request: z.strictObject({ document: cvDocumentSchema }),
     response: z.object({ savedAt: z.string() }),
   },
+  [IpcChannel.StarterKitSave]: {
+    /** Main shows the save dialog; the kit is in this interface language. */
+    request: z.strictObject({ language: z.enum(UI_LANGUAGES) }),
+    response: z.discriminatedUnion('status', [
+      z.object({ status: z.literal('saved'), fileName: z.string() }),
+      z.object({ status: z.literal('cancelled') }),
+      z.object({ status: z.literal('error'), message: z.string() }),
+    ]),
+  },
   [IpcChannel.ProjectImport]: {
     /** The renderer never sends a path: main shows a native dialog or uses the file offered by CV_BUILDER_E2E_IMPORT. */
     request: z.strictObject({ source: z.enum(['dialog', 'seedCandidate']) }),

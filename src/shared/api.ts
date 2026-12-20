@@ -3,7 +3,7 @@ import type { CvDocument } from '@core/model/schema';
 import type { ThemePatch } from '@core/themes/manifest';
 import type { Variant } from '@core/variants/schema';
 import type { IpcChannel } from './ipc-channels';
-import type { AppCommand } from './preferences';
+import type { AppCommand, UiLanguage } from './preferences';
 import type { IpcRequest, IpcResponse } from './ipc-contract';
 
 type R<C extends IpcChannel> = Promise<IpcResponse<C>>;
@@ -22,6 +22,7 @@ export interface CvApi {
   loadProject(): R<typeof IpcChannel.ProjectLoad>;
   saveProject(document: CvDocument): R<typeof IpcChannel.ProjectSave>;
   importProject(source: 'dialog' | 'seedCandidate'): R<typeof IpcChannel.ProjectImport>;
+  saveStarterKit(language: UiLanguage): R<typeof IpcChannel.StarterKitSave>;
   createEmptyProject(locales?: string[]): R<typeof IpcChannel.ProjectCreateEmpty>;
   revealDataFolder(): R<typeof IpcChannel.ProjectRevealDataFolder>;
   /** The whole project (cv.json + user themes) as a zip; main asks where to save it. */

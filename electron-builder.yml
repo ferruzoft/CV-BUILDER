@@ -19,6 +19,9 @@ extraResources:
     to: themes
   - from: resources/fonts
     to: fonts
+  # The import starter kit (example JSON, guide and AI prompt per language, ADR 0023).
+  - from: resources/starter-kit
+    to: starter-kit
   # The app's licence and the notices of what it includes (ADR 0017); Settings → About shows them.
   - from: LICENSE
     to: legal/LICENSE.txt

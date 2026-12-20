@@ -16,6 +16,7 @@ const api: CvApi = {
   loadProject: () => ipcRenderer.invoke(IpcChannel.ProjectLoad),
   saveProject: (document) => ipcRenderer.invoke(IpcChannel.ProjectSave, { document }),
   importProject: (source) => ipcRenderer.invoke(IpcChannel.ProjectImport, { source }),
+  saveStarterKit: (language) => ipcRenderer.invoke(IpcChannel.StarterKitSave, { language }),
   createEmptyProject: (locales) =>
     ipcRenderer.invoke(IpcChannel.ProjectCreateEmpty, locales === undefined ? {} : { locales }),
   revealDataFolder: () => ipcRenderer.invoke(IpcChannel.ProjectRevealDataFolder),

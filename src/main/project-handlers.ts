@@ -4,7 +4,9 @@ import { app, BrowserWindow, dialog, shell } from 'electron';
 import { IpcChannel } from '@shared/ipc-channels';
 import { pickFile } from './file-dialogs';
 import type { createIpcRegistrar } from './ipc';
-import { userFontsDir, userThemesDir } from './resources';
+import { starterKitDir, userFontsDir, userThemesDir } from './resources';
+import { atomicWriteFile } from './storage/atomic-write';
+import { buildStarterKit } from './storage/starter-kit';
 import { ProjectStore } from './storage/project-store';
 import { exportProjectZip, importProjectZip } from './storage/project-zip';
 
@@ -107,6 +109,33 @@ export function registerProjectHandlers(handle: ReturnType<typeof createIpcRegis
     }
     if (filePath === null) return { status: 'cancelled' } as const;
     return store.importFile(filePath);
+  });
+
+  // The starter kit: an example to fill in, its guide and an AI prompt (ADR 0023).
+  handle(IpcChannel.StarterKitSave, async ({ language }, event) => {
+    const name = `cv-builder-starter-${language}.zip`;
+    let target: string;
+    const testDir = process.env.CV_BUILDER_E2E_EXPORT_DIR;
+    if (testDir !== undefined && testDir !== '') {
+      target = join(testDir, name);
+    } else {
+      const parent = BrowserWindow.fromWebContents(event.sender);
+      const options: Electron.SaveDialogOptions = {
+        defaultPath: join(app.getPath('documents'), name),
+        filters: [{ name: 'ZIP', extensions: ['zip'] }],
+      };
+      const picked = parent
+        ? await dialog.showSaveDialog(parent, options)
+        : await dialog.showSaveDialog(options);
+      if (picked.canceled || picked.filePath === '') return { status: 'cancelled' } as const;
+      target = picked.filePath;
+    }
+    try {
+      await atomicWriteFile(target, await buildStarterKit(starterKitDir(), language));
+      return { status: 'saved', fileName: basename(target) } as const;
+    } catch (error) {
+      return { status: 'error', message: error instanceof Error ? error.message : String(error) } as const;
+    }
   });
 
   handle(IpcChannel.ProjectCreateEmpty, ({ locales }) => store.createEmpty(locales));

@@ -1,0 +1,241 @@
+{
+  "$comment": "FICTITIOUS example for the starter kit (ADR 0023). The app writes it in the chosen language plus a second one.",
+  "schemaVersion": 1,
+  "defaultLocale": "en",
+  "locales": ["en", "es", "pt"],
+  "person": {
+    "name": "Valeria Example Torres",
+    "headline": {
+      "en": "Project Coordinator · Operations and Events",
+      "es": "Coordinadora de proyectos · Operaciones y eventos",
+      "pt": "Coordenadora de projetos · Operações e eventos"
+    },
+    "location": {
+      "en": "Guadalajara, Mexico",
+      "es": "Guadalajara, México",
+      "pt": "Guadalajara, México"
+    },
+    "phone": "+52 555 0123",
+    "email": "valeria.example@example.com",
+    "links": [
+      { "label": "LinkedIn", "url": "https://www.example.com/in/valeria-example" },
+      { "label": "Portfolio", "url": "https://example.org/valeria" }
+    ]
+  },
+  "summary": {
+    "en": "Project coordinator with 7 years of experience organizing corporate events and cross-team operations. I plan budgets, keep suppliers on schedule and report progress clearly to every stakeholder.",
+    "es": "Coordinadora de proyectos con 7 años de experiencia organizando eventos corporativos y operaciones entre equipos. Planifico presupuestos, mantengo a los proveedores en plazo e informo con claridad el avance a cada parte interesada.",
+    "pt": "Coordenadora de projetos com 7 anos de experiência organizando eventos corporativos e operações entre equipes. Planejo orçamentos, mantenho os fornecedores no prazo e comunico o andamento com clareza a cada parte interessada."
+  },
+  "metadata": {
+    "title": {
+      "en": "Valeria Example Torres – Project Coordinator – CV",
+      "es": "Valeria Example Torres – Coordinadora de proyectos – CV",
+      "pt": "Valeria Example Torres – Coordenadora de projetos – Currículo"
+    },
+    "subject": {
+      "en": "Curriculum vitae",
+      "es": "Currículum vítae",
+      "pt": "Currículo"
+    },
+    "author": "Valeria Example Torres",
+    "keywords": {
+      "en": ["project coordination", "events", "budgets", "suppliers"],
+      "es": ["coordinación de proyectos", "eventos", "presupuestos", "proveedores"],
+      "pt": ["coordenação de projetos", "eventos", "orçamentos", "fornecedores"]
+    },
+    "description": {
+      "en": "CV of Valeria Example Torres, project coordinator.",
+      "es": "CV de Valeria Example Torres, coordinadora de proyectos.",
+      "pt": "Currículo de Valeria Example Torres, coordenadora de projetos."
+    },
+    "customProperties": [
+      {
+        "key": "Availability",
+        "value": { "en": "Immediate", "es": "Inmediata", "pt": "Imediata" }
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "planning",
+      "name": {
+        "en": "Project planning",
+        "es": "Planificación de proyectos",
+        "pt": "Planejamento de projetos"
+      },
+      "rating": 5,
+      "max": 5,
+      "visible": true
+    },
+    {
+      "id": "budgets",
+      "name": { "en": "Budget control", "es": "Control de presupuestos", "pt": "Controle de orçamentos" },
+      "rating": 4.5,
+      "max": 5,
+      "visible": true
+    },
+    {
+      "id": "suppliers",
+      "name": { "en": "Supplier management", "es": "Gestión de proveedores", "pt": "Gestão de fornecedores" },
+      "rating": 4,
+      "max": 5,
+      "visible": true
+    },
+    {
+      "id": "spreadsheets",
+      "name": { "en": "Spreadsheets", "es": "Hojas de cálculo", "pt": "Planilhas" },
+      "rating": 4,
+      "max": 5,
+      "visible": true
+    }
+  ],
+  "skillsExtra": {
+    "en": "Also: presentation design, basic photo editing",
+    "es": "También: diseño de presentaciones, edición básica de fotos",
+    "pt": "Também: design de apresentações, edição básica de fotos"
+  },
+  "languages": [
+    {
+      "id": "spanish",
+      "name": { "en": "Spanish", "es": "Español", "pt": "Espanhol" },
+      "level": { "en": "Native", "es": "Nativo", "pt": "Nativo" },
+      "rating": 5
+    },
+    {
+      "id": "english",
+      "name": { "en": "English", "es": "Inglés", "pt": "Inglês" },
+      "level": { "en": "Advanced (C1)", "es": "Avanzado (C1)", "pt": "Avançado (C1)" },
+      "rating": 4.5
+    },
+    {
+      "id": "portuguese",
+      "name": { "en": "Portuguese", "es": "Portugués", "pt": "Português" },
+      "level": { "en": "Intermediate (B1)", "es": "Intermedio (B1)", "pt": "Intermediário (B1)" },
+      "rating": 3
+    }
+  ],
+  "experience": [
+    {
+      "id": "blue-harbor",
+      "company": { "en": "Blue Harbor Events", "es": "Blue Harbor Events", "pt": "Blue Harbor Events" },
+      "role": {
+        "en": "Project Coordinator",
+        "es": "Coordinadora de proyectos",
+        "pt": "Coordenadora de projetos"
+      },
+      "location": { "en": "Guadalajara, Mexico", "es": "Guadalajara, México", "pt": "Guadalajara, México" },
+      "start": "2021-03",
+      "end": null,
+      "bullets": [
+        {
+          "en": "Coordinate 40+ corporate events a year with budgets of up to USD 80,000",
+          "es": "Coordino más de 40 eventos corporativos al año con presupuestos de hasta USD 80 000",
+          "pt": "Coordeno mais de 40 eventos corporativos por ano com orçamentos de até USD 80.000"
+        },
+        {
+          "en": "Cut supplier costs by 12% by renegotiating venue and catering contracts",
+          "es": "Reduje 12 % los costos de proveedores renegociando contratos de sedes y catering",
+          "pt": "Reduzi em 12% os custos de fornecedores renegociando contratos de locais e bufê"
+        }
+      ],
+      "stack": ["Excel", "Trello", "Google Workspace"]
+    },
+    {
+      "id": "maple-studio",
+      "company": {
+        "en": "Maple Studio (part-time)",
+        "es": "Maple Studio (medio tiempo)",
+        "pt": "Maple Studio (meio período)"
+      },
+      "role": {
+        "en": "Operations Assistant",
+        "es": "Asistente de operaciones",
+        "pt": "Assistente de operações"
+      },
+      "location": { "en": "Remote", "es": "Remoto", "pt": "Remoto" },
+      "start": "2019-01",
+      "end": "2021-02",
+      "bullets": [
+        {
+          "en": "Kept the production calendar of 6 teams and prepared weekly progress reports",
+          "es": "Mantuve el calendario de producción de 6 equipos y preparé informes semanales de avance",
+          "pt": "Mantive o calendário de produção de 6 equipes e preparei relatórios semanais de andamento"
+        }
+      ],
+      "stack": ["Notion", "Excel"]
+    }
+  ],
+  "earlierExperience": [
+    {
+      "id": "riverbend",
+      "company": { "en": "Riverbend Hotel", "es": "Riverbend Hotel", "pt": "Riverbend Hotel" },
+      "role": { "en": "Front Desk Agent", "es": "Recepcionista", "pt": "Recepcionista" },
+      "location": { "en": "Guadalajara, Mexico", "es": "Guadalajara, México", "pt": "Guadalajara, México" },
+      "start": "2017",
+      "end": "2018",
+      "bullets": [
+        {
+          "en": "Handled reservations and guest requests in Spanish and English",
+          "es": "Gestioné reservas y solicitudes de huéspedes en español e inglés",
+          "pt": "Gerenciei reservas e pedidos de hóspedes em espanhol e inglês"
+        }
+      ],
+      "stack": []
+    }
+  ],
+  "education": [
+    {
+      "id": "degree",
+      "institution": {
+        "en": "Example University of the North",
+        "es": "Universidad Ejemplo del Norte",
+        "pt": "Universidade Exemplo do Norte"
+      },
+      "degree": {
+        "en": "B.A. in Business Administration",
+        "es": "Licenciatura en Administración de Empresas",
+        "pt": "Bacharelado em Administração de Empresas"
+      },
+      "location": { "en": "Guadalajara, Mexico", "es": "Guadalajara, México", "pt": "Guadalajara, México" },
+      "start": "2013",
+      "end": "2017"
+    }
+  ],
+  "certifications": [
+    {
+      "id": "pm-basics",
+      "title": {
+        "en": "Project Management Fundamentals",
+        "es": "Fundamentos de Gestión de Proyectos",
+        "pt": "Fundamentos de Gestão de Projetos"
+      },
+      "shortTitle": { "en": "PM Fundamentals", "es": "Fundamentos de PM", "pt": "Fundamentos de PM" },
+      "issuer": "Example Learning",
+      "date": "2022-06",
+      "status": "completed"
+    },
+    {
+      "id": "agile",
+      "title": {
+        "en": "Agile Teams (in progress)",
+        "es": "Equipos ágiles (en curso)",
+        "pt": "Equipes ágeis (em andamento)"
+      },
+      "issuer": "Example Learning",
+      "start": "2026-01",
+      "end": null,
+      "status": "inProgress"
+    }
+  ],
+  "achievements": [
+    {
+      "id": "award",
+      "text": {
+        "en": "Employee of the year, Blue Harbor Events (2023)",
+        "es": "Empleada del año, Blue Harbor Events (2023)",
+        "pt": "Funcionária do ano, Blue Harbor Events (2023)"
+      }
+    }
+  ]
+}

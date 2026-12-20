@@ -26,6 +26,13 @@ export function legalFiles(): { license: string; notices: string } {
       };
 }
 
+/** The starter kit for importing: example CV, guide and AI prompt per language (ADR 0023). */
+export function starterKitDir(): string {
+  return app.isPackaged
+    ? join(process.resourcesPath, 'starter-kit')
+    : join(app.getAppPath(), 'resources', 'starter-kit');
+}
+
 /** The user's own fonts, one folder per family (ADR 0022). */
 export function userFontsDir(): string {
   return join(app.getPath('userData'), 'fonts');
