@@ -64,6 +64,7 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
       'revealDataFolder',
       'revealExport',
       'saveProject',
+      'saveStarterKit',
       'saveTheme',
       'setPreferences',
     ],
