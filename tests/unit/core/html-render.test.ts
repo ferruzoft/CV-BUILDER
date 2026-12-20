@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { setProfileField } from '@core/model/operations';
 import { BASE_CSS } from '@core/render/base-css';
-import { renderHtml } from '@core/render/html';
+import { renderHtml, STANDALONE_HTML_CSP } from '@core/render/html';
 import { ratingMarkup } from '@core/render/rating-graphics';
 import { resolveCv } from '@core/resolver/resolve';
 import { themeManifestSchema } from '@core/themes/manifest';
@@ -54,6 +54,17 @@ describe('built-in themes', () => {
 });
 
 describe('renderHtml (theme C · Minimal ATS)', () => {
+  it('writes a CSP into standalone files only, so a theme cannot make them fetch anything', () => {
+    const cv = resolveCv(fixtureDocument(), defaultVariant('en'), {});
+    const standalone = renderHtml(cv, themeC, { fontFaces: '', csp: STANDALONE_HTML_CSP });
+    const meta = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(standalone);
+    // Attribute values are HTML-escaped; the browser reads the decoded policy.
+    expect(meta?.[1]?.replace(/&#39;/g, "'")).toBe(STANDALONE_HTML_CSP);
+    expect(standalone.indexOf('Content-Security-Policy')).toBeLessThan(standalone.indexOf('<style>'));
+    expect(STANDALONE_HTML_CSP).toContain("default-src 'none'");
+    expect(renderHtml(cv, themeC, { fontFaces: '' })).not.toContain('Content-Security-Policy');
+  });
+
   it('produces a complete document with language, title and metadata', () => {
     const out = html('es');
     expect(out.startsWith('<!doctype html><html lang="es">')).toBe(true);

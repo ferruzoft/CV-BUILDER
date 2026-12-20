@@ -194,6 +194,10 @@ test('exports HTML, Markdown, ATS text and JSON Resume from the same data', asyn
   expect(htmlText).toContain('<html lang="en">');
   expect(htmlText).toContain('data:font/ttf;base64,'); // self-contained
   expect(htmlText).not.toContain('app://');
+  // A theme's stylesheet cannot make the file fetch anything when it is opened (ADR 0021).
+  expect(htmlText).toContain(
+    '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;;',
+  );
 
   const md = await exportAs(ctx.window, { format: 'md' });
   expect(readFileSync(join(exportDir, md.fileName), 'utf8')).toContain(
