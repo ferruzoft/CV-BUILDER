@@ -65,6 +65,8 @@ describe('README in three languages', () => {
         .filter((l) => !l.startsWith('#'))
         // The language line links the other two READMEs; it is checked on its own below.
         .filter((l) => !/^README(\.[\w-]+)?\.md$/.test(l))
+        // Each README links the manual in its own language.
+        .map((l) => l.replace(/^docs\/manual\/(en|es|pt)\//, 'docs/manual/*/'))
         .sort();
     for (const lang of LANGS) {
       expect(external(lang), FILES[lang]).toEqual(external('en'));

@@ -61,6 +61,7 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
       'onHistoryCommand',
       'onPreviewWindowState',
       'openExternal',
+      'openManual',
       'openPreviewWindow',
       'openThemesFolder',
       'publishPreviewWindow',
