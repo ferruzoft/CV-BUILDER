@@ -47,13 +47,13 @@ Suggested order (each is a work package with its own review and commits):
    (ADR 0024).
 10. **Help tip fix and preview window** — #16 and #17, before the translated docs as the user asked
     (2026-12-20), so the guides describe the window once.
-11. **Docs in three languages** — #12, so the guide is translated once, after every feature landed.
+11. **Docs in three languages** — #12: the README only, since the manual becomes the user guide (D21).
 12. **Illustrated user manual** — #18, last as the user asked (2026-12-20); see D21 on how it relates to #12.
 
 ## Decisions
 
 All recommendations below were accepted by the user on 2026-12-19 (D14 and D15, added later, the same day).
-D16 and D17 were accepted by the user on 2026-12-20; D18–D21 (the same day) are proposals awaiting their answer.
+D16–D21 were accepted by the user on 2026-12-20. Packages 10–12 wait until the user asks to start them.
 
 | Id  | Question                                                                                                | Recommendation                                                                                                                                                                                                                                                                                                                                     |
 | --- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -567,6 +567,9 @@ window; the security baseline (sandbox, CSP, IPC accepted only from the app's ow
 (preview-only mode, toolbar button, compare layout), i18n, USER_GUIDE and the tour's preview step. **M–L.**
 
 ## 18. Illustrated user manual in the app (Spanish, Portuguese, English)
+
+**Status.** Proposal accepted by the user (2026-12-20), D18–D21 included: the manual is the user guide, so
+package 11 translates only the README.
 
 **Request** (2026-12-20). A user manual in the app's languages that explains, step by step, how to use every
 feature, with screenshots (arrows and coloured frames that point at the action or the change) and videos. It
