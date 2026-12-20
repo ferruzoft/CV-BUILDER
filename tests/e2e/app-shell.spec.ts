@@ -42,6 +42,7 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
       'exportCv',
       'exportProjectZip',
       'getAppInfo',
+      'getLegal',
       'importProject',
       'importProjectZip',
       'listBackups',
@@ -160,6 +161,20 @@ test('IPC rejects invalid payloads and disallowed URLs', async () => {
     badVariant: 'rejected',
     cancelWhenIdle: false,
   });
+});
+
+test('settings → about shows the MIT licence and the shipped third-party notices', async () => {
+  const { window } = ctx;
+  await window.getByTestId('nav-settings').click();
+  await expect(window.getByTestId('app-license')).toContainText('MIT');
+  await window.getByTestId('about-legal').locator('summary').click();
+  const text = window.getByTestId('legal-text');
+  // Both files arrive: the app's own licence and the notices (one bundled library and one font as samples).
+  // Only the app's own LICENSE says this ("MIT License" alone also appears in many package licences).
+  await expect(text).toContainText('Copyright (c) 2026 CV Builder contributors');
+  await expect(text).toContainText('Third-party notices');
+  await expect(text).toContainText('react-dom');
+  await expect(text).toContainText('SIL Open Font License');
 });
 
 test('settings shows runtime versions and switches UI language', async () => {
