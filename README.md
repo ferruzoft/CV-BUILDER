@@ -1,5 +1,7 @@
 # CV Builder
 
+**English** · [Español (México)](README.es-MX.md) · [Português (Brasil)](README.pt-BR.md)
+
 Offline-first desktop app (Electron) to keep a CV as **structured, multilingual data** and export it in
 several designs, formats and languages, tailored per job application through **variants**.
 
@@ -29,6 +31,34 @@ No accounts, no servers, no telemetry: everything stays on your machine.
 - **Easy start**: a starter kit (example JSON, guide and an AI prompt to convert a PDF or Word CV) and a "?"
   explanation next to every technical term.
 
+## Limitations and warnings
+
+Read this before relying on the app for an important application.
+
+- **Tested on Windows 10 (x64) only.** Every change runs the unit and interface tests there; the packaged app is
+  tested at the end of each work package, and the installer was run once. Windows 11 and the arm64 installer
+  have not been run. **macOS has never been built or tested**: the configuration is there, but nobody has run
+  the app on a Mac yet — expect problems, and please report them. **Linux** was only built (AppImage) in WSL2;
+  its interface tests have not been run there.
+- **Unsigned installers, no automatic updates.** Windows SmartScreen (and macOS Gatekeeper) warn the first
+  time; a new version is installed by hand. There is no download page: installers are built locally.
+- **Word files were checked in Microsoft Word 365 on Windows only.** LibreOffice, Google Docs, Pages and older
+  versions of Word were not tested and may lay out the CV differently (side columns, spacing). The PDF is the
+  reference.
+- **The ATS review is guidance, not a guarantee.** It checks what commonly trips applicant tracking systems;
+  no one can promise how a particular employer's system reads a CV.
+- **Accessibility**: keyboard use and screen-reader labels follow the usual practices, but the app has not been
+  tested with a real screen reader (NVDA, Narrator, VoiceOver).
+- **Your copies are your responsibility.** Everything stays on this computer, backups included (in the same
+  folder). Keep a copy elsewhere with _Whole project (zip)_ in Settings. Uninstalling does not delete your data.
+- **The starter kit's AI prompt**: the app sends nothing anywhere, but an online AI assistant receives whatever
+  you paste or attach to it.
+- **Fonts and icons you add** are used under their own licences, which are yours to respect; a font must allow
+  embedding in documents. Rating icons must be single-colour SVGs with filled shapes (outlines, text and `use`
+  are not drawn).
+- **Ready-made texts exist in Spanish, Portuguese and English** (section titles, "Present", skill levels). Your CV
+  can be in any language, but for others you type those texts yourself; month names come from the app's built-in locale data.
+
 ## Install
 
 Installers are built locally (there is no CI or download page): see [Packaging](#packaging).
@@ -36,8 +66,9 @@ Installers are built locally (there is no CI or download page): see [Packaging](
 - **Windows**: `CV-Builder-<version>-setup-x64.exe` (or `-arm64`) installs for the current user; or run
   `CV-Builder-<version>-portable-x64.exe` without installing. They are unsigned: SmartScreen asks once
   (_More info → Run anyway_).
-- **macOS**: open the `.dmg` and drag the app to Applications; unsigned builds need right-click → _Open_ the
-  first time.
+- **macOS** (not tested yet, see above): open the `.dmg` and drag the app to Applications. macOS blocks unsigned
+  apps the first time: allow it in System Settings → Privacy & Security → _Open Anyway_ (on older versions,
+  right-click → _Open_).
 - **Linux**: `chmod +x CV-Builder-<version>-<arch>.AppImage` and run it, or install the `.deb`/`.rpm`.
 
 How to use it: **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)**.
@@ -50,8 +81,9 @@ How to use it: **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)**.
 | macOS   | `~/Library/Application Support/CV Builder/data/` |
 | Linux   | `~/.config/CV Builder/data/`                     |
 
-`cv.json` is the project (readable JSON); `backups/` holds the automatic copies; your own themes live next to
-it in `themes/`. Settings → _Open data folder_ opens it. Uninstalling the app does not delete this folder.
+`cv.json` is the project (readable JSON); `backups/` holds the automatic copies; your own themes, fonts and
+rating icons live next to the data folder, in `CV Builder/themes/`, `fonts/` and `icons/`.
+Settings → _Open data folder_ opens the data folder. Uninstalling the app does not delete these folders.
 
 ## Documentation
 

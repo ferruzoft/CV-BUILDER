@@ -1,0 +1,182 @@
+# CV Builder
+
+[English](README.md) · [Español (México)](README.es-MX.md) · **Português (Brasil)**
+
+Aplicativo de desktop (Electron) que funciona sem internet para guardar um currículo como **dados
+estruturados e em vários idiomas** e exportá-lo em diferentes layouts, formatos e idiomas, adaptado a cada
+candidatura por meio de **variantes**.
+
+Sem contas, sem servidores, sem telemetria: tudo fica no seu computador.
+
+> Status: **MVP concluído**; há melhorias em andamento, veja o [backlog](docs/BACKLOG.md) (em inglês).
+
+## O que ele faz
+
+- **Um currículo, vários idiomas**: cada texto por idioma (es / pt / en para começar, você pode adicionar
+  outros), com um painel de traduções pendentes.
+- **Sua própria estrutura**: seções e campos são dados — crie, mude o tipo, reordene ou oculte direto no
+  editor; mudar um tipo nunca perde valores; desfazer e refazer para tudo.
+- **Pré-visualização ao vivo** do PDF real com zoom e lupa, também em uma janela própria (outra tela) que
+  acompanha suas alterações e se ajusta à largura dela.
+- **Variantes**: versões do currículo para cada tipo de candidatura (seções, itens, limites, outro resumo,
+  idioma, tema, nome do arquivo), comparadas lado a lado.
+- **Três layouts** (Navy Executive, Teal Sidebar, Minimal ATS) e um editor de temas; temas novos são pastas.
+  Suas próprias fontes e seu próprio ícone de avaliação (um dente para um dentista…) no lugar de estrelas.
+- **Exportações**: PDF com tags, Word nativo (fontes incorporadas, avaliações como imagens com texto
+  alternativo), HTML autocontido, Markdown, texto simples para ATS, JSON e JSON Resume — um de cada vez ou em
+  lote.
+- **Metadados do arquivo** editados antes de exportar e **verificados depois**; revisão ATS, "o que o parser
+  vê" e comparação local com uma vaga.
+- **Dados seguros**: JSON legível, backups automáticos, o projeto inteiro em um zip.
+- **Sua interface**: espanhol, português ou inglês (menus incluídos); aparência clara, escura ou a do sistema;
+  uma tela Início e um tour guiado curto, que pode ser repetido em Ajuda → Tutorial.
+- **Começo fácil**: um kit inicial (JSON de exemplo, guia e um prompt de IA para converter um currículo em PDF
+  ou Word) e uma explicação "?" ao lado de cada termo técnico.
+
+## Limitações e avisos
+
+Leia isto antes de contar com o aplicativo para uma candidatura importante.
+
+- **Testado só no Windows 10 (x64).** Cada mudança passa lá pelos testes unitários e da interface; o aplicativo
+  empacotado é testado no fim de cada pacote de trabalho, e o instalador foi executado uma vez. O Windows 11 e o
+  instalador arm64 não foram executados. **O macOS nunca foi compilado nem testado**: a configuração
+  existe, mas ninguém executou o aplicativo em um Mac ainda — espere problemas e, por favor, informe-os. No
+  **Linux** ele só foi compilado (AppImage) no WSL2; os testes da interface não foram executados lá.
+- **Instaladores sem assinatura, sem atualizações automáticas.** O SmartScreen do Windows (e o Gatekeeper do
+  macOS) mostram um aviso na primeira vez; versões novas são instaladas manualmente. Não há página de download:
+  os instaladores são gerados localmente.
+- **Os arquivos Word foram conferidos só no Microsoft Word 365 para Windows.** LibreOffice, Google Docs, Pages e
+  versões antigas do Word não foram testados e podem diagramar o currículo de outro jeito (colunas laterais,
+  espaçamento). O PDF é a referência.
+- **A revisão ATS é uma orientação, não uma garantia.** Ela verifica o que costuma confundir os sistemas de
+  recrutamento; ninguém pode garantir como o sistema de uma empresa específica vai ler um currículo.
+- **Acessibilidade**: o uso pelo teclado e os rótulos para leitores de tela seguem as práticas usuais, mas o
+  aplicativo não foi testado com um leitor de tela real (NVDA, Narrador, VoiceOver).
+- **Suas cópias são responsabilidade sua.** Tudo fica neste computador, inclusive os backups (na mesma pasta).
+  Guarde uma cópia em outro lugar com _Projeto completo (zip)_ em Configurações. Desinstalar o aplicativo não
+  apaga seus dados.
+- **O prompt de IA do kit inicial**: o aplicativo não envia nada para lugar nenhum, mas um assistente de IA
+  online recebe tudo o que você colar ou anexar nele.
+- **As fontes e os ícones que você adicionar** são usados sob as próprias licenças, que cabe a você respeitar;
+  uma fonte precisa permitir incorporação em documentos. Ícones de avaliação devem ser SVG de uma só cor com
+  formas preenchidas (contornos, texto e `use` não são desenhados).
+- **Os textos prontos existem em espanhol, português e inglês** (títulos de seção, "atual", níveis de
+  habilidade). Seu currículo pode estar em qualquer idioma, mas nos outros você mesmo digita esses textos; os
+  nomes dos meses vêm dos dados regionais incluídos no aplicativo.
+
+## Instalação
+
+Os instaladores são gerados localmente (não há CI nem página de download): veja
+[Empacotamento](#empacotamento).
+
+- **Windows**: `CV-Builder-<version>-setup-x64.exe` (ou `-arm64`) instala para o usuário atual; ou execute
+  `CV-Builder-<version>-portable-x64.exe` sem instalar. Eles não têm assinatura: o SmartScreen pergunta uma vez
+  (_Mais informações → Executar assim mesmo_).
+- **macOS** (ainda não testado, veja acima): abra o `.dmg` e arraste o aplicativo para Aplicativos. O macOS
+  bloqueia aplicativos sem assinatura na primeira vez: permita em Ajustes do Sistema → Privacidade e Segurança →
+  _Abrir Mesmo Assim_ (em versões anteriores, clique com o botão direito → _Abrir_).
+- **Linux**: `chmod +x CV-Builder-<version>-<arch>.AppImage` e execute, ou instale o `.deb`/`.rpm`.
+
+Como usar: **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)** (em inglês; um manual ilustrado em espanhol, português
+e inglês está a caminho).
+
+### Onde seus dados ficam
+
+| Sistema | Pasta                                            |
+| ------- | ------------------------------------------------ |
+| Windows | `%APPDATA%\CV Builder\data\`                     |
+| macOS   | `~/Library/Application Support/CV Builder/data/` |
+| Linux   | `~/.config/CV Builder/data/`                     |
+
+`cv.json` é o projeto (JSON legível); `backups/` guarda as cópias automáticas; seus próprios temas, fontes e
+ícones de avaliação ficam ao lado da pasta de dados, em `CV Builder/themes/`, `fonts/` e `icons/`.
+Configurações → _Abrir pasta de dados_ abre a pasta de dados. Desinstalar o aplicativo não apaga essas pastas.
+
+## Documentação
+
+| Documento                                                | Para                                                                 |
+| -------------------------------------------------------- | -------------------------------------------------------------------- |
+| [Guia do usuário](docs/USER_GUIDE.md)                    | Usar o aplicativo                                                    |
+| [Criar um tema](docs/CREATING_THEMES.md)                 | Layouts novos sem código                                             |
+| [Estender o esquema](docs/EXTENDING_THE_SCHEMA.md)       | Seções e campos novos (interface), tipos de campo novos, migrações   |
+| [Empacotamento](docs/PACKAGING.md)                       | Instaladores por sistema, assinatura, testes do aplicativo instalado |
+| [Compatibilidade](docs/COMPATIBILITY.md)                 | Versões fixadas e por quê                                            |
+| [Backlog](docs/BACKLOG.md) · [Decisões (ADRs)](docs/adr) | Melhorias planejadas e os motivos do design                          |
+
+Esses documentos estão em inglês, exceto este README.
+
+## Desenvolvimento
+
+Requisitos: Node.js **≥ 22.12** (desenvolvido com 24.x) e npm 10+; Windows 10/11 (principal), macOS ou Linux.
+
+```bash
+npm ci
+npm run dev          # app with hot reload
+npm run verify       # the full local gate (there is no remote CI)
+```
+
+Seu currículo real fica fora do git: importe-o uma vez com _Importar arquivo JSON…_ e ele passa a morar na pasta
+de dados do aplicativo. Os testes e exemplos usam `fixtures/cv-fixture.json` (dados fictícios).
+`npm run check:privacy` (parte do `verify` e de um hook de pre-commit) compara cada arquivo versionado com seus
+dados reais e falha se algum valor aparecer; `npm run check:privacy -- --history` faz o mesmo com todo o
+histórico do git.
+
+| Script                 | O que faz                                                                                                               |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`          | Executa o aplicativo em modo de desenvolvimento                                                                         |
+| `npm run build`        | Build de produção em `out/`                                                                                             |
+| `npm start`            | Executa o build de produção                                                                                             |
+| `npm run verify`       | **Verificação local completa**: privacidade, formatação, lint, tipos, testes unitários + cobertura, build, E2E + visual |
+| `npm test`             | Testes unitários (Vitest) com cobertura                                                                                 |
+| `npm run test:e2e`     | Testes E2E e visuais (Playwright + Electron) sobre `out/` (antes, `npm run build`)                                      |
+| `npm run check:compat` | Versões das ferramentas, suporte do Electron, `npm outdated`, `npm audit`, licenças do que é distribuído                |
+| `npm run notices`      | Regenera `THIRD_PARTY_NOTICES.md` (o `verify` falha se estiver desatualizado)                                           |
+| `npm run dist:win`     | Instaladores do Windows (NSIS x64 + arm64) e `.exe` portátil                                                            |
+| `npm run dist:mac`     | `dmg` + `zip` do macOS, universal (no macOS)                                                                            |
+| `npm run dist:linux`   | AppImage, `.deb`, `.rpm` do Linux (no Linux, WSL2 ou Docker)                                                            |
+
+Arquitetura:
+
+- `src/core` — lógica pura e independente de plataforma (esquema, migrações, resolver, renderizadores, ATS,
+  comparação com vagas), com testes unitários completos.
+- `src/main` — processo principal do Electron: janelas, segurança, persistência, backups, exportação,
+  impressão.
+- `src/preload` — ponte mínima e tipada (`window.cvApi`); cada chamada é validada com Zod no processo
+  principal.
+- `src/renderer` — interface em React, traduzida para es / pt / en.
+
+Base de segurança: [ADR 0005](docs/adr/0005-electron-security-baseline.md). Trabalhar no repositório com o
+Claude Code: `CLAUDE.md`, as skills em `.claude/skills/` e as proteções em `.claude/settings.json`
+([ADR 0011](docs/adr/0011-claude-code-skills-and-guards.md)).
+
+## Empacotamento
+
+| Script               | Gera                                                   | Compile a partir de                                  |
+| -------------------- | ------------------------------------------------------ | ---------------------------------------------------- |
+| `npm run dist:win`   | Instaladores NSIS (x64, arm64) + `.exe` portátil (x64) | Windows 10/11                                        |
+| `npm run dist:mac`   | `dmg` + `zip`, universal                               | Só macOS                                             |
+| `npm run dist:linux` | AppImage, `.deb`, `.rpm`                               | Linux, WSL2 ou Docker (`.rpm` precisa de `rpmbuild`) |
+
+O resultado fica em `release/<version>/` (ignorado pelo git). Detalhes, assinatura, notarização e como o
+aplicativo instalado foi testado: [docs/PACKAGING.md](docs/PACKAGING.md).
+
+## Verificar no macOS e no Linux (manual, sem CI)
+
+O código não depende de nada exclusivo do Windows (caminhos, nomes de arquivo e atalhos são tratados por
+sistema), mas só o Windows é verificado de ponta a ponta a cada mudança. Em um Mac, uma máquina Linux ou WSL2:
+
+1. Instale o Node.js ≥ 22.12 e o git. No Linux/WSL2, também as bibliotecas de que o Electron precisa e uma tela
+   virtual; por exemplo, no Ubuntu: `sudo apt install libnss3 libatk-bridge2.0-0 libgtk-3-0 libgbm1 libasound2t64 xvfb`
+   (mais `binutils` para o `.deb` e `rpm` para o `.rpm`).
+2. Clone o repositório e execute `npm ci`.
+3. Execute `npm run verify` (em uma sessão Linux/WSL2 sem tela: `xvfb-run -a npm run verify`). As capturas de
+   referência visuais são do Windows e são ignoradas em outros sistemas; `CV_BUILDER_VISUAL=1` cria e compara o
+   conjunto próprio daquele sistema em `tests/visual/<platform>/`.
+4. Gere os instaladores (`npm run dist:mac` / `npm run dist:linux`) e execute os testes E2E no aplicativo
+   empacotado (veja docs/PACKAGING.md).
+
+## Licença
+
+[MIT](LICENSE) © 2026 CV Builder contributors. O aplicativo inclui software e fontes de terceiros com as próprias
+licenças permissivas (MIT, Apache-2.0, SIL OFL…), listados com seus textos em
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) e em Configurações → Sobre.
