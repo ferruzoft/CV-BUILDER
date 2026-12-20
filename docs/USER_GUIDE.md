@@ -84,7 +84,22 @@ text would be hard to read. To make a theme from scratch see [CREATING_THEMES.md
 If the file is not a valid theme, the app says why and adds nothing. Only the manifest and its stylesheet
 are taken; anything else in the zip, except a README or LICENSE, makes the import fail.
 
-**Share a theme**: select it and _Export this theme…_ — the `.cvtheme.zip` holds its manifest and stylesheet.
+**Use your own font**: Themes → _Typography_ → _Add a font…_, then choose the font's files.
+
+- **Format**: TrueType (`.ttf`). One family at a time: the **regular** file is required; bold, italic and bold
+  italic are optional (without them the PDF and Word imitate them, which looks a little worse).
+- **Licence**: it must allow embedding in documents. Open licences such as SIL OFL (most of Google Fonts) do;
+  many commercial fonts do not, and the app refuses them.
+- **Characters**: it must have the accents of Spanish and Portuguese (á é í ó ú ñ ç ã õ…) and the usual
+  punctuation; the app lists any that are missing.
+- The new font is chosen for the theme you are editing, so the preview shows it at once; save the theme to
+  keep it. PDF, HTML and Word files embed it, so they look the same on any computer.
+- _Delete_ removes a font you added (to the recycle bin) — not while a theme still uses it: the message
+  names the themes.
+
+**Share a theme**: select it and _Export this theme…_ — the `.cvtheme.zip` holds its manifest and stylesheet,
+and your font if it uses one (it is added on the other computer when the theme is imported; the whole-project
+zip carries the fonts of your themes too).
 Built-in themes can be exported too, as a starting point. **Delete** (your own themes only) moves the
 theme's folder to the system's recycle bin.
 

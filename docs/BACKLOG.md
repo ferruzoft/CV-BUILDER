@@ -36,7 +36,7 @@ Suggested order (each is a work package with its own review and commits):
    2026-12-19 (ADR 0019).
 5. **Export tabs** — #3. ✅ Done 2026-12-19 (ADR 0020).
 6. **Themes** — #6. ✅ Done 2026-12-19 (ADR 0021).
-7. **Fonts** — #7.
+7. **Fonts** — #7. ✅ Done 2026-12-19 (ADR 0022).
 8. **Starter kit and help tips** — #14 and #15, right after the fonts as the user asked (2026-12-19).
 9. **Rating icons** — #8 (reuses the import, validation and zip plumbing built for fonts).
 10. **Docs in three languages** — #12, last, so the guide is translated once, after every feature landed.
@@ -233,6 +233,9 @@ user themes. Reuse the zip code from Phase 6.
 CREATING_THEMES.md for authoring. **S** (docs) / **M** (import/export).
 
 ## 7. Users add their own fonts
+
+**Status.** ✅ Done 2026-12-19 (ADR 0022): own sfnt reader (no dependency), _Add a font…_ with localized
+reasons, delete when unused, fonts travel in theme and project zips; spike confirmed Word embeds a user TTF.
 
 **Today — not agnostic.** `src/core/themes/fonts.ts` has a closed list (Arimo, Carlito, Lato, PT Serif)
 with files in `resources/fonts/`, a hand-measured `lineRatio`, and the four styles. A manifest's `font` must

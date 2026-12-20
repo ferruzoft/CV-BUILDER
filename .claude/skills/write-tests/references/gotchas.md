@@ -61,3 +61,6 @@
 - Export has tabs (`export-mode-single|batch|inspect`; the aside's `export-tab-*` are the preview/parser/ATS
   tabs). The metadata step is folded when it has no warnings: call `openMetadata(window)` from the launch
   helper before touching `meta-*` fields.
+- User fonts: `fixtures/fonts/atkinson-hyperlegible/` is a real OFL font for tests (not bundled). Several files
+  for one dialog go through `CV_BUILDER_E2E_OPEN_FILE` joined with `|`. `registerUserFonts([])` in `afterEach`
+  when a unit test registers fonts (the registry in `@core/themes/fonts` is module state).

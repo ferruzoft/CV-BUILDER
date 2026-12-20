@@ -68,6 +68,10 @@ This is required for the preload: with `sandbox: true` it must be a single self-
 | ---------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Arimo 1.33 | SIL Open Font License 1.1 (verified 2026-12-18 in `googlefonts/Arimo/OFL.txt`) | Static TTFs (Regular, Bold, Italic, BoldItalic) from `googlefonts/Arimo/fonts/ttf`, in `resources/fonts/arimo/` with `OFL.txt` | **Bundled since Phase 2.** Metric-compatible with Arial/Helvetica (the reference designs). Embedded (subset) in PDFs by Chromium; embedded as data: URIs in the HTML export; shipped next to the app via `extraResources` with its license. |
 
+User fonts (ADR 0022) are the user's files in `<userData>/fonts`, never shipped. The tests use **Atkinson
+Hyperlegible** (Braille Institute, SIL OFL 1.1, unmodified, from `google/fonts/ofl/atkinsonhyperlegible`) in
+`fixtures/fonts/` with its `OFL.txt`; it is not part of the app.
+
 ### Removed
 
 - `react-hook-form` and `@hookform/resolvers` (Phase 1): the editor is generated from field definitions at runtime

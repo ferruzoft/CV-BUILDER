@@ -31,7 +31,7 @@ The schema is `src/core/themes/manifest.ts` (validated with Zod when the theme l
 | `id`, `name`, `description`, `version` | Folder name (lowercase, digits, dashes); texts per language (`{ "en": …, "es": …, "pt": … }`)                                                                                                                                             |
 | `layout`                               | `single-column` · `banner-header` · `sidebar-left` · `sidebar-right`                                                                                                                                                                      |
 | `ratingStyle`                          | `stars` · `dots` · `bars` · `text` · `hidden` (a variant may override it)                                                                                                                                                                 |
-| `font`                                 | A bundled family: `Arimo` (metrics of Arial), `Carlito` (Calibri), `Lato`, `PT Serif`                                                                                                                                                     |
+| `font`                                 | A bundled family — `Arimo` (metrics of Arial), `Carlito` (Calibri), `Lato`, `PT Serif` — or one of the user's own fonts (Themes → _Add a font…_, ADR 0022)                                                                                |
 | `tokens.fontSize`, `tokens.lineHeight` | Body size in pt (7–16) and line height (1–2)                                                                                                                                                                                              |
 | `tokens.colors`                        | `text muted accent heading rule link star starEmpty`; for sidebars `sidebarBackground/Text/Accent`; for banners `bannerBackground/Text/Accent`                                                                                            |
 | `tokens.margins`                       | `top right bottom left` in mm (page margins)                                                                                                                                                                                              |
@@ -86,6 +86,7 @@ _Export this theme…_ writes `<id>.cvtheme.zip`:
 cv-builder-theme.json   marker ({ "format": "cv-builder-theme", "version": 1 })
 manifest.json
 <stylesheet>.css        the file named by "stylesheet"
+fonts/<Style>.ttf       only when "font" is one of the user's fonts (up to four files)
 ```
 
 A README and a LICENSE may be added for people; the app ignores them. _Import a theme…_ accepts that zip
