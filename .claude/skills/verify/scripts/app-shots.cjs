@@ -30,6 +30,8 @@ const { _electron: electron } = require(path.join(root, 'node_modules', '@playwr
       ...process.env,
       CV_BUILDER_USER_DATA: userData,
       CV_BUILDER_E2E_IMPORT: seed,
+      // The first-run setup and tour offer would cover the app (ADR 0019).
+      CV_BUILDER_E2E_SKIP_INTRO: '1',
     },
   });
   try {

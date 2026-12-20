@@ -8,6 +8,7 @@ Word settings) and a stylesheet — so adding one needs no code and no rebuild.
 | `themes/<id>/` in the repository    | Built-in themes, shipped with the app (read-only for users)       |
 | `<app folder>/themes/<id>/`         | Your own themes (Settings → _Open data folder_, then `../themes`) |
 | Themes screen → _Save as new theme_ | Copies a theme with your edits into your own themes folder        |
+| Themes screen → _Import a theme…_   | Installs a shared theme (`.zip`, or a folder's `manifest.json`)   |
 
 The app folder (the one that contains the data folder) is `%APPDATA%\CV Builder` on Windows, `~/Library/Application Support/CV Builder` on macOS and
 `~/.config/CV Builder` on Linux. The Themes screen re-reads the folder each time it opens; a folder with an
@@ -64,7 +65,9 @@ themes):
 - **Never use `position:`** (absolute, relative, fixed, sticky). Positioned boxes are painted after the rest,
   so their text comes out of order in the PDF.
 - No text in images and no text the color of its background (the contrast check flags it as an error).
-- No remote resources: the CSP blocks them; fonts are the bundled ones.
+- No resources from elsewhere: no `@import`, and `url(...)` only with `data:` or `#fragment`. The app's CSP
+  blocks them, exported HTML carries its own CSP, and _Import a theme…_ refuses such a stylesheet (it would let
+  a shared theme track who opens a CV). Fonts are the bundled ones.
 
 ## Word (`docx` block)
 
@@ -74,6 +77,22 @@ Word has no stylesheet, so the `docx` block repeats what matters, with defaults 
 `justify`), `headerRule`, `spacing` (`section`, `entry`, `item` in pt), `padding` of the banner or sidebar
 (pt), `plainTitleRoles`, `boldInlineNames`. Sidebars become a table whose dark column cannot reach the bottom
 of the last page (ADR 0012).
+
+## Sharing a theme
+
+_Export this theme…_ writes `<id>.cvtheme.zip`:
+
+```text
+cv-builder-theme.json   marker ({ "format": "cv-builder-theme", "version": 1 })
+manifest.json
+<stylesheet>.css        the file named by "stylesheet"
+```
+
+A README and a LICENSE may be added for people; the app ignores them. _Import a theme…_ accepts that zip
+(also without the marker) or a theme folder through its `manifest.json`, and treats it as untrusted: files at
+the top level only, nothing else in the zip, the manifest valid and its font bundled with the app, the stylesheet
+free of remote references, the zip at most 2 MB, the stylesheet at most 256 KB once unpacked. A theme whose id is already used gets a new one
+(`navy-executive-2`) and "(2)" in its name — no theme is ever replaced (ADR 0021).
 
 ## Checking a theme
 

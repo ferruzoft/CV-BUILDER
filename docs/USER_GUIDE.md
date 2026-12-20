@@ -72,6 +72,22 @@ for job portals). The theme editor changes colors, font, sizes, margins and rati
 preview; saving creates your own theme (the built-in ones never change). Contrast warnings tell you when a
 text would be hard to read. To make a theme from scratch see [CREATING_THEMES.md](CREATING_THEMES.md).
 
+**Add a theme someone shared with you**
+
+1. Themes → _Import a theme…_ and choose the theme's `.zip` (or, for a theme folder, the `manifest.json`
+   inside it).
+2. It appears in the list as one of your own themes. If a theme with the same id already exists — a
+   built-in one, for example — the new one is added as a copy with "(2)" in its name: nothing is ever
+   replaced.
+3. Select it, check the preview, the contrast warnings and Export → _ATS review_.
+
+If the file is not a valid theme, the app says why and adds nothing. Only the manifest and its stylesheet
+are taken; anything else in the zip, except a README or LICENSE, makes the import fail.
+
+**Share a theme**: select it and _Export this theme…_ — the `.cvtheme.zip` holds its manifest and stylesheet.
+Built-in themes can be exported too, as a starting point. **Delete** (your own themes only) moves the
+theme's folder to the system's recycle bin.
+
 ## 5. Export
 
 Three tabs: **Single file**, **Batch** and **Inspect a file**. The screen remembers the last one.

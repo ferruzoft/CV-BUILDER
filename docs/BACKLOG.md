@@ -35,7 +35,7 @@ Suggested order (each is a work package with its own review and commits):
 4. **Home and tutorial** — #9 and #10, designed together (the wizard's first step is the home screen). ✅ Done
    2026-12-19 (ADR 0019).
 5. **Export tabs** — #3. ✅ Done 2026-12-19 (ADR 0020).
-6. **Themes** — #6.
+6. **Themes** — #6. ✅ Done 2026-12-19 (ADR 0021).
 7. **Fonts** — #7.
 8. **Starter kit and help tips** — #14 and #15, right after the fonts as the user asked (2026-12-19).
 9. **Rating icons** — #8 (reuses the import, validation and zip plumbing built for fonts).
@@ -211,6 +211,10 @@ the hook use it. Evaluated:
 user). ADR 0016 records the new source. **M.**
 
 ## 6. Users add their own themes
+
+**Status.** ✅ Done 2026-12-19 (ADR 0021): _Import a theme…_ (zip, or a folder's manifest.json),
+_Export this theme…_ (built-in ones too), delete (existed); a taken id is imported as a copy, never replaced;
+USER_GUIDE "Add a theme" and CREATING_THEMES "Sharing a theme".
 
 **Today — already agnostic.** A theme is a folder (`manifest.json` + stylesheet) in `<app folder>/themes/`.
 The app finds it when the Themes screen opens; an invalid one is listed with the reason. **No code change and
