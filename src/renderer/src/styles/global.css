@@ -1554,3 +1554,70 @@ input[aria-invalid='true'] {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Interface language + appearance (welcome screen and Settings). */
+.interface-prefs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+  align-items: flex-start;
+}
+
+.interface-prefs fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.interface-prefs--compact {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.segmented__option {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.segmented__option + .segmented__option {
+  border-left: 1px solid var(--border);
+}
+
+/* The radio stays in the accessibility tree and keyboard order; the label is what you see. */
+.segmented__option input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.segmented__option span {
+  padding: 6px 14px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.segmented__option input:checked + span {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.segmented__option input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.segmented__option input:disabled + span {
+  opacity: 0.6;
+}

@@ -11,8 +11,16 @@
     "export": "Exportar",
     "settings": "Configurações"
   },
+  "appearance": {
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Escuro"
+  },
   "settings": {
     "uiLanguage": "Idioma da interface",
+    "interface": "Interface",
+    "appearance": "Aparência",
+    "appearanceHint": "Só o aplicativo muda; seu currículo mantém as cores do tema.",
     "about": "Sobre",
     "version": "Versão {{version}}",
     "runtime": "Electron {{electron}} · Chromium {{chrome}} · Node {{node}}",

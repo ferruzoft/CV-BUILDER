@@ -11,8 +11,16 @@
     "export": "Export",
     "settings": "Settings"
   },
+  "appearance": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
   "settings": {
     "uiLanguage": "Interface language",
+    "interface": "Interface",
+    "appearance": "Appearance",
+    "appearanceHint": "Only the app changes; your CV keeps the colors of its theme.",
     "about": "About",
     "version": "Version {{version}}",
     "runtime": "Electron {{electron}} · Chromium {{chrome}} · Node {{node}}",

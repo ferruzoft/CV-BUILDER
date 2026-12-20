@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useProjectStore } from '../store/project-store';
+import { InterfacePreferences } from '../settings/InterfacePreferences';
 import { NoticeBanner } from './NoticeBanner';
 
 /** First launch (no project yet) or a project that could not be opened. */
@@ -64,6 +65,7 @@ export function WelcomeScreen() {
             </button>
           </div>
         </div>
+        <InterfacePreferences compact />
       </div>
     </main>
   );

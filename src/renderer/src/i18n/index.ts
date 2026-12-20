@@ -1,28 +1,45 @@
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { isUiLanguage, UI_LANGUAGES, type UiLanguage } from '@shared/preferences';
 import en from './locales/en.json';
 import es from './locales/es.json';
 import pt from './locales/pt.json';
 
-/** Languages of the app INTERFACE. Not to be confused with CV content locales. */
-export const UI_LANGUAGES = ['es', 'pt', 'en'] as const;
-export type UiLanguage = (typeof UI_LANGUAGES)[number];
+export { isUiLanguage, UI_LANGUAGES, type UiLanguage };
 
-const STORAGE_KEY = 'cv-builder.uiLanguage';
+/** Where the language lived before main owned the preferences (ADR 0018); read once, then removed. */
+const LEGACY_STORAGE_KEY = 'cv-builder.uiLanguage';
 
-export function isUiLanguage(value: unknown): value is UiLanguage {
-  return typeof value === 'string' && (UI_LANGUAGES as readonly string[]).includes(value);
-}
-
-function detectInitialLanguage(): UiLanguage {
-  const stored = window.localStorage.getItem(STORAGE_KEY);
-  if (isUiLanguage(stored)) return stored;
+function systemLanguage(): UiLanguage {
   const system = navigator.language.slice(0, 2);
   return isUiLanguage(system) ? system : 'es';
 }
 
+/**
+ * The chosen language (main's preferences), else a pre-0018 choice from localStorage, else the system's.
+ * Never throws: the first render must not depend on the preferences file being readable or writable.
+ */
+async function initialLanguage(): Promise<UiLanguage> {
+  const stored = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+  const legacy = isUiLanguage(stored) ? stored : null;
+  try {
+    const { language } = await window.cvApi.getPreferences();
+    if (language !== null) {
+      window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+      return language;
+    }
+    if (legacy !== null) {
+      await window.cvApi.setPreferences({ language: legacy });
+      window.localStorage.removeItem(LEGACY_STORAGE_KEY); // only once it is saved in main
+    }
+  } catch {
+    // Preferences unavailable: use what is known; nothing is lost.
+  }
+  return legacy ?? systemLanguage();
+}
+
 export async function initI18n(): Promise<void> {
-  const lng = detectInitialLanguage();
+  const lng = await initialLanguage();
   await i18next.use(initReactI18next).init({
     resources: { es: { translation: es }, pt: { translation: pt }, en: { translation: en } },
     lng,
@@ -32,8 +49,9 @@ export async function initI18n(): Promise<void> {
   document.documentElement.lang = lng;
 }
 
+/** Applies at once; saving is best effort (if it fails, the choice lasts until the app closes). */
 export async function changeUiLanguage(lng: UiLanguage): Promise<void> {
   await i18next.changeLanguage(lng);
-  window.localStorage.setItem(STORAGE_KEY, lng);
   document.documentElement.lang = lng;
+  await window.cvApi.setPreferences({ language: lng }).catch(() => undefined);
 }

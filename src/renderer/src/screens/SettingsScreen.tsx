@@ -1,15 +1,15 @@
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CvApi } from '@shared/api';
-import { changeUiLanguage, isUiLanguage, UI_LANGUAGES } from '../i18n';
 import { BackupsCard, ProjectZipCard } from '../settings/DataCards';
+import { InterfacePreferences } from '../settings/InterfacePreferences';
 import { useProjectStore } from '../store/project-store';
 
 type AppInfo = Awaited<ReturnType<CvApi['getAppInfo']>>;
 type Legal = Awaited<ReturnType<CvApi['getLegal']>>;
 
 export function SettingsScreen() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const selectId = useId();
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [legal, setLegal] = useState<Legal | null>(null);
@@ -27,25 +27,9 @@ export function SettingsScreen() {
 
   return (
     <div className="settings">
-      <section className="card">
-        <label htmlFor={selectId} className="field-label">
-          {t('settings.uiLanguage')}
-        </label>
-        <select
-          id={selectId}
-          data-testid="ui-language"
-          value={i18n.language}
-          onChange={(event) => {
-            const value = event.target.value;
-            if (isUiLanguage(value)) void changeUiLanguage(value);
-          }}
-        >
-          {UI_LANGUAGES.map((lng) => (
-            <option key={lng} value={lng}>
-              {t(`languages.${lng}`)}
-            </option>
-          ))}
-        </select>
+      <section className="card" aria-labelledby={`${selectId}-interface`}>
+        <h2 id={`${selectId}-interface`}>{t('settings.interface')}</h2>
+        <InterfacePreferences />
       </section>
 
       <section className="card" aria-labelledby={`${selectId}-data`}>
