@@ -23,6 +23,11 @@ export interface LaunchOptions {
    * `prefers-color-scheme: light`, which hides the appearance setting (ADR 0018).
    */
   realColorScheme?: boolean;
+  /**
+   * Show the first-run setup and the tour offer as a new user would. Default: skipped
+   * (CV_BUILDER_E2E_SKIP_INTRO=1), since every test starts with a fresh profile (ADR 0019).
+   */
+  intro?: boolean;
 }
 
 export interface CvJson {
@@ -67,6 +72,8 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   if (options.exportDir !== undefined) env.CV_BUILDER_E2E_EXPORT_DIR = options.exportDir;
   delete env.CV_BUILDER_E2E_OPEN_FILE;
   if (options.openFile !== undefined) env.CV_BUILDER_E2E_OPEN_FILE = options.openFile;
+  if (options.intro === true) delete env.CV_BUILDER_E2E_SKIP_INTRO;
+  else env.CV_BUILDER_E2E_SKIP_INTRO = '1';
   delete env.CV_BUILDER_E2E_SCALE;
   if (options.scale !== undefined) env.CV_BUILDER_E2E_SCALE = String(options.scale);
 

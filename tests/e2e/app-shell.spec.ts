@@ -49,6 +49,7 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
       'listBackups',
       'listThemes',
       'loadProject',
+      'onAppCommand',
       'onExportProgress',
       'onFlushRequest',
       'onHistoryCommand',
