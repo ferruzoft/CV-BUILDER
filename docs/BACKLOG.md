@@ -1,6 +1,7 @@
 # Backlog — improvements after the MVP
 
-Requested on 2026-12-19 (items 1–11; items 12–15 and the privacy design of item 5 added the same day), analysed against the code at commit `097c344`. Nothing here is implemented yet;
+Requested on 2026-12-19 (items 1–11; items 12–15 and the privacy design of item 5 added the same day; items 16–17
+on 2026-12-20, analysed at commit `984f210`), analysed against the code at commit `097c344`. Nothing here is implemented yet;
 each item is worked on only when the user asks. Effort: **S** (hours), **M** (about a day), **L** (several
 days, needs a spike).
 
@@ -26,6 +27,8 @@ Every item's definition of done includes its docs (README, USER_GUIDE, CLAUDE.md
 | 13  | Open-source licence (MIT or similar)                | `"license": "UNLICENSED"`, no LICENSE file                           | Docs, package metadata, licence checks         | S–M    |
 | 14  | Starter kit: example JSON + guide + AI prompt (zip) | Welcome says "import a JSON" without saying which or how             | Resources, main (zip + save), renderer, tests  | M      |
 | 15  | Help tips on technical terms (parser, ATS…)         | Short hints in some places; terms such as "parser" unexplained       | Renderer component + i18n texts                | M      |
+| 16  | Help tip cut off at the edge of a panel (bug)       | The bubble opens to the right and is clipped by its scrolling panel  | Renderer (HelpTip) + E2E                       | S      |
+| 17  | CV preview in its own window, kept in sync          | Preview only inside each screen's pane (two panes in _Compare_)      | Main (window, relay), preload, renderer, E2E   | M–L    |
 
 Suggested order (each is a work package with its own review and commits):
 
@@ -41,11 +44,14 @@ Suggested order (each is a work package with its own review and commits):
    2026-12-19 (ADR 0023).
 9. **Rating icons** — #8 (reuses the import, validation and zip plumbing built for fonts). ✅ Done 2026-12-20
    (ADR 0024).
-10. **Docs in three languages** — #12, last, so the guide is translated once, after every feature landed.
+10. **Help tip fix and preview window** — #16 and #17, before the translated docs as the user asked
+    (2026-12-20), so the guides describe the window once.
+11. **Docs in three languages** — #12, last, so the guide is translated once, after every feature landed.
 
 ## Decisions
 
 All recommendations below were accepted by the user on 2026-12-19 (D14 and D15, added later, the same day).
+D16 and D17 (2026-12-20) are proposals awaiting the user's answer.
 
 | Id  | Question                                                                                                | Recommendation                                                                                                                                                                                                                                              |
 | --- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -64,6 +70,8 @@ All recommendations below were accepted by the user on 2026-12-19 (D14 and D15, 
 | D13 | Commits carry the author's personal e-mail; publish the history as it is? (#13)                         | Switch to the GitHub no-reply address from now on; before going public, either rewrite the author e-mail (user runs it; needs a force push) or publish a squashed fresh history.                                                                            |
 | D14 | Which format does the starter kit's example use? (#14)                                                  | The **seed format** (top-level `person`, `experience`, `education`…, texts as `{ "en": …, "es": … }`): short, readable, multilingual, and what an AI fills in reliably. The app keeps importing CV Builder projects and JSON Resume too; the guide says so. |
 | D15 | Hover tooltips or click/keyboard help buttons? (#15)                                                    | A small **"?" button** next to the term that opens a short explanation (a "toggletip"): works with keyboard, screen readers and touch, unlike hover-only tooltips.                                                                                          |
+| D16 | How does the help bubble stay readable wherever its "?" is? (#16)                                       | Show it in the page's **top layer** (popover) placed next to the "?" with CSS anchor positioning, flipping left or up when there is no room, so no panel can clip it. If the spike shows a gap, fall back to measuring and clamping it to the window.       |
+| D17 | What does the preview window show? (#17)                                                                | **What the screen it was opened from shows**: the active variant and language from the editor, themes and export; both compared variants side by side from _Compare_. One window, reused; it follows changes live, unsaved theme edits included.            |
 
 ---
 
@@ -488,3 +496,62 @@ for it.
   with the keyboard and reads it, and the tips do not change the layout tests' measurements.
 
 **Impact.** One renderer component, i18n texts, small edits on four screens, USER_GUIDE glossary. **M.**
+
+## 16. Help tip cut off at the edge of a panel (bug in item 15)
+
+**Reported** (2026-12-20, with a screenshot). In Export → _ATS review_, the explanation of the "?" next to
+the panel's hint is cut off on the right: the user has to scroll the panel sideways to read it.
+
+**Cause.** The bubble is positioned under its button and grows to the **right** (`left: 0`, up to 320 px wide).
+It lives inside the side panel, which scrolls (`overflow: auto`); a "?" near the panel's right edge therefore
+makes the bubble overflow, and the panel clips it and grows a horizontal scroll bar. Any of the 13 tips in a
+narrow or scrolling container can do the same (the side panels of Export, Variants and Themes, the window at
+its minimum width of 1024 px).
+
+**Proposal.**
+
+- Show the bubble outside the panel's clipping (D16): in the top layer (`popover="manual"`, opened and closed
+  by the existing button logic), placed against the "?" with CSS anchor positioning and fallbacks that flip it
+  to the left or above when it does not fit. Electron's Chromium supports both; a short spike confirms that the
+  text is still announced by screen readers (the live region) and that the position follows when the panel
+  scrolls. Fallback: compute the position on open and on scroll/resize, clamped to the window.
+- Keep everything else: click/Enter/Space to open, Escape or a click outside to close, focus stays on "?".
+- **Tests**: an E2E opens every tip at the minimum window size and checks that the bubble lies entirely inside
+  the window and that no panel gained a horizontal scroll bar; the existing keyboard test stays.
+
+**Impact.** The `HelpTip` component and its CSS, one E2E. **S.**
+
+## 17. CV preview in its own window, kept in sync
+
+**Request** (2026-12-20). An option to open the CV preview in a separate window — with zoom in, zoom out and
+the magnifier — to see it better (for example on a second screen), while it keeps following the changes. The
+preview appears in several places; _Variants → Compare_ shows two documents.
+
+**Today.** `PreviewPane` is used in the editor, Themes, Export, Variants and twice in _Compare_. Each pane asks
+main for a PDF (`preview:render`) with the document **as it is in the renderer** — unsaved edits and the
+theme editor's unsaved draft included — and draws it with pdf.js, with zoom and the magnifier. There is one
+window; the security baseline (sandbox, CSP, IPC accepted only from the app's own frame) assumes that.
+
+**Proposal.**
+
+- A **"Open in window"** button in every preview's toolbar (and View → _Preview in window_, Ctrl+Shift+P).
+  One preview window, reused: opening it again brings it to the front and switches what it shows.
+- **What it shows** (D17): from the editor, Themes and Export, the active variant in the language shown in
+  that screen; from _Compare_, both variants side by side, as in the tab. The title says what it shows
+  ("General · es — CV Builder").
+- **In sync**: the main window sends main a small "preview request" (document, variant, language, theme
+  draft) whenever its preview would re-render — the same debounce — and main forwards it to the preview
+  window, which renders it through the existing `preview:render` path. So unsaved edits and theme drafts show
+  at once, and nothing is read from disk. When no project is open the window says so.
+- **Same tools**: the window reuses `PreviewPane` (zoom −/+/fit, the magnifier, pages), with the zoom
+  remembered separately from the docked preview. It opens on the screen where it was last closed (size and
+  position remembered), follows light/dark appearance, and closes with the app.
+- **Security**: the same baseline as the main window (sandbox, context isolation, CSP, no remote content). It
+  loads the app's own page in a "preview" mode and gets only what it needs from the bridge (preview requests
+  and `renderPreview`); the IPC registrar accepts that second window explicitly, nothing else.
+- **Tests**: E2E opens the window, edits a field in the main window and sees the new text in the window's
+  PDF; opens it from _Compare_ and finds two documents; zoom and the magnifier work there; the bridge key list
+  of the preview window is checked like the main one's; closing the app closes it.
+
+**Impact.** Main (second window, relay, bounds, menu entry), preload/contract (two small channels), renderer
+(preview-only mode, toolbar button, compare layout), i18n, USER_GUIDE and the tour's preview step. **M–L.**
