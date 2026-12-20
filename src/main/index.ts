@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { app, BrowserWindow, Menu } from 'electron';
 import { IpcChannel, IpcEvent } from '@shared/ipc-channels';
@@ -7,7 +8,7 @@ import { createIpcRegistrar } from './ipc';
 import { buildApplicationMenuTemplate } from './menu';
 import { registerExportHandlers } from './export/export-handlers';
 import { registerProjectHandlers } from './project-handlers';
-import { fontsDir } from './resources';
+import { fontsDir, legalFiles } from './resources';
 import { applySessionSecurity, hardenAllWebContents, openExternalSafely } from './security';
 
 const devServerUrl = app.isPackaged ? undefined : process.env.ELECTRON_RENDERER_URL;
@@ -129,6 +130,12 @@ function registerIpcHandlers(): void {
     platform: process.platform,
     isPackaged: app.isPackaged,
   }));
+
+  handle(IpcChannel.AppGetLegal, async () => {
+    const files = legalFiles();
+    const read = (path: string) => readFile(path, 'utf8').catch(() => null);
+    return { license: await read(files.license), notices: await read(files.notices) };
+  });
 
   handle(IpcChannel.ShellOpenExternal, async ({ url }) => ({
     opened: await openExternalSafely(url),

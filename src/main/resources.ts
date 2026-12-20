@@ -13,6 +13,19 @@ export function builtinThemesDir(): string {
   return app.isPackaged ? join(process.resourcesPath, 'themes') : join(app.getAppPath(), 'themes');
 }
 
+/** The app's licence and third-party notices (`extraResources` → legal/ when packaged). */
+export function legalFiles(): { license: string; notices: string } {
+  return app.isPackaged
+    ? {
+        license: join(process.resourcesPath, 'legal', 'LICENSE.txt'),
+        notices: join(process.resourcesPath, 'legal', 'THIRD_PARTY_NOTICES.md'),
+      }
+    : {
+        license: join(app.getAppPath(), 'LICENSE'),
+        notices: join(app.getAppPath(), 'THIRD_PARTY_NOTICES.md'),
+      };
+}
+
 /** Users add themes by copying a theme folder here. */
 export function userThemesDir(): string {
   return join(app.getPath('userData'), 'themes');

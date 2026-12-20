@@ -193,6 +193,14 @@ export const ipcContract = {
       isPackaged: z.boolean(),
     }),
   },
+  [IpcChannel.AppGetLegal]: {
+    request: z.undefined(),
+    /** The app's licence and the third-party notices, as shipped (ADR 0017); null when a file is missing. */
+    response: z.strictObject({
+      license: z.string().max(20_000).nullable(),
+      notices: z.string().max(2_000_000).nullable(),
+    }),
+  },
   [IpcChannel.AppFlushDone]: {
     request: z.undefined(),
     response: z.object({ ok: z.literal(true) }),

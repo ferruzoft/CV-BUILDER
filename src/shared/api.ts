@@ -13,6 +13,7 @@ type R<C extends IpcChannel> = Promise<IpcResponse<C>>;
  */
 export interface CvApi {
   getAppInfo(): R<typeof IpcChannel.AppGetInfo>;
+  getLegal(): R<typeof IpcChannel.AppGetLegal>;
   openExternal(url: string): R<typeof IpcChannel.ShellOpenExternal>;
 
   loadProject(): R<typeof IpcChannel.ProjectLoad>;

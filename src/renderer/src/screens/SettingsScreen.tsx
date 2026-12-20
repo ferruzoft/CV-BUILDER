@@ -6,11 +6,13 @@ import { BackupsCard, ProjectZipCard } from '../settings/DataCards';
 import { useProjectStore } from '../store/project-store';
 
 type AppInfo = Awaited<ReturnType<CvApi['getAppInfo']>>;
+type Legal = Awaited<ReturnType<CvApi['getLegal']>>;
 
 export function SettingsScreen() {
   const { t, i18n } = useTranslation();
   const selectId = useId();
   const [info, setInfo] = useState<AppInfo | null>(null);
+  const [legal, setLegal] = useState<Legal | null>(null);
   const importProject = useProjectStore((s) => s.importProject);
 
   useEffect(() => {
@@ -72,6 +74,31 @@ export function SettingsScreen() {
             </p>
           </>
         )}
+        <p data-testid="app-license">{t('settings.license')}</p>
+        <details
+          data-testid="about-legal"
+          onToggle={(event) => {
+            if (event.currentTarget.open && legal === null) {
+              void window.cvApi
+                .getLegal()
+                .then(setLegal)
+                .catch(() => {
+                  setLegal({ license: null, notices: null });
+                });
+            }
+          }}
+        >
+          <summary>{t('settings.legal')}</summary>
+          {legal === null ? (
+            <p className="muted">{t('settings.legalLoading')}</p>
+          ) : legal.license === null && legal.notices === null ? (
+            <p className="muted">{t('settings.legalMissing')}</p>
+          ) : (
+            <pre className="legal-text" data-testid="legal-text" tabIndex={0}>
+              {[legal.license, legal.notices].filter((text) => text !== null).join('\n\n')}
+            </pre>
+          )}
+        </details>
       </section>
     </div>
   );
