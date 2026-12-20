@@ -38,6 +38,11 @@ export function userFontsDir(): string {
   return join(app.getPath('userData'), 'fonts');
 }
 
+/** The user's rating icons, one JSON file per icon (ADR 0024). */
+export function userIconsDir(): string {
+  return join(app.getPath('userData'), 'icons');
+}
+
 /** Users add themes by copying a theme folder here. */
 export function userThemesDir(): string {
   return join(app.getPath('userData'), 'themes');

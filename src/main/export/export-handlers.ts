@@ -6,13 +6,15 @@ import { safeFileName, uniqueFileNames } from '@core/export/filename';
 import type { CvDocument } from '@core/model/schema';
 import { allFonts, registerUserFonts, sameFamily, type FontFamily } from '@core/themes/fonts';
 import { addFontFamily, loadUserFonts, MAX_FONT_FILE_BYTES } from '../fonts/font-library';
+import { addIcon, loadUserIcons, MAX_SVG_FILE_BYTES, updateIcon } from '../icons/icon-library';
+import type { RatingIcon } from '@core/rating/icon';
 import type { Theme, ThemePatch } from '@core/themes/manifest';
 import type { Variant } from '@core/variants/schema';
 import { IpcChannel, IpcEvent } from '@shared/ipc-channels';
 import { exportProgressSchema } from '@shared/ipc-contract';
 import type { createIpcRegistrar } from '../ipc';
 import { PdfPrinter } from '../render/pdf-printer';
-import { builtinThemesDir, fontsDir, userFontsDir, userThemesDir } from '../resources';
+import { builtinThemesDir, fontsDir, userFontsDir, userIconsDir, userThemesDir } from '../resources';
 import { loadThemes, type ThemeRegistryResult } from '../themes/theme-registry';
 import { exportThemePackage, importThemePackage } from '../themes/theme-package';
 import { createUserTheme, isInside, updateUserTheme } from '../themes/theme-store';
@@ -31,25 +33,37 @@ const FILTER_NAMES: Record<ExportFormat, string> = {
 
 export function registerExportHandlers(handle: ReturnType<typeof createIpcRegistrar>): { dispose(): void } {
   const printer = new PdfPrinter();
-  let registry: Promise<ThemeRegistryResult & { fonts: FontFamily[] }> | null = null;
-  /** The user's fonts first (themes may name them, ADR 0022), then every theme. */
-  const loadRegistry = (): Promise<ThemeRegistryResult & { fonts: FontFamily[] }> => {
+  type Registry = ThemeRegistryResult & { fonts: FontFamily[]; icons: RatingIcon[] };
+  let registry: Promise<Registry> | null = null;
+  /** The user's fonts first (themes may name them, ADR 0022), then every theme, and the user's icons. */
+  const loadRegistry = (): Promise<Registry> => {
     registry ??= (async () => {
       const userFonts = await loadUserFonts(userFontsDir());
       registerUserFonts(userFonts.fonts);
       const result = await loadThemes(builtinThemesDir(), userThemesDir());
-      return { ...result, fonts: userFonts.fonts, errors: [...userFonts.errors, ...result.errors] };
+      const userIcons = await loadUserIcons(userIconsDir());
+      return {
+        ...result,
+        fonts: userFonts.fonts,
+        icons: userIcons.icons,
+        errors: [
+          ...userFonts.errors,
+          ...result.errors,
+          ...userIcons.errors.map((e) => ({ folder: `icons/${e.file}`, message: e.message })),
+        ],
+      };
     })();
     return registry;
   };
   const themes = async (): Promise<Theme[]> => (await loadRegistry()).themes;
-  const service = new ExportService(printer, themes, fontsDir(), userFontsDir());
+  const icons = async (): Promise<RatingIcon[]> => (await loadRegistry()).icons;
+  const service = new ExportService(printer, themes, fontsDir(), userFontsDir(), icons);
   const exportedPaths = new Set<string>();
   let lastDirectory: string | null = null;
 
   handle(IpcChannel.ThemesList, async () => {
     registry = null; // re-scan so themes copied into the folder appear without restarting
-    const { themes: list, errors } = await loadRegistry();
+    const { themes: list, errors, icons: iconList } = await loadRegistry();
     return {
       themes: list.map((t) => ({
         id: t.manifest.id,
@@ -67,6 +81,7 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
         ...(f.metricCompatibleWith ? { metricCompatibleWith: f.metricCompatibleWith } : {}),
         license: f.license,
       })),
+      icons: iconList,
       errors,
     };
   });
@@ -108,12 +123,15 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
   handle(IpcChannel.ThemesImport, async (_request, event) => {
     const path = await pickFile(event.sender, [{ name: 'CV Builder theme', extensions: ['zip', 'json'] }]);
     if (path === null) return { status: 'cancelled' } as const;
-    const { themes: list, fonts } = await loadRegistry();
+    const { themes: list, fonts, icons: iconList } = await loadRegistry();
     const taken = list.map((t) => t.manifest.id);
-    const result = await importThemePackage(path, userThemesDir(), taken, {
-      dir: userFontsDir(),
-      existing: fonts,
-    });
+    const result = await importThemePackage(
+      path,
+      userThemesDir(),
+      taken,
+      { dir: userFontsDir(), existing: fonts },
+      { dir: userIconsDir(), existing: iconList },
+    );
     registry = null;
     service.clearFontCache();
     return result;
@@ -140,7 +158,7 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
       target = picked.filePath;
     }
     try {
-      await exportThemePackage(theme, target, userFontsDir());
+      await exportThemePackage(theme, target, userFontsDir(), await icons());
       lastDirectory = dirname(target);
       return { status: 'saved', fileName: basename(target) } as const;
     } catch (error) {
@@ -192,6 +210,57 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
     await shell.trashItem(folder);
     registry = null;
     service.clearFontCache();
+    return { status: 'deleted' } as const;
+  });
+
+  // The user's rating icons (ADR 0024): add one from a single-colour SVG, rename it, delete one no theme uses.
+  handle(IpcChannel.IconsAdd, async (details, event) => {
+    const path = await pickFile(event.sender, [{ name: 'SVG', extensions: ['svg'] }]);
+    if (path === null) return { status: 'cancelled' } as const;
+    let text: string;
+    try {
+      if ((await lstat(path)).isSymbolicLink()) {
+        return { status: 'error', reason: 'notSvg', message: `${basename(path)} is a link.` } as const;
+      }
+      if ((await stat(path)).size > MAX_SVG_FILE_BYTES) {
+        return {
+          status: 'error',
+          reason: 'tooLarge',
+          message: `${basename(path)} is larger than 512 KB.`,
+        } as const;
+      }
+      text = (await readFile(path, 'utf8')).replace(/^\uFEFF/, '');
+    } catch (error) {
+      return {
+        status: 'error',
+        reason: 'io',
+        message: error instanceof Error ? error.message : String(error),
+      } as const;
+    }
+    const result = await addIcon(userIconsDir(), text, details);
+    registry = null;
+    return result;
+  });
+
+  handle(IpcChannel.IconsUpdate, async ({ id, ...details }) => {
+    try {
+      const result = await updateIcon(userIconsDir(), await icons(), id, details);
+      registry = null;
+      return result;
+    } catch (error) {
+      return { status: 'error', message: error instanceof Error ? error.message : String(error) } as const;
+    }
+  });
+
+  handle(IpcChannel.IconsDelete, async ({ id }) => {
+    const { icons: iconList, themes: list } = await loadRegistry();
+    if (!iconList.some((i) => i.id === id)) return { status: 'notFound' } as const;
+    const users = list.filter((t) => t.manifest.ratingIcon === id);
+    if (users.length > 0) return { status: 'inUse', themes: users.map((t) => t.manifest.name) } as const;
+    const file = join(userIconsDir(), `${id}.json`);
+    if (!isInside(userIconsDir(), file)) return { status: 'notFound' } as const;
+    await shell.trashItem(file);
+    registry = null;
     return { status: 'deleted' } as const;
   });
 

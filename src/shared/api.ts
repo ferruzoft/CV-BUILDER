@@ -8,6 +8,9 @@ import type { IpcRequest, IpcResponse } from './ipc-contract';
 
 type R<C extends IpcChannel> = Promise<IpcResponse<C>>;
 
+/** Name and unit names of a rating icon (ADR 0024). */
+export type IconDetails = IpcRequest<typeof IpcChannel.IconsAdd>;
+
 /**
  * The only surface the renderer can use to talk to the main process.
  * Exposed by the preload as `window.cvApi` through contextBridge.
@@ -46,6 +49,10 @@ export interface CvApi {
   exportTheme(themeId: string): R<typeof IpcChannel.ThemesExport>;
   addFont(): R<typeof IpcChannel.FontsAdd>;
   deleteFont(family: string): R<typeof IpcChannel.FontsDelete>;
+  /** Picks an SVG file and adds it as a rating icon with this name and unit names (ADR 0024). */
+  addIcon(details: IconDetails): R<typeof IpcChannel.IconsAdd>;
+  updateIcon(id: string, details: IconDetails): R<typeof IpcChannel.IconsUpdate>;
+  deleteIcon(id: string): R<typeof IpcChannel.IconsDelete>;
   deleteTheme(themeId: string): R<typeof IpcChannel.ThemesDelete>;
   openThemesFolder(): R<typeof IpcChannel.ThemesOpenFolder>;
   renderPreview(

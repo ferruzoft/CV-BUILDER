@@ -23,6 +23,7 @@ import { writePdfMetadata } from '@core/export/pdf-metadata';
 import { renderMarkdown, renderPlainText } from '@core/export/text-formats';
 import type { CvDocument } from '@core/model/schema';
 import { renderHtml, STANDALONE_HTML_CSP } from '@core/render/html';
+import type { RatingIcon } from '@core/rating/icon';
 import { resolveCv } from '@core/resolver/resolve';
 import type { ResolvedCv } from '@core/resolver/types';
 import { BUNDLED_FONTS, findFont, fontFaceCss, type FontFamily } from '@core/themes/fonts';
@@ -58,6 +59,8 @@ export class ExportService {
     private readonly fontsDir: string,
     /** The user's fonts (<userData>/fonts, ADR 0022). */
     private readonly userFontsDir: string,
+    /** The user's rating icons (ADR 0024). */
+    private readonly icons: () => Promise<readonly RatingIcon[]> = () => Promise.resolve([]),
   ) {}
 
   /** The theme by id (default theme if missing), with unsaved editor changes applied when given. */
@@ -69,11 +72,11 @@ export class ExportService {
     return patch ? { ...theme, manifest: applyThemePatch(theme.manifest, patch) } : theme;
   }
 
-  resolve(doc: CvDocument, variant: Variant, theme: Theme, now?: Date): ResolvedCv {
+  async resolve(doc: CvDocument, variant: Variant, theme: Theme, now?: Date): Promise<ResolvedCv> {
     return resolveCv(
       doc,
       { ...variant, themeId: theme.manifest.id },
-      { ...themeResolveOptions(theme), ...(now ? { now } : {}) },
+      { ...themeResolveOptions(theme), ratingIcons: await this.icons(), ...(now ? { now } : {}) },
     );
   }
 
@@ -151,7 +154,7 @@ export class ExportService {
     patch?: ThemePatch,
   ): Promise<{ pdf: Uint8Array<ArrayBuffer>; pageCount: number; cv: ResolvedCv }> {
     const theme = await this.theme(variant.themeId, patch);
-    const cv = this.resolve(doc, variant, theme);
+    const cv = await this.resolve(doc, variant, theme);
     const pdf = await this.printer.print(await this.html(cv, theme, 'print'));
     const pageCount = (await PDFDocument.load(pdf, { updateMetadata: false })).getPageCount();
     return { pdf, pageCount, cv };
@@ -165,7 +168,7 @@ export class ExportService {
   ): Promise<BuiltExport> {
     const now = options.now ?? new Date();
     const theme = await this.theme(variant.themeId, options.patch);
-    const cv = this.resolve(doc, variant, theme, now);
+    const cv = await this.resolve(doc, variant, theme, now);
     const text = (s: string) => new TextEncoder().encode(s);
     switch (format) {
       case 'pdf': {

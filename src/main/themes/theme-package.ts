@@ -5,6 +5,7 @@
  *   manifest.json           the theme's manifest
  *   <stylesheet>.css        its stylesheet
  *   fonts/<Style>.ttf       the theme's font, when it is one of the user's own (ADR 0022)
+ *   icon.json               the theme's default rating icon, when it has one (ADR 0024)
  *   README.md, LICENSE…     optional, ignored on import
  *
  * Import also accepts a theme FOLDER, chosen through its manifest.json. Either way the input is untrusted:
@@ -19,6 +20,8 @@ import { z } from 'zod';
 import { readFontFile } from '@core/themes/font-file';
 import { findFont, sameFamily, type FontFamily } from '@core/themes/fonts';
 import { addFontFamily, MAX_FONT_FILE_BYTES } from '../fonts/font-library';
+import { adoptIcon, MAX_ICON_FILE_BYTES, removeIconFile } from '../icons/icon-library';
+import type { RatingIcon } from '@core/rating/icon';
 import { themeManifestSchema, type Theme, type ThemeManifest } from '@core/themes/manifest';
 import { atomicWriteFile, toPrettyJson } from '../storage/atomic-write';
 import { MAX_STYLESHEET_BYTES } from './theme-registry';
@@ -28,7 +31,8 @@ const MAX_ZIP_BYTES = 45 * 1024 * 1024; // up to four font files of 10 MB
 const MAX_FONTS = 4;
 const FONT_ENTRY = /^fonts\/[\w.-]+\.ttf$/i;
 const MAX_MANIFEST_BYTES = 64 * 1024;
-const MAX_ENTRIES = 10;
+const MAX_ENTRIES = 11;
+const ICON_ENTRY = 'icon.json';
 /** Files a theme author may add for people (not copied into the app). */
 const IGNORED = /^(readme(\.md|\.txt)?|licen[cs]e(\.md|\.txt)?)$/i;
 
@@ -58,6 +62,8 @@ export type ThemeImportResult =
       renamedFrom: string | null;
       /** The theme brought its font, which was added to the user's fonts. */
       fontAdded: string | null;
+      /** The theme brought its rating icon, which was added to the user's icons (its id). */
+      iconAdded: string | null;
     }
   | ThemeImportError;
 
@@ -65,6 +71,14 @@ interface ThemeFiles {
   manifest: ThemeManifest;
   css: string;
   fonts: { name: string; bytes: Uint8Array }[];
+  /** Parsed icon.json (validated when it is adopted). */
+  icon?: unknown;
+}
+
+/** Where the user's rating icons live and which exist, to add the icon a theme brings with it. */
+export interface UserIconsTarget {
+  dir: string;
+  existing: readonly RatingIcon[];
 }
 
 /** Where the user's fonts live and which are installed, to add a font a theme brings with it. */
@@ -95,6 +109,7 @@ export async function exportThemePackage(
   theme: Theme,
   target: string,
   userFontsDir?: string,
+  icons: readonly RatingIcon[] = [],
 ): Promise<{ size: number }> {
   const zip = new JSZip();
   zip.file(THEME_MARKER, `${JSON.stringify({ format: 'cv-builder-theme', version: 1 }, null, 2)}\n`);
@@ -107,6 +122,9 @@ export async function exportThemePackage(
       zip.file(`fonts/${basename(file)}`, await readFile(join(userFontsDir, file)));
     }
   }
+  // So does its default rating icon.
+  const icon = icons.find((i) => i.id === theme.manifest.ratingIcon);
+  if (icon) zip.file(ICON_ENTRY, toPrettyJson(icon));
   const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
   await atomicWriteFile(target, bytes);
   return { size: bytes.byteLength };
@@ -190,7 +208,7 @@ async function readZip(path: string): Promise<ThemeFiles | ThemeImportError> {
   try {
     const manifest = parseManifest(await readEntry(manifestFile, MAX_MANIFEST_BYTES));
     if ('status' in manifest) return manifest;
-    const allowed = new Set([THEME_MARKER, 'manifest.json', manifest.stylesheet]);
+    const allowed = new Set([THEME_MARKER, 'manifest.json', manifest.stylesheet, ICON_ENTRY]);
     const unexpected = files.find(
       (f) => !allowed.has(f.name) && !IGNORED.test(f.name) && !FONT_ENTRY.test(f.name),
     );
@@ -205,10 +223,21 @@ async function readZip(path: string): Promise<ThemeFiles | ThemeImportError> {
         bytes: new Uint8Array(await readEntryBytes(f, MAX_FONT_FILE_BYTES)),
       });
     }
-    return { manifest, css, fonts };
+    const iconFile = zip.file(ICON_ENTRY);
+    const icon = iconFile ? parseIcon(await readEntry(iconFile, MAX_ICON_FILE_BYTES)) : undefined;
+    return { manifest, css, fonts, ...(icon !== undefined ? { icon } : {}) };
   } catch (e) {
     if (e instanceof TooLarge) return error('tooLarge', e.message);
     return error('corrupt', e instanceof Error ? e.message : String(e));
+  }
+}
+
+/** icon.json's content, or undefined when it is not JSON (the theme then draws stars). */
+function parseIcon(text: string): unknown {
+  try {
+    return JSON.parse(text.replace(/^\uFEFF/, '')) as unknown;
+  } catch {
+    return undefined;
   }
 }
 
@@ -250,7 +279,19 @@ async function readFolder(manifestPath: string): Promise<ThemeFiles | ThemeImpor
       return null;
     });
     if (css === null) return error('invalid', `The stylesheet ${manifest.stylesheet} is missing.`);
-    return { manifest, css, fonts: await readFolderFonts(dirname(manifestPath)) };
+    const iconText = await readSmallFile(join(dirname(manifestPath), ICON_ENTRY), MAX_ICON_FILE_BYTES).catch(
+      (e: unknown) => {
+        if (e instanceof TooLarge) throw e;
+        return null;
+      },
+    );
+    const icon = iconText === null ? undefined : parseIcon(iconText);
+    return {
+      manifest,
+      css,
+      fonts: await readFolderFonts(dirname(manifestPath)),
+      ...(icon !== undefined ? { icon } : {}),
+    };
   } catch (e) {
     if (e instanceof TooLarge) return error('tooLarge', e.message);
     return error('io', e instanceof Error ? e.message : String(e));
@@ -266,6 +307,7 @@ export async function importThemePackage(
   userDir: string,
   takenIds: Iterable<string>,
   userFonts?: UserFontsTarget,
+  userIcons?: UserIconsTarget,
 ): Promise<ThemeImportResult> {
   const fileName = basename(path).toLowerCase();
   if (fileName.endsWith('.json') && fileName !== 'manifest.json') {
@@ -305,12 +347,22 @@ export async function importThemePackage(
     if (result.status === 'error') return fontError(result.message);
     added = result;
   }
+  // Its rating icon: only the one the manifest names, and never over an icon the user already has.
+  let iconAdded: string | null = null;
+  if (read.icon !== undefined && userIcons !== undefined && read.manifest.ratingIcon !== undefined) {
+    const id = typeof read.icon === 'object' && read.icon !== null && 'id' in read.icon ? read.icon.id : null;
+    if (id === read.manifest.ratingIcon) {
+      const adopted = await adoptIcon(userIcons.dir, userIcons.existing, read.icon).catch(() => null);
+      if (adopted?.added) iconAdded = adopted.id;
+    }
+  }
   const result = await install(read, userDir, takenIds);
-  if (result.status === 'imported') return { ...result, fontAdded: added?.family ?? null };
-  // The theme could not be installed: the font it brought goes too, so nothing is left half-done.
+  if (result.status === 'imported') return { ...result, fontAdded: added?.family ?? null, iconAdded };
+  // The theme could not be installed: the font and icon it brought go too, so nothing is left half-done.
   if (added !== null && userFonts !== undefined) {
     await rm(join(userFonts.dir, added.folder), { recursive: true, force: true }).catch(() => undefined);
   }
+  if (iconAdded !== null && userIcons !== undefined) await removeIconFile(userIcons.dir, iconAdded);
   return result;
 }
 
@@ -360,6 +412,7 @@ async function install(
         name: manifest.name,
         renamedFrom: n === 1 ? null : original,
         fontAdded: null,
+        iconAdded: null,
       };
     }
     return error('invalid', `No free id for "${original}".`);

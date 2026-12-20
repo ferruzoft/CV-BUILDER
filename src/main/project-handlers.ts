@@ -4,7 +4,7 @@ import { app, BrowserWindow, dialog, shell } from 'electron';
 import { IpcChannel } from '@shared/ipc-channels';
 import { pickFile } from './file-dialogs';
 import type { createIpcRegistrar } from './ipc';
-import { starterKitDir, userFontsDir, userThemesDir } from './resources';
+import { starterKitDir, userFontsDir, userIconsDir, userThemesDir } from './resources';
 import { atomicWriteFile } from './storage/atomic-write';
 import { buildStarterKit } from './storage/starter-kit';
 import { ProjectStore } from './storage/project-store';
@@ -84,6 +84,7 @@ export function registerProjectHandlers(handle: ReturnType<typeof createIpcRegis
         target,
         new Date(),
         userFontsDir(),
+        userIconsDir(),
       );
       return { status: 'saved', fileName: basename(target), size, themes } as const;
     } catch (error) {
@@ -94,7 +95,7 @@ export function registerProjectHandlers(handle: ReturnType<typeof createIpcRegis
   handle(IpcChannel.ProjectImportZip, async (_request, event) => {
     const zipPath = await pickFile(event.sender, [{ name: 'ZIP', extensions: ['zip'] }]);
     if (zipPath === null) return { status: 'cancelled' } as const;
-    return importProjectZip(store, userThemesDir(), zipPath, userFontsDir());
+    return importProjectZip(store, userThemesDir(), zipPath, userFontsDir(), userIconsDir());
   });
 
   handle(IpcChannel.ProjectImport, async ({ source }, event) => {

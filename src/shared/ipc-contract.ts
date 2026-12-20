@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { EXPORT_FORMATS } from '@core/export/formats';
 import { cvDocumentSchema, idSchema, localeCodeSchema, localizedTextSchema } from '@core/model/schema';
+import { MAX_ICON_NAME, MAX_ICON_UNIT, ratingIconSchema } from '@core/rating/icon';
 import { LAYOUTS, themeManifestSchema, themePatchSchema } from '@core/themes/manifest';
 import { RATING_STYLES, variantSchema } from '@core/variants/schema';
 import { IpcChannel } from './ipc-channels';
@@ -75,6 +76,12 @@ const backupInfo = z.object({
   size: z.number(),
 });
 
+/** Name and unit names of a rating icon, as the user types them (ADR 0024). */
+const iconDetails = z.strictObject({
+  name: z.string().trim().min(1).max(MAX_ICON_NAME),
+  units: z.partialRecord(z.enum(['en', 'es', 'pt']), z.string().max(MAX_ICON_UNIT)),
+});
+
 const zipImportResponse = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('imported'),
@@ -85,6 +92,7 @@ const zipImportResponse = z.discriminatedUnion('status', [
     themesImported: z.array(z.string()),
     themesSkipped: z.array(z.string()),
     fontsImported: z.array(z.string()),
+    iconsImported: z.array(z.string()),
   }),
   z.object({ status: z.literal('cancelled') }),
   z.object({
@@ -300,6 +308,8 @@ export const ipcContract = {
     response: z.object({
       themes: z.array(themeSummary),
       fonts: z.array(fontSummary),
+      /** The user's rating icons (ADR 0024), for pickers and previews. */
+      icons: z.array(ratingIconSchema),
       errors: z.array(z.object({ folder: z.string(), message: z.string() })),
     }),
   },
@@ -331,6 +341,8 @@ export const ipcContract = {
         renamedFrom: z.string().nullable(),
         /** The theme brought its font (ADR 0022), now among the user's fonts. */
         fontAdded: z.string().nullable(),
+        /** The theme brought its rating icon (ADR 0024), now among the user's icons. */
+        iconAdded: z.string().nullable(),
       }),
       z.object({ status: z.literal('cancelled') }),
       z.object({
@@ -392,6 +404,46 @@ export const ipcContract = {
     response: z.discriminatedUnion('status', [
       z.object({ status: z.literal('deleted') }),
       /** Themes that still use it (their names); nothing is deleted. */
+      z.object({ status: z.literal('inUse'), themes: z.array(localizedTextSchema) }),
+      z.object({ status: z.literal('notFound') }),
+    ]),
+  },
+  [IpcChannel.IconsAdd]: {
+    /** Main shows the open dialog (one .svg file); the renderer sends the icon's name and unit names. */
+    request: iconDetails,
+    response: z.discriminatedUnion('status', [
+      z.object({ status: z.literal('added'), icon: ratingIconSchema }),
+      z.object({ status: z.literal('cancelled') }),
+      z.object({
+        status: z.literal('error'),
+        reason: z.enum([
+          'notSvg',
+          'noShapes',
+          'strokesOnly',
+          'tooComplex',
+          'badPath',
+          'aspect',
+          'tooLarge',
+          'invalid',
+          'io',
+        ]),
+        message: z.string(),
+      }),
+    ]),
+  },
+  [IpcChannel.IconsUpdate]: {
+    request: iconDetails.extend({ id: idSchema }),
+    response: z.discriminatedUnion('status', [
+      z.object({ status: z.literal('saved'), icon: ratingIconSchema }),
+      z.object({ status: z.literal('notFound') }),
+      z.object({ status: z.literal('error'), message: z.string() }),
+    ]),
+  },
+  [IpcChannel.IconsDelete]: {
+    request: z.strictObject({ id: idSchema }),
+    response: z.discriminatedUnion('status', [
+      z.object({ status: z.literal('deleted') }),
+      /** Themes whose default icon it is (their names); nothing is deleted. */
       z.object({ status: z.literal('inUse'), themes: z.array(localizedTextSchema) }),
       z.object({ status: z.literal('notFound') }),
     ]),

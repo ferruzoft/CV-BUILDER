@@ -6,6 +6,7 @@
  *   themes/<id>/manifest.json user themes (manifest + its stylesheet only)
  *   themes/<id>/<style>.css
  *   fonts/<folder>/<Style>.ttf  the user's fonts those themes use (ADR 0022)
+ *   icons/<id>.json           the user's rating icons (ADR 0024; small, so all of them travel)
  *
  * Importing treats the zip as untrusted: size limits (compressed and uncompressed), no absolute or
  * `..` paths, only the files listed above, manifests validated, and an existing user theme is never
@@ -17,6 +18,7 @@ import JSZip from 'jszip';
 import { sameFamily } from '@core/themes/fonts';
 import { themeManifestSchema } from '@core/themes/manifest';
 import { addFontFamily, loadUserFonts, MAX_FONT_FILE_BYTES } from '../fonts/font-library';
+import { adoptIcon, loadUserIcons, MAX_ICON_FILE_BYTES } from '../icons/icon-library';
 import { atomicWriteFile } from './atomic-write';
 import { MAX_IMPORT_BYTES, type ImportResult, type ProjectStore } from './project-store';
 
@@ -28,6 +30,7 @@ const MAX_THEME_FILE = 1024 * 1024;
 
 const THEME_FILE = /^themes\/([a-z0-9][a-z0-9-]*)\/([\w.-]+)$/;
 const FONT_FILE = /^fonts\/([a-z0-9][a-z0-9-]*)\/([\w.-]+\.ttf)$/i;
+const ICON_ENTRY = /^icons\/([a-z0-9][a-z0-9-]*)\.json$/;
 
 export async function exportProjectZip(
   store: ProjectStore,
@@ -35,6 +38,7 @@ export async function exportProjectZip(
   target: string,
   now: Date = new Date(),
   userFontsDir?: string,
+  userIconsDir?: string,
 ): Promise<{ size: number; themes: string[] }> {
   const zip = new JSZip();
   zip.file(
@@ -77,6 +81,11 @@ export async function exportProjectZip(
       }
     }
   }
+  if (userIconsDir !== undefined) {
+    for (const icon of (await loadUserIcons(userIconsDir)).icons) {
+      zip.file(`icons/${icon.id}.json`, `${JSON.stringify(icon, null, 2)}\n`);
+    }
+  }
   const bytes = await zip.generateAsync({
     type: 'uint8array',
     compression: 'DEFLATE',
@@ -92,6 +101,8 @@ export type ZipImportResult =
       themesSkipped: string[];
       /** Font families added to the user's fonts (those already there are kept). */
       fontsImported: string[];
+      /** Rating icons added to the user's icons (an icon id already there is kept). */
+      iconsImported: string[];
     })
   | { status: 'error'; reason: 'tooLarge' | 'corrupt' | 'invalid' | 'newerVersion' | 'io'; message: string };
 
@@ -150,6 +161,7 @@ export async function importProjectZip(
   userThemesDir: string,
   zipPath: string,
   userFontsDir?: string,
+  userIconsDir?: string,
 ): Promise<ZipImportResult> {
   let bytes: Buffer;
   try {
@@ -176,7 +188,11 @@ export async function importProjectZip(
     return { status: 'error', reason: 'tooLarge', message: 'The archive is too large once unpacked.' };
   }
   const allowed = (name: string) =>
-    name === ZIP_MARKER || name === 'cv.json' || THEME_FILE.test(name) || FONT_FILE.test(name);
+    name === ZIP_MARKER ||
+    name === 'cv.json' ||
+    THEME_FILE.test(name) ||
+    FONT_FILE.test(name) ||
+    ICON_ENTRY.test(name);
   const unexpected = files.find((f) => !allowed(f.name));
   if (unexpected) {
     return {
@@ -278,8 +294,28 @@ export async function importProjectZip(
     }
   }
 
+  // Icons too: read and parsed now, validated and added after the project.
+  const icons: unknown[] = [];
+  for (const f of files) {
+    if (!ICON_ENTRY.test(f.name)) continue;
+    try {
+      icons.push(JSON.parse(await readEntry(f, budget, MAX_ICON_FILE_BYTES)));
+    } catch (error) {
+      if (error instanceof TooLarge) return tooLarge(error);
+      // A damaged icon is skipped; the project does not depend on it (stars are drawn instead).
+    }
+  }
+
   const result = await store.importJson(json, 'before-import-zip');
   if (result.status === 'error') return result;
+  const iconsImported: string[] = [];
+  if (userIconsDir !== undefined) {
+    const existing = (await loadUserIcons(userIconsDir)).icons;
+    for (const icon of icons) {
+      const adopted = await adoptIcon(userIconsDir, existing, icon);
+      if (adopted?.added) iconsImported.push(adopted.id);
+    }
+  }
   const fontsImported: string[] = [];
   if (userFontsDir !== undefined) {
     for (const fontFiles of byFont.values()) {
@@ -294,5 +330,5 @@ export async function importProjectZip(
     for (const [name, content] of theme.files) await writeFile(join(dir, name), content, 'utf8');
     themesImported.push(theme.id);
   }
-  return { ...result, themesImported, themesSkipped, fontsImported };
+  return { ...result, themesImported, themesSkipped, fontsImported, iconsImported };
 }
