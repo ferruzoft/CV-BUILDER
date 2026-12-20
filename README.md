@@ -81,7 +81,8 @@ and of a pre-commit hook) compares every versioned file with your real data and 
 | `npm run verify`       | **Full local check**: privacy, format, lint, typecheck, unit tests + coverage, build, E2E + visual |
 | `npm test`             | Unit tests (Vitest) with coverage                                                                  |
 | `npm run test:e2e`     | E2E and visual tests (Playwright + Electron) against `out/` (run `npm run build` first)            |
-| `npm run check:compat` | Toolchain versions, Electron support window, `npm outdated`, `npm audit`                           |
+| `npm run check:compat` | Toolchain versions, Electron support window, `npm outdated`, `npm audit`, licences of what ships   |
+| `npm run notices`      | Regenerate `THIRD_PARTY_NOTICES.md` (`verify` fails when it is out of date)                        |
 | `npm run dist:win`     | Windows installers (NSIS x64 + arm64) and portable `.exe`                                          |
 | `npm run dist:mac`     | macOS `dmg` + `zip`, universal (run on macOS)                                                      |
 | `npm run dist:linux`   | Linux AppImage, `.deb`, `.rpm` (run on Linux, WSL2 or Docker)                                      |
@@ -123,3 +124,9 @@ Windows is verified end to end on every change. On a Mac, a Linux machine or WSL
    system's own set in `tests/visual/<platform>/`.
 4. Build the installers (`npm run dist:mac` / `npm run dist:linux`) and run the E2E suite against the
    packaged app (see docs/PACKAGING.md).
+
+## Licence
+
+[MIT](LICENSE) © 2026 CV Builder contributors. The app includes third-party software and fonts under their
+own permissive licences (MIT, Apache-2.0, SIL OFL…), listed with their texts in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and in Settings → About.

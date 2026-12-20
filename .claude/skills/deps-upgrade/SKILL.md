@@ -21,7 +21,8 @@ Never pick versions from memory: they move faster than training data, and peer r
    dependencies; `npm audit --omit=dev` sees nothing here). Native modules: avoid — a library that cannot be
    bundled breaks the no-`node_modules` package and needs an ADR.
 4. **Verify**: the `verify` skill, full level (packaged E2E) — ESM/CJS and asar problems only show there.
-5. **Record**: `docs/COMPATIBILITY.md` (version, date, why) and an ADR when you reject a newer version or
+5. **Record**: `npm run notices` (the shipped licences file; `check:compat` already refuses a licence outside
+   the allow-list), `docs/COMPATIBILITY.md` (version, date, why) and an ADR when you reject a newer version or
    replace a library.
 
 Constraints already decided (re-check them, do not silently undo them):

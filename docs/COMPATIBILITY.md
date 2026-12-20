@@ -77,6 +77,15 @@ Since Phase 3 the app also bundles **Carlito** (Calibri-compatible), **Lato** an
 static TTFs from `google/fonts` (verified 2026-12-18; license files in `resources/fonts/<family>/OFL.txt`). See
 ADR 0010.
 
+## Licences
+
+The app is MIT (ADR 0017). `check:compat` fails when a package that ships (the closure of what `src/`
+imports, optional and type-only packages excluded) has a licence outside the allow-list in
+`scripts/lib/shipped-packages.mjs`: MIT, ISC, BSD-2/3-Clause, Apache-2.0, 0BSD, Zlib, OFL-1.1, Unlicense,
+CC0-1.0, or a dual licence offering one of them (`jszip` is MIT OR GPL-3.0: we take MIT). Fonts are SIL OFL
+1.1, shipped with their licence texts. `npm run notices` regenerates `THIRD_PARTY_NOTICES.md` after any
+dependency change; `verify` fails while it is stale.
+
 ## Upgrades deliberately NOT taken
 
 | Package     | Pinned  | Latest  | Reason                                                                                                  |

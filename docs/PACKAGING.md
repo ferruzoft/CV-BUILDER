@@ -15,7 +15,8 @@ What goes into the app (ADR 0015):
 - The main process bundles its libraries (docx, pdf-lib, jszip, zod) with Vite, so the package ships **no
   `node_modules`**: `app.asar` is about 7 MB instead of 45 MB. Every runtime library is therefore a
   `devDependency`; `dependencies` stays empty on purpose.
-- Built-in themes and the bundled fonts (with their licenses) are `extraResources` next to `app.asar`.
+- Built-in themes and the bundled fonts (with their licenses) are `extraResources` next to `app.asar`, and so
+  are `legal/LICENSE.txt` and `legal/THIRD_PARTY_NOTICES.md` (ADR 0017), which Settings → About shows.
 - The icon is `build/icon.png` (1024 px, rendered from `build/icon.svg`); electron-builder derives the
   Windows `.ico`, the macOS `.icns` and the Linux sizes from it. To change it, edit the SVG and render it at
   1024 × 1024 with a transparent background (any SVG renderer; the PNG must keep its alpha channel).

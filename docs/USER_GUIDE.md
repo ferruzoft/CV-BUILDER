@@ -82,6 +82,8 @@ text would be hard to read. To make a theme from scratch see [CREATING_THEMES.md
 - **Whole project (zip)**: your data and your own themes in one file — export it to move to another computer
   or keep it safe; import replaces the current project (a backup is kept).
 - **Import another file**: a CV Builder JSON, a seed file or a JSON Resume.
+- **About**: the version, the app's licence (MIT) and, under _Licences_, the licences of the software and
+  fonts the app includes.
 
 ## 7. Privacy
 

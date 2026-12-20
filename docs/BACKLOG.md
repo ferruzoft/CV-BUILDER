@@ -28,7 +28,7 @@ Every item's definition of done includes its docs (README, USER_GUIDE, CLAUDE.md
 Suggested order (each is a work package with its own review and commits):
 
 1. **Cleanup** — #4 and #5, so later docs changes land on a clean base. ✅ Done 2026-12-19 (ADR 0016).
-2. **Licence and publishing readiness** — #13 (depends on the privacy work of #5).
+2. **Licence and publishing readiness** — #13 (depends on the privacy work of #5). ✅ Done 2026-12-19 (ADR 0017).
 3. **Preferences** — #1 and #2: they are the base of the wizard.
 4. **Home and tutorial** — #9 and #10, designed together (the wizard's first step is the home screen).
 5. **Export tabs** — #3.
@@ -346,6 +346,11 @@ Part of each item's definition of done, not a separate task. Known edits:
 **M.**
 
 ## 13. Open-source licence
+
+**Status.** ✅ Done 2026-12-19 (ADR 0017): MIT held by "CV Builder contributors"; generated
+`THIRD_PARTY_NOTICES.md` checked by `verify`; licence allow-list in `check:compat`; both texts shipped and shown in
+Settings → About. Publishing itself is the owner's step (ADR 0017 lists it): a new repository from one squashed
+commit, after switching to the GitHub no-reply e-mail — that also drops the fragment found in package 1.
 
 **Today.** `package.json` says `"license": "UNLICENSED"` and there is no `LICENSE` file, so by default nobody
 may reuse the code. The repository has a GitHub remote; whether it is public is the user's call, and a
