@@ -4,7 +4,7 @@ import { app, BrowserWindow, dialog, shell } from 'electron';
 import { IpcChannel } from '@shared/ipc-channels';
 import { pickFile } from './file-dialogs';
 import type { createIpcRegistrar } from './ipc';
-import { userThemesDir } from './resources';
+import { userFontsDir, userThemesDir } from './resources';
 import { ProjectStore } from './storage/project-store';
 import { exportProjectZip, importProjectZip } from './storage/project-zip';
 
@@ -76,7 +76,13 @@ export function registerProjectHandlers(handle: ReturnType<typeof createIpcRegis
       target = picked.filePath;
     }
     try {
-      const { size, themes } = await exportProjectZip(store, userThemesDir(), target);
+      const { size, themes } = await exportProjectZip(
+        store,
+        userThemesDir(),
+        target,
+        new Date(),
+        userFontsDir(),
+      );
       return { status: 'saved', fileName: basename(target), size, themes } as const;
     } catch (error) {
       return { status: 'error', message: error instanceof Error ? error.message : String(error) } as const;
@@ -86,7 +92,7 @@ export function registerProjectHandlers(handle: ReturnType<typeof createIpcRegis
   handle(IpcChannel.ProjectImportZip, async (_request, event) => {
     const zipPath = await pickFile(event.sender, [{ name: 'ZIP', extensions: ['zip'] }]);
     if (zipPath === null) return { status: 'cancelled' } as const;
-    return importProjectZip(store, userThemesDir(), zipPath);
+    return importProjectZip(store, userThemesDir(), zipPath, userFontsDir());
   });
 
   handle(IpcChannel.ProjectImport, async ({ source }, event) => {

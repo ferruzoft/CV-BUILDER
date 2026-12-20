@@ -54,7 +54,7 @@ async function serveFile(root: string, path: string, csp: string | null): Promis
  *   /__render/<token>.html     CV documents for the hidden print window
  *   anything else              the built renderer, with the strict app CSP
  */
-export function handleAppScheme(rendererRoot: string, fontsRoot: string): void {
+export function handleAppScheme(rendererRoot: string, fontsRoot: string, userFontsRoot: string): void {
   protocol.handle(APP_SCHEME, async (request) => {
     const url = new URL(request.url);
     if (url.host !== APP_HOST) return new Response('Not found', { status: 404 });
@@ -69,6 +69,10 @@ export function handleAppScheme(rendererRoot: string, fontsRoot: string): void {
     }
     if (url.pathname.startsWith('/fonts/')) {
       return serveFile(fontsRoot, url.pathname.slice('/fonts'.length), null);
+    }
+    // The user's fonts, for printing CVs that use them (only files inside that folder).
+    if (url.pathname.startsWith('/user-fonts/')) {
+      return serveFile(userFontsRoot, url.pathname.slice('/user-fonts'.length), null);
     }
     return serveFile(rendererRoot, url.pathname, PRODUCTION_CSP);
   });

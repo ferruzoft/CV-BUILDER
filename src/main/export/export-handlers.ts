@@ -1,21 +1,22 @@
-import { mkdir } from 'node:fs/promises';
+import { lstat, mkdir, readFile, stat } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { app, BrowserWindow, dialog, shell } from 'electron';
 import { FORMAT_EXTENSION, type ExportFormat } from '@core/export/formats';
 import { safeFileName, uniqueFileNames } from '@core/export/filename';
 import type { CvDocument } from '@core/model/schema';
-import { BUNDLED_FONTS } from '@core/themes/fonts';
+import { allFonts, registerUserFonts, sameFamily, type FontFamily } from '@core/themes/fonts';
+import { addFontFamily, loadUserFonts, MAX_FONT_FILE_BYTES } from '../fonts/font-library';
 import type { Theme, ThemePatch } from '@core/themes/manifest';
 import type { Variant } from '@core/variants/schema';
 import { IpcChannel, IpcEvent } from '@shared/ipc-channels';
 import { exportProgressSchema } from '@shared/ipc-contract';
 import type { createIpcRegistrar } from '../ipc';
 import { PdfPrinter } from '../render/pdf-printer';
-import { builtinThemesDir, fontsDir, userThemesDir } from '../resources';
+import { builtinThemesDir, fontsDir, userFontsDir, userThemesDir } from '../resources';
 import { loadThemes, type ThemeRegistryResult } from '../themes/theme-registry';
 import { exportThemePackage, importThemePackage } from '../themes/theme-package';
 import { createUserTheme, isInside, updateUserTheme } from '../themes/theme-store';
-import { pickFile } from '../file-dialogs';
+import { pickFile, pickFiles } from '../file-dialogs';
 import { ExportService } from './export-service';
 
 const FILTER_NAMES: Record<ExportFormat, string> = {
@@ -30,13 +31,19 @@ const FILTER_NAMES: Record<ExportFormat, string> = {
 
 export function registerExportHandlers(handle: ReturnType<typeof createIpcRegistrar>): { dispose(): void } {
   const printer = new PdfPrinter();
-  let registry: Promise<ThemeRegistryResult> | null = null;
-  const loadRegistry = (): Promise<ThemeRegistryResult> => {
-    registry ??= loadThemes(builtinThemesDir(), userThemesDir());
+  let registry: Promise<ThemeRegistryResult & { fonts: FontFamily[] }> | null = null;
+  /** The user's fonts first (themes may name them, ADR 0022), then every theme. */
+  const loadRegistry = (): Promise<ThemeRegistryResult & { fonts: FontFamily[] }> => {
+    registry ??= (async () => {
+      const userFonts = await loadUserFonts(userFontsDir());
+      registerUserFonts(userFonts.fonts);
+      const result = await loadThemes(builtinThemesDir(), userThemesDir());
+      return { ...result, fonts: userFonts.fonts, errors: [...userFonts.errors, ...result.errors] };
+    })();
     return registry;
   };
   const themes = async (): Promise<Theme[]> => (await loadRegistry()).themes;
-  const service = new ExportService(printer, themes, fontsDir());
+  const service = new ExportService(printer, themes, fontsDir(), userFontsDir());
   const exportedPaths = new Set<string>();
   let lastDirectory: string | null = null;
 
@@ -53,8 +60,9 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
         ratingStyle: t.manifest.ratingStyle,
         manifest: t.manifest,
       })),
-      fonts: BUNDLED_FONTS.map((f) => ({
+      fonts: allFonts().map((f) => ({
         family: f.family,
+        source: f.source,
         category: f.category,
         ...(f.metricCompatibleWith ? { metricCompatibleWith: f.metricCompatibleWith } : {}),
         license: f.license,
@@ -100,9 +108,14 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
   handle(IpcChannel.ThemesImport, async (_request, event) => {
     const path = await pickFile(event.sender, [{ name: 'CV Builder theme', extensions: ['zip', 'json'] }]);
     if (path === null) return { status: 'cancelled' } as const;
-    const taken = (await themes()).map((t) => t.manifest.id);
-    const result = await importThemePackage(path, userThemesDir(), taken);
+    const { themes: list, fonts } = await loadRegistry();
+    const taken = list.map((t) => t.manifest.id);
+    const result = await importThemePackage(path, userThemesDir(), taken, {
+      dir: userFontsDir(),
+      existing: fonts,
+    });
     registry = null;
+    service.clearFontCache();
     return result;
   });
 
@@ -127,12 +140,59 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
       target = picked.filePath;
     }
     try {
-      await exportThemePackage(theme, target);
+      await exportThemePackage(theme, target, userFontsDir());
       lastDirectory = dirname(target);
       return { status: 'saved', fileName: basename(target) } as const;
     } catch (error) {
       return { status: 'error', message: error instanceof Error ? error.message : String(error) } as const;
     }
+  });
+
+  // The user's fonts (ADR 0022): add a family from 1–4 files; delete one no theme uses.
+  handle(IpcChannel.FontsAdd, async (_request, event) => {
+    const paths = await pickFiles(event.sender, [{ name: 'TrueType', extensions: ['ttf', 'otf'] }]);
+    if (paths.length === 0) return { status: 'cancelled' } as const;
+    const files: { name: string; bytes: Uint8Array }[] = [];
+    for (const path of paths.slice(0, 5)) {
+      try {
+        if ((await lstat(path)).isSymbolicLink()) {
+          return { status: 'error', reason: 'notFont', message: `${basename(path)} is a link.` } as const;
+        }
+        if ((await stat(path)).size > MAX_FONT_FILE_BYTES) {
+          return {
+            status: 'error',
+            reason: 'tooLarge',
+            message: `${basename(path)} is larger than 10 MB.`,
+          } as const;
+        }
+        files.push({ name: basename(path), bytes: new Uint8Array(await readFile(path)) });
+      } catch (error) {
+        return {
+          status: 'error',
+          reason: 'io',
+          message: error instanceof Error ? error.message : String(error),
+        } as const;
+      }
+    }
+    const { fonts } = await loadRegistry();
+    const result = await addFontFamily(userFontsDir(), files, fonts);
+    registry = null;
+    service.clearFontCache();
+    return result;
+  });
+
+  handle(IpcChannel.FontsDelete, async ({ family }) => {
+    const { fonts, themes: list } = await loadRegistry();
+    const font = fonts.find((f) => sameFamily(f.family, family));
+    if (!font) return { status: 'notFound' } as const;
+    const users = list.filter((t) => sameFamily(t.manifest.font, font.family));
+    if (users.length > 0) return { status: 'inUse', themes: users.map((t) => t.manifest.name) } as const;
+    const folder = join(userFontsDir(), font.files.regular.split('/')[0] ?? '');
+    if (!isInside(userFontsDir(), folder)) return { status: 'notFound' } as const;
+    await shell.trashItem(folder);
+    registry = null;
+    service.clearFontCache();
+    return { status: 'deleted' } as const;
   });
 
   handle(IpcChannel.ThemesOpenFolder, async () => {

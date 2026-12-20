@@ -15,3 +15,19 @@ export async function pickFile(
   const picked = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options);
   return picked.canceled ? null : (picked.filePaths[0] ?? null);
 }
+
+/**
+ * Like `pickFile`, choosing several files. In tests, CV_BUILDER_E2E_OPEN_FILE may list several paths
+ * separated by `|`.
+ */
+export async function pickFiles(
+  sender: Electron.WebContents,
+  filters: Electron.FileFilter[],
+): Promise<string[]> {
+  const forced = process.env.CV_BUILDER_E2E_OPEN_FILE;
+  if (forced !== undefined && forced !== '') return forced === ':cancel' ? [] : forced.split('|');
+  const parent = BrowserWindow.fromWebContents(sender);
+  const options: Electron.OpenDialogOptions = { properties: ['openFile', 'multiSelections'], filters };
+  const picked = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options);
+  return picked.canceled ? [] : picked.filePaths;
+}

@@ -25,7 +25,7 @@ import type { CvDocument } from '@core/model/schema';
 import { renderHtml, STANDALONE_HTML_CSP } from '@core/render/html';
 import { resolveCv } from '@core/resolver/resolve';
 import type { ResolvedCv } from '@core/resolver/types';
-import { BUNDLED_FONTS, findFont, fontFaceCss } from '@core/themes/fonts';
+import { BUNDLED_FONTS, findFont, fontFaceCss, type FontFamily } from '@core/themes/fonts';
 import { applyThemePatch, type Theme, type ThemePatch } from '@core/themes/manifest';
 import { DEFAULT_THEME_ID, type Variant } from '@core/variants/schema';
 import { APP_HOST, APP_SCHEME } from '@shared/url-policy';
@@ -56,6 +56,8 @@ export class ExportService {
     private readonly printer: PdfPrinter,
     private readonly themes: () => Promise<Theme[]>,
     private readonly fontsDir: string,
+    /** The user's fonts (<userData>/fonts, ADR 0022). */
+    private readonly userFontsDir: string,
   ) {}
 
   /** The theme by id (default theme if missing), with unsaved editor changes applied when given. */
@@ -81,10 +83,11 @@ export class ExportService {
     if (!font) throw new Error('No bundled font.');
     let fontFaces: string;
     if (mode === 'print') {
-      fontFaces = fontFaceCss(font, (file) => `${APP_SCHEME}://${APP_HOST}/fonts/${file}`);
+      const route = font.source === 'user' ? 'user-fonts' : 'fonts';
+      fontFaces = fontFaceCss(font, (file) => `${APP_SCHEME}://${APP_HOST}/${route}/${file}`);
     } else {
       const uris = new Map<string, string>();
-      for (const file of Object.values(font.files)) uris.set(file, await this.dataUri(file));
+      for (const file of Object.values(font.files)) uris.set(file, await this.dataUri(font, file));
       fontFaces = fontFaceCss(font, (file) => uris.get(file) ?? '');
     }
     return renderHtml(cv, theme, {
@@ -97,30 +100,48 @@ export class ExportService {
   private async docxFont(theme: Theme): Promise<{ font?: DocxFontFiles; fallbackFont?: string }> {
     const font = findFont(theme.manifest.font);
     if (!font) return {};
-    const read = async (file: string) => {
-      const cached = this.fontCache.get(file);
+    const read = async (file: string | undefined) => {
+      if (file === undefined) return undefined;
+      const key = `${font.source}:${file}`;
+      const cached = this.fontCache.get(key);
       if (cached) return cached;
-      const bytes = new Uint8Array(await readFile(join(this.fontsDir, file)));
-      this.fontCache.set(file, bytes);
+      const bytes = new Uint8Array(await readFile(this.fontPath(font, file)));
+      this.fontCache.set(key, bytes);
       return bytes;
+    };
+    const files = {
+      bold: await read(font.files.bold),
+      italic: await read(font.files.italic),
+      boldItalic: await read(font.files.boldItalic),
     };
     return {
       font: {
-        regular: await read(font.files.regular),
-        bold: await read(font.files.bold),
-        italic: await read(font.files.italic),
-        boldItalic: await read(font.files.boldItalic),
+        regular: (await read(font.files.regular)) ?? new Uint8Array(),
+        ...(files.bold ? { bold: files.bold } : {}),
+        ...(files.italic ? { italic: files.italic } : {}),
+        ...(files.boldItalic ? { boldItalic: files.boldItalic } : {}),
       },
       ...(font.metricCompatibleWith ? { fallbackFont: font.metricCompatibleWith } : {}),
     };
   }
 
-  private async dataUri(file: string): Promise<string> {
-    const cached = this.dataUriCache.get(file);
+  private fontPath(font: FontFamily, file: string): string {
+    return join(font.source === 'user' ? this.userFontsDir : this.fontsDir, file);
+  }
+
+  private async dataUri(font: FontFamily, file: string): Promise<string> {
+    const key = `${font.source}:${file}`;
+    const cached = this.dataUriCache.get(key);
     if (cached) return cached;
-    const uri = `data:font/ttf;base64,${(await readFile(join(this.fontsDir, file))).toString('base64')}`;
-    this.dataUriCache.set(file, uri);
+    const uri = `data:font/ttf;base64,${(await readFile(this.fontPath(font, file))).toString('base64')}`;
+    this.dataUriCache.set(key, uri);
     return uri;
+  }
+
+  /** A user font was added or deleted: files cached under its paths may have changed. */
+  clearFontCache(): void {
+    this.fontCache.clear();
+    this.dataUriCache.clear();
   }
 
   /** Raw PDF for the live preview (no metadata post-processing). */

@@ -5,6 +5,7 @@
  *   cv.json                   the project (current schema)
  *   themes/<id>/manifest.json user themes (manifest + its stylesheet only)
  *   themes/<id>/<style>.css
+ *   fonts/<folder>/<Style>.ttf  the user's fonts those themes use (ADR 0022)
  *
  * Importing treats the zip as untrusted: size limits (compressed and uncompressed), no absolute or
  * `..` paths, only the files listed above, manifests validated, and an existing user theme is never
@@ -13,7 +14,9 @@
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import JSZip from 'jszip';
+import { sameFamily } from '@core/themes/fonts';
 import { themeManifestSchema } from '@core/themes/manifest';
+import { addFontFamily, loadUserFonts, MAX_FONT_FILE_BYTES } from '../fonts/font-library';
 import { atomicWriteFile } from './atomic-write';
 import { MAX_IMPORT_BYTES, type ImportResult, type ProjectStore } from './project-store';
 
@@ -24,12 +27,14 @@ const MAX_ENTRIES = 500;
 const MAX_THEME_FILE = 1024 * 1024;
 
 const THEME_FILE = /^themes\/([a-z0-9][a-z0-9-]*)\/([\w.-]+)$/;
+const FONT_FILE = /^fonts\/([a-z0-9][a-z0-9-]*)\/([\w.-]+\.ttf)$/i;
 
 export async function exportProjectZip(
   store: ProjectStore,
   userThemesDir: string,
   target: string,
   now: Date = new Date(),
+  userFontsDir?: string,
 ): Promise<{ size: number; themes: string[] }> {
   const zip = new JSZip();
   zip.file(
@@ -38,6 +43,7 @@ export async function exportProjectZip(
   );
   zip.file('cv.json', await readFile(store.cvPath));
   const themes: string[] = [];
+  const fontsUsed = new Set<string>();
   // No user themes folder yet: nothing to add.
   const entries = await readdir(userThemesDir).catch(() => [] as string[]);
   for (const id of entries) {
@@ -54,8 +60,21 @@ export async function exportProjectZip(
         await readFile(join(dir, manifest.data.stylesheet)),
       );
       themes.push(id);
+      fontsUsed.add(manifest.data.font);
     } catch {
       // A broken theme folder is skipped; the theme registry reports it in the app.
+    }
+  }
+  // The user's fonts those themes name travel with them.
+  if (userFontsDir !== undefined) {
+    const { fonts } = await loadUserFonts(userFontsDir);
+    for (const font of fonts.filter((f) => [...fontsUsed].some((used) => sameFamily(used, f.family)))) {
+      const files = Object.values(font.files).map((file) => `fonts/${file}`);
+      // Only folders the import accepts back (the app's own slugs); a hand-made "My Font" is left out.
+      if (!files.every((name) => FONT_FILE.test(name))) continue;
+      for (const file of Object.values(font.files)) {
+        zip.file(`fonts/${file}`, await readFile(join(userFontsDir, file)));
+      }
     }
   }
   const bytes = await zip.generateAsync({
@@ -68,7 +87,12 @@ export async function exportProjectZip(
 }
 
 export type ZipImportResult =
-  | (Extract<ImportResult, { status: 'imported' }> & { themesImported: string[]; themesSkipped: string[] })
+  | (Extract<ImportResult, { status: 'imported' }> & {
+      themesImported: string[];
+      themesSkipped: string[];
+      /** Font families added to the user's fonts (those already there are kept). */
+      fontsImported: string[];
+    })
   | { status: 'error'; reason: 'tooLarge' | 'corrupt' | 'invalid' | 'newerVersion' | 'io'; message: string };
 
 class TooLarge extends Error {}
@@ -78,6 +102,14 @@ class TooLarge extends Error {}
  * checks them after unpacking everything). Stops as soon as the entry or the whole archive is too big.
  */
 function readEntry(file: JSZip.JSZipObject, budget: { left: number }, maxBytes: number): Promise<string> {
+  return readEntryBytes(file, budget, maxBytes).then((b) => b.toString('utf8'));
+}
+
+function readEntryBytes(
+  file: JSZip.JSZipObject,
+  budget: { left: number },
+  maxBytes: number,
+): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let size = 0;
@@ -101,7 +133,7 @@ function readEntry(file: JSZip.JSZipObject, budget: { left: number }, maxBytes: 
       done = true;
     });
     stream.on('end', () => {
-      if (!done) resolve(Buffer.concat(chunks).toString('utf8'));
+      if (!done) resolve(Buffer.concat(chunks));
       done = true;
     });
   });
@@ -117,6 +149,7 @@ export async function importProjectZip(
   store: ProjectStore,
   userThemesDir: string,
   zipPath: string,
+  userFontsDir?: string,
 ): Promise<ZipImportResult> {
   let bytes: Buffer;
   try {
@@ -142,7 +175,8 @@ export async function importProjectZip(
   if (files.length > MAX_ENTRIES || files.reduce((n, f) => n + uncompressedSize(f), 0) > MAX_UNZIPPED_BYTES) {
     return { status: 'error', reason: 'tooLarge', message: 'The archive is too large once unpacked.' };
   }
-  const allowed = (name: string) => name === ZIP_MARKER || name === 'cv.json' || THEME_FILE.test(name);
+  const allowed = (name: string) =>
+    name === ZIP_MARKER || name === 'cv.json' || THEME_FILE.test(name) || FONT_FILE.test(name);
   const unexpected = files.find((f) => !allowed(f.name));
   if (unexpected) {
     return {
@@ -226,13 +260,39 @@ export async function importProjectZip(
     }
   }
 
+  // Fonts are read (within the budget) before anything changes; they are added after the project.
+  const byFont = new Map<string, { name: string; bytes: Uint8Array }[]>();
+  for (const f of files) {
+    const m = FONT_FILE.exec(f.name);
+    if (!m?.[1] || !m[2]) continue;
+    try {
+      const bytes = new Uint8Array(await readEntryBytes(f, budget, MAX_FONT_FILE_BYTES));
+      byFont.set(m[1], [...(byFont.get(m[1]) ?? []), { name: m[2], bytes }]);
+    } catch (error) {
+      if (error instanceof TooLarge) return tooLarge(error);
+      return {
+        status: 'error',
+        reason: 'corrupt',
+        message: error instanceof Error ? error.message : String(error),
+      };
+    }
+  }
+
   const result = await store.importJson(json, 'before-import-zip');
   if (result.status === 'error') return result;
+  const fontsImported: string[] = [];
+  if (userFontsDir !== undefined) {
+    for (const fontFiles of byFont.values()) {
+      // Validated like any font the user adds; one already installed (or bundled) is simply kept.
+      const added = await addFontFamily(userFontsDir, fontFiles, (await loadUserFonts(userFontsDir)).fonts);
+      if (added.status === 'added') fontsImported.push(added.family);
+    }
+  }
   for (const theme of toWrite) {
     const dir = join(userThemesDir, theme.id);
     await mkdir(dir, { recursive: true });
     for (const [name, content] of theme.files) await writeFile(join(dir, name), content, 'utf8');
     themesImported.push(theme.id);
   }
-  return { ...result, themesImported, themesSkipped };
+  return { ...result, themesImported, themesSkipped, fontsImported };
 }

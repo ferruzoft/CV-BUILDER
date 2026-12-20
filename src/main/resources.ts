@@ -26,6 +26,11 @@ export function legalFiles(): { license: string; notices: string } {
       };
 }
 
+/** The user's own fonts, one folder per family (ADR 0022). */
+export function userFontsDir(): string {
+  return join(app.getPath('userData'), 'fonts');
+}
+
 /** Users add themes by copying a theme folder here. */
 export function userThemesDir(): string {
   return join(app.getPath('userData'), 'themes');

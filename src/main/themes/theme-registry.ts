@@ -28,7 +28,9 @@ async function loadThemeFolder(dir: string, source: Theme['source']): Promise<Th
   const parsed = themeManifestSchema.safeParse(manifestJson);
   if (!parsed.success) throw new Error(z.prettifyError(parsed.error));
   const manifest = parsed.data;
-  if (!findFont(manifest.font)) throw new Error(`Font "${manifest.font}" is not bundled with the app.`);
+  if (!findFont(manifest.font)) {
+    throw new Error(`Font "${manifest.font}" is not available: it is neither included nor among your fonts.`);
+  }
   const cssPath = join(dir, manifest.stylesheet);
   if ((await stat(cssPath)).size > MAX_STYLESHEET_BYTES) throw new Error('Stylesheet is too large.');
   return { manifest, css: await readFile(cssPath, 'utf8'), source, dir };

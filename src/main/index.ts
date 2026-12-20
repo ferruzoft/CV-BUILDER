@@ -10,7 +10,7 @@ import { registerExportHandlers } from './export/export-handlers';
 import { registerProjectHandlers } from './project-handlers';
 import { isUiLanguage, type Preferences, type UiLanguage } from '@shared/preferences';
 import { PreferencesStore } from './preferences';
-import { fontsDir, legalFiles } from './resources';
+import { fontsDir, legalFiles, userFontsDir } from './resources';
 import { applySessionSecurity, hardenAllWebContents, openExternalSafely } from './security';
 
 const devServerUrl = app.isPackaged ? undefined : process.env.ELECTRON_RENDERER_URL;
@@ -197,7 +197,7 @@ if (!gotLock) {
     // On "System", the operating system can switch while the app runs.
     nativeTheme.on('updated', syncWindowBackground);
     applySessionSecurity(devServerUrl);
-    handleAppScheme(join(__dirname, '../renderer'), fontsDir());
+    handleAppScheme(join(__dirname, '../renderer'), fontsDir(), userFontsDir());
     applyMenu(interfaceLanguage(preferences.get()));
     registerIpcHandlers(preferences);
     openMainWindow();

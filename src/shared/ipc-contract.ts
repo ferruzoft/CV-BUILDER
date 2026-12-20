@@ -84,6 +84,7 @@ const zipImportResponse = z.discriminatedUnion('status', [
     backupFile: z.string().nullable(),
     themesImported: z.array(z.string()),
     themesSkipped: z.array(z.string()),
+    fontsImported: z.array(z.string()),
   }),
   z.object({ status: z.literal('cancelled') }),
   z.object({
@@ -105,6 +106,8 @@ const themeSummary = z.object({
 
 const fontSummary = z.object({
   family: z.string(),
+  /** `user`: added by the user (ADR 0022). */
+  source: z.enum(['bundled', 'user']),
   category: z.enum(['sans-serif', 'serif']),
   metricCompatibleWith: z.string().optional(),
   license: z.string(),
@@ -317,12 +320,23 @@ export const ipcContract = {
         id: z.string(),
         name: localizedTextSchema,
         renamedFrom: z.string().nullable(),
+        /** The theme brought its font (ADR 0022), now among the user's fonts. */
+        fontAdded: z.string().nullable(),
       }),
       z.object({ status: z.literal('cancelled') }),
       z.object({
         status: z.literal('error'),
-        reason: z.enum(['tooLarge', 'corrupt', 'invalid', 'notTheme', 'remoteContent', 'io']),
+        reason: z.enum([
+          'tooLarge',
+          'corrupt',
+          'invalid',
+          'notTheme',
+          'remoteContent',
+          'fontUnavailable',
+          'io',
+        ]),
         message: z.string(),
+        font: z.string().optional(),
       }),
     ]),
   },
@@ -332,6 +346,45 @@ export const ipcContract = {
       z.object({ status: z.literal('saved'), fileName: z.string() }),
       z.object({ status: z.literal('cancelled') }),
       z.object({ status: z.literal('error'), message: z.string() }),
+    ]),
+  },
+  [IpcChannel.FontsAdd]: {
+    /** Main shows the open dialog (1–4 .ttf files of one family); the renderer sends nothing. */
+    request: z.undefined(),
+    response: z.discriminatedUnion('status', [
+      z.object({
+        status: z.literal('added'),
+        family: z.string(),
+        styles: z.array(z.enum(['regular', 'bold', 'italic', 'boldItalic'])),
+      }),
+      z.object({ status: z.literal('cancelled') }),
+      z.object({
+        status: z.literal('error'),
+        reason: z.enum([
+          'notFont',
+          'postscriptOutlines',
+          'restricted',
+          'missingCharacters',
+          'mixedFamilies',
+          'noRegular',
+          'duplicateStyle',
+          'bundled',
+          'exists',
+          'tooLarge',
+          'io',
+        ]),
+        message: z.string(),
+        detail: z.array(z.string()).optional(),
+      }),
+    ]),
+  },
+  [IpcChannel.FontsDelete]: {
+    request: z.strictObject({ family: z.string().min(1).max(100) }),
+    response: z.discriminatedUnion('status', [
+      z.object({ status: z.literal('deleted') }),
+      /** Themes that still use it (their names); nothing is deleted. */
+      z.object({ status: z.literal('inUse'), themes: z.array(localizedTextSchema) }),
+      z.object({ status: z.literal('notFound') }),
     ]),
   },
   [IpcChannel.ThemesOpenFolder]: {

@@ -43,6 +43,8 @@ export interface CvApi {
   }): R<typeof IpcChannel.ThemesSave>;
   importTheme(): R<typeof IpcChannel.ThemesImport>;
   exportTheme(themeId: string): R<typeof IpcChannel.ThemesExport>;
+  addFont(): R<typeof IpcChannel.FontsAdd>;
+  deleteFont(family: string): R<typeof IpcChannel.FontsDelete>;
   deleteTheme(themeId: string): R<typeof IpcChannel.ThemesDelete>;
   openThemesFolder(): R<typeof IpcChannel.ThemesOpenFolder>;
   renderPreview(

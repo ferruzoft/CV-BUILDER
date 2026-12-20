@@ -4,6 +4,7 @@
  *   cv-builder-theme.json   marker (format, version)
  *   manifest.json           the theme's manifest
  *   <stylesheet>.css        its stylesheet
+ *   fonts/<Style>.ttf       the theme's font, when it is one of the user's own (ADR 0022)
  *   README.md, LICENSE…     optional, ignored on import
  *
  * Import also accepts a theme FOLDER, chosen through its manifest.json. Either way the input is untrusted:
@@ -15,13 +16,17 @@ import { lstat, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile }
 import { basename, dirname, join } from 'node:path';
 import JSZip from 'jszip';
 import { z } from 'zod';
-import { findFont } from '@core/themes/fonts';
+import { readFontFile } from '@core/themes/font-file';
+import { findFont, sameFamily, type FontFamily } from '@core/themes/fonts';
+import { addFontFamily, MAX_FONT_FILE_BYTES } from '../fonts/font-library';
 import { themeManifestSchema, type Theme, type ThemeManifest } from '@core/themes/manifest';
 import { atomicWriteFile, toPrettyJson } from '../storage/atomic-write';
 import { MAX_STYLESHEET_BYTES } from './theme-registry';
 
 export const THEME_MARKER = 'cv-builder-theme.json';
-const MAX_ZIP_BYTES = 2 * 1024 * 1024;
+const MAX_ZIP_BYTES = 45 * 1024 * 1024; // up to four font files of 10 MB
+const MAX_FONTS = 4;
+const FONT_ENTRY = /^fonts\/[\w.-]+\.ttf$/i;
 const MAX_MANIFEST_BYTES = 64 * 1024;
 const MAX_ENTRIES = 10;
 /** Files a theme author may add for people (not copied into the app). */
@@ -33,6 +38,7 @@ export const THEME_IMPORT_ERRORS = [
   'invalid',
   'notTheme',
   'remoteContent',
+  'fontUnavailable',
   'io',
 ] as const;
 
@@ -40,15 +46,31 @@ export interface ThemeImportError {
   status: 'error';
   reason: (typeof THEME_IMPORT_ERRORS)[number];
   message: string;
+  /** For `fontUnavailable`: the font the theme names. */
+  font?: string;
 }
 
 export type ThemeImportResult =
-  | { status: 'imported'; id: string; name: ThemeManifest['name']; renamedFrom: string | null }
+  | {
+      status: 'imported';
+      id: string;
+      name: ThemeManifest['name'];
+      renamedFrom: string | null;
+      /** The theme brought its font, which was added to the user's fonts. */
+      fontAdded: string | null;
+    }
   | ThemeImportError;
 
 interface ThemeFiles {
   manifest: ThemeManifest;
   css: string;
+  fonts: { name: string; bytes: Uint8Array }[];
+}
+
+/** Where the user's fonts live and which are installed, to add a font a theme brings with it. */
+export interface UserFontsTarget {
+  dir: string;
+  existing: readonly FontFamily[];
 }
 
 class TooLarge extends Error {}
@@ -69,11 +91,22 @@ const error = (reason: ThemeImportError['reason'], message: string): ThemeImport
 });
 
 /** Writes `theme` as a shareable zip at `target`. Built-in themes can be shared too (as a starting point). */
-export async function exportThemePackage(theme: Theme, target: string): Promise<{ size: number }> {
+export async function exportThemePackage(
+  theme: Theme,
+  target: string,
+  userFontsDir?: string,
+): Promise<{ size: number }> {
   const zip = new JSZip();
   zip.file(THEME_MARKER, `${JSON.stringify({ format: 'cv-builder-theme', version: 1 }, null, 2)}\n`);
   zip.file('manifest.json', toPrettyJson(theme.manifest));
   zip.file(theme.manifest.stylesheet, theme.css);
+  // A user font travels with the theme, so the theme works on another computer.
+  const font = findFont(theme.manifest.font);
+  if (font?.source === 'user' && userFontsDir !== undefined) {
+    for (const file of Object.values(font.files)) {
+      zip.file(`fonts/${basename(file)}`, await readFile(join(userFontsDir, file)));
+    }
+  }
   const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
   await atomicWriteFile(target, bytes);
   return { size: bytes.byteLength };
@@ -89,14 +122,15 @@ function parseManifest(text: string): ThemeManifest | ThemeImportError {
   }
   const parsed = themeManifestSchema.safeParse(json);
   if (!parsed.success) return error('invalid', z.prettifyError(parsed.error));
-  if (!findFont(parsed.data.font)) {
-    return error('invalid', `Font "${parsed.data.font}" is not available in this app.`);
-  }
   return parsed.data;
 }
 
 /** Unpacks one entry counting the bytes really produced (declared sizes in a zip can lie). */
 function readEntry(file: JSZip.JSZipObject, maxBytes: number): Promise<string> {
+  return readEntryBytes(file, maxBytes).then((b) => b.toString('utf8'));
+}
+
+function readEntryBytes(file: JSZip.JSZipObject, maxBytes: number): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let size = 0;
@@ -119,7 +153,7 @@ function readEntry(file: JSZip.JSZipObject, maxBytes: number): Promise<string> {
       done = true;
     });
     stream.on('end', () => {
-      if (!done) resolve(Buffer.concat(chunks).toString('utf8'));
+      if (!done) resolve(Buffer.concat(chunks));
       done = true;
     });
   });
@@ -139,9 +173,14 @@ async function readZip(path: string): Promise<ThemeFiles | ThemeImportError> {
   if (files.some((f) => f.unsafeOriginalName !== undefined && f.unsafeOriginalName !== f.name)) {
     return error('invalid', 'The theme zip contains unsafe file paths.');
   }
-  if (files.some((f) => f.name.includes('/') || f.name.includes('\\'))) {
-    return error('invalid', 'A theme zip holds its files at the top level, without folders.');
+  if (files.some((f) => (f.name.includes('/') && !FONT_ENTRY.test(f.name)) || f.name.includes('\\'))) {
+    return error(
+      'invalid',
+      'A theme zip holds its files at the top level (fonts in fonts/), without other folders.',
+    );
   }
+  const fontEntries = files.filter((f) => FONT_ENTRY.test(f.name));
+  if (fontEntries.length > MAX_FONTS) return error('invalid', 'Too many font files for a theme.');
   const manifestFile = zip.file('manifest.json');
   if (!manifestFile) {
     return zip.file('cv.json')
@@ -152,11 +191,21 @@ async function readZip(path: string): Promise<ThemeFiles | ThemeImportError> {
     const manifest = parseManifest(await readEntry(manifestFile, MAX_MANIFEST_BYTES));
     if ('status' in manifest) return manifest;
     const allowed = new Set([THEME_MARKER, 'manifest.json', manifest.stylesheet]);
-    const unexpected = files.find((f) => !allowed.has(f.name) && !IGNORED.test(f.name));
+    const unexpected = files.find(
+      (f) => !allowed.has(f.name) && !IGNORED.test(f.name) && !FONT_ENTRY.test(f.name),
+    );
     if (unexpected) return error('invalid', `Unexpected file in the theme: ${unexpected.name}`);
     const cssFile = zip.file(manifest.stylesheet);
     if (!cssFile) return error('invalid', `The stylesheet ${manifest.stylesheet} is missing.`);
-    return { manifest, css: await readEntry(cssFile, MAX_STYLESHEET_BYTES) };
+    const css = await readEntry(cssFile, MAX_STYLESHEET_BYTES);
+    const fonts: ThemeFiles['fonts'] = [];
+    for (const f of fontEntries) {
+      fonts.push({
+        name: basename(f.name),
+        bytes: new Uint8Array(await readEntryBytes(f, MAX_FONT_FILE_BYTES)),
+      });
+    }
+    return { manifest, css, fonts };
   } catch (e) {
     if (e instanceof TooLarge) return error('tooLarge', e.message);
     return error('corrupt', e instanceof Error ? e.message : String(e));
@@ -164,10 +213,29 @@ async function readZip(path: string): Promise<ThemeFiles | ThemeImportError> {
 }
 
 async function readSmallFile(path: string, maxBytes: number): Promise<string> {
+  return (await readSmallBytes(path, maxBytes)).toString('utf8');
+}
+
+async function readSmallBytes(path: string, maxBytes: number): Promise<Buffer> {
   // A link could point anywhere on the computer: a theme folder holds real files only.
   if ((await lstat(path)).isSymbolicLink()) throw new Error(`${basename(path)} is a link, not a file.`);
   if ((await stat(path)).size > maxBytes) throw new TooLarge(`${basename(path)} is too large.`);
-  return readFile(path, 'utf8');
+  return readFile(path);
+}
+
+/** A theme folder's `fonts/*.ttf`, if it has that folder. */
+async function readFolderFonts(folder: string): Promise<ThemeFiles['fonts']> {
+  const names = await readdir(join(folder, 'fonts')).catch(() => [] as string[]);
+  const ttf = names.filter((n) => /\.ttf$/i.test(n));
+  if (ttf.length > MAX_FONTS) throw new Error('Too many font files for a theme.');
+  const fonts: ThemeFiles['fonts'] = [];
+  for (const name of ttf) {
+    fonts.push({
+      name,
+      bytes: new Uint8Array(await readSmallBytes(join(folder, 'fonts', name), MAX_FONT_FILE_BYTES)),
+    });
+  }
+  return fonts;
 }
 
 async function readFolder(manifestPath: string): Promise<ThemeFiles | ThemeImportError> {
@@ -182,7 +250,7 @@ async function readFolder(manifestPath: string): Promise<ThemeFiles | ThemeImpor
       return null;
     });
     if (css === null) return error('invalid', `The stylesheet ${manifest.stylesheet} is missing.`);
-    return { manifest, css };
+    return { manifest, css, fonts: await readFolderFonts(dirname(manifestPath)) };
   } catch (e) {
     if (e instanceof TooLarge) return error('tooLarge', e.message);
     return error('io', e instanceof Error ? e.message : String(e));
@@ -197,6 +265,7 @@ export async function importThemePackage(
   path: string,
   userDir: string,
   takenIds: Iterable<string>,
+  userFonts?: UserFontsTarget,
 ): Promise<ThemeImportResult> {
   const fileName = basename(path).toLowerCase();
   if (fileName.endsWith('.json') && fileName !== 'manifest.json') {
@@ -215,7 +284,34 @@ export async function importThemePackage(
       'The stylesheet loads files from elsewhere (@import or url()), which themes may not do.',
     );
   }
-  return install(read, userDir, takenIds);
+  // The theme's font: available already (bundled or the user's), or brought by the theme and added now.
+  const fontError = (detail: string) =>
+    ({ ...error('fontUnavailable', `${read.manifest.font}: ${detail}`), font: read.manifest.font }) as const;
+  let added: { family: string; folder: string } | null = null;
+  if (!findFont(read.manifest.font)) {
+    if (read.fonts.length === 0 || userFonts === undefined) {
+      return fontError('not available, and the theme does not include it.');
+    }
+    // The files must be the font the manifest names — checked before anything is written.
+    let brought: string;
+    try {
+      brought = readFontFile(read.fonts[0]?.bytes ?? new Uint8Array()).family;
+    } catch {
+      return fontError('the included font file is not readable.');
+    }
+    if (!sameFamily(brought, read.manifest.font))
+      return fontError(`the theme includes "${brought}" instead.`);
+    const result = await addFontFamily(userFonts.dir, read.fonts, userFonts.existing);
+    if (result.status === 'error') return fontError(result.message);
+    added = result;
+  }
+  const result = await install(read, userDir, takenIds);
+  if (result.status === 'imported') return { ...result, fontAdded: added?.family ?? null };
+  // The theme could not be installed: the font it brought goes too, so nothing is left half-done.
+  if (added !== null && userFonts !== undefined) {
+    await rm(join(userFonts.dir, added.folder), { recursive: true, force: true }).catch(() => undefined);
+  }
+  return result;
 }
 
 /**
@@ -258,7 +354,13 @@ async function install(
         continue;
       }
       staging = null;
-      return { status: 'imported', id, name: manifest.name, renamedFrom: n === 1 ? null : original };
+      return {
+        status: 'imported',
+        id,
+        name: manifest.name,
+        renamedFrom: n === 1 ? null : original,
+        fontAdded: null,
+      };
     }
     return error('invalid', `No free id for "${original}".`);
   } catch (e) {

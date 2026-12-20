@@ -25,6 +25,8 @@ export const IpcChannel = {
   ThemesOpenFolder: 'themes:open-folder',
   ThemesImport: 'themes:import',
   ThemesExport: 'themes:export',
+  FontsAdd: 'fonts:add',
+  FontsDelete: 'fonts:delete',
   PreviewRender: 'preview:render',
   ExportRun: 'export:run',
   ExportReveal: 'export:reveal',
