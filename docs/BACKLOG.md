@@ -37,7 +37,8 @@ Suggested order (each is a work package with its own review and commits):
 5. **Export tabs** — #3. ✅ Done 2026-12-19 (ADR 0020).
 6. **Themes** — #6. ✅ Done 2026-12-19 (ADR 0021).
 7. **Fonts** — #7. ✅ Done 2026-12-19 (ADR 0022).
-8. **Starter kit and help tips** — #14 and #15, right after the fonts as the user asked (2026-12-19).
+8. **Starter kit and help tips** — #14 and #15, right after the fonts as the user asked (2026-12-19). ✅ Done
+   2026-12-19 (ADR 0023).
 9. **Rating icons** — #8 (reuses the import, validation and zip plumbing built for fonts).
 10. **Docs in three languages** — #12, last, so the guide is translated once, after every feature landed.
 
@@ -416,6 +417,8 @@ dependency forces a copyleft licence on the project (D11).
 
 ## 14. Starter kit: example JSON, a guide and an AI prompt
 
+**Status.** ✅ Done 2026-12-19 (ADR 0023), as proposed; one trilingual master example reduced per language.
+
 **Request** (2026-12-19). Next to _Import JSON file…_ on the welcome screen, a link that downloads a zip with
 an example JSON and a README in the interface language explaining how to fill it in, plus a prompt to use
 with an AI so a CV the user already has (PDF or Word) can be turned into that JSON and imported.
@@ -451,6 +454,8 @@ looks like. The fictitious `fixtures/cv-fixture.json` is a test fixture, not a t
 No change to the import itself. **M.**
 
 ## 15. Help tips on technical terms
+
+**Status.** ✅ Done 2026-12-19 (ADR 0023): 13 topics, toggletips, glossary in the USER_GUIDE.
 
 **Request** (2026-12-19). Help next to technical or unusual terms — "What the parser sees", "ATS review" and
 others — so the user understands what they are and why they are there.

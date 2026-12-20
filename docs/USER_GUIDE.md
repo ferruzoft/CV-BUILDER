@@ -14,6 +14,12 @@ apply at once and are remembered. The appearance changes only the app: your CV k
   begin (step 2).
 - The welcome screen offers two ways to begin: _Import JSON file…_ (a CV Builder seed or project file, or a
   **JSON Resume** file) or _Start with an empty CV_.
+- **Not sure which file?** _Download an example (zip)_, under the import button (also on Home), saves a kit in
+  the interface language: `cv-example.json` (a complete fictitious CV in the format the app imports),
+  `README.md` (what each field means, dates, ratings, languages, common JSON mistakes) and `AI-PROMPT.md` (a
+  prompt to paste into an AI assistant together with your current CV in PDF or Word, so it rewrites it in that
+  format). Import the result and check every fact: assistants make mistakes, and an online assistant receives
+  the CV you send it — the app itself sends nothing.
 - Your project is saved automatically (the indicator at the bottom left says _Saved_). It lives in
   `cv.json` inside the data folder: Settings → _Open data folder_.
 
@@ -139,6 +145,30 @@ Three tabs: **Single file**, **Batch** and **Inspect a file**. The screen rememb
 - **Import another file**: a CV Builder JSON, a seed file or a JSON Resume.
 - **About**: the version, the app's licence (MIT) and, under _Licences_, the licences of the software and
   fonts the app includes.
+
+## Glossary
+
+A **?** next to a term explains it in the app (click it or press Enter; Escape closes it). The same
+explanations, briefly:
+
+- **ATS** (applicant tracking system): the software many companies use to receive and filter CVs before a
+  person reads them. _ATS review_ checks what makes one misread a CV.
+- **Parser**: the part of an ATS that reads the text of your file. _What the parser sees_ shows that text in
+  its reading order.
+- **ATS text**: plain text with no design, for portals that ask you to paste your CV.
+- **JSON (CV Builder)**: all your data in every language — a backup, or to move to another computer.
+- **JSON Resume**: an open standard for CVs as data (jsonresume.org), which some sites import.
+- **Metadata / file properties**: information stored inside the PDF or Word file (title, author, keywords…),
+  not printed on the page.
+- **File name template**: how exported files are named; `{nombre}`, `{variante}`, `{idioma}`, `{tema}`,
+  `{fecha}`, `{ext}` are replaced.
+- **Content language** and **main language**: the language you write in; the main one fills any missing
+  translation.
+- **Target role**: the job a variant is for; `{puesto_objetivo}` puts it into file properties.
+- **Offer matching**: comparing a job offer's words with your CV, on your computer only.
+- **≈ Arial, ≈ Calibri**: fonts with the same measurements as those, so Word files keep their layout.
+- **Backups** and **project zip**: automatic copies on this computer, and one file with everything to move or
+  keep safe.
 
 ## 7. Privacy
 

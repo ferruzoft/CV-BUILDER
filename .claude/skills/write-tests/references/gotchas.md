@@ -64,3 +64,5 @@
 - User fonts: `fixtures/fonts/atkinson-hyperlegible/` is a real OFL font for tests (not bundled). Several files
   for one dialog go through `CV_BUILDER_E2E_OPEN_FILE` joined with `|`. `registerUserFonts([])` in `afterEach`
   when a unit test registers fonts (the registry in `@core/themes/fonts` is module state).
+- Help tips: `help-<topic>` (button, `aria-expanded`) and `help-<topic>-text` (live region, empty when closed).
+  Starter kit: `starter-kit` / `starter-kit-result`; the zip lands in `CV_BUILDER_E2E_EXPORT_DIR`.

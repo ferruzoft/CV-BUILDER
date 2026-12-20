@@ -23,6 +23,8 @@ No accounts, no servers, no telemetry: everything stays on your machine.
 - **Safe data**: readable JSON, automatic backups, the whole project as a zip.
 - **Your interface**: Spanish, Portuguese or English (menus included); light, dark or the system's
   appearance; a Home screen and a short guided tour, repeatable from Help → Tutorial.
+- **Easy start**: a starter kit (example JSON, guide and an AI prompt to convert a PDF or Word CV) and a "?"
+  explanation next to every technical term.
 
 ## Install
 
