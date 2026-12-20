@@ -194,6 +194,7 @@ function VariantSettings({ doc, variant, locale }: { doc: CvDocument; variant: V
   const { t, i18n } = useTranslation();
   const ids = useId();
   const themes = useOutputSettings((s) => s.themes);
+  const icons = useOutputSettings((s) => s.icons);
   const [name, setName] = useState(variant.name);
   const edit = (update: (v: Variant) => Variant) => {
     editVariant(variant.id, update);
@@ -293,7 +294,11 @@ function VariantSettings({ doc, variant, locale }: { doc: CvDocument; variant: V
             value={variant.ratingStyle ?? ''}
             onChange={(e) => {
               const style = e.target.value as RatingStyle | '';
-              edit((v) => (style === '' ? withoutKey(v, 'ratingStyle') : { ...v, ratingStyle: style }));
+              edit((v) => {
+                // The icon picker shows only with the icon style: another style drops the variant's icon.
+                const rest = style === 'icon' ? v : withoutKey(v, 'ratingIcon');
+                return style === '' ? withoutKey(rest, 'ratingStyle') : { ...rest, ratingStyle: style };
+              });
             }}
           >
             <option value="">{t('variants.themeDefault')}</option>
@@ -304,6 +309,29 @@ function VariantSettings({ doc, variant, locale }: { doc: CvDocument; variant: V
             ))}
           </select>
         </div>
+        {variant.ratingStyle === 'icon' && (
+          <div className="field">
+            <label className="field-label" htmlFor={`${ids}-icon`}>
+              {t('variants.ratingIcon')}
+            </label>
+            <select
+              id={`${ids}-icon`}
+              data-testid="variant-rating-icon"
+              value={variant.ratingIcon ?? ''}
+              onChange={(e) => {
+                const id = e.target.value;
+                edit((v) => (id === '' ? withoutKey(v, 'ratingIcon') : { ...v, ratingIcon: id }));
+              }}
+            >
+              <option value="">{t('variants.ratingIconDefault')}</option>
+              {icons.map((i) => (
+                <option key={i.id} value={i.id}>
+                  {i.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
       <div className="field">
         <span className="label-with-help">

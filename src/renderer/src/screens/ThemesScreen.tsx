@@ -17,6 +17,7 @@ import {
   type RatingStyle,
 } from '@core/variants/schema';
 import { UserFonts } from '../themes/UserFonts';
+import { RatingIcons } from '../themes/RatingIcons';
 import { PreviewPane } from '../preview/PreviewPane';
 import { draftFor, mergePatch, useOutputSettings } from '../store/output-settings';
 import { editActiveVariant, useActiveVariant } from '../store/variants';
@@ -69,13 +70,10 @@ export function ThemesScreen() {
       result.renamedFrom === null
         ? t('themes.imported', { name: importedName })
         : t('themes.importedRenamed', { name: importedName, id: result.renamedFrom });
-    setListMessage({
-      kind: 'ok',
-      text:
-        result.fontAdded === null
-          ? text
-          : `${text} ${t('themes.importedFont', { family: result.fontAdded })}`,
-    });
+    const font =
+      result.fontAdded === null ? '' : ` ${t('themes.importedFont', { family: result.fontAdded })}`;
+    const icon = result.iconAdded === null ? '' : ` ${t('themes.importedIcon')}`;
+    setListMessage({ kind: 'ok', text: `${text}${font}${icon}` });
   };
   const [naming, setNaming] = useState(false);
 
@@ -270,7 +268,14 @@ export function ThemesScreen() {
               data-testid="theme-rating-style"
               value={effective.ratingStyle}
               onChange={(e) => {
-                change({ ratingStyle: e.target.value as RatingStyle });
+                const style = e.target.value as RatingStyle;
+                // The icon style starts with the first icon, so the preview shows it at once.
+                const first = settings.icons[0];
+                change(
+                  style === 'icon' && effective.ratingIcon === undefined && first
+                    ? { ratingStyle: style, ratingIcon: first.id }
+                    : { ratingStyle: style },
+                );
               }}
             >
               {RATING_STYLES.map((r) => (
@@ -280,6 +285,14 @@ export function ThemesScreen() {
               ))}
             </select>
           </label>
+          {effective.ratingStyle === 'icon' && (
+            <RatingIcons
+              selected={effective.ratingIcon}
+              onChoose={(id) => {
+                change({ ratingIcon: id });
+              }}
+            />
+          )}
         </fieldset>
 
         <fieldset className="card">

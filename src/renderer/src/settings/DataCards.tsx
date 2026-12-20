@@ -196,7 +196,11 @@ export function ProjectZipCard() {
                 if (result.status === 'imported') {
                   // New user themes: reload the list here and in main, or variants using them would
                   // silently print with the default theme until the next start.
-                  if (result.themesImported.length > 0 || result.fontsImported.length > 0) {
+                  if (
+                    result.themesImported.length > 0 ||
+                    result.fontsImported.length > 0 ||
+                    result.iconsImported.length > 0
+                  ) {
                     await useOutputSettings.getState().loadThemes();
                   }
                   useProjectStore.getState().openSaved(result.document, {
@@ -213,6 +217,9 @@ export function ProjectZipCard() {
                       }) +
                       (result.fontsImported.length > 0
                         ? ` ${t('projectZip.fonts', { fonts: result.fontsImported.join(', ') })}`
+                        : '') +
+                      (result.iconsImported.length > 0
+                        ? ` ${t('projectZip.icons', { icons: result.iconsImported.join(', ') })}`
                         : ''),
                   });
                 } else if (result.status === 'error') {

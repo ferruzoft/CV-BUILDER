@@ -339,6 +339,7 @@
       "stars": "Estrelas",
       "dots": "Pontos",
       "bars": "Barras",
+      "icon": "Ícone próprio",
       "text": "Texto (Especialista / Avançado…)",
       "hidden": "Oculto"
     },
@@ -423,7 +424,42 @@
       },
       "notFound": "“{{family}}” já não está entre as suas fontes."
     },
-    "importedFont": "A fonte dele, “{{family}}”, foi adicionada às suas fontes."
+    "importedFont": "A fonte dele, “{{family}}”, foi adicionada às suas fontes.",
+    "icons": {
+      "choose": "Ícone",
+      "none": "Você ainda não tem ícones: adicione um abaixo.",
+      "add": "Adicionar um ícone…",
+      "requirements": "Um SVG de uma só cor com formas preenchidas (ícones só de contorno não desenham nada). As cores vêm do tema; uma metade é a metade esquerda preenchida. Coleções com licença aberta como Material Symbols (Apache 2.0) ou os ícones preenchidos do Tabler (MIT) funcionam bem.",
+      "name": "Nome do ícone",
+      "unit": "Como se chama uma unidade, no plural ({{language}})",
+      "unitHint": "Usado na descrição que leitores de tela e o Word leem: \"2,5 de 5 dentes\".",
+      "chooseFile": "Escolher o arquivo SVG…",
+      "cancel": "Cancelar",
+      "save": "Salvar",
+      "edit": "Editar o ícone {{name}}",
+      "editShort": "Editar",
+      "delete": "Excluir o ícone {{name}}",
+      "deleteShort": "Excluir",
+      "added": "Ícone «{{name}}» adicionado e escolhido para este tema.",
+      "saved": "Ícone «{{name}}» salvo.",
+      "deleted": "Ícone «{{name}}» enviado para a lixeira.",
+      "inUse": "«{{name}}» ainda é o ícone de {{themes}}: escolha outro ícone nesses temas primeiro.",
+      "inVariant": "«{{name}}» ainda é o ícone das variantes {{variants}}: escolha outro lá primeiro.",
+      "notFound": "«{{name}}» não está mais entre os seus ícones.",
+      "missing": "O ícone escolhido não está entre os seus ícones: são desenhadas estrelas no lugar.",
+      "error": {
+        "notSvg": "Isso não é uma imagem SVG.",
+        "noShapes": "O SVG não tem formas para desenhar.",
+        "strokesOnly": "O ícone é desenhado só com contornos: escolha a versão preenchida.",
+        "tooComplex": "O ícone é complexo demais (formas ou pontos demais).",
+        "badPath": "O SVG tem dados de formas que o app não consegue ler.",
+        "aspect": "O ícone é muito mais largo que alto, ou o contrário.",
+        "tooLarge": "O arquivo SVG tem mais de 512 KB.",
+        "invalid": "Não foi possível adicionar o ícone:",
+        "io": "Não foi possível ler ou salvar o ícone."
+      }
+    },
+    "importedIcon": "O ícone de avaliação dele foi adicionado aos seus ícones."
   },
   "batch": {
     "title": "Exportação em lote",
@@ -580,6 +616,8 @@
     "name": "Nome",
     "language": "Idioma padrão",
     "ratingStyle": "Estilo de avaliação",
+    "ratingIcon": "Ícone de avaliação",
+    "ratingIconDefault": "O ícone do tema",
     "themeDefault": "O do tema",
     "targetRole": "Cargo desejado ({{locale}})",
     "targetRoleHelp": "Usado por {puesto_objetivo} nos modelos de metadados.",
@@ -724,7 +762,8 @@
     "saved": "{{file}} salvo (temas próprios: {{themes}}).",
     "imported": "Projeto importado. Temas adicionados: {{themes}}; mantidos como estavam: {{skipped}}.",
     "exportFailed": "Não foi possível salvar o projeto como zip: {{message}}",
-    "fonts": "Fontes adicionadas: {{fonts}}."
+    "fonts": "Fontes adicionadas: {{fonts}}.",
+    "icons": "Ícones de avaliação adicionados: {{icons}}."
   },
   "home": {
     "current": "Seu currículo",

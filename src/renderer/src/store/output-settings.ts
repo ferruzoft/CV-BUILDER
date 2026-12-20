@@ -7,6 +7,7 @@ import type { CvApi } from '@shared/api';
 type ThemesList = Awaited<ReturnType<CvApi['listThemes']>>;
 export type ThemeSummary = ThemesList['themes'][number];
 export type FontSummary = ThemesList['fonts'][number];
+export type IconSummary = ThemesList['icons'][number];
 type SaveResult = Awaited<ReturnType<CvApi['saveTheme']>>;
 
 const STORAGE_KEY = 'cv-builder.outputSettings';
@@ -71,6 +72,8 @@ interface OutputSettingsState extends Persisted {
   legacy: LegacyOutputSettings | null;
   themes: ThemeSummary[];
   fonts: FontSummary[];
+  /** The user's rating icons (ADR 0024). */
+  icons: IconSummary[];
   themeErrors: { folder: string; message: string }[];
   /** Unsaved theme-editor changes (kept in memory; used by previews and exports of that theme). */
   draft: ThemeDraft;
@@ -96,11 +99,12 @@ export const useOutputSettings = create<OutputSettingsState>()((set, get) => ({
   ...load(),
   themes: [],
   fonts: [],
+  icons: [],
   themeErrors: [],
   draft: null,
   async loadThemes() {
-    const { themes, fonts, errors } = await window.cvApi.listThemes();
-    set({ themes, fonts, themeErrors: errors });
+    const { themes, fonts, icons, errors } = await window.cvApi.listThemes();
+    set({ themes, fonts, icons, themeErrors: errors });
   },
   update(patch) {
     set(patch);

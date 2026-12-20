@@ -339,6 +339,7 @@
       "stars": "Stars",
       "dots": "Dots",
       "bars": "Bars",
+      "icon": "Your own icon",
       "text": "Text (Expert / Advanced…)",
       "hidden": "Hidden"
     },
@@ -423,7 +424,42 @@
       },
       "notFound": "“{{family}}” is no longer among your fonts."
     },
-    "importedFont": "Its font “{{family}}” was added to your fonts."
+    "importedFont": "Its font “{{family}}” was added to your fonts.",
+    "icons": {
+      "choose": "Icon",
+      "none": "You have no icons yet: add one below.",
+      "add": "Add an icon…",
+      "requirements": "A single-colour SVG with filled shapes (outline-only icons draw nothing). Colours come from the theme; a half is the left half filled. Openly licensed sets such as Material Symbols (Apache 2.0) or the filled Tabler icons (MIT) work well.",
+      "name": "Icon name",
+      "unit": "What one unit is called, plural ({{language}})",
+      "unitHint": "Used in the description that screen readers and Word read: \"2.5 of 5 teeth\".",
+      "chooseFile": "Choose the SVG file…",
+      "cancel": "Cancel",
+      "save": "Save",
+      "edit": "Edit the icon {{name}}",
+      "editShort": "Edit",
+      "delete": "Delete the icon {{name}}",
+      "deleteShort": "Delete",
+      "added": "Icon «{{name}}» added and chosen for this theme.",
+      "saved": "Icon «{{name}}» saved.",
+      "deleted": "Icon «{{name}}» moved to the recycle bin.",
+      "inUse": "«{{name}}» is still the icon of {{themes}}: choose another icon in those themes first.",
+      "inVariant": "«{{name}}» is still the icon of the variants {{variants}}: choose another one there first.",
+      "notFound": "«{{name}}» is no longer among your icons.",
+      "missing": "The chosen icon is not among your icons: stars are drawn instead.",
+      "error": {
+        "notSvg": "That is not an SVG image.",
+        "noShapes": "The SVG has no shapes to draw.",
+        "strokesOnly": "The icon is drawn with outlines only: choose its filled version.",
+        "tooComplex": "The icon is too complex (too many shapes or points).",
+        "badPath": "The SVG has shape data the app cannot read.",
+        "aspect": "The icon is much wider than tall, or the reverse.",
+        "tooLarge": "The SVG file is larger than 512 KB.",
+        "invalid": "The icon could not be added:",
+        "io": "The icon could not be read or saved."
+      }
+    },
+    "importedIcon": "Its rating icon was added to your icons."
   },
   "batch": {
     "title": "Batch export",
@@ -580,6 +616,8 @@
     "name": "Name",
     "language": "Default language",
     "ratingStyle": "Rating style",
+    "ratingIcon": "Rating icon",
+    "ratingIconDefault": "The theme’s icon",
     "themeDefault": "Theme default",
     "targetRole": "Target position ({{locale}})",
     "targetRoleHelp": "Used by {puesto_objetivo} in metadata templates.",
@@ -724,7 +762,8 @@
     "saved": "Saved {{file}} (user themes: {{themes}}).",
     "imported": "Project imported. Themes added: {{themes}}; kept as they were: {{skipped}}.",
     "exportFailed": "The project could not be saved as a zip: {{message}}",
-    "fonts": "Fonts added: {{fonts}}."
+    "fonts": "Fonts added: {{fonts}}.",
+    "icons": "Rating icons added: {{icons}}."
   },
   "home": {
     "current": "Your CV",

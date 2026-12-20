@@ -339,6 +339,7 @@
       "stars": "Estrellas",
       "dots": "Puntos",
       "bars": "Barras",
+      "icon": "Icono propio",
       "text": "Texto (Experto / Avanzado…)",
       "hidden": "Oculto"
     },
@@ -423,7 +424,42 @@
       },
       "notFound": "«{{family}}» ya no está entre tus fuentes."
     },
-    "importedFont": "Su fuente «{{family}}» se agregó a tus fuentes."
+    "importedFont": "Su fuente «{{family}}» se agregó a tus fuentes.",
+    "icons": {
+      "choose": "Icono",
+      "none": "Todavía no tienes iconos: añade uno abajo.",
+      "add": "Añadir un icono…",
+      "requirements": "Un SVG de un solo color con formas rellenas (los iconos solo de contorno no dibujan nada). Los colores vienen del tema; una mitad es la mitad izquierda rellena. Funcionan bien colecciones con licencia abierta como Material Symbols (Apache 2.0) o los iconos rellenos de Tabler (MIT).",
+      "name": "Nombre del icono",
+      "unit": "Cómo se llama una unidad, en plural ({{language}})",
+      "unitHint": "Se usa en la descripción que leen los lectores de pantalla y el Word: «2,5 de 5 muelas».",
+      "chooseFile": "Elegir el archivo SVG…",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "edit": "Editar el icono {{name}}",
+      "editShort": "Editar",
+      "delete": "Eliminar el icono {{name}}",
+      "deleteShort": "Eliminar",
+      "added": "Icono «{{name}}» añadido y elegido para este tema.",
+      "saved": "Icono «{{name}}» guardado.",
+      "deleted": "Icono «{{name}}» enviado a la papelera.",
+      "inUse": "«{{name}}» sigue siendo el icono de {{themes}}: elige otro icono en esos temas primero.",
+      "inVariant": "«{{name}}» sigue siendo el icono de las variantes {{variants}}: elige otro allí primero.",
+      "notFound": "«{{name}}» ya no está entre tus iconos.",
+      "missing": "El icono elegido no está entre tus iconos: se dibujan estrellas en su lugar.",
+      "error": {
+        "notSvg": "Eso no es una imagen SVG.",
+        "noShapes": "El SVG no tiene formas que dibujar.",
+        "strokesOnly": "El icono está dibujado solo con contornos: elige su versión rellena.",
+        "tooComplex": "El icono es demasiado complejo (demasiadas formas o puntos).",
+        "badPath": "El SVG tiene datos de formas que la app no puede leer.",
+        "aspect": "El icono es mucho más ancho que alto, o al revés.",
+        "tooLarge": "El archivo SVG pesa más de 512 KB.",
+        "invalid": "No se pudo añadir el icono:",
+        "io": "No se pudo leer o guardar el icono."
+      }
+    },
+    "importedIcon": "Su icono de calificación se añadió a tus iconos."
   },
   "batch": {
     "title": "Exportación en lote",
@@ -580,6 +616,8 @@
     "name": "Nombre",
     "language": "Idioma por defecto",
     "ratingStyle": "Estilo de calificación",
+    "ratingIcon": "Icono de calificación",
+    "ratingIconDefault": "El icono del tema",
     "themeDefault": "El del tema",
     "targetRole": "Puesto objetivo ({{locale}})",
     "targetRoleHelp": "Se usa con {puesto_objetivo} en las plantillas de metadatos.",
@@ -724,7 +762,8 @@
     "saved": "Se guardó {{file}} (temas propios: {{themes}}).",
     "imported": "Proyecto importado. Temas agregados: {{themes}}; conservados como estaban: {{skipped}}.",
     "exportFailed": "No se pudo guardar el proyecto como zip: {{message}}",
-    "fonts": "Fuentes agregadas: {{fonts}}."
+    "fonts": "Fuentes agregadas: {{fonts}}.",
+    "icons": "Iconos de calificación añadidos: {{icons}}."
   },
   "home": {
     "current": "Tu CV",
