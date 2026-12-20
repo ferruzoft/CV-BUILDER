@@ -35,6 +35,7 @@ export const MENU_LABELS = {
     minimize: 'Minimize',
     help: 'Help',
     tutorial: 'Tutorial',
+    manual: 'User Manual',
   },
   es: {
     file: 'Archivo',
@@ -61,6 +62,7 @@ export const MENU_LABELS = {
     minimize: 'Minimizar',
     help: 'Ayuda',
     tutorial: 'Tutorial',
+    manual: 'Manual de usuario',
   },
   pt: {
     file: 'Arquivo',
@@ -87,6 +89,7 @@ export const MENU_LABELS = {
     minimize: 'Minimizar',
     help: 'Ajuda',
     tutorial: 'Tutorial',
+    manual: 'Manual do usuário',
   },
 } as const satisfies Record<UiLanguage, Record<string, string>>;
 
@@ -205,6 +208,14 @@ export function buildApplicationMenuTemplate(
       label: l.help,
       role: 'help',
       submenu: [
+        {
+          id: 'app-manual',
+          label: l.manual,
+          accelerator: 'F1',
+          click: () => {
+            sendCommand('manual');
+          },
+        },
         {
           id: 'app-tutorial',
           label: l.tutorial,

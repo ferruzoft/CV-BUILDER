@@ -13,8 +13,8 @@ export class IpcValidationError extends Error {
   override readonly name = 'IpcValidationError';
 }
 
-/** The app's windows that may call main: the main window, and the preview window (ADR 0025). */
-export type WindowRole = 'main' | 'preview';
+/** The app's windows that may call main: the main window, the preview window (ADR 0025) and the manual (ADR 0027). */
+export type WindowRole = 'main' | 'preview' | 'manual';
 
 /** webContents id → role. A sender without a role (any other page or window) is refused. */
 const roles = new Map<number, WindowRole>();

@@ -6,6 +6,7 @@ import { APP_ORIGIN } from '@shared/url-policy';
 import { handleAppScheme, registerAppSchemeAsPrivileged } from './app-protocol';
 import { assignWindowRole, createIpcRegistrar } from './ipc';
 import { PreviewWindowController } from './preview-window';
+import { ManualWindowController } from './manual-window';
 import { buildApplicationMenuTemplate } from './menu';
 import { registerExportHandlers } from './export/export-handlers';
 import { registerProjectHandlers } from './project-handlers';
@@ -126,7 +127,11 @@ const forRenderer = (preferences: Preferences): Preferences =>
 function syncWindowBackground(): void {
   mainWindow?.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#111114' : '#f7f7f8');
   previewWindow?.syncBackground();
+  manualWindow?.syncBackground();
 }
+
+/** The user manual window (ADR 0027). */
+let manualWindow: ManualWindowController | null = null;
 
 /** The preview window (ADR 0025); created once the app is ready. */
 let previewWindow: PreviewWindowController | null = null;
@@ -139,6 +144,7 @@ function openMainWindow(): void {
     mainWindow = null;
     // The preview shows the main window's document: it closes with it.
     previewWindow?.close();
+    manualWindow?.close();
     // The hidden print window would otherwise keep the app alive (window-all-closed never fires).
     exportHandlers?.dispose();
   });
@@ -181,9 +187,20 @@ function registerIpcHandlers(preferences: PreferencesStore): void {
     return { license: await read(files.license), notices: await read(files.notices) };
   });
 
-  handle(IpcChannel.ShellOpenExternal, async ({ url }) => ({
-    opened: await openExternalSafely(url),
-  }));
+  // The manual window opens its https links (videos) in the browser too (ADR 0027).
+  handle(IpcChannel.ShellOpenExternal, async ({ url }) => ({ opened: await openExternalSafely(url) }), [
+    'main',
+    'manual',
+  ]);
+
+  // The user manual (ADR 0027): in the interface language, at the start or at a chapter.
+  const manual = new ManualWindowController(app.getPath('userData'), devServerUrl);
+  manualWindow = manual;
+  handle(IpcChannel.ManualOpen, async ({ chapter }) => {
+    await manual.open({ language: interfaceLanguage(preferences.get()), chapter: chapter ?? null });
+    return { ok: true };
+  });
+  handle(IpcChannel.ManualCurrent, () => manual.current(), ['manual']);
 
   // The preview window (ADR 0025): opened and fed by the main window; it only asks for the last content.
   const preview = new PreviewWindowController(app.getPath('userData'), devServerUrl, (open) => {

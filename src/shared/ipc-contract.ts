@@ -485,6 +485,20 @@ export const ipcContract = {
     request: z.undefined(),
     response: previewWindowContentSchema.nullable(),
   },
+  [IpcChannel.ManualOpen]: {
+    /** A chapter file name such as `03-variants`; without it, the manual opens at its start. */
+    request: z.strictObject({
+      chapter: z
+        .string()
+        .regex(/^\d{2}-[a-z0-9-]+$/)
+        .optional(),
+    }),
+    response: z.object({ ok: z.boolean() }),
+  },
+  [IpcChannel.ManualCurrent]: {
+    request: z.undefined(),
+    response: z.object({ language: z.enum(UI_LANGUAGES), chapter: z.string().nullable() }).nullable(),
+  },
   [IpcChannel.PreviewRender]: {
     request: z.strictObject({
       document: cvDocumentSchema,

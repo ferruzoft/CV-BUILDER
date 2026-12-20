@@ -83,6 +83,8 @@ export class PreviewWindowController {
       webPreferences: secureWebPreferences(join(__dirname, '../preload/preview.js')),
     });
     this.window = window;
+    // No application menu here: its accelerators (Ctrl+Z…) would act on the CV in the main window.
+    window.removeMenu();
     assignWindowRole(window.webContents, 'preview');
     window.once('ready-to-show', () => {
       window.show();

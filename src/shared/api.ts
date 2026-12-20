@@ -66,6 +66,8 @@ export interface CvApi {
   publishPreviewWindow(content: PreviewWindowContent): R<typeof IpcChannel.PreviewWindowPublish>;
   /** The preview window opened or closed. Returns an unsubscribe function. */
   onPreviewWindowState(callback: (state: { open: boolean }) => void): () => void;
+  /** Opens the user manual in its own window, in the interface language (ADR 0027). */
+  openManual(chapter?: string): R<typeof IpcChannel.ManualOpen>;
   exportCv(request: {
     document: CvDocument;
     variant: Variant;
@@ -105,4 +107,13 @@ export interface PreviewApi {
   currentContent(): R<typeof IpcChannel.PreviewWindowCurrent>;
   /** New content to show. Returns an unsubscribe function. */
   onContent(callback: (content: PreviewWindowContent) => void): () => void;
+}
+
+/** The manual window's whole bridge (ADR 0027, `window.manualApi`): what to show, and links to the browser. */
+export interface ManualApi {
+  current(): R<typeof IpcChannel.ManualCurrent>;
+  /** Show another language or chapter (the window was opened again). Returns an unsubscribe function. */
+  onShow(callback: (view: { language: UiLanguage; chapter: string | null }) => void): () => void;
+  /** Opens an https link in the system browser. */
+  openExternal(url: string): R<typeof IpcChannel.ShellOpenExternal>;
 }

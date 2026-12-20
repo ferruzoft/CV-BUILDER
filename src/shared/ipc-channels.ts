@@ -38,6 +38,10 @@ export const IpcChannel = {
   PreviewWindowPublish: 'preview-window:publish',
   /** The last published content, asked by the preview window when it loads. Preview window only. */
   PreviewWindowCurrent: 'preview-window:current',
+  /** Opens the user manual window, in the interface language (ADR 0027). Main window only. */
+  ManualOpen: 'manual:open',
+  /** Which language and chapter the manual window shows, asked when it loads. Manual window only. */
+  ManualCurrent: 'manual:current',
   ExportRun: 'export:run',
   ExportReveal: 'export:reveal',
   ExportBatch: 'export:batch',
@@ -60,4 +64,6 @@ export const IpcEvent = {
   PreviewWindowState: 'preview-window:state',
   /** To the preview window: new content to show (a PreviewWindowContent). */
   PreviewWindowContent: 'preview-window:content',
+  /** To the manual window: show this language and chapter (`{ language, chapter }`). */
+  ManualShow: 'manual:show',
 } as const;

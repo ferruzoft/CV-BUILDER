@@ -21,8 +21,11 @@ export interface Preferences {
 
 export const DEFAULT_PREFERENCES: Preferences = { language: null, appearance: 'system', tutorialDone: false };
 
-/** Commands the native menu sends to the main window (File → Home, Help → Tutorial, View → Preview in window). */
-export const APP_COMMANDS = ['home', 'tutorial', 'previewWindow'] as const;
+/**
+ * Commands the native menu sends to the main window (File → Home, Help → Tutorial, View → Preview in window,
+ * Help → User manual).
+ */
+export const APP_COMMANDS = ['home', 'tutorial', 'previewWindow', 'manual'] as const;
 export type AppCommand = (typeof APP_COMMANDS)[number];
 
 export function isUiLanguage(value: unknown): value is UiLanguage {

@@ -27,7 +27,14 @@ const api: CvApi = {
   restoreBackup: (name) => ipcRenderer.invoke(IpcChannel.BackupsRestore, { name }),
   onAppCommand: (callback) => {
     const listener = (_event: unknown, command: unknown): void => {
-      if (command === 'home' || command === 'tutorial' || command === 'previewWindow') callback(command);
+      if (
+        command === 'home' ||
+        command === 'tutorial' ||
+        command === 'previewWindow' ||
+        command === 'manual'
+      ) {
+        callback(command);
+      }
     };
     ipcRenderer.on(IpcEvent.AppCommand, listener);
     return () => {
@@ -61,6 +68,8 @@ const api: CvApi = {
       themePatch === undefined ? { document, variant } : { document, variant, themePatch },
     ),
   openPreviewWindow: () => ipcRenderer.invoke(IpcChannel.PreviewWindowOpen),
+  openManual: (chapter) =>
+    ipcRenderer.invoke(IpcChannel.ManualOpen, chapter === undefined ? {} : { chapter }),
   publishPreviewWindow: (content) => ipcRenderer.invoke(IpcChannel.PreviewWindowPublish, content),
   onPreviewWindowState: (callback) => {
     const listener = (_event: unknown, state: { open?: unknown }): void => {

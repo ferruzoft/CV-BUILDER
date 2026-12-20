@@ -48,6 +48,7 @@ export default defineConfig({
         input: {
           index: resolve(__dirname, 'src/preload/index.ts'),
           preview: resolve(__dirname, 'src/preload/preview.ts'),
+          manual: resolve(__dirname, 'src/preload/manual.ts'),
         },
       },
     },
