@@ -129,6 +129,9 @@ body {
 .app-main {
   padding: var(--space-6);
   overflow: auto;
+  /* Title, notice, then the screen, which takes exactly the rest (no page-level scroll on work screens). */
+  display: flex;
+  flex-direction: column;
 }
 
 .app-main__title {
@@ -169,6 +172,8 @@ select {
 /* ------------------------------------------------------------------ shared controls */
 
 :root {
+  --ok-bg: #e3f5e9;
+  --ok-text: #1e6b3a; /* 5.7:1 on --ok-bg */
   --warning-bg: #fff4d6;
   --warning-text: #7a4b00; /* 7.0:1 on --warning-bg */
   --error-text: #b42318; /* 6.0:1 on white */
@@ -177,6 +182,8 @@ select {
 
 @media (prefers-color-scheme: dark) {
   :root {
+    --ok-bg: #12301f;
+    --ok-text: #86e0a8; /* 9.0:1 on --ok-bg */
     --warning-bg: #3d2e00;
     --warning-text: #ffd166;
     --error-text: #ff8a80;
@@ -295,6 +302,11 @@ input[aria-invalid='true'] {
   color: var(--warning-text);
 }
 
+.badge--ok {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
 .checkbox {
   display: inline-flex;
   align-items: center;
@@ -407,7 +419,9 @@ input[aria-invalid='true'] {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  height: calc(100% - 48px);
+  /* Fills what the title and any notice leave (.app-main is a flex column). */
+  flex: 1;
+  min-height: 0;
 }
 
 .editor__toolbar {
@@ -900,11 +914,99 @@ input[aria-invalid='true'] {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
 }
 
+/* Export: tabs (single file / batch / inspect) above the tab's own two-column layout (ADR 0020). */
+.export-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  /* Fills what the title and any notice leave (.app-main is a flex column). */
+  flex: 1;
+  min-height: 0;
+}
+
+.export-screen__panel {
+  flex: 1;
+  min-height: 0;
+}
+
 .export {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
   gap: var(--space-4);
-  height: calc(100% - 48px);
+  height: 100%;
+}
+
+.export--one-column {
+  grid-template-columns: minmax(0, 900px);
+}
+
+.export-step__title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.export-step__number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  margin-right: var(--space-2);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 0.8em;
+  flex: none;
+}
+
+.disclosure {
+  display: inline-flex;
+  align-items: center;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.disclosure::after {
+  /* Decorative: the empty alternative text keeps it out of the button's accessible name. */
+  content: '▸' / '';
+  margin-left: var(--space-2);
+  font-size: 0.8em;
+  color: var(--text-muted);
+}
+
+.disclosure[aria-expanded='true']::after {
+  content: '▾' / '';
+}
+
+/* The export button stays in view at the bottom of the form while the steps scroll. */
+.export__actions--sticky {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: var(--space-3) 0;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+
+.batch-plan ul {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: 0.875rem;
+}
+
+.batch-plan h2 {
+  font-size: 1rem;
+  margin-top: 0;
+}
+
+.batch-preflight h3 {
+  font-size: 1rem;
+  margin: var(--space-4) 0 var(--space-1);
 }
 
 .export__form,
@@ -1008,7 +1110,9 @@ input[aria-invalid='true'] {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr) minmax(340px, 400px);
   gap: var(--space-4);
-  height: calc(100% - 48px);
+  /* Fills what the title and any notice leave (.app-main is a flex column). */
+  flex: 1;
+  min-height: 0;
 }
 
 .themes__list,
@@ -1143,7 +1247,9 @@ input[aria-invalid='true'] {
   display: grid;
   grid-template-columns: minmax(200px, 240px) minmax(0, 1fr) minmax(320px, 400px);
   gap: var(--space-4);
-  height: calc(100% - 48px);
+  /* Fills what the title and any notice leave (.app-main is a flex column). */
+  flex: 1;
+  min-height: 0;
 }
 
 .variants--wide {
