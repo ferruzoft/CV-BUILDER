@@ -5,6 +5,7 @@
   },
   "nav": {
     "label": "Navegación principal",
+    "home": "Inicio",
     "editor": "Editor",
     "variants": "Variantes",
     "themes": "Temas",
@@ -48,7 +49,10 @@
     "startEmpty": "Empezar con un CV vacío",
     "errorTitle": "No se pudo abrir tu proyecto",
     "errorHint": "El archivo no se ha modificado. Puedes importar otro archivo o empezar de cero: el archivo actual se moverá a la carpeta de copias de seguridad.",
-    "loading": "Cargando…"
+    "loading": "Cargando…",
+    "step": "Paso {{current}} de {{total}}",
+    "setupIntro": "Primero, elige el idioma y la apariencia de la aplicación. Puedes cambiar ambos después en Ajustes.",
+    "setupContinue": "Continuar"
   },
   "loadError": {
     "corrupt": "El archivo del proyecto no es un JSON válido.",
@@ -656,5 +660,81 @@
     "saved": "Se guardó {{file}} (temas propios: {{themes}}).",
     "imported": "Proyecto importado. Temas agregados: {{themes}}; conservados como estaban: {{skipped}}.",
     "exportFailed": "No se pudo guardar el proyecto como zip: {{message}}"
+  },
+  "home": {
+    "current": "Tu CV",
+    "unnamed": "Todavía sin nombre",
+    "summary": "{{sections}} secciones, {{items}} entradas",
+    "continue": "Seguir editando",
+    "other": "Empezar con otro CV",
+    "otherHint": "Importar un archivo o empezar vacío reemplaza el CV de arriba. Antes se guarda una copia de seguridad (Ajustes → Copias de seguridad).",
+    "replaceTitle": "¿Reemplazar tu CV actual?",
+    "replaceImport": "Elegirás un archivo y reemplazará el CV de arriba. Antes se guarda una copia del actual, que puedes restaurar en Ajustes → Copias de seguridad.",
+    "replaceEmpty": "Un CV en blanco reemplazará el de arriba. Antes se guarda una copia del actual, que puedes restaurar en Ajustes → Copias de seguridad.",
+    "chooseFile": "Elegir archivo…",
+    "startEmptyConfirm": "Empezar vacío",
+    "tutorial": "Tutorial",
+    "tutorialHint": "Un recorrido breve por la aplicación. También está en Ajustes y en Ayuda → Tutorial.",
+    "tutorialStart": "Repetir el tutorial"
+  },
+  "tour": {
+    "progress": "{{current}} de {{total}}",
+    "next": "Siguiente",
+    "back": "Atrás",
+    "skip": "Saltar el tutorial",
+    "finish": "Terminar",
+    "offer": {
+      "title": "¿Hacemos un recorrido rápido?",
+      "body": "Dos minutos por las pantallas principales: idiomas, secciones, variantes, diseños y exportación. Puedes repetirlo cuando quieras desde Inicio, Ajustes o Ayuda → Tutorial.",
+      "start": "Empezar el recorrido",
+      "later": "Ahora no",
+      "never": "No volver a mostrar"
+    },
+    "steps": {
+      "welcome": {
+        "title": "Bienvenido a CV Builder",
+        "body": "Este recorrido te muestra dónde está cada cosa. Sigue el idioma de la interfaz: cámbialo aquí, o la apariencia, y el recorrido, los menús y toda la aplicación cambian con él."
+      },
+      "navigation": {
+        "title": "Las pantallas principales",
+        "body": "Inicio, Editor, Variantes, Temas, Exportar y Ajustes. Tu CV es el mismo en todas las pantallas."
+      },
+      "contentLanguage": {
+        "title": "Idiomas del contenido",
+        "body": "El idioma en el que escribes tu CV. Los textos se escriben una vez por idioma; fechas, niveles y enlaces se comparten. Aquí agregas más idiomas."
+      },
+      "sections": {
+        "title": "Secciones y campos",
+        "body": "Las secciones de tu CV. Arrástralas para reordenarlas, márcalas para mostrarlas u ocultarlas, crea las tuyas con Nueva sección y abre una para editar sus campos."
+      },
+      "preview": {
+        "title": "Vista previa y traducciones",
+        "body": "Las páginas tal como se imprimirán, con zoom y lupa, y lo que todavía falta en cada idioma."
+      },
+      "variants": {
+        "title": "Variantes",
+        "body": "Versiones de tu CV para distintas postulaciones: qué secciones y entradas se ven, el resumen, el idioma, el diseño y el nombre del archivo. Nunca cambian tus datos."
+      },
+      "themes": {
+        "title": "Diseños",
+        "body": "Los diseños incluidos y los tuyos. Ajusta fuentes, colores y márgenes, y guarda el resultado como un tema nuevo."
+      },
+      "export": {
+        "title": "Exportar",
+        "body": "PDF, Word, HTML, Markdown, texto ATS y JSON, un archivo o un lote completo. Las propiedades del documento se completan aquí antes de exportar y se verifican después."
+      },
+      "ats": {
+        "title": "Revisión ATS",
+        "body": "Lo que un sistema de seguimiento de candidatos lee de tu PDF y las comprobaciones que lo mantienen legible."
+      },
+      "saving": {
+        "title": "Se guarda solo",
+        "body": "Cada cambio se guarda automáticamente. Deshacer y rehacer cubren todo, también con Ctrl+Z y Ctrl+Y."
+      },
+      "home": {
+        "title": "De vuelta al Inicio",
+        "body": "Desde Inicio sigues editando, empiezas con otro CV o repites este recorrido. También está en Archivo → Inicio y Ayuda → Tutorial."
+      }
+    }
   }
 }

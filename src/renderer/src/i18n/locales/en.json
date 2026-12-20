@@ -5,6 +5,7 @@
   },
   "nav": {
     "label": "Main navigation",
+    "home": "Home",
     "editor": "Editor",
     "variants": "Variants",
     "themes": "Themes",
@@ -48,7 +49,10 @@
     "startEmpty": "Start with an empty CV",
     "errorTitle": "Your project could not be opened",
     "errorHint": "The file has not been modified. You can import another file or start over: the current file will be moved to the backups folder.",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "step": "Step {{current}} of {{total}}",
+    "setupIntro": "First, choose the language and the look of the app. You can change both later in Settings.",
+    "setupContinue": "Continue"
   },
   "loadError": {
     "corrupt": "The project file is not valid JSON.",
@@ -656,5 +660,81 @@
     "saved": "Saved {{file}} (user themes: {{themes}}).",
     "imported": "Project imported. Themes added: {{themes}}; kept as they were: {{skipped}}.",
     "exportFailed": "The project could not be saved as a zip: {{message}}"
+  },
+  "home": {
+    "current": "Your CV",
+    "unnamed": "No name yet",
+    "summary": "{{sections}} sections, {{items}} entries",
+    "continue": "Continue editing",
+    "other": "Start from another CV",
+    "otherHint": "Importing a file or starting empty replaces the CV above. It is backed up first (Settings → Backups).",
+    "replaceTitle": "Replace your current CV?",
+    "replaceImport": "You will choose a file, and it replaces the CV above. The current one is backed up first and can be restored from Settings → Backups.",
+    "replaceEmpty": "A blank CV replaces the one above. The current one is backed up first and can be restored from Settings → Backups.",
+    "chooseFile": "Choose a file…",
+    "startEmptyConfirm": "Start empty",
+    "tutorial": "Tutorial",
+    "tutorialHint": "A short tour of the app. Also in Settings and in Help → Tutorial.",
+    "tutorialStart": "Repeat the tutorial"
+  },
+  "tour": {
+    "progress": "{{current}} of {{total}}",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip the tour",
+    "finish": "Finish",
+    "offer": {
+      "title": "Take a quick tour?",
+      "body": "Two minutes through the main screens: languages, sections, variants, designs and exports. You can repeat it any time from Home, Settings or Help → Tutorial.",
+      "start": "Start the tour",
+      "later": "Not now",
+      "never": "Don't show again"
+    },
+    "steps": {
+      "welcome": {
+        "title": "Welcome to CV Builder",
+        "body": "This tour shows where everything is. It follows the interface language: change it here, or the appearance, and the tour, the menus and the whole app follow."
+      },
+      "navigation": {
+        "title": "The main screens",
+        "body": "Home, Editor, Variants, Themes, Export and Settings. Your CV is the same data on every screen."
+      },
+      "contentLanguage": {
+        "title": "Content languages",
+        "body": "The language you are writing your CV in. Texts are typed once per language; dates, levels and links are shared. Add more languages here."
+      },
+      "sections": {
+        "title": "Sections and fields",
+        "body": "The sections of your CV. Drag them to reorder, tick to show or hide, create your own with New section, and open one to edit its fields."
+      },
+      "preview": {
+        "title": "Preview and translations",
+        "body": "The pages exactly as they will print, with zoom and a magnifier, and what is still missing in each language."
+      },
+      "variants": {
+        "title": "Variants",
+        "body": "Versions of your CV for different applications: which sections and entries show, the summary, language, design and file name. They never change your data."
+      },
+      "themes": {
+        "title": "Designs",
+        "body": "The built-in designs and your own. Adjust fonts, colors and margins, and save the result as a new theme."
+      },
+      "export": {
+        "title": "Export",
+        "body": "PDF, Word, HTML, Markdown, ATS text and JSON, one file or a whole batch. The document properties are filled in here before exporting and checked after."
+      },
+      "ats": {
+        "title": "ATS review",
+        "body": "What an applicant tracking system reads from your PDF, and checks that keep it readable."
+      },
+      "saving": {
+        "title": "Saved as you go",
+        "body": "Every change is saved automatically. Undo and redo cover everything, also with Ctrl+Z and Ctrl+Y."
+      },
+      "home": {
+        "title": "Back to Home",
+        "body": "Home lets you continue, start from another CV or repeat this tour. It is also in File → Home and Help → Tutorial."
+      }
+    }
   }
 }

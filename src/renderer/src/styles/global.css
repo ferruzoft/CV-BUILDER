@@ -1621,3 +1621,106 @@ input[aria-invalid='true'] {
 .segmented__option input:disabled + span {
   opacity: 0.6;
 }
+
+/* ------------------------------------------------------------------ home, first run, tour (ADR 0019) */
+
+.home .card {
+  max-width: 720px;
+}
+
+.welcome__step {
+  margin: 0 0 var(--space-1);
+  font-size: 0.875rem;
+}
+
+.button--link {
+  background: transparent;
+  border-color: transparent;
+  color: var(--accent);
+  text-decoration: underline;
+  padding-inline: var(--space-1);
+}
+
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+
+.tour__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.55);
+}
+
+/* The highlighted element shows through a hole: the huge shadow dims everything around it. */
+.tour__spotlight {
+  position: absolute;
+  border-radius: var(--radius);
+  box-shadow:
+    0 0 0 3px var(--focus),
+    0 0 0 9999px rgb(0 0 0 / 0.55);
+  pointer-events: none;
+  transition:
+    top 0.2s,
+    left 0.2s,
+    width 0.2s,
+    height 0.2s;
+}
+
+.tour__bubble {
+  position: absolute;
+  width: min(380px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: var(--space-4);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+}
+
+.tour__bubble--center {
+  width: min(520px, calc(100vw - 32px));
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.tour__bubble h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.125rem;
+}
+
+.tour__progress {
+  margin: 0 0 var(--space-1);
+  font-size: 0.8125rem;
+}
+
+.tour__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.tour__spacer {
+  flex: 1;
+}
+
+.tour__actions .button {
+  white-space: nowrap;
+}
+
+.tour .interface-prefs--compact {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour__spotlight {
+    transition: none;
+  }
+}

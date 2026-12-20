@@ -1,36 +1,39 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HistoryButtons } from './editor/HistoryButtons';
 import { SaveIndicator } from './editor/SaveIndicator';
 import { EditorScreen } from './screens/EditorScreen';
 import { ExportScreen } from './screens/ExportScreen';
+import { HomeScreen } from './screens/HomeScreen';
 import { NoticeBanner } from './screens/NoticeBanner';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { ThemesScreen } from './screens/ThemesScreen';
 import { VariantsScreen } from './screens/VariantsScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
+import { SCREEN_IDS, useNavigation } from './store/navigation';
 import { useOutputSettings } from './store/output-settings';
 import { useProjectStore } from './store/project-store';
 import { adoptLegacyOutputSettings } from './store/variants';
-
-const SCREENS = [
-  { id: 'editor' },
-  { id: 'variants' },
-  { id: 'themes' },
-  { id: 'export' },
-  { id: 'settings' },
-] as const;
-
-type ScreenId = (typeof SCREENS)[number]['id'];
+import { TourOffer } from './tour/TourOffer';
+import { TourOverlay } from './tour/TourOverlay';
+import { useTour } from './tour/tour-store';
 
 export function App() {
   const { t } = useTranslation();
-  const [active, setActive] = useState<ScreenId>('editor');
+  const active = useNavigation((s) => s.screen);
+  const go = useNavigation((s) => s.go);
   const phase = useProjectStore((s) => s.phase);
 
   useEffect(() => {
     void useProjectStore.getState().init();
     void useOutputSettings.getState().loadThemes();
+    void useTour.getState().load();
+    // File → Home and Help → Tutorial (native menu). Both need an open project.
+    const stopCommands = window.cvApi.onAppCommand((command) => {
+      if (useProjectStore.getState().phase !== 'ready') return;
+      if (command === 'home') useNavigation.getState().go('home');
+      else useTour.getState().start();
+    });
     // Edit → Undo / Redo (menu and its shortcuts) act on the project history.
     const stopHistory = window.cvApi.onHistoryCommand((command) => {
       if (command === 'undo') useProjectStore.getState().undo();
@@ -55,6 +58,7 @@ export function App() {
     return () => {
       window.removeEventListener('keydown', onKey, { capture: true });
       stopHistory();
+      stopCommands();
       stopFlush();
     };
   }, []);
@@ -63,9 +67,13 @@ export function App() {
     if (phase === 'ready') adoptLegacyOutputSettings();
   }, [phase]);
 
-  if (phase !== 'ready') return <WelcomeScreen />;
+  // The first time a CV is open, offer the tour (once preferences are known).
+  const tutorialDone = useTour((s) => s.tutorialDone);
+  useEffect(() => {
+    if (phase === 'ready' && tutorialDone === false) useTour.getState().offerIfNeeded();
+  }, [phase, tutorialDone]);
 
-  const current = SCREENS.find((s) => s.id === active) ?? SCREENS[0];
+  if (phase !== 'ready') return <WelcomeScreen />;
 
   return (
     <div className="app-shell">
@@ -75,18 +83,18 @@ export function App() {
           <span className="app-brand__tagline">{t('app.tagline')}</span>
         </div>
         <ul className="app-nav__list">
-          {SCREENS.map((screen) => (
-            <li key={screen.id}>
+          {SCREEN_IDS.map((screen) => (
+            <li key={screen}>
               <button
                 type="button"
                 className="app-nav__item"
-                aria-current={screen.id === active ? 'page' : undefined}
-                data-testid={`nav-${screen.id}`}
+                aria-current={screen === active ? 'page' : undefined}
+                data-testid={`nav-${screen}`}
                 onClick={() => {
-                  setActive(screen.id);
+                  go(screen);
                 }}
               >
-                {t(`nav.${screen.id}`)}
+                {t(`nav.${screen}`)}
               </button>
             </li>
           ))}
@@ -97,20 +105,24 @@ export function App() {
         </div>
       </nav>
       <main className="app-main" id="main" tabIndex={-1}>
-        <h1 className="app-main__title">{t(`nav.${current.id}`)}</h1>
+        <h1 className="app-main__title">{t(`nav.${active}`)}</h1>
         <NoticeBanner />
-        {current.id === 'editor' ? (
+        {active === 'home' ? (
+          <HomeScreen />
+        ) : active === 'editor' ? (
           <EditorScreen />
-        ) : current.id === 'export' ? (
+        ) : active === 'export' ? (
           <ExportScreen />
-        ) : current.id === 'themes' ? (
+        ) : active === 'themes' ? (
           <ThemesScreen />
-        ) : current.id === 'settings' ? (
+        ) : active === 'settings' ? (
           <SettingsScreen />
         ) : (
           <VariantsScreen />
         )}
       </main>
+      <TourOffer />
+      <TourOverlay />
     </div>
   );
 }

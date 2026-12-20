@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProjectStore } from '../store/project-store';
+import { useTour } from '../tour/tour-store';
 import { InterfacePreferences } from '../settings/InterfacePreferences';
 import { NoticeBanner } from './NoticeBanner';
 
@@ -11,6 +13,10 @@ export function WelcomeScreen() {
   const loadError = useProjectStore((s) => s.loadError);
   const importProject = useProjectStore((s) => s.importProject);
   const createEmpty = useProjectStore((s) => s.createEmpty);
+  const tutorialDone = useTour((s) => s.tutorialDone);
+  const [setupSeen, setSetupSeen] = useState(false);
+  // First run (ADR 0019): step 1 chooses the interface language and appearance, step 2 how to begin.
+  const firstRun = phase === 'welcome' && tutorialDone === false;
 
   if (phase === 'loading') {
     return (
@@ -20,9 +26,35 @@ export function WelcomeScreen() {
     );
   }
 
+  if (firstRun && !setupSeen) {
+    return (
+      <main className="welcome" data-testid="welcome-setup">
+        <div className="welcome__card">
+          <p className="muted welcome__step">{t('welcome.step', { current: 1, total: 2 })}</p>
+          <h1>{t('welcome.title')}</h1>
+          <p>{t('welcome.setupIntro')}</p>
+          <InterfacePreferences />
+          <div className="welcome__actions">
+            <button
+              type="button"
+              className="button button--primary"
+              data-testid="welcome-setup-continue"
+              onClick={() => {
+                setSetupSeen(true);
+              }}
+            >
+              {t('welcome.setupContinue')}
+            </button>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="welcome" data-testid="welcome">
       <div className="welcome__card">
+        {firstRun && <p className="muted welcome__step">{t('welcome.step', { current: 2, total: 2 })}</p>}
         <h1>{phase === 'error' ? t('welcome.errorTitle') : t('welcome.title')}</h1>
         {phase === 'error' && loadError ? (
           <div className="notice notice--error" role="alert">

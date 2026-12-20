@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { CvApi } from '@shared/api';
 import { BackupsCard, ProjectZipCard } from '../settings/DataCards';
 import { InterfacePreferences } from '../settings/InterfacePreferences';
+import { useTour } from '../tour/tour-store';
 import { useProjectStore } from '../store/project-store';
 
 type AppInfo = Awaited<ReturnType<CvApi['getAppInfo']>>;
@@ -14,6 +15,7 @@ export function SettingsScreen() {
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [legal, setLegal] = useState<Legal | null>(null);
   const importProject = useProjectStore((s) => s.importProject);
+  const startTour = useTour((s) => s.start);
 
   useEffect(() => {
     let cancelled = false;
@@ -30,6 +32,11 @@ export function SettingsScreen() {
       <section className="card" aria-labelledby={`${selectId}-interface`}>
         <h2 id={`${selectId}-interface`}>{t('settings.interface')}</h2>
         <InterfacePreferences />
+        <div className="button-row">
+          <button type="button" className="button" data-testid="settings-tutorial" onClick={startTour}>
+            {t('home.tutorialStart')}
+          </button>
+        </div>
       </section>
 
       <section className="card" aria-labelledby={`${selectId}-data`}>
