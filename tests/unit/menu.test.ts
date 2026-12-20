@@ -34,7 +34,9 @@ describe('native menu (ADR 0019)', () => {
 
   it('keeps the app commands, whatever the language', () => {
     const ids = flatten(buildApplicationMenuTemplate(false, 'pt')).map((i) => i.id);
-    expect(ids).toEqual(expect.arrayContaining(['app-home', 'app-undo', 'app-redo', 'app-tutorial']));
+    expect(ids).toEqual(
+      expect.arrayContaining(['app-home', 'app-undo', 'app-redo', 'app-tutorial', 'app-preview-window']),
+    );
   });
 
   it('offers developer tools only in development', () => {
