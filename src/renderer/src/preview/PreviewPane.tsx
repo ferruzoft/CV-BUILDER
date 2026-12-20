@@ -23,9 +23,7 @@ import { loadPdf, renderPages } from './pdf';
 export const PREVIEW_DEBOUNCE_MS = 500;
 
 /** Zoom relative to "fit the pane width" (100 %). Remembered on this machine for every docked preview. */
-export const ZOOM_KEY = 'cv-builder.previewZoom';
-/** The preview window remembers its own zoom (ADR 0025). */
-export const WINDOW_ZOOM_KEY = 'cv-builder.previewWindowZoom';
+const ZOOM_KEY = 'cv-builder.previewZoom';
 const ZOOM_MIN = 0.5;
 const ZOOM_MAX = 3;
 const ZOOM_STEP = 0.25;
@@ -58,7 +56,8 @@ export type RenderPreview = PreviewApi['renderPreview'];
 
 /**
  * The paginated preview of one document × variant: asks main for the PDF (debounced), draws it with pdf.js at
- * the pane's width × zoom, with the magnifier. Used docked (PreviewPane) and in the preview window.
+ * the pane's width × zoom, with the magnifier. Used docked (PreviewPane) and, without zoom and magnifier
+ * (`tools={false}`, at the user's request), in the preview window.
  */
 export function PreviewView({
   doc,
@@ -68,7 +67,7 @@ export function PreviewView({
   hideTitle = false,
   title,
   testId = 'preview',
-  zoomKey = ZOOM_KEY,
+  tools = true,
   actions,
   onRendered,
 }: {
@@ -80,7 +79,8 @@ export function PreviewView({
   hideTitle?: boolean;
   title?: string;
   testId?: string;
-  zoomKey?: string;
+  /** Zoom buttons and the magnifier; without them the pages always fit the width. */
+  tools?: boolean;
   /** More buttons for the toolbar (e.g. "Open in window"). */
   actions?: ReactNode;
   /** Receives each rendered PDF (parser view, ATS checks, page estimate). */
@@ -105,7 +105,7 @@ export function PreviewView({
   const [drawnFor, setDrawnFor] = useState('');
   /** Width of the pages area; 0 while the pane is hidden (e.g. another tab is open). */
   const [width, setWidth] = useState(0);
-  const [zoom, setZoom] = useState(() => loadZoom(zoomKey));
+  const [zoom, setZoom] = useState(() => (tools ? loadZoom(ZOOM_KEY) : 1));
   const request = useRef(0);
 
   // 1. Ask main for the PDF after edits (debounced).
@@ -187,11 +187,11 @@ export function PreviewView({
   const changeZoom = (next: number) => {
     const z = clampZoom(next);
     setZoom(z);
-    saveZoom(zoomKey, z);
+    saveZoom(ZOOM_KEY, z);
   };
 
   // ------------------------------------------------------------ magnifier
-  const [lensOn, setLensOn] = useState(loadLensEnabled);
+  const [lensOn, setLensOn] = useState(() => tools && loadLensEnabled());
   const drawn = useRef<{ bytes: Uint8Array; cssWidth: number } | null>(null);
   const sharp = useRef<Promise<HTMLCanvasElement[]> | null>(null);
   const lensBox = useRef<HTMLDivElement>(null);
@@ -272,57 +272,61 @@ export function PreviewView({
               : t('preview.pages', { count: pageCount })}
         </span>
         <span className="preview__zoom" role="group" aria-label={t('preview.zoom')}>
-          <button
-            type="button"
-            className="button button--small button--icon"
-            data-testid={`${testId}-zoom-out`}
-            aria-label={t('preview.zoomOut')}
-            disabled={zoom <= ZOOM_MIN}
-            onClick={() => {
-              changeZoom(zoom - ZOOM_STEP);
-            }}
-          >
-            −
-          </button>
-          <button
-            type="button"
-            className="button button--small preview__zoom-value"
-            data-testid={`${testId}-zoom-reset`}
-            aria-label={t('preview.zoomReset')}
-            title={t('preview.zoomReset')}
-            onClick={() => {
-              changeZoom(1);
-            }}
-          >
-            {Math.round(zoom * 100)} %
-          </button>
-          <button
-            type="button"
-            className="button button--small button--icon"
-            data-testid={`${testId}-zoom-in`}
-            aria-label={t('preview.zoomIn')}
-            disabled={zoom >= ZOOM_MAX}
-            onClick={() => {
-              changeZoom(zoom + ZOOM_STEP);
-            }}
-          >
-            +
-          </button>
-          <button
-            type="button"
-            className="button button--small preview__lens-toggle"
-            data-testid={`${testId}-lens`}
-            aria-pressed={lensOn}
-            title={t('preview.lensHint')}
-            onClick={() => {
-              const next = !lensOn;
-              setLensOn(next);
-              saveLensEnabled(next);
-              if (!next) hideLens();
-            }}
-          >
-            {t('preview.lens')}
-          </button>
+          {tools && (
+            <>
+              <button
+                type="button"
+                className="button button--small button--icon"
+                data-testid={`${testId}-zoom-out`}
+                aria-label={t('preview.zoomOut')}
+                disabled={zoom <= ZOOM_MIN}
+                onClick={() => {
+                  changeZoom(zoom - ZOOM_STEP);
+                }}
+              >
+                −
+              </button>
+              <button
+                type="button"
+                className="button button--small preview__zoom-value"
+                data-testid={`${testId}-zoom-reset`}
+                aria-label={t('preview.zoomReset')}
+                title={t('preview.zoomReset')}
+                onClick={() => {
+                  changeZoom(1);
+                }}
+              >
+                {Math.round(zoom * 100)} %
+              </button>
+              <button
+                type="button"
+                className="button button--small button--icon"
+                data-testid={`${testId}-zoom-in`}
+                aria-label={t('preview.zoomIn')}
+                disabled={zoom >= ZOOM_MAX}
+                onClick={() => {
+                  changeZoom(zoom + ZOOM_STEP);
+                }}
+              >
+                +
+              </button>
+              <button
+                type="button"
+                className="button button--small preview__lens-toggle"
+                data-testid={`${testId}-lens`}
+                aria-pressed={lensOn}
+                title={t('preview.lensHint')}
+                onClick={() => {
+                  const next = !lensOn;
+                  setLensOn(next);
+                  saveLensEnabled(next);
+                  if (!next) hideLens();
+                }}
+              >
+                {t('preview.lens')}
+              </button>
+            </>
+          )}
           {actions}
         </span>
       </div>

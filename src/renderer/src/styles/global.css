@@ -1958,6 +1958,11 @@ input[aria-invalid='true'] {
 /* The preview window (ADR 0025): one preview, or two side by side, filling the window. */
 .preview-window {
   display: grid;
+  /*
+   * A column as wide as the window, never as wide as its content: with an "auto" column, wider pages widened
+   * the column, which drew wider pages again — the runaway zoom the user saw.
+   */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   height: 100vh;
   padding: var(--space-3);

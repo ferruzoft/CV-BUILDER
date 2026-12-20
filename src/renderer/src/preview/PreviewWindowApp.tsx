@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PreviewWindowContent } from '@shared/ipc-contract';
 import { applyUiLanguage } from '../i18n';
-import { PreviewView, WINDOW_ZOOM_KEY, type RenderPreview } from './PreviewPane';
+import { PreviewView, type RenderPreview } from './PreviewPane';
 
 const renderHere: RenderPreview = (doc, variant, themePatch) => {
   const api = window.previewApi;
@@ -12,7 +12,8 @@ const renderHere: RenderPreview = (doc, variant, themePatch) => {
 
 /**
  * The preview window's page (ADR 0025): what the main window publishes — one preview, or the two compared
- * variants side by side — with the same zoom and magnifier as the docked preview.
+ * variants side by side — always fitted to the window's width, without zoom or magnifier (the user found the
+ * zoom there ran away and asked for it to go).
  */
 export function PreviewWindowApp() {
   const { t } = useTranslation();
@@ -67,7 +68,7 @@ export function PreviewWindowApp() {
           render={renderHere}
           title={pane.title}
           testId={`preview-window-${String(i)}`}
-          zoomKey={WINDOW_ZOOM_KEY}
+          tools={false}
         />
       ))}
     </main>

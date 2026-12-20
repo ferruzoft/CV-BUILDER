@@ -80,15 +80,39 @@ test('follows the main window: content language, variant settings and unsaved th
     .toBeGreaterThan(withMargins);
 });
 
-test('has its own zoom and the magnifier, and opening it again reuses it', async () => {
-  const { window } = ctx;
+test('fits the window: no zoom or magnifier, pages that keep their width, and opening it again reuses it', async () => {
+  const { app, window } = ctx;
   const preview = await previewWindow();
-  await preview.getByTestId('preview-window-0-zoom-in').click();
-  await expect(preview.getByTestId('preview-window-0-pages')).toHaveAttribute('data-zoom', '1.25');
-  const lens = preview.getByTestId('preview-window-0-pages');
-  const lensBefore = await lens.getAttribute('data-lens');
-  await preview.getByTestId('preview-window-0-lens').click();
-  await expect(lens).toHaveAttribute('data-lens', lensBefore === 'on' ? 'off' : 'on');
+  await expect(preview.getByTestId('preview-window-0-zoom-in')).toHaveCount(0);
+  await expect(preview.getByTestId('preview-window-0-lens')).toHaveCount(0);
+  const pages = preview.getByTestId('preview-window-0-pages');
+  await expect(pages).toHaveAttribute('data-zoom', '1');
+
+  // The width of the drawn pages and of the window's content: equal give or take the borders and scroll bar.
+  const widths = () =>
+    pages.evaluate((el) => ({
+      page: el.querySelector('canvas')?.getBoundingClientRect().width ?? 0,
+      area: el.clientWidth,
+    }));
+  const fits = async () => {
+    const w = await widths();
+    return w.page > 0 && w.page <= w.area && w.area - w.page < 24;
+  };
+  await expect.poll(fits, { timeout: 30_000 }).toBe(true);
+  // It stays so: the drawing used to widen its own column and grow without end (reported by the user).
+  const settled = (await widths()).page;
+  await preview.waitForTimeout(1500);
+  expect((await widths()).page).toBe(settled);
+
+  // A wider and a narrower window: the pages follow and still fit.
+  for (const width of [1100, 600]) {
+    await app.evaluate(({ BrowserWindow }, w) => {
+      const win = BrowserWindow.getAllWindows().find((x) => x.webContents.getURL().endsWith('#preview'));
+      win?.setSize(w, 900);
+    }, width);
+    await expect.poll(fits, { timeout: 30_000 }).toBe(true);
+  }
+
   await window.getByTestId('preview-open-window').click();
   await expect.poll(previewWindows).toBe(1);
 });
