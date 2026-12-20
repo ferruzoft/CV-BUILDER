@@ -326,7 +326,7 @@
     },
     "unsaved": "cambios sin guardar",
     "openFolder": "Abrir carpeta de temas",
-    "folderHint": "Para añadir un tema, copia su carpeta (manifest.json y hoja de estilos) en la carpeta de temas.",
+    "folderHint": "Para agregar un tema, importa su .zip, o el manifest.json de su carpeta. Para compartir uno, expórtalo. Tus temas son carpetas dentro de la carpeta de temas.",
     "loadErrors": "Algunas carpetas de temas no se pudieron cargar:",
     "customize": "Personalizar «{{name}}»",
     "builtinHint": "Los temas integrados no se modifican: guarda tus cambios como un tema nuevo.",
@@ -378,6 +378,19 @@
       "bannerBackground": "Fondo de la banda",
       "bannerText": "Texto de la banda",
       "bannerAccent": "Acento de la banda"
+    },
+    "import": "Importar un tema…",
+    "export": "Exportar este tema…",
+    "imported": "Tema «{{name}}» importado.",
+    "importedRenamed": "Tema «{{name}}» importado como copia: ya existía un tema con el id «{{id}}» y nunca se reemplaza ninguno.",
+    "exported": "Tema guardado como {{file}}.",
+    "importErrorReason": {
+      "tooLarge": "El tema es demasiado grande (zip de hasta 2 MB, hoja de estilos de hasta 256 KB).",
+      "corrupt": "El archivo está dañado o no es un zip.",
+      "invalid": "No es un tema válido:",
+      "notTheme": "Eso no es un tema: elige el .zip de un tema, o el manifest.json de la carpeta de un tema.",
+      "remoteContent": "Se rechazó el tema: su hoja de estilos carga archivos de internet (@import o url()), lo que podría rastrear a quien abra tu CV.",
+      "io": "No se pudo leer o guardar el tema."
     }
   },
   "batch": {

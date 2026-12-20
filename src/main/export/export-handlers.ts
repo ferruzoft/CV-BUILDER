@@ -13,7 +13,9 @@ import type { createIpcRegistrar } from '../ipc';
 import { PdfPrinter } from '../render/pdf-printer';
 import { builtinThemesDir, fontsDir, userThemesDir } from '../resources';
 import { loadThemes, type ThemeRegistryResult } from '../themes/theme-registry';
+import { exportThemePackage, importThemePackage } from '../themes/theme-package';
 import { createUserTheme, isInside, updateUserTheme } from '../themes/theme-store';
+import { pickFile } from '../file-dialogs';
 import { ExportService } from './export-service';
 
 const FILTER_NAMES: Record<ExportFormat, string> = {
@@ -92,6 +94,45 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
     await shell.trashItem(theme.dir);
     registry = null;
     return { ok: true };
+  });
+
+  // Share a theme as a zip, and install one (or a theme folder, picked through its manifest.json).
+  handle(IpcChannel.ThemesImport, async (_request, event) => {
+    const path = await pickFile(event.sender, [{ name: 'CV Builder theme', extensions: ['zip', 'json'] }]);
+    if (path === null) return { status: 'cancelled' } as const;
+    const taken = (await themes()).map((t) => t.manifest.id);
+    const result = await importThemePackage(path, userThemesDir(), taken);
+    registry = null;
+    return result;
+  });
+
+  handle(IpcChannel.ThemesExport, async ({ themeId }, event) => {
+    const theme = (await themes()).find((t) => t.manifest.id === themeId);
+    if (!theme) return { status: 'error', message: `Theme "${themeId}" not found.` } as const;
+    const name = `${theme.manifest.id}.cvtheme.zip`;
+    let target: string;
+    const testDir = exportFolderForTests();
+    if (testDir !== undefined) {
+      target = join(testDir, name);
+    } else {
+      const parent = BrowserWindow.fromWebContents(event.sender);
+      const options: Electron.SaveDialogOptions = {
+        defaultPath: join(lastDirectory ?? app.getPath('documents'), name),
+        filters: [{ name: 'CV Builder theme', extensions: ['zip'] }],
+      };
+      const picked = parent
+        ? await dialog.showSaveDialog(parent, options)
+        : await dialog.showSaveDialog(options);
+      if (picked.canceled || picked.filePath === '') return { status: 'cancelled' } as const;
+      target = picked.filePath;
+    }
+    try {
+      await exportThemePackage(theme, target);
+      lastDirectory = dirname(target);
+      return { status: 'saved', fileName: basename(target) } as const;
+    } catch (error) {
+      return { status: 'error', message: error instanceof Error ? error.message : String(error) } as const;
+    }
   });
 
   handle(IpcChannel.ThemesOpenFolder, async () => {

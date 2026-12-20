@@ -40,6 +40,32 @@ export function ThemesScreen() {
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [newName, setNewName] = useState('');
+  /** Result of importing a theme, shown under the list. */
+  const [listMessage, setListMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+
+  const importTheme = async () => {
+    setListMessage(null);
+    const result = await window.cvApi.importTheme();
+    if (result.status === 'cancelled') return;
+    if (result.status === 'error') {
+      // The reason in the interface language; the technical detail only where it helps (an invalid manifest).
+      const reason = t(`themes.importErrorReason.${result.reason}`);
+      setListMessage({
+        kind: 'error',
+        text: result.reason === 'invalid' ? `${reason} ${result.message}` : reason,
+      });
+      return;
+    }
+    await settings.loadThemes();
+    const importedName = name(result.name);
+    setListMessage({
+      kind: 'ok',
+      text:
+        result.renamedFrom === null
+          ? t('themes.imported', { name: importedName })
+          : t('themes.importedRenamed', { name: importedName, id: result.renamedFrom }),
+    });
+  };
   const [naming, setNaming] = useState(false);
 
   const effective: ThemeManifest | null = useMemo(() => {
@@ -89,6 +115,34 @@ export function ThemesScreen() {
     <div className="themes">
       <aside className="themes__list" aria-labelledby={`${ids}-list`}>
         <h2 id={`${ids}-list`}>{t('themes.available')}</h2>
+        <div className="button-row">
+          <button
+            type="button"
+            className="button button--small"
+            data-testid="themes-import"
+            onClick={() => void importTheme()}
+          >
+            {t('themes.import')}
+          </button>
+          <button
+            type="button"
+            className="button button--small"
+            onClick={() => void window.cvApi.openThemesFolder()}
+          >
+            {t('themes.openFolder')}
+          </button>
+        </div>
+        <p className="field-help">{t('themes.folderHint')}</p>
+        {listMessage && (
+          <p
+            className={listMessage.kind === 'error' ? 'field-error' : 'notice'}
+            role={listMessage.kind === 'error' ? 'alert' : 'status'}
+            data-testid="themes-import-result"
+            data-kind={listMessage.kind}
+          >
+            {listMessage.text}
+          </p>
+        )}
         <div role="radiogroup" aria-labelledby={`${ids}-list`} className="theme-cards">
           {settings.themes.map((th) => (
             <label
@@ -121,14 +175,6 @@ export function ThemesScreen() {
             </label>
           ))}
         </div>
-        <button
-          type="button"
-          className="button button--small"
-          onClick={() => void window.cvApi.openThemesFolder()}
-        >
-          {t('themes.openFolder')}
-        </button>
-        <p className="field-help">{t('themes.folderHint')}</p>
         {settings.themeErrors.length > 0 && (
           <div className="notice notice--error" role="alert">
             <p>{t('themes.loadErrors')}</p>
@@ -387,6 +433,21 @@ export function ThemesScreen() {
               {t('themes.discard')}
             </button>
           )}
+          <button
+            type="button"
+            className="button"
+            data-testid="theme-export"
+            onClick={() => {
+              setError(null);
+              setStatus(null);
+              void window.cvApi.exportTheme(selected.id).then((result) => {
+                if (result.status === 'saved') setStatus(t('themes.exported', { file: result.fileName }));
+                else if (result.status === 'error') setError(result.message);
+              });
+            }}
+          >
+            {t('themes.export')}
+          </button>
           {selected.source === 'user' && (
             <button
               type="button"

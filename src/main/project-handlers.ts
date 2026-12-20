@@ -2,6 +2,7 @@ import { stat } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { app, BrowserWindow, dialog, shell } from 'electron';
 import { IpcChannel } from '@shared/ipc-channels';
+import { pickFile } from './file-dialogs';
 import type { createIpcRegistrar } from './ipc';
 import { userThemesDir } from './resources';
 import { ProjectStore } from './storage/project-store';
@@ -24,19 +25,6 @@ export async function findSeedCandidate(): Promise<string | null> {
   const fromEnv = process.env.CV_BUILDER_E2E_IMPORT;
   if (fromEnv === undefined || fromEnv === '') return null;
   return (await isFile(fromEnv)) ? fromEnv : null;
-}
-
-/**
- * The native open dialog, or — in tests — CV_BUILDER_E2E_OPEN_FILE: a path used as the picked file, or
- * `:cancel` to act as if the dialog was cancelled. Returns null when nothing was picked.
- */
-async function pickFile(sender: Electron.WebContents, filter: Electron.FileFilter): Promise<string | null> {
-  const forced = process.env.CV_BUILDER_E2E_OPEN_FILE;
-  if (forced !== undefined && forced !== '') return forced === ':cancel' ? null : forced;
-  const parent = BrowserWindow.fromWebContents(sender);
-  const options: Electron.OpenDialogOptions = { properties: ['openFile'], filters: [filter] };
-  const picked = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options);
-  return picked.canceled ? null : (picked.filePaths[0] ?? null);
 }
 
 export function registerProjectHandlers(handle: ReturnType<typeof createIpcRegistrar>): ProjectStore {
@@ -96,7 +84,7 @@ export function registerProjectHandlers(handle: ReturnType<typeof createIpcRegis
   });
 
   handle(IpcChannel.ProjectImportZip, async (_request, event) => {
-    const zipPath = await pickFile(event.sender, { name: 'ZIP', extensions: ['zip'] });
+    const zipPath = await pickFile(event.sender, [{ name: 'ZIP', extensions: ['zip'] }]);
     if (zipPath === null) return { status: 'cancelled' } as const;
     return importProjectZip(store, userThemesDir(), zipPath);
   });
@@ -109,7 +97,7 @@ export function registerProjectHandlers(handle: ReturnType<typeof createIpcRegis
         return { status: 'error', reason: 'noCandidate', message: 'No seed file found.' } as const;
       }
     } else {
-      filePath = await pickFile(event.sender, { name: 'JSON', extensions: ['json'] });
+      filePath = await pickFile(event.sender, [{ name: 'JSON', extensions: ['json'] }]);
     }
     if (filePath === null) return { status: 'cancelled' } as const;
     return store.importFile(filePath);

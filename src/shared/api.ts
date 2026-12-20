@@ -41,6 +41,8 @@ export interface CvApi {
     mode: 'update' | 'new';
     name?: string;
   }): R<typeof IpcChannel.ThemesSave>;
+  importTheme(): R<typeof IpcChannel.ThemesImport>;
+  exportTheme(themeId: string): R<typeof IpcChannel.ThemesExport>;
   deleteTheme(themeId: string): R<typeof IpcChannel.ThemesDelete>;
   openThemesFolder(): R<typeof IpcChannel.ThemesOpenFolder>;
   renderPreview(

@@ -23,6 +23,8 @@ export const IpcChannel = {
   ThemesSave: 'themes:save',
   ThemesDelete: 'themes:delete',
   ThemesOpenFolder: 'themes:open-folder',
+  ThemesImport: 'themes:import',
+  ThemesExport: 'themes:export',
   PreviewRender: 'preview:render',
   ExportRun: 'export:run',
   ExportReveal: 'export:reveal',

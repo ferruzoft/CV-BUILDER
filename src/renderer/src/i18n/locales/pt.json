@@ -326,7 +326,7 @@
     },
     "unsaved": "alterações não salvas",
     "openFolder": "Abrir pasta de temas",
-    "folderHint": "Para adicionar um tema, copie a pasta dele (manifest.json e folha de estilos) para a pasta de temas.",
+    "folderHint": "Para adicionar um tema, importe o .zip dele — ou o manifest.json da pasta dele. Para compartilhar um, exporte-o. Seus temas são pastas dentro da pasta de temas.",
     "loadErrors": "Algumas pastas de temas não puderam ser carregadas:",
     "customize": "Personalizar “{{name}}”",
     "builtinHint": "Os temas integrados nunca são modificados: salve as alterações como um tema novo.",
@@ -378,6 +378,19 @@
       "bannerBackground": "Fundo da faixa",
       "bannerText": "Texto da faixa",
       "bannerAccent": "Destaque da faixa"
+    },
+    "import": "Importar um tema…",
+    "export": "Exportar este tema…",
+    "imported": "Tema “{{name}}” importado.",
+    "importedRenamed": "Tema “{{name}}” importado como cópia: já existia um tema com o id “{{id}}”, e nenhum é substituído.",
+    "exported": "Tema salvo como {{file}}.",
+    "importErrorReason": {
+      "tooLarge": "O tema é grande demais (zip de até 2 MB, folha de estilos de até 256 KB).",
+      "corrupt": "O arquivo está danificado ou não é um zip.",
+      "invalid": "Não é um tema válido:",
+      "notTheme": "Isso não é um tema: escolha o .zip de um tema, ou o manifest.json da pasta de um tema.",
+      "remoteContent": "O tema foi recusado: a folha de estilos carrega arquivos da internet (@import ou url()), o que poderia rastrear quem abre seu currículo.",
+      "io": "Não foi possível ler ou salvar o tema."
     }
   },
   "batch": {

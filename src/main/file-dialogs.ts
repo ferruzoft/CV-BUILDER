@@ -1,0 +1,17 @@
+import { BrowserWindow, dialog } from 'electron';
+
+/**
+ * The native open dialog, or — in tests — CV_BUILDER_E2E_OPEN_FILE: a path used as the picked file, or
+ * `:cancel` to act as if the dialog was cancelled. Returns null when nothing was picked.
+ */
+export async function pickFile(
+  sender: Electron.WebContents,
+  filters: Electron.FileFilter[],
+): Promise<string | null> {
+  const forced = process.env.CV_BUILDER_E2E_OPEN_FILE;
+  if (forced !== undefined && forced !== '') return forced === ':cancel' ? null : forced;
+  const parent = BrowserWindow.fromWebContents(sender);
+  const options: Electron.OpenDialogOptions = { properties: ['openFile'], filters };
+  const picked = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options);
+  return picked.canceled ? null : (picked.filePaths[0] ?? null);
+}

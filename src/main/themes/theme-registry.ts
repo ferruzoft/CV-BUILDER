@@ -37,7 +37,8 @@ async function loadThemeFolder(dir: string, source: Theme['source']): Promise<Th
 async function listFolders(dir: string): Promise<string[]> {
   try {
     const entries = await readdir(dir, { withFileTypes: true });
-    return entries.filter((e) => e.isDirectory()).map((e) => join(dir, e.name));
+    // Folders starting with "." are not themes (e.g. an import's staging folder left by a crash).
+    return entries.filter((e) => e.isDirectory() && !e.name.startsWith('.')).map((e) => join(dir, e.name));
   } catch {
     return [];
   }

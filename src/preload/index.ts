@@ -45,6 +45,8 @@ const api: CvApi = {
 
   listThemes: () => ipcRenderer.invoke(IpcChannel.ThemesList),
   saveTheme: (request) => ipcRenderer.invoke(IpcChannel.ThemesSave, request),
+  importTheme: () => ipcRenderer.invoke(IpcChannel.ThemesImport),
+  exportTheme: (themeId) => ipcRenderer.invoke(IpcChannel.ThemesExport, { themeId }),
   deleteTheme: (themeId) => ipcRenderer.invoke(IpcChannel.ThemesDelete, { themeId }),
   openThemesFolder: () => ipcRenderer.invoke(IpcChannel.ThemesOpenFolder),
   renderPreview: (document, variant, themePatch) =>

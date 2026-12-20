@@ -326,7 +326,7 @@
     },
     "unsaved": "unsaved changes",
     "openFolder": "Open themes folder",
-    "folderHint": "To add a theme, copy its folder (manifest.json and stylesheet) into the themes folder.",
+    "folderHint": "To add a theme, import its .zip — or the manifest.json inside its folder. To share one, export it. Your themes are folders in the themes folder.",
     "loadErrors": "Some theme folders could not be loaded:",
     "customize": "Customize “{{name}}”",
     "builtinHint": "Built-in themes are never modified: save your changes as a new theme.",
@@ -378,6 +378,19 @@
       "bannerBackground": "Banner background",
       "bannerText": "Banner text",
       "bannerAccent": "Banner accent"
+    },
+    "import": "Import a theme…",
+    "export": "Export this theme…",
+    "imported": "Theme “{{name}}” imported.",
+    "importedRenamed": "Theme “{{name}}” imported as a copy: a theme with the id “{{id}}” already existed, and none is ever replaced.",
+    "exported": "Theme saved as {{file}}.",
+    "importErrorReason": {
+      "tooLarge": "The theme is too large (zip up to 2 MB, stylesheet up to 256 KB).",
+      "corrupt": "The file is damaged or not a zip.",
+      "invalid": "This is not a valid theme:",
+      "notTheme": "That is not a theme: choose a theme .zip, or the manifest.json inside a theme folder.",
+      "remoteContent": "The theme was refused: its stylesheet loads files from the internet (@import or url()), which could track who opens your CV.",
+      "io": "The theme could not be read or saved."
     }
   },
   "batch": {

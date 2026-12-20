@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { EXPORT_FORMATS } from '@core/export/formats';
-import { cvDocumentSchema, localeCodeSchema, localizedTextSchema } from '@core/model/schema';
+import { cvDocumentSchema, idSchema, localeCodeSchema, localizedTextSchema } from '@core/model/schema';
 import { LAYOUTS, themeManifestSchema, themePatchSchema } from '@core/themes/manifest';
 import { RATING_STYLES, variantSchema } from '@core/variants/schema';
 import { IpcChannel } from './ipc-channels';
@@ -307,6 +307,32 @@ export const ipcContract = {
   [IpcChannel.ThemesDelete]: {
     request: z.strictObject({ themeId: z.string() }),
     response: z.object({ ok: z.boolean() }),
+  },
+  [IpcChannel.ThemesImport]: {
+    /** Main shows the open dialog (a theme zip, or a theme folder's manifest.json); the renderer sends nothing. */
+    request: z.undefined(),
+    response: z.discriminatedUnion('status', [
+      z.object({
+        status: z.literal('imported'),
+        id: z.string(),
+        name: localizedTextSchema,
+        renamedFrom: z.string().nullable(),
+      }),
+      z.object({ status: z.literal('cancelled') }),
+      z.object({
+        status: z.literal('error'),
+        reason: z.enum(['tooLarge', 'corrupt', 'invalid', 'notTheme', 'remoteContent', 'io']),
+        message: z.string(),
+      }),
+    ]),
+  },
+  [IpcChannel.ThemesExport]: {
+    request: z.strictObject({ themeId: idSchema }),
+    response: z.discriminatedUnion('status', [
+      z.object({ status: z.literal('saved'), fileName: z.string() }),
+      z.object({ status: z.literal('cancelled') }),
+      z.object({ status: z.literal('error'), message: z.string() }),
+    ]),
   },
   [IpcChannel.ThemesOpenFolder]: {
     request: z.undefined(),
