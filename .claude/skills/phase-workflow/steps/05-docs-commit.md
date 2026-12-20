@@ -6,6 +6,8 @@
   Include spike tables and the reason for rejected options; mark which statements were verified.
 - **`docs/BACKLOG.md`**: add a **Status** line to each item delivered (done, date, what changed from the
   proposal) and mark the package done in the suggested order.
+- **User manual** (`docs/manual/<en|es|pt>/`): every change users see — use the `manual-upkeep` skill (text in
+  three languages, re-captured pictures, videos to re-record named in the summary).
 - **`README.md`, `README.es-MX.md`, `README.pt-BR.md`**: status line, new user-facing behavior or command, and
   the _Limitations and warnings_ section when something is untested or risky — the same change in all three,
   naming buttons with the app's exact label in each language (ADR 0026).

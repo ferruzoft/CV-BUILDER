@@ -71,7 +71,8 @@ Installers are built locally (there is no CI or download page): see [Packaging](
   right-click → _Open_).
 - **Linux**: `chmod +x CV-Builder-<version>-<arch>.AppImage` and run it, or install the `.deb`/`.rpm`.
 
-How to use it: **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)**.
+How to use it: the **[user manual](docs/manual/en/README.md)**, with pictures — also inside the app (Help → User
+Manual, F1).
 
 ### Where your data lives
 
@@ -89,7 +90,7 @@ Settings → _Open data folder_ opens the data folder. Uninstalling the app does
 
 | Document                                                  | For                                                          |
 | --------------------------------------------------------- | ------------------------------------------------------------ |
-| [User guide](docs/USER_GUIDE.md)                          | Using the app                                                |
+| [User manual](docs/manual/en/README.md)                   | Using the app, step by step with pictures                    |
 | [Creating a theme](docs/CREATING_THEMES.md)               | New designs without code                                     |
 | [Extending the schema](docs/EXTENDING_THE_SCHEMA.md)      | New sections and fields (UI) and new field types, migrations |
 | [Packaging](docs/PACKAGING.md)                            | Installers per OS, signing, testing the installed app        |

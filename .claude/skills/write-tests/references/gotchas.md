@@ -69,6 +69,9 @@
 - Preview window (ADR 0025): find it with `app.windows().find((w) => w.url().endsWith('#preview'))` inside an
   `expect.poll` (the hidden print window is a window too); its panes are `preview-window-<n>-*`. The docked
   previews' "Open in window" is `<testId>-open-window`.
+- Manual window (ADR 0027): `app.windows().find((w) => w.url().endsWith('#manual'))`; `manual-chapter-<id>`,
+  `manual-content` (`data-chapter`), `manual-lang-<l>`, `manual-search`, `manual-prev`/`manual-next`. Opening it
+  needs no project (`welcome-manual`, `home-manual`, menu id `app-manual`).
 - Two preload entries must not share runtime imports (`@shared/ipc-channels` constants): the bundler then
   emits a shared chunk that a sandboxed preload cannot load and the window gets no bridge at all. Use
   `import type` and literals typed against the contract (see `src/preload/preview.ts`).

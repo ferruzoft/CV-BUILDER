@@ -5,7 +5,7 @@ on 2026-12-20, analysed at commit `984f210`; item 18 the same day), analysed aga
 each item is worked on only when the user asks. Effort: **S** (hours), **M** (about a day), **L** (several
 days, needs a spike).
 
-Every item's definition of done includes its docs (README, USER_GUIDE, CLAUDE.md, the skills it touches)
+Every item's definition of done includes its docs (README, the user manual in docs/manual, CLAUDE.md, the skills it touches)
 — that is request 11, applied item by item rather than as a separate task.
 
 ## Summary
@@ -49,7 +49,8 @@ Suggested order (each is a work package with its own review and commits):
     (2026-12-20), so the guides describe the window once. ✅ Done 2026-12-20 (ADR 0025).
 11. **Docs in three languages** — #12: the README only, since the manual becomes the user guide (D21). ✅ Done
     2026-12-20 (ADR 0026).
-12. **Illustrated user manual** — #18, last as the user asked (2026-12-20); see D21 on how it relates to #12.
+12. **Illustrated user manual** — #18, last as the user asked (2026-12-20); see D21 on how it relates to #12. ✅ Done
+    2026-12-20 (ADR 0027).
 
 ## Decisions
 
@@ -578,8 +579,11 @@ window; the security baseline (sandbox, CSP, IPC accepted only from the app's ow
 
 ## 18. Illustrated user manual in the app (Spanish, Portuguese, English)
 
-**Status.** Proposal accepted by the user (2026-12-20), D18–D21 included: the manual is the user guide, so
-package 11 translates only the README.
+**Status.** ✅ Done 2026-12-20 (ADR 0027), as proposed: nine chapters × three languages, 14 generated pictures per
+language (≈ 0.95 MB), three videos recorded for a GitHub release (not yet published: `videos.json` has no
+`baseUrl`), a manual window from Home, the welcome screen and Help → User Manual (F1), the `manual-upkeep` skill.
+`docs/USER_GUIDE.md` was removed (the manual replaces it). Videos are not watchable from the app until the user
+publishes a release.
 
 **Request** (2026-12-20). A user manual in the app's languages that explains, step by step, how to use every
 feature, with screenshots (arrows and coloured frames that point at the action or the change) and videos. It

@@ -79,8 +79,8 @@ Los instaladores se generan localmente (no hay CI ni página de descarga): consu
   versiones anteriores, clic derecho → _Abrir_).
 - **Linux**: `chmod +x CV-Builder-<version>-<arch>.AppImage` y ejecútalo, o instala el `.deb`/`.rpm`.
 
-Cómo usarla: **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)** (en inglés; un manual ilustrado en español,
-portugués e inglés está en camino).
+Cómo usarla: el **[manual de usuario](docs/manual/es/README.md)**, con imágenes — también dentro de la app (Ayuda →
+Manual de usuario, F1).
 
 ### Dónde se guardan tus datos
 
@@ -98,14 +98,14 @@ Ajustes → _Abrir carpeta de datos_ abre la carpeta de datos. Desinstalar la ap
 
 | Documento                                                 | Para                                                                     |
 | --------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [Guía de usuario](docs/USER_GUIDE.md)                     | Usar la app                                                              |
+| [Manual de usuario](docs/manual/es/README.md)             | Usar la app, paso a paso y con imágenes                                  |
 | [Crear un tema](docs/CREATING_THEMES.md)                  | Diseños nuevos sin código                                                |
 | [Extender el esquema](docs/EXTENDING_THE_SCHEMA.md)       | Secciones y campos nuevos (interfaz), tipos de campo nuevos, migraciones |
 | [Empaquetado](docs/PACKAGING.md)                          | Instaladores por sistema, firma, pruebas de la app instalada             |
 | [Compatibilidad](docs/COMPATIBILITY.md)                   | Versiones fijadas y por qué                                              |
 | [Backlog](docs/BACKLOG.md) · [Decisiones (ADR)](docs/adr) | Mejoras previstas y las razones del diseño                               |
 
-Estos documentos están en inglés, salvo este README.
+Estos documentos están en inglés, salvo este README y el manual de usuario.
 
 ## Desarrollo
 

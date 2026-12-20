@@ -77,8 +77,8 @@ Os instaladores são gerados localmente (não há CI nem página de download): v
   _Abrir Mesmo Assim_ (em versões anteriores, clique com o botão direito → _Abrir_).
 - **Linux**: `chmod +x CV-Builder-<version>-<arch>.AppImage` e execute, ou instale o `.deb`/`.rpm`.
 
-Como usar: **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)** (em inglês; um manual ilustrado em espanhol, português
-e inglês está a caminho).
+Como usar: o **[manual do usuário](docs/manual/pt/README.md)**, com imagens — também dentro do aplicativo (Ajuda →
+Manual do usuário, F1).
 
 ### Onde seus dados ficam
 
@@ -96,14 +96,14 @@ Configurações → _Abrir pasta de dados_ abre a pasta de dados. Desinstalar o 
 
 | Documento                                                | Para                                                                 |
 | -------------------------------------------------------- | -------------------------------------------------------------------- |
-| [Guia do usuário](docs/USER_GUIDE.md)                    | Usar o aplicativo                                                    |
+| [Manual do usuário](docs/manual/pt/README.md)            | Usar o aplicativo, passo a passo e com imagens                       |
 | [Criar um tema](docs/CREATING_THEMES.md)                 | Layouts novos sem código                                             |
 | [Estender o esquema](docs/EXTENDING_THE_SCHEMA.md)       | Seções e campos novos (interface), tipos de campo novos, migrações   |
 | [Empacotamento](docs/PACKAGING.md)                       | Instaladores por sistema, assinatura, testes do aplicativo instalado |
 | [Compatibilidade](docs/COMPATIBILITY.md)                 | Versões fixadas e por quê                                            |
 | [Backlog](docs/BACKLOG.md) · [Decisões (ADRs)](docs/adr) | Melhorias planejadas e os motivos do design                          |
 
-Esses documentos estão em inglês, exceto este README.
+Esses documentos estão em inglês, exceto este README e o manual do usuário.
 
 ## Desenvolvimento
 

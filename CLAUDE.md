@@ -9,7 +9,9 @@ Offline-first Electron app that keeps one person's CV as structured, multilingua
 - Reply in Spanish; code, docs, commit messages and skills stay in English (the repo's language). One
   exception: the README exists in English, Mexican Spanish and Brazilian Portuguese (`README.md`,
   `README.es-MX.md`, `README.pt-BR.md`; ADR 0026). A user-facing change updates all three, with the app's
-  exact labels in each language; `tests/unit/readme-languages.test.ts` fails when they drift apart.
+  exact labels in each language; `tests/unit/readme-languages.test.ts` fails when they drift apart. The user
+  manual (`docs/manual/<en|es|pt>/`, ADR 0027) is the other exception: a change users see updates it in the three
+  languages, pictures included (`manual-upkeep` skill).
 - Work package by package (`phase-workflow` skill; packages and their order are in `docs/BACKLOG.md`) and stop
   after each one with a short summary — the user approves the next one. Inside a package, decide ambiguous points yourself and record them in an ADR;
   ask only when something blocks progress.
@@ -29,6 +31,8 @@ only in the session scratchpad, and those files are deleted afterwards.
 - `npm run verify` — the full local gate (privacy, format, lint, typecheck, unit + coverage, build, E2E).
   There is no remote CI, so this is what "green" means.
 - `npm run dev`, `npm run build`, `npm run check:compat`, `npm run dist:win|dist:mac|dist:linux`.
+- `npm run manual:shots` / `npm run manual:videos` — regenerate the user manual's pictures / record its videos
+  from the built app and the fixture (`manual-upkeep` skill).
 - After adding, removing or upgrading a dependency: `npm run notices` (regenerates `THIRD_PARTY_NOTICES.md`;
   `verify` fails while it is stale).
 - E2E tests run the built app in `out/`: `npm run build` before `npx playwright test`.

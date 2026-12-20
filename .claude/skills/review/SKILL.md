@@ -34,7 +34,8 @@ this code; your job is to find what is wrong with it, not to praise it.
    written but not verified.
 5. **Tests**: behavior added without a test; tests that cannot fail; UI-language-dependent assertions.
 6. **i18n / a11y**: strings missing in es/pt/en, controls without labels, contrast; a user-facing change that
-   updated `README.md` but not `README.es-MX.md` / `README.pt-BR.md` (or used a label the app does not show).
+   updated `README.md` but not `README.es-MX.md` / `README.pt-BR.md` (or used a label the app does not show), or
+   that changed a screen without updating the user manual (`docs/manual/`, its pictures and `shots.mjs`).
 
 Verify before you report: open the file, quote the lines, and when a claim depends on behavior, show the
 command output (you may run read-only commands such as `git diff`, `npx vitest run <file>`,
