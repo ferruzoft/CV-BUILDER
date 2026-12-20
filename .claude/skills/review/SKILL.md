@@ -33,7 +33,8 @@ this code; your job is to find what is wrong with it, not to praise it.
 4. **ATS / output quality**: positioned CSS, symbols as text, reading-order regressions, metadata
    written but not verified.
 5. **Tests**: behavior added without a test; tests that cannot fail; UI-language-dependent assertions.
-6. **i18n / a11y**: strings missing in es/pt/en, controls without labels, contrast.
+6. **i18n / a11y**: strings missing in es/pt/en, controls without labels, contrast; a user-facing change that
+   updated `README.md` but not `README.es-MX.md` / `README.pt-BR.md` (or used a label the app does not show).
 
 Verify before you report: open the file, quote the lines, and when a claim depends on behavior, show the
 command output (you may run read-only commands such as `git diff`, `npx vitest run <file>`,

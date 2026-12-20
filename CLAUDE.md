@@ -6,7 +6,10 @@ Offline-first Electron app that keeps one person's CV as structured, multilingua
 
 ## Working with this user
 
-- Reply in Spanish; code, docs, commit messages and skills stay in English (the repo's language).
+- Reply in Spanish; code, docs, commit messages and skills stay in English (the repo's language). One
+  exception: the README exists in English, Mexican Spanish and Brazilian Portuguese (`README.md`,
+  `README.es-MX.md`, `README.pt-BR.md`; ADR 0026). A user-facing change updates all three, with the app's
+  exact labels in each language; `tests/unit/readme-languages.test.ts` fails when they drift apart.
 - Work package by package (`phase-workflow` skill; packages and their order are in `docs/BACKLOG.md`) and stop
   after each one with a short summary — the user approves the next one. Inside a package, decide ambiguous points yourself and record them in an ADR;
   ask only when something blocks progress.

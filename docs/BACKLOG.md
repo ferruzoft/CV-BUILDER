@@ -47,7 +47,8 @@ Suggested order (each is a work package with its own review and commits):
    (ADR 0024).
 10. **Help tip fix and preview window** — #16 and #17, before the translated docs as the user asked
     (2026-12-20), so the guides describe the window once. ✅ Done 2026-12-20 (ADR 0025).
-11. **Docs in three languages** — #12: the README only, since the manual becomes the user guide (D21).
+11. **Docs in three languages** — #12: the README only, since the manual becomes the user guide (D21). ✅ Done
+    2026-12-20 (ADR 0026).
 12. **Illustrated user manual** — #18, last as the user asked (2026-12-20); see D21 on how it relates to #12.
 
 ## Decisions
@@ -368,6 +369,10 @@ Part of each item's definition of done, not a separate task. Known edits:
 - Once #12 is done, every user-facing change updates the three languages of README and USER_GUIDE.
 
 ## 12. README and user guide in English, Spanish (Mexico) and Portuguese (Brazil)
+
+**Status.** ✅ Done 2026-12-20 (ADR 0026) for the README (the user guide becomes the manual, D21): three files,
+a _Limitations and warnings_ section (macOS never tested, among others) at the owner's request, a drift-guard
+test, and the Spanish interface moved to Mexican forms throughout (D10).
 
 **Request.** Whoever opens the README or the user guide reads it in their language; everything else
 (CREATING_THEMES, EXTENDING_THE_SCHEMA, PACKAGING, COMPATIBILITY, ADRs, CLAUDE.md, skills) stays in English.

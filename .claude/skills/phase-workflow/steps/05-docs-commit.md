@@ -6,7 +6,9 @@
   Include spike tables and the reason for rejected options; mark which statements were verified.
 - **`docs/BACKLOG.md`**: add a **Status** line to each item delivered (done, date, what changed from the
   proposal) and mark the package done in the suggested order.
-- **`README.md`**: status line and any new user-facing behavior or command.
+- **`README.md`, `README.es-MX.md`, `README.pt-BR.md`**: status line, new user-facing behavior or command, and
+  the _Limitations and warnings_ section when something is untested or risky — the same change in all three,
+  naming buttons with the app's exact label in each language (ADR 0026).
 - **`docs/COMPATIBILITY.md`**: new or changed dependencies, fonts or licenses.
 - Never describe folder structure or code that the reader can open themselves.
 
