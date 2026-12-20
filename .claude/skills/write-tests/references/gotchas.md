@@ -76,3 +76,6 @@
   emits a shared chunk that a sandboxed preload cannot load and the window gets no bridge at all. Use
   `import type` and literals typed against the contract (see `src/preload/preview.ts`).
   Starter kit: `starter-kit` / `starter-kit-result`; the zip lands in `CV_BUILDER_E2E_EXPORT_DIR`.
+- Playwright's `keyboard.press` reaches the page directly and never triggers native menu accelerators (Ctrl+Z,
+  F1…): a test of "this shortcut does not reach the menu" passes whether or not the bug exists. Click menu items
+  with `getMenuItemById(...).click()` from `app.evaluate`, and check accelerator routing by reading the code.
