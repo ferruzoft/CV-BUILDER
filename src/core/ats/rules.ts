@@ -187,7 +187,10 @@ function columns(input: AtsInput): AtsFinding {
 
 function textInImages(input: AtsInput): AtsFinding {
   const graphic =
-    input.cv.ratingStyle === 'stars' || input.cv.ratingStyle === 'dots' || input.cv.ratingStyle === 'bars';
+    input.cv.ratingStyle === 'stars' ||
+    input.cv.ratingStyle === 'dots' ||
+    input.cv.ratingStyle === 'bars' ||
+    input.cv.ratingStyle === 'icon';
   const rated = input.cv.sections.flatMap((s) => s.items).filter((i) => i.rating).length;
   return graphic && rated > 0
     ? { rule: 'textInImages', severity: 'info', key: 'ratings', count: rated }

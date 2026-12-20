@@ -226,7 +226,7 @@ export const ratingLevelSchema = z.strictObject({
 
 // ---------------------------------------------------------------- variants
 
-export const RATING_STYLES = ['stars', 'dots', 'bars', 'text', 'hidden'] as const;
+export const RATING_STYLES = ['stars', 'dots', 'bars', 'icon', 'text', 'hidden'] as const;
 export type RatingStyle = (typeof RATING_STYLES)[number];
 
 export const PAGE_SIZES = ['A4', 'Letter'] as const;
@@ -280,6 +280,8 @@ export const variantSchema = z.strictObject({
   pageSize: z.enum(PAGE_SIZES),
   /** Overrides the theme's rating style. */
   ratingStyle: z.enum(RATING_STYLES).optional(),
+  /** Icon id for the `icon` rating style (ADR 0024); without it the theme's icon is used. */
+  ratingIcon: idSchema.optional(),
   /** Section ids in display order; sections not listed keep their document order after these. */
   sectionOrder: z.array(z.string()).optional(),
   sections: z.record(z.string(), sectionOverrideSchema).optional(),

@@ -4,6 +4,7 @@
  * JSON Resume) consumes this same model, so a content change shows up identically everywhere.
  */
 import type { FieldRole, FieldType, SectionType } from '../model/schema';
+import type { ResolvedRatingIcon } from '../rating/icon';
 import type { PageSize, RatingStyle } from '../variants/schema';
 
 export interface ResolvedLink {
@@ -108,7 +109,10 @@ export interface MissingTranslation {
 export interface ResolvedCv {
   locale: string;
   pageSize: PageSize;
+  /** Never `icon` without `ratingIcon`: a missing icon falls back to stars. */
   ratingStyle: RatingStyle;
+  /** The icon of the `icon` rating style, with its unit name in this language. */
+  ratingIcon?: ResolvedRatingIcon;
   themeId: string;
   profile: ResolvedProfile;
   sections: ResolvedSection[];

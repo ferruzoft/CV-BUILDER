@@ -31,5 +31,9 @@ export function themeResolveOptions(theme: Theme): ResolveOptions {
   for (const [role, style] of Object.entries(theme.manifest.sections)) {
     if (style.titleAlias) titleAliases[role] = style.titleAlias;
   }
-  return { themeRatingStyle: theme.manifest.ratingStyle, titleAliases };
+  return {
+    themeRatingStyle: theme.manifest.ratingStyle,
+    ...(theme.manifest.ratingIcon !== undefined ? { themeRatingIcon: theme.manifest.ratingIcon } : {}),
+    titleAliases,
+  };
 }

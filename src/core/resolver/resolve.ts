@@ -2,6 +2,7 @@
  * RESOLVER: document + variant + language → ResolvedCv (only what is shown, translated,
  * filtered, ordered and formatted). Pure function; see ./types.ts.
  */
+import { resolveIcon, type RatingIcon, type ResolvedRatingIcon } from '../rating/icon';
 import {
   formatDateRange,
   formatPartialDate,
@@ -28,6 +29,10 @@ import type {
 export interface ResolveOptions {
   /** The theme's default rating style (the variant can override it). */
   themeRatingStyle?: RatingStyle;
+  /** The theme's default rating icon id, for the icon style (the variant can override it). */
+  themeRatingIcon?: string;
+  /** The user's rating icons (ADR 0024). Without the chosen icon, the icon style falls back to stars. */
+  ratingIcons?: readonly RatingIcon[];
   /** Theme-specific headings by section role; applied only while the title is still the preset default. */
   titleAliases?: Record<string, LocalizedText>;
   /** Export time ({fecha} in metadata templates). */
@@ -297,10 +302,20 @@ export function resolveCv(doc: CvDocument, variant: Variant, options: ResolveOpt
     });
   }
 
+  let ratingStyle: RatingStyle = variant.ratingStyle ?? options.themeRatingStyle ?? 'stars';
+  let ratingIcon: ResolvedRatingIcon | undefined;
+  if (ratingStyle === 'icon') {
+    const id = variant.ratingIcon ?? options.themeRatingIcon;
+    const icon = options.ratingIcons?.find((i) => i.id === id);
+    if (icon) ratingIcon = resolveIcon(icon, locale);
+    else ratingStyle = 'stars';
+  }
+
   return {
     locale,
     pageSize: variant.pageSize,
-    ratingStyle: variant.ratingStyle ?? options.themeRatingStyle ?? 'stars',
+    ratingStyle,
+    ...(ratingIcon ? { ratingIcon } : {}),
     themeId: variant.themeId,
     profile,
     sections: resolvedSections,

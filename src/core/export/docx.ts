@@ -231,8 +231,10 @@ function ratingRuns(ctx: Ctx, item: ResolvedItem): ParagraphChild[] {
     if (item.level !== '' || !rating.levelLabel) return [];
     return [run(ctx, rating.levelLabel, { color: ctx.colors.muted })];
   }
-  const graphic: GraphicRatingStyle = style;
-  const key = `${graphic}|${String(rating.value)}|${String(rating.max)}|${ctx.colors.star}|${ctx.colors.starEmpty}`;
+  const icon = ctx.cv.ratingIcon;
+  // The resolver never leaves `icon` without an icon; stars if it ever did.
+  const graphic: GraphicRatingStyle = style === 'icon' && !icon ? 'stars' : style;
+  const key = `${graphic}|${icon?.id ?? ''}|${String(rating.value)}|${String(rating.max)}|${ctx.colors.star}|${ctx.colors.starEmpty}`;
   let image = ctx.images.get(key);
   if (!image) {
     image = ratingImage(
@@ -240,10 +242,12 @@ function ratingRuns(ctx: Ctx, item: ResolvedItem): ParagraphChild[] {
       graphic,
       { on: `#${ctx.colors.star}`, off: `#${ctx.colors.starEmpty}` },
       ctx.deflate,
+      4,
+      icon,
     );
     ctx.images.set(key, image);
   }
-  const alt = ratingAltText(rating, graphic, ctx.cv.locale);
+  const alt = ratingAltText(rating, graphic, ctx.cv.locale, icon);
   return [
     new ImageRun({
       type: 'png',

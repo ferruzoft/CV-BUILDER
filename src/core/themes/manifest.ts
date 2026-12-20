@@ -99,6 +99,8 @@ export const themeManifestSchema = z.strictObject({
   version: z.string(),
   layout: z.enum(LAYOUTS),
   ratingStyle: z.enum(RATING_STYLES),
+  /** Default icon id for the `icon` rating style (one of the user's icons, ADR 0024). */
+  ratingIcon: idSchema.optional(),
   /** A bundled family or one of the user's fonts (see fonts.ts); only characters safe inside CSS. */
   font: z.string().regex(SAFE_FAMILY_NAME),
   tokens: z.strictObject({
@@ -181,6 +183,7 @@ export type ColorKey = (typeof COLOR_KEYS)[number];
 export const themePatchSchema = z.strictObject({
   font: z.string().regex(SAFE_FAMILY_NAME).optional(),
   ratingStyle: z.enum(RATING_STYLES).optional(),
+  ratingIcon: idSchema.optional(),
   tokens: z
     .strictObject({
       fontSize: z.number().optional(),
@@ -200,6 +203,7 @@ export function applyThemePatch(manifest: ThemeManifest, patch: ThemePatch): The
     ...manifest,
     ...(patch.font !== undefined ? { font: patch.font } : {}),
     ...(patch.ratingStyle !== undefined ? { ratingStyle: patch.ratingStyle } : {}),
+    ...(patch.ratingIcon !== undefined ? { ratingIcon: patch.ratingIcon } : {}),
     tokens: {
       ...t,
       ...(p.fontSize !== undefined ? { fontSize: p.fontSize } : {}),

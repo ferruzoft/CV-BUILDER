@@ -2,6 +2,7 @@
  * Rating graphics as inline SVG (never as text glyphs, so ATS parsers do not read stray
  * symbols). Each graphic carries an accessible label such as "4.5 of 5".
  */
+import type { ResolvedRatingIcon } from '../rating/icon';
 import { starParts } from '../rating/rating';
 import type { ResolvedRating } from '../resolver/types';
 import type { RatingStyle } from '../variants/schema';
@@ -24,13 +25,15 @@ const UNITS: Record<string, Record<'stars' | 'dots' | 'bars', string>> = {
   pt: { stars: 'estrelas', dots: 'pontos', bars: '' },
 };
 
-/** Alternative text for a rating picture: "4,5 de 5 estrellas", "3 of 5". */
+/** Alternative text for a rating picture: "4,5 de 5 estrellas", "3 of 5", "2,5 de 5 muelas". */
 export function ratingAltText(
   rating: ResolvedRating,
-  style: 'stars' | 'dots' | 'bars',
+  style: 'stars' | 'dots' | 'bars' | 'icon',
   locale: string,
+  icon?: ResolvedRatingIcon,
 ): string {
-  const unit = (UNITS[locale.split('-')[0] ?? ''] ?? UNITS.en)?.[style] ?? '';
+  const unit =
+    style === 'icon' ? (icon?.unit ?? '') : ((UNITS[locale.split('-')[0] ?? ''] ?? UNITS.en)?.[style] ?? '');
   return `${ratingAccessibleText(rating, locale)}${unit ? ` ${unit}` : ''}`;
 }
 
@@ -73,6 +76,38 @@ function dots(rating: ResolvedRating): string {
   return `<svg class="cv-dots" viewBox="0 0 ${width} 10" height="8" width="${(8 * width) / 10}" aria-hidden="true" focusable="false">${circles.join('')}</svg>`;
 }
 
+/**
+ * The user's icon (ADR 0024), one per unit, each in a nested <svg> viewport that clips it to its box (no ids,
+ * so no clashes between graphics). A half unit is the icon in the empty colour with its left half drawn again
+ * in the full colour, clipped by a viewport half as wide.
+ * The path data passed the icon schema (only M/L/C/Z and numbers).
+ */
+function icons(rating: ResolvedRating, icon: ResolvedRatingIcon): string {
+  const parts = starParts(rating.value, rating.max);
+  const step = icon.width + 4;
+  const shapes = (color: string) =>
+    icon.shapes
+      .map(
+        (s) => `<path d="${esc(s.d)}"${s.evenOdd ? ' fill-rule="evenodd"' : ''} style="fill:var(${color})"/>`,
+      )
+      .join('');
+  // Each unit is clipped to its own box, as in the Word picture: shapes reaching past the icon's viewBox
+  // would otherwise paint over the gap and the next unit (found in review).
+  const unit = (x: number, w: number, color: string) =>
+    `<svg x="${String(x)}" y="0" width="${String(w)}" height="24" viewBox="0 0 ${String(w)} 24" overflow="hidden">` +
+    `${shapes(color)}</svg>`;
+  const out: string[] = [];
+  for (let i = 0; i < rating.max; i++) {
+    const x = i * step;
+    const full = i < parts.full;
+    const half = !full && i < parts.full + parts.half;
+    out.push(unit(x, icon.width, full ? '--cv-star' : '--cv-star-empty'));
+    if (half) out.push(unit(x, icon.width / 2, '--cv-star'));
+  }
+  const width = rating.max * step - 4;
+  return `<svg class="cv-icons" viewBox="0 0 ${String(width)} 24" height="12" width="${String(Math.round(((12 * width) / 24) * 100) / 100)}" aria-hidden="true" focusable="false">${out.join('')}</svg>`;
+}
+
 function bar(rating: ResolvedRating): string {
   const pct = Math.round((rating.value / rating.max) * 100);
   return (
@@ -82,14 +117,29 @@ function bar(rating: ResolvedRating): string {
   );
 }
 
-/** Rating markup for a style; '' for `hidden`. The text style shows the level label. */
-export function ratingMarkup(rating: ResolvedRating | undefined, style: RatingStyle, locale: string): string {
+/**
+ * Rating markup for a style; '' for `hidden`. The text style shows the level label. The icon style needs
+ * the CV's icon (the resolver falls back to stars when there is none).
+ */
+export function ratingMarkup(
+  rating: ResolvedRating | undefined,
+  style: RatingStyle,
+  locale: string,
+  icon?: ResolvedRatingIcon,
+): string {
   if (!rating || style === 'hidden') return '';
   if (style === 'text')
     return rating.levelLabel
       ? `<span class="cv-rating cv-rating--text">${esc(rating.levelLabel)}</span>`
       : '';
   const label = esc(ratingAccessibleText(rating, locale));
-  const graphic = style === 'stars' ? stars(rating) : style === 'dots' ? dots(rating) : bar(rating);
+  const graphic =
+    style === 'icon' && icon
+      ? icons(rating, icon)
+      : style === 'stars' || style === 'icon'
+        ? stars(rating)
+        : style === 'dots'
+          ? dots(rating)
+          : bar(rating);
   return `<span class="cv-rating cv-rating--${style}" role="img" aria-label="${label}">${graphic}</span>`;
 }

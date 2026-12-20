@@ -164,7 +164,7 @@ function sectionBody(section: ResolvedSection, display: DisplayMode, cv: Resolve
   const rating = (item: ResolvedItem) =>
     cv.ratingStyle === 'text' && item.level !== ''
       ? ''
-      : ratingMarkup(item.rating, cv.ratingStyle, cv.locale);
+      : ratingMarkup(item.rating, cv.ratingStyle, cv.locale, cv.ratingIcon);
   const sep = theme.manifest.header.contactSeparator;
 
   switch (display) {
