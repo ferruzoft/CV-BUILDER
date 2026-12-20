@@ -85,14 +85,14 @@
   "editor": {
     "contentLanguage": "Idioma del contenido",
     "defaultBadge": "principal",
-    "addLanguage": "Añadir idioma",
+    "addLanguage": "Agregar idioma",
     "languageCode": "Código de idioma",
     "languageCodeHint": "Por ejemplo: fr, de, pt-BR",
-    "add": "Añadir",
+    "add": "Agregar",
     "cancel": "Cancelar",
     "makeDefault": "Usar como idioma principal",
     "removeLanguage": "Quitar idioma {{locale}}",
-    "removeLanguageConfirm": "¿Quitar «{{locale}}» de los idiomas del CV? Los textos se conservan y reaparecen si lo vuelves a añadir.",
+    "removeLanguageConfirm": "¿Quitar «{{locale}}» de los idiomas del CV? Los textos se conservan y reaparecen si lo vuelves a agregar.",
     "localeError": {
       "invalidCode": "Código no válido. Usa por ejemplo fr, de o pt-BR.",
       "alreadyExists": "Ese idioma ya está en la lista.",
@@ -120,7 +120,7 @@
     "sortAuto": "Automático (fecha de fin y de inicio, más recientes primero)",
     "sortManual": "Manual",
     "items": "Elementos",
-    "addItem": "Añadir elemento",
+    "addItem": "Agregar elemento",
     "removeItem": "Eliminar",
     "removeItemConfirm": "¿Eliminar «{{name}}»? Esta acción no se puede deshacer todavía.",
     "moveUp": "Subir",
@@ -139,7 +139,7 @@
     "invalidValue": "Valor no válido.",
     "rangeIncomplete": "Indica la fecha de fin o marca «Actual».",
     "ratingValue": "{{value}} de {{max}}",
-    "addBullet": "Añadir viñeta",
+    "addBullet": "Agregar viñeta",
     "removeBullet": "Quitar viñeta {{n}}",
     "bulletN": "Viñeta {{n}}",
     "tagsHint": "Separa los valores con comas.",
@@ -155,7 +155,7 @@
       "links": "Enlaces",
       "linkLabel": "Etiqueta",
       "linkUrl": "URL",
-      "addLink": "Añadir enlace",
+      "addLink": "Agregar enlace",
       "removeLink": "Quitar enlace {{label}}"
     },
     "dragSection": "Arrastra para reordenar «{{name}}»",
@@ -190,7 +190,7 @@
     "zoomOut": "Alejar",
     "zoomReset": "Ajustar al ancho (100 %)",
     "lens": "Lupa",
-    "lensHint": "Ampliar la parte de la página bajo el puntero del ratón",
+    "lensHint": "Ampliar la parte de la página bajo el puntero del mouse",
     "openWindow": "Abrir en ventana",
     "openWindowHint": "Muestra esta vista previa en su propia ventana (por ejemplo, en otra pantalla); sigue tus cambios."
   },
@@ -341,7 +341,7 @@
       "stars": "Estrellas",
       "dots": "Puntos",
       "bars": "Barras",
-      "icon": "Icono propio",
+      "icon": "Ícono propio",
       "text": "Texto (Experto / Avanzado…)",
       "hidden": "Oculto"
     },
@@ -428,40 +428,40 @@
     },
     "importedFont": "Su fuente «{{family}}» se agregó a tus fuentes.",
     "icons": {
-      "choose": "Icono",
-      "none": "Todavía no tienes iconos: añade uno abajo.",
-      "add": "Añadir un icono…",
-      "requirements": "Un SVG de un solo color con formas rellenas (los iconos solo de contorno no dibujan nada). Los colores vienen del tema; una mitad es la mitad izquierda rellena. Funcionan bien colecciones con licencia abierta como Material Symbols (Apache 2.0) o los iconos rellenos de Tabler (MIT).",
-      "name": "Nombre del icono",
+      "choose": "Ícono",
+      "none": "Todavía no tienes íconos: agrega uno abajo.",
+      "add": "Agregar un ícono…",
+      "requirements": "Un SVG de un solo color con formas rellenas (los íconos solo de contorno no dibujan nada). Los colores vienen del tema; una mitad es la mitad izquierda rellena. Funcionan bien colecciones con licencia abierta como Material Symbols (Apache 2.0) o los íconos rellenos de Tabler (MIT).",
+      "name": "Nombre del ícono",
       "unit": "Cómo se llama una unidad, en plural ({{language}})",
       "unitHint": "Se usa en la descripción que leen los lectores de pantalla y el Word: «2,5 de 5 muelas».",
       "chooseFile": "Elegir el archivo SVG…",
       "cancel": "Cancelar",
       "save": "Guardar",
-      "edit": "Editar el icono {{name}}",
+      "edit": "Editar el ícono {{name}}",
       "editShort": "Editar",
-      "delete": "Eliminar el icono {{name}}",
+      "delete": "Eliminar el ícono {{name}}",
       "deleteShort": "Eliminar",
-      "added": "Icono «{{name}}» añadido y elegido para este tema.",
-      "saved": "Icono «{{name}}» guardado.",
-      "deleted": "Icono «{{name}}» enviado a la papelera.",
-      "inUse": "«{{name}}» sigue siendo el icono de {{themes}}: elige otro icono en esos temas primero.",
-      "inVariant": "«{{name}}» sigue siendo el icono de las variantes {{variants}}: elige otro allí primero.",
-      "notFound": "«{{name}}» ya no está entre tus iconos.",
-      "missing": "El icono elegido no está entre tus iconos: se dibujan estrellas en su lugar.",
+      "added": "Ícono «{{name}}» agregado y elegido para este tema.",
+      "saved": "Ícono «{{name}}» guardado.",
+      "deleted": "Ícono «{{name}}» enviado a la papelera.",
+      "inUse": "«{{name}}» sigue siendo el ícono de {{themes}}: elige otro ícono en esos temas primero.",
+      "inVariant": "«{{name}}» sigue siendo el ícono de las variantes {{variants}}: elige otro allí primero.",
+      "notFound": "«{{name}}» ya no está entre tus íconos.",
+      "missing": "El ícono elegido no está entre tus íconos: se dibujan estrellas en su lugar.",
       "error": {
         "notSvg": "Eso no es una imagen SVG.",
         "noShapes": "El SVG no tiene formas que dibujar.",
-        "strokesOnly": "El icono está dibujado solo con contornos: elige su versión rellena.",
-        "tooComplex": "El icono es demasiado complejo (demasiadas formas o puntos).",
+        "strokesOnly": "El ícono está dibujado solo con contornos: elige su versión rellena.",
+        "tooComplex": "El ícono es demasiado complejo (demasiadas formas o puntos).",
         "badPath": "El SVG tiene datos de formas que la app no puede leer.",
-        "aspect": "El icono es mucho más ancho que alto, o al revés.",
+        "aspect": "El ícono es mucho más ancho que alto, o al revés.",
         "tooLarge": "El archivo SVG pesa más de 512 KB.",
-        "invalid": "No se pudo añadir el icono:",
-        "io": "No se pudo leer o guardar el icono."
+        "invalid": "No se pudo agregar el ícono:",
+        "io": "No se pudo leer o guardar el ícono."
       }
     },
-    "importedIcon": "Su icono de calificación se añadió a tus iconos."
+    "importedIcon": "Su ícono de calificación se agregó a tus íconos."
   },
   "batch": {
     "title": "Exportación en lote",
@@ -618,8 +618,8 @@
     "name": "Nombre",
     "language": "Idioma por defecto",
     "ratingStyle": "Estilo de calificación",
-    "ratingIcon": "Icono de calificación",
-    "ratingIconDefault": "El icono del tema",
+    "ratingIcon": "Ícono de calificación",
+    "ratingIconDefault": "El ícono del tema",
     "themeDefault": "El del tema",
     "targetRole": "Puesto objetivo ({{locale}})",
     "targetRoleHelp": "Se usa con {puesto_objetivo} en las plantillas de metadatos.",
@@ -640,7 +640,7 @@
     "redo": "Rehacer"
   },
   "dnd": {
-    "instructions": "Para mover un elemento, pulsa Espacio, usa las flechas y vuelve a pulsar Espacio para soltarlo (Escape cancela)."
+    "instructions": "Para mover un elemento, presiona Espacio, usa las flechas y vuelve a presionar Espacio para soltarlo (Escape cancela)."
   },
   "structure": {
     "title": "Estructura de la sección",
@@ -765,7 +765,7 @@
     "imported": "Proyecto importado. Temas agregados: {{themes}}; conservados como estaban: {{skipped}}.",
     "exportFailed": "No se pudo guardar el proyecto como zip: {{message}}",
     "fonts": "Fuentes agregadas: {{fonts}}.",
-    "icons": "Iconos de calificación añadidos: {{icons}}."
+    "icons": "Íconos de calificación agregados: {{icons}}."
   },
   "home": {
     "current": "Tu CV",
