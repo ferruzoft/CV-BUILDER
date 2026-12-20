@@ -39,7 +39,8 @@ Suggested order (each is a work package with its own review and commits):
 7. **Fonts** — #7. ✅ Done 2026-12-19 (ADR 0022).
 8. **Starter kit and help tips** — #14 and #15, right after the fonts as the user asked (2026-12-19). ✅ Done
    2026-12-19 (ADR 0023).
-9. **Rating icons** — #8 (reuses the import, validation and zip plumbing built for fonts).
+9. **Rating icons** — #8 (reuses the import, validation and zip plumbing built for fonts). ✅ Done 2026-12-20
+   (ADR 0024).
 10. **Docs in three languages** — #12, last, so the guide is translated once, after every feature landed.
 
 ## Decisions
@@ -262,6 +263,12 @@ font-table parser (pdf-lib's fontkit may already be available) and Word's embedd
 impact (text stays text). **L.**
 
 ## 8. Custom rating icons (a tooth for a dentist…)
+
+**Status.** ✅ Done 2026-12-20 (ADR 0024), as proposed: style _Your own icon_, library in `<userData>/icons/`,
+SVG reduced to generated M/L/C/Z path data (outline-only icons refused with a reason), unit names per language
+in the alt text, half = left half, per theme or per variant, carried by theme and project zips. Pure-TypeScript
+rasterizer for Word (IoU 0.97–0.997 against Chromium in the spike). `use`, nested `svg`, text and strokes are
+not drawn.
 
 **Today.** Styles `stars`, `dots`, `bars`, `text`, `hidden` (`RATING_STYLES`). Values from 0 to the item's
 `max`, in **half steps** — 1, 2.5, 4.5 already work. Graphics are inline SVG in HTML/PDF

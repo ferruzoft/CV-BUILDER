@@ -16,7 +16,8 @@ No accounts, no servers, no telemetry: everything stays on your machine.
 - **Variants**: versions of the CV per kind of application (sections, items, limits, a different summary,
   language, theme, file name), compared side by side.
 - **Three designs** (Navy Executive, Teal Sidebar, Minimal ATS) and a theme editor; new themes are folders.
-- **Exports**: tagged PDF, native Word (fonts embedded, star ratings as pictures with alternative text),
+  Your own fonts, and your own rating icon (a tooth for a dentist…) instead of stars.
+- **Exports**: tagged PDF, native Word (fonts embedded, ratings as pictures with alternative text),
   self-contained HTML, Markdown, ATS plain text, JSON and JSON Resume — one at a time or in batches.
 - **File metadata** edited before exporting and **verified after**; ATS checks, "what the parser sees" and
   local job-offer matching.

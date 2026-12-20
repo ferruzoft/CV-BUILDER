@@ -40,3 +40,11 @@ Static TTFs for regular/bold/italic/bold-italic from an official source, the lic
 (`src/core/themes/fonts.ts`) with `category`, `metricCompatibleWith` when there is one (DOCX fallback) and
 `lineRatio` (hhea ascender − descender + line gap over units per em; Word line spacing depends on it).
 `tests/unit/fonts.test.ts` checks the files are TrueType and ship their license.
+
+## Rating graphics and the user's icons
+
+Every graphic style has two drawings that must agree: inline SVG for HTML/PDF (`rating-graphics.ts`) and a PNG
+for Word (`rating-raster.ts`, same geometry, units clipped to their box). The `icon` style draws the user's
+icon (ADR 0024): shapes only ever come from `iconFromSvg` or a file that passed `ratingIconSchema` (M/L/C/Z
+path data, parsed and bounded) — never put SVG markup from a file into a CV. A theme names its default icon
+with `ratingIcon`; a missing icon resolves to stars.

@@ -103,6 +103,24 @@ are taken; anything else in the zip, except a README or LICENSE, makes the impor
 - _Delete_ removes a font you added (to the recycle bin) — not while a theme still uses it: the message
   names the themes.
 
+**Use your own rating icon** (a tooth for a dentist, a leaf for a gardener…) instead of stars:
+
+1. Find a **single-colour SVG with filled shapes**. Outline-only icons draw nothing and are refused; most
+   sets have a filled version. Openly licensed sets work well, for example Material Symbols (Apache 2.0) or
+   the filled Tabler icons (MIT) — the licence is yours to respect.
+2. Themes → _Rating style_ → **Your own icon** → _Add an icon…_. Give it a name and, for each language, what
+   one unit is called in plural ("muelas", "dentes", "teeth"): screen readers and Word read "2,5 de 5 muelas".
+   Then _Choose the SVG file…_.
+3. The icon is chosen for the theme you are editing and the preview shows it at once; save the theme to keep
+   it. Colours come from the theme's star colours; a half is the left half filled, as with stars.
+4. A variant can use another icon: Variants → _Rating style_ → **Your own icon** → _Rating icon_.
+5. Check the Word file too: it carries the icons as pictures with that description.
+
+Only the shapes are kept (no colours, scripts, links or text), resized to the line. _Edit_ changes the name
+and unit names; _Delete_ moves the icon to the recycle bin — not while a theme or a variant uses it. Theme
+zips carry the theme's icon and the whole-project zip carries all of them; an icon you already have is never
+replaced. If a theme names an icon this computer does not have, stars are drawn instead.
+
 **Share a theme**: select it and _Export this theme…_ — the `.cvtheme.zip` holds its manifest and stylesheet,
 and your font if it uses one (it is added on the other computer when the theme is imported; the whole-project
 zip carries the fonts of your themes too).
@@ -140,7 +158,7 @@ Three tabs: **Single file**, **Batch** and **Inspect a file**. The screen rememb
 - **Backups**: a copy every day you use the app (the last 20 are kept) and before imports, restores and
   migrations. _Back up now_ makes one; _Restore_ replaces the project with a copy (the current project is
   backed up first).
-- **Whole project (zip)**: your data and your own themes in one file — export it to move to another computer
+- **Whole project (zip)**: your data, your own themes and rating icons in one file — export it to move to another computer
   or keep it safe; import replaces the current project (a backup is kept).
 - **Import another file**: a CV Builder JSON, a seed file or a JSON Resume.
 - **About**: the version, the app's licence (MIT) and, under _Licences_, the licences of the software and
