@@ -4,7 +4,7 @@ import type { ThemePatch } from '@core/themes/manifest';
 import type { Variant } from '@core/variants/schema';
 import type { IpcChannel } from './ipc-channels';
 import type { AppCommand, UiLanguage } from './preferences';
-import type { IpcRequest, IpcResponse } from './ipc-contract';
+import type { IpcRequest, IpcResponse, PreviewWindowContent } from './ipc-contract';
 
 type R<C extends IpcChannel> = Promise<IpcResponse<C>>;
 
@@ -60,6 +60,12 @@ export interface CvApi {
     variant: Variant,
     themePatch?: ThemePatch,
   ): R<typeof IpcChannel.PreviewRender>;
+  /** Opens the preview window, or brings it to the front (ADR 0025). */
+  openPreviewWindow(): R<typeof IpcChannel.PreviewWindowOpen>;
+  /** What the preview window must show now. */
+  publishPreviewWindow(content: PreviewWindowContent): R<typeof IpcChannel.PreviewWindowPublish>;
+  /** The preview window opened or closed. Returns an unsubscribe function. */
+  onPreviewWindowState(callback: (state: { open: boolean }) => void): () => void;
   exportCv(request: {
     document: CvDocument;
     variant: Variant;
@@ -83,4 +89,20 @@ export interface CvApi {
 
   /** Called when the window is closing; the callback must save and resolve. Returns an unsubscribe. */
   onFlushRequest(callback: () => Promise<void>): () => void;
+}
+
+/**
+ * The preview window's whole bridge (ADR 0025, exposed as `window.previewApi` by its own preload): it prints
+ * previews and receives what to show — nothing else of the app is reachable from it.
+ */
+export interface PreviewApi {
+  renderPreview(
+    document: CvDocument,
+    variant: Variant,
+    themePatch?: ThemePatch,
+  ): R<typeof IpcChannel.PreviewRender>;
+  /** The last content the main window published, or null. */
+  currentContent(): R<typeof IpcChannel.PreviewWindowCurrent>;
+  /** New content to show. Returns an unsubscribe function. */
+  onContent(callback: (content: PreviewWindowContent) => void): () => void;
 }

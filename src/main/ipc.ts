@@ -13,14 +13,33 @@ export class IpcValidationError extends Error {
   override readonly name = 'IpcValidationError';
 }
 
+/** The app's windows that may call main: the main window, and the preview window (ADR 0025). */
+export type WindowRole = 'main' | 'preview';
+
+/** webContents id → role. A sender without a role (any other page or window) is refused. */
+const roles = new Map<number, WindowRole>();
+
+export function assignWindowRole(contents: Electron.WebContents, role: WindowRole): void {
+  const id = contents.id;
+  roles.set(id, role);
+  contents.once('destroyed', () => {
+    roles.delete(id);
+  });
+}
+
 /**
  * Registers an `ipcMain.handle` that:
- *  1. rejects messages whose sender frame is not the app itself;
+ *  1. rejects messages whose sender frame is not the app itself, or whose window may not use the channel
+ *     (by default only the main window: the preview window gets the few channels it needs);
  *  2. validates the payload with the channel's Zod schema;
  *  3. validates the handler's response before returning it.
  */
 export function createIpcRegistrar(devServerUrl: string | undefined) {
-  return function handle<C extends IpcChannel>(channel: C, handler: Handler<C>): void {
+  return function handle<C extends IpcChannel>(
+    channel: C,
+    handler: Handler<C>,
+    allowed: readonly WindowRole[] = ['main'],
+  ): void {
     const { request: requestSchema, response: responseSchema } = ipcContract[channel] as {
       request: z.ZodType;
       response: z.ZodType;
@@ -30,6 +49,10 @@ export function createIpcRegistrar(devServerUrl: string | undefined) {
       const frameUrl = event.senderFrame?.url;
       if (frameUrl === undefined || !isAppUrl(frameUrl, devServerUrl)) {
         throw new IpcValidationError(`Rejected IPC "${channel}" from an untrusted sender`);
+      }
+      const role = roles.get(event.sender.id);
+      if (role === undefined || !allowed.includes(role)) {
+        throw new IpcValidationError(`Rejected IPC "${channel}" from a window that may not use it`);
       }
       const parsed = requestSchema.safeParse(payload);
       if (!parsed.success) {

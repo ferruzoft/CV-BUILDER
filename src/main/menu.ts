@@ -30,6 +30,7 @@ export const MENU_LABELS = {
     zoomIn: 'Zoom In',
     zoomOut: 'Zoom Out',
     fullScreen: 'Full Screen',
+    previewWindow: 'Preview in Window',
     window: 'Window',
     minimize: 'Minimize',
     help: 'Help',
@@ -55,6 +56,7 @@ export const MENU_LABELS = {
     zoomIn: 'Acercar',
     zoomOut: 'Alejar',
     fullScreen: 'Pantalla completa',
+    previewWindow: 'Vista previa en ventana',
     window: 'Ventana',
     minimize: 'Minimizar',
     help: 'Ayuda',
@@ -80,6 +82,7 @@ export const MENU_LABELS = {
     zoomIn: 'Ampliar',
     zoomOut: 'Reduzir',
     fullScreen: 'Tela cheia',
+    previewWindow: 'Pré-visualização em janela',
     window: 'Janela',
     minimize: 'Minimizar',
     help: 'Ajuda',
@@ -87,22 +90,27 @@ export const MENU_LABELS = {
   },
 } as const satisfies Record<UiLanguage, Record<string, string>>;
 
-function send(channel: string, command: string): void {
-  const window = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows().find((w) => w.isVisible());
-  if (window && !window.isDestroyed()) window.webContents.send(channel, command);
-}
-
-const sendHistory = (command: 'undo' | 'redo') => {
-  send(IpcEvent.HistoryCommand, command);
-};
-const sendCommand = (command: AppCommand) => {
-  send(IpcEvent.AppCommand, command);
-};
-
 export function buildApplicationMenuTemplate(
   isDev: boolean,
   language: UiLanguage,
+  /** Delivers a command; by default to the focused (else first visible) window. */
+  deliver?: (channel: string, command: string) => void,
 ): MenuItemConstructorOptions[] {
+  const send = (channel: string, command: string): void => {
+    if (deliver) {
+      deliver(channel, command);
+      return;
+    }
+    const window =
+      BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows().find((w) => w.isVisible());
+    if (window && !window.isDestroyed()) window.webContents.send(channel, command);
+  };
+  const sendHistory = (command: 'undo' | 'redo') => {
+    send(IpcEvent.HistoryCommand, command);
+  };
+  const sendCommand = (command: AppCommand) => {
+    send(IpcEvent.AppCommand, command);
+  };
   const isMac = process.platform === 'darwin';
   const l = MENU_LABELS[language];
   const template: MenuItemConstructorOptions[] = [
@@ -169,6 +177,15 @@ export function buildApplicationMenuTemplate(
               { type: 'separator' },
             ] as const)
           : []),
+        {
+          id: 'app-preview-window',
+          label: l.previewWindow,
+          accelerator: 'CmdOrCtrl+Shift+P',
+          click: () => {
+            sendCommand('previewWindow');
+          },
+        },
+        { type: 'separator' },
         { role: 'resetZoom', label: l.resetZoom },
         { role: 'zoomIn', label: l.zoomIn },
         { role: 'zoomOut', label: l.zoomOut },

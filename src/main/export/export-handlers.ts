@@ -269,10 +269,15 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
     return { ok: (await shell.openPath(userThemesDir())) === '' };
   });
 
-  handle(IpcChannel.PreviewRender, async ({ document, variant, themePatch }) => {
-    const { pdf, pageCount, cv } = await service.preview(document, variant, themePatch);
-    return { pdf, pageCount, missingTranslations: cv.missingTranslations.length };
-  });
+  // Both windows print previews: the main one and the preview window (ADR 0025).
+  handle(
+    IpcChannel.PreviewRender,
+    async ({ document, variant, themePatch }) => {
+      const { pdf, pageCount, cv } = await service.preview(document, variant, themePatch);
+      return { pdf, pageCount, missingTranslations: cv.missingTranslations.length };
+    },
+    ['main', 'preview'],
+  );
 
   /** Builds, writes and verifies one file at `target`. */
   async function exportTo(

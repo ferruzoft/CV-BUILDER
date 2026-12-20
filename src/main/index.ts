@@ -4,14 +4,20 @@ import { app, BrowserWindow, Menu, nativeTheme } from 'electron';
 import { IpcChannel, IpcEvent } from '@shared/ipc-channels';
 import { APP_ORIGIN } from '@shared/url-policy';
 import { handleAppScheme, registerAppSchemeAsPrivileged } from './app-protocol';
-import { createIpcRegistrar } from './ipc';
+import { assignWindowRole, createIpcRegistrar } from './ipc';
+import { PreviewWindowController } from './preview-window';
 import { buildApplicationMenuTemplate } from './menu';
 import { registerExportHandlers } from './export/export-handlers';
 import { registerProjectHandlers } from './project-handlers';
 import { isUiLanguage, type Preferences, type UiLanguage } from '@shared/preferences';
 import { PreferencesStore } from './preferences';
 import { fontsDir, legalFiles, userFontsDir } from './resources';
-import { applySessionSecurity, hardenAllWebContents, openExternalSafely } from './security';
+import {
+  applySessionSecurity,
+  hardenAllWebContents,
+  openExternalSafely,
+  secureWebPreferences,
+} from './security';
 
 const devServerUrl = app.isPackaged ? undefined : process.env.ELECTRON_RENDERER_URL;
 
@@ -42,21 +48,9 @@ function createMainWindow(): BrowserWindow {
     title: 'CV Builder',
     // Matches --bg of the chosen appearance (global.css), so the window never flashes the other one.
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#111114' : '#f7f7f8',
-    webPreferences: {
-      preload: join(__dirname, '../preload/index.js'),
-      contextIsolation: true,
-      sandbox: true,
-      nodeIntegration: false,
-      nodeIntegrationInWorker: false,
-      nodeIntegrationInSubFrames: false,
-      webSecurity: true,
-      allowRunningInsecureContent: false,
-      experimentalFeatures: false,
-      webviewTag: false,
-      navigateOnDragDrop: false,
-      spellcheck: true,
-    },
+    webPreferences: secureWebPreferences(join(__dirname, '../preload/index.js')),
   });
+  assignWindowRole(window.webContents, 'main');
 
   window.once('ready-to-show', () => {
     // Open maximized; width/height above are the size it restores to.
@@ -110,7 +104,14 @@ function interfaceLanguage(preferences: Preferences): UiLanguage {
 }
 
 function applyMenu(language: UiLanguage): void {
-  Menu.setApplicationMenu(Menu.buildFromTemplate(buildApplicationMenuTemplate(!app.isPackaged, language)));
+  Menu.setApplicationMenu(
+    // Menu commands act on the CV in the main window, also when the preview window has the focus.
+    Menu.buildFromTemplate(
+      buildApplicationMenuTemplate(!app.isPackaged, language, (channel, command) => {
+        if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, command);
+      }),
+    ),
+  );
 }
 
 /**
@@ -124,7 +125,11 @@ const forRenderer = (preferences: Preferences): Preferences =>
 /** The window's own background (seen while resizing) follows the appearance in use. */
 function syncWindowBackground(): void {
   mainWindow?.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#111114' : '#f7f7f8');
+  previewWindow?.syncBackground();
 }
+
+/** The preview window (ADR 0025); created once the app is ready. */
+let previewWindow: PreviewWindowController | null = null;
 let exportHandlers: { dispose(): void } | null = null;
 
 function openMainWindow(): void {
@@ -132,6 +137,8 @@ function openMainWindow(): void {
   mainWindow = window;
   window.on('closed', () => {
     mainWindow = null;
+    // The preview shows the main window's document: it closes with it.
+    previewWindow?.close();
     // The hidden print window would otherwise keep the app alive (window-all-closed never fires).
     exportHandlers?.dispose();
   });
@@ -177,6 +184,19 @@ function registerIpcHandlers(preferences: PreferencesStore): void {
   handle(IpcChannel.ShellOpenExternal, async ({ url }) => ({
     opened: await openExternalSafely(url),
   }));
+
+  // The preview window (ADR 0025): opened and fed by the main window; it only asks for the last content.
+  const preview = new PreviewWindowController(app.getPath('userData'), devServerUrl, (open) => {
+    if (mainWindow && !mainWindow.isDestroyed())
+      mainWindow.webContents.send(IpcEvent.PreviewWindowState, { open });
+  });
+  previewWindow = preview;
+  handle(IpcChannel.PreviewWindowOpen, async () => {
+    await preview.open();
+    return { ok: true };
+  });
+  handle(IpcChannel.PreviewWindowPublish, (content) => ({ delivered: preview.publish(content) }));
+  handle(IpcChannel.PreviewWindowCurrent, () => preview.current(), ['preview']);
 }
 
 const gotLock = app.requestSingleInstanceLock();

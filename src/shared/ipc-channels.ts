@@ -32,6 +32,12 @@ export const IpcChannel = {
   IconsUpdate: 'icons:update',
   IconsDelete: 'icons:delete',
   PreviewRender: 'preview:render',
+  /** Opens (or brings to the front) the preview window (ADR 0025). Main window only. */
+  PreviewWindowOpen: 'preview-window:open',
+  /** What the preview window must show, sent by the main window whenever it changes. Main window only. */
+  PreviewWindowPublish: 'preview-window:publish',
+  /** The last published content, asked by the preview window when it loads. Preview window only. */
+  PreviewWindowCurrent: 'preview-window:current',
   ExportRun: 'export:run',
   ExportReveal: 'export:reveal',
   ExportBatch: 'export:batch',
@@ -48,6 +54,10 @@ export const IpcEvent = {
   ExportProgress: 'export:progress',
   /** Edit → Undo / Redo from the native menu (Ctrl/Cmd+Z, Ctrl+Y / Shift+Cmd+Z): payload 'undo' | 'redo'. */
   HistoryCommand: 'app:history',
-  /** File → Home, Help → Tutorial from the native menu: payload 'home' | 'tutorial'. */
+  /** File → Home, Help → Tutorial, View → Preview in window from the native menu (an AppCommand). */
   AppCommand: 'app:command',
+  /** To the main window: the preview window opened or closed (payload `{ open: boolean }`). */
+  PreviewWindowState: 'preview-window:state',
+  /** To the preview window: new content to show (a PreviewWindowContent). */
+  PreviewWindowContent: 'preview-window:content',
 } as const;

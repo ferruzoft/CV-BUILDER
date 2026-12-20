@@ -38,6 +38,27 @@ export function applySessionSecurity(devServerUrl: string | undefined): void {
   }
 }
 
+/**
+ * The webPreferences of every app window (main and preview, ADR 0025): one definition, so a second window can
+ * never be weaker than the first.
+ */
+export function secureWebPreferences(preload: string): Electron.WebPreferences {
+  return {
+    preload,
+    contextIsolation: true,
+    sandbox: true,
+    nodeIntegration: false,
+    nodeIntegrationInWorker: false,
+    nodeIntegrationInSubFrames: false,
+    webSecurity: true,
+    allowRunningInsecureContent: false,
+    experimentalFeatures: false,
+    webviewTag: false,
+    navigateOnDragDrop: false,
+    spellcheck: true,
+  };
+}
+
 /** Opens a URL in the OS only when it is `https:` or `mailto:`. */
 export async function openExternalSafely(url: string): Promise<boolean> {
   if (!isAllowedExternalUrl(url)) return false;

@@ -76,6 +76,26 @@ const backupInfo = z.object({
   size: z.number(),
 });
 
+/**
+ * What the preview window shows (ADR 0025): one pane, or the two compared variants, each with the document as
+ * it is in the main window (unsaved edits included) and the theme editor's unsaved changes.
+ */
+export const previewWindowContentSchema = z.strictObject({
+  title: z.string().max(300),
+  language: z.enum(UI_LANGUAGES),
+  panes: z
+    .array(
+      z.strictObject({
+        title: z.string().max(200),
+        document: cvDocumentSchema,
+        variant: variantSchema,
+        themePatch: themePatchSchema.optional(),
+      }),
+    )
+    .max(2),
+});
+export type PreviewWindowContent = z.infer<typeof previewWindowContentSchema>;
+
 /** Name and unit names of a rating icon, as the user types them (ADR 0024). */
 const iconDetails = z.strictObject({
   name: z.string().trim().min(1).max(MAX_ICON_NAME),
@@ -451,6 +471,19 @@ export const ipcContract = {
   [IpcChannel.ThemesOpenFolder]: {
     request: z.undefined(),
     response: z.object({ ok: z.boolean() }),
+  },
+  [IpcChannel.PreviewWindowOpen]: {
+    request: z.undefined(),
+    response: z.object({ ok: z.boolean() }),
+  },
+  [IpcChannel.PreviewWindowPublish]: {
+    request: previewWindowContentSchema,
+    /** false when no preview window is open (nothing was sent). */
+    response: z.object({ delivered: z.boolean() }),
+  },
+  [IpcChannel.PreviewWindowCurrent]: {
+    request: z.undefined(),
+    response: previewWindowContentSchema.nullable(),
   },
   [IpcChannel.PreviewRender]: {
     request: z.strictObject({

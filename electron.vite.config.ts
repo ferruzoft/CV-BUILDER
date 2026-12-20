@@ -43,6 +43,13 @@ export default defineConfig({
       outDir: 'out/preload',
       // Sandboxed preloads cannot `require` from node_modules: bundle everything.
       externalizeDeps: false,
+      // The main window's bridge, and the preview window's minimal one (ADR 0025).
+      rolldownOptions: {
+        input: {
+          index: resolve(__dirname, 'src/preload/index.ts'),
+          preview: resolve(__dirname, 'src/preload/preview.ts'),
+        },
+      },
     },
   },
   renderer: {
