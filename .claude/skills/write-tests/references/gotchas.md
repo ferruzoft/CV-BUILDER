@@ -53,3 +53,8 @@
   reaches the page: launch with `realColorScheme: true` (helper option → `colorScheme: null`) to test it.
 - Each launch gets a fresh profile, so preferences (language, appearance) start from defaults; to test
   persistence, pass the same `userDataDir`, `close()` and launch again, and delete the folder yourself.
+- Fresh profiles would show the first-run setup and the tour offer over the app: the helper sets
+  `CV_BUILDER_E2E_SKIP_INTRO=1` unless `intro: true`. Native menu items are clicked with
+  `Menu.getApplicationMenu()?.getMenuItemById('app-home' | 'app-tutorial')?.click()` from `app.evaluate`.
+- A test that relaunches with the same `userDataDir` must close the app in `finally` before deleting the
+  folder; otherwise the EPERM from the still-open app hides the assertion that really failed.

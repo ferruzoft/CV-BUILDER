@@ -34,8 +34,9 @@ only in the session scratchpad, and those files are deleted afterwards.
 
 - E2E/automation env vars: `CV_BUILDER_USER_DATA` (temp profile), `CV_BUILDER_E2E_IMPORT` (file offered for
   import on the welcome screen; the app never looks for one on its own), `CV_BUILDER_E2E_EXPORT_DIR` (exports without the save dialog), `CV_BUILDER_E2E_OPEN_FILE` (file opened instead of
-  the open dialog, e.g. a project zip), `CV_BUILDER_E2E_EXECUTABLE` (packaged app),
-  `CV_BUILDER_E2E_SCALE` (fixed device scale factor for visual snapshots).
+  the open dialog — a JSON or a project zip; `:cancel` acts as a cancelled dialog), `CV_BUILDER_E2E_EXECUTABLE` (packaged app),
+  `CV_BUILDER_E2E_SCALE` (fixed device scale factor for visual snapshots), `CV_BUILDER_E2E_SKIP_INTRO=1`
+  (first-run setup and tour offer treated as seen; the E2E helper sets it unless `intro: true`).
 - Interface language and appearance live in `<userData>/preferences.json`, owned by main and applied before
   the window opens (ADR 0018). Playwright emulates `prefers-color-scheme: light`: E2E that checks the
   appearance launches with `realColorScheme: true`.

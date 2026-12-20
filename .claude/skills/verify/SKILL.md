@@ -61,6 +61,7 @@ Comparing with the approved designs in `reference/` uses the user's real data: r
 - Adding a method to `window.cvApi` breaks the exact key list in `tests/e2e/app-shell.spec.ts` — update it.
 - E2E launch env is set by `tests/e2e/helpers/launch.ts` (`CV_BUILDER_USER_DATA` for a temporary profile,
   `CV_BUILDER_E2E_IMPORT` for the file offered on the welcome screen, `CV_BUILDER_E2E_EXPORT_DIR` to skip the
-  save dialog). Ad-hoc scripts must set the same variables.
+  save dialog, `CV_BUILDER_E2E_SKIP_INTRO=1` so the first-run setup and tour offer do not cover the app).
+  Ad-hoc scripts must set the same variables.
 - Text extracted from narrow columns contains line breaks: normalize whitespace before matching phrases.
 - Assertions must not depend on the OS UI language: use `data-testid`s, not visible labels.

@@ -30,7 +30,8 @@ Suggested order (each is a work package with its own review and commits):
 1. **Cleanup** — #4 and #5, so later docs changes land on a clean base. ✅ Done 2026-12-19 (ADR 0016).
 2. **Licence and publishing readiness** — #13 (depends on the privacy work of #5). ✅ Done 2026-12-19 (ADR 0017).
 3. **Preferences** — #1 and #2: they are the base of the wizard. ✅ Done 2026-12-19 (ADR 0018).
-4. **Home and tutorial** — #9 and #10, designed together (the wizard's first step is the home screen).
+4. **Home and tutorial** — #9 and #10, designed together (the wizard's first step is the home screen). ✅ Done
+   2026-12-19 (ADR 0019).
 5. **Export tabs** — #3.
 6. **Themes** — #6.
 7. **Fonts** — #7, then **rating icons** — #8 (both are "user assets" and share the import, validation and
@@ -273,7 +274,8 @@ check the preview and the Word file).
 
 ## 9. Back to the home screen with a CV loaded
 
-**Status.** Approved by the user (2026-12-19) as proposed below.
+**Status.** Approved by the user (2026-12-19) as proposed below. ✅ Done 2026-12-19 (ADR 0019): Home is the first
+nav entry and File → Home; the brand did not become a second Home link (one control is enough).
 
 **Today.** `App.tsx` shows `WelcomeScreen` only while `phase !== 'ready'`; once a project is open there is
 no way back. Settings has _Import another file_ but not "start a new CV".
@@ -292,6 +294,9 @@ no way back. Settings has _Import another file_ but not "start a new CV".
 item, E2E (`nav-home`). **M.**
 
 ## 10. First-run wizard and tour, repeatable
+
+**Status.** ✅ Done 2026-12-19 (ADR 0019): setup step on first run, tour offer, 11-step tour, repeat from Home,
+Settings and Help → Tutorial; the native menu follows the interface language.
 
 **Proposal.**
 

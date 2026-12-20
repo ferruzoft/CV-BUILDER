@@ -10,10 +10,24 @@ apply at once and are remembered. The appearance changes only the app: your CV k
 
 ## 1. First start
 
+- The first time, the app asks for the interface language and appearance (step 1 of 2) and then how to
+  begin (step 2).
 - The welcome screen offers two ways to begin: _Import JSON file…_ (a CV Builder seed or project file, or a
   **JSON Resume** file) or _Start with an empty CV_.
 - Your project is saved automatically (the indicator at the bottom left says _Saved_). It lives in
   `cv.json` inside the data folder: Settings → _Open data folder_.
+
+- Once your CV is open, the app offers a **tour** of about two minutes: where languages, sections, variants,
+  designs, export and the ATS review are. _Not now_ asks again next time; _Don't show again_ never does.
+  Repeat it any time from **Home**, Settings or **Help → Tutorial**. It follows the interface language, and
+  its first step lets you change it.
+
+## Home
+
+The first entry of the navigation (also **File → Home**, Ctrl+Shift+H). It shows the CV you have open and
+lets you continue, **start from another CV** (import a file or start empty — it asks first, and the current
+CV is backed up so Settings → Backups can bring it back), change the language and appearance, and repeat the
+tutorial.
 
 ## 2. Editor
 
