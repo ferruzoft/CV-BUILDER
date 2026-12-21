@@ -27,6 +27,9 @@ Sem contas, sem servidores, sem telemetria: tudo fica no seu computador.
   lote.
 - **Metadados do arquivo** editados antes de exportar e **verificados depois**; revisão ATS, "o que o parser
   vê" e comparação local com uma vaga.
+- **Preparo do currículo**: um número de 0 a 100 % no Início e no editor, com os próximos passos primeiro (quanto
+  cada um soma e um botão que leva até lá) e um aviso curto em 50, 80 e 100 %. Os critérios e seus pesos estão no
+  [manual](docs/manual/pt/02-editor.md).
 - **Dados seguros**: JSON legível, backups automáticos, o projeto inteiro em um zip.
 - **Sua interface**: espanhol, português ou inglês (menus incluídos); aparência clara, escura ou a do sistema;
   uma tela Início e um tour guiado curto, que pode ser repetido em Ajuda → Tutorial.
@@ -48,8 +51,9 @@ Leia isto antes de contar com o aplicativo para uma candidatura importante.
 - **Os arquivos Word foram conferidos só no Microsoft Word 365 para Windows.** LibreOffice, Google Docs, Pages e
   versões antigas do Word não foram testados e podem diagramar o currículo de outro jeito (colunas laterais,
   espaçamento). O PDF é a referência.
-- **A revisão ATS é uma orientação, não uma garantia.** Ela verifica o que costuma confundir os sistemas de
-  recrutamento; ninguém pode garantir como o sistema de uma empresa específica vai ler um currículo.
+- **A revisão ATS e o preparo do currículo são uma orientação, não uma garantia.** Eles verificam o que costuma
+  confundir os sistemas de recrutamento; ninguém pode garantir como o sistema de uma empresa específica vai ler um
+  currículo.
 - **Acessibilidade**: o uso pelo teclado e os rótulos para leitores de tela seguem as práticas usuais, mas o
   aplicativo não foi testado com um leitor de tela real (NVDA, Narrador, VoiceOver).
 - **Suas cópias são responsabilidade sua.** Tudo fica neste computador, inclusive os backups (na mesma pasta).

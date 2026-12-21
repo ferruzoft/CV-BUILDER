@@ -59,7 +59,8 @@ Suggested order (each is a work package with its own review and commits):
 13. **Cleanup** — #22, first, so the rest lands on a clean base. ✅ Done 2026-12-21.
 14. **Starter kit by hand and the GitHub summary** — #20 and #23 (texts only). ✅ Done 2026-12-21.
 15. **Requirements check** — #19. ✅ Done 2026-12-21 (ADR 0028).
-16. **CV readiness score** — #21, the largest; it needs the clean base and touches Home and the editor.
+16. **CV readiness score** — #21, the largest; it needs the clean base and touches Home and the editor. ✅ Done
+    2026-12-21 (ADR 0029).
 
 ## Decisions
 
@@ -717,6 +718,11 @@ steps of doing it yourself.
 The existing test that checks the kit's guides name the app's buttons exactly covers the new text. **S.**
 
 ## 21. CV readiness score (gamified)
+
+**Status.** ✅ Done 2026-12-21 (ADR 0029), as proposed: 17 criteria with fixed weights (content 65, format 35), a
+ring on Home and in the editor's toolbar, a checklist dialog (next three steps with "+n %" and a button to the fix,
+what is done, what does not count), notes at 50, 80 and 100 % shown once, a "Ready to send" badge, manual chapter 2
+in three languages. Reading order and embedded fonts stay in Export → ATS review (they need the exported file).
 
 **Request** (2026-12-21). When importing a CV or starting from zero, show what percentage of ATS criteria it meets, so
 the user wants to reach 100 % — a gamified approach — with clear evaluation criteria.

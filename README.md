@@ -25,6 +25,9 @@ No accounts, no servers, no telemetry: everything stays on your machine.
   self-contained HTML, Markdown, ATS plain text, JSON and JSON Resume — one at a time or in batches.
 - **File metadata** edited before exporting and **verified after**; ATS checks, "what the parser sees" and
   local job-offer matching.
+- **CV readiness**: a figure from 0 to 100 % on Home and in the editor, with the next steps first (what each one
+  adds and a button that takes you there) and a short note at 50, 80 and 100 %. The criteria and their weights are
+  listed in the [manual](docs/manual/en/02-editor.md).
 - **Safe data**: readable JSON, automatic backups, the whole project as a zip.
 - **Your interface**: Spanish, Portuguese or English (menus included); light, dark or the system's
   appearance; a Home screen and a short guided tour, repeatable from Help → Tutorial.
@@ -45,8 +48,8 @@ Read this before relying on the app for an important application.
 - **Word files were checked in Microsoft Word 365 on Windows only.** LibreOffice, Google Docs, Pages and older
   versions of Word were not tested and may lay out the CV differently (side columns, spacing). The PDF is the
   reference.
-- **The ATS review is guidance, not a guarantee.** It checks what commonly trips applicant tracking systems;
-  no one can promise how a particular employer's system reads a CV.
+- **The ATS review and CV readiness are guidance, not a guarantee.** They check what commonly trips applicant
+  tracking systems; no one can promise how a particular employer's system reads a CV.
 - **Accessibility**: keyboard use and screen-reader labels follow the usual practices, but the app has not been
   tested with a real screen reader (NVDA, Narrator, VoiceOver).
 - **Your copies are your responsibility.** Everything stays on this computer, backups included (in the same

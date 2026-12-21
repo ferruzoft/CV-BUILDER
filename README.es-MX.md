@@ -28,6 +28,9 @@ Sin cuentas, sin servidores, sin telemetría: todo se queda en tu computadora.
   lotes.
 - **Metadatos del archivo** editados antes de exportar y **verificados después**; revisión ATS, "lo que ve el
   parser" y comparación local con una oferta de empleo.
+- **Preparación del CV**: una cifra de 0 a 100 % en Inicio y en el editor, con los siguientes pasos primero (cuánto
+  suma cada uno y un botón que te lleva ahí) y un aviso breve al 50, 80 y 100 %. Los criterios y sus pesos están en
+  el [manual](docs/manual/es/02-editor.md).
 - **Datos seguros**: JSON legible, copias de seguridad automáticas, el proyecto completo como zip.
 - **Tu interfaz**: español, portugués o inglés (menús incluidos); apariencia clara, oscura o la del sistema;
   una pantalla de Inicio y un recorrido guiado corto, que puedes repetir desde Ayuda → Tutorial.
@@ -50,8 +53,9 @@ Lee esto antes de confiar en la app para una postulación importante.
 - **Los archivos de Word se revisaron solo en Microsoft Word 365 para Windows.** LibreOffice, Google Docs,
   Pages y versiones anteriores de Word no se probaron y pueden acomodar el CV de otra forma (columnas laterales,
   espaciado). El PDF es la referencia.
-- **La revisión ATS es una guía, no una garantía.** Revisa lo que suele confundir a los sistemas de
-  seguimiento de candidatos; nadie puede asegurar cómo leerá un CV el sistema de una empresa en particular.
+- **La revisión ATS y la preparación del CV son una guía, no una garantía.** Revisan lo que suele confundir a
+  los sistemas de seguimiento de candidatos; nadie puede asegurar cómo leerá un CV el sistema de una empresa en
+  particular.
 - **Accesibilidad**: el uso con teclado y las etiquetas para lectores de pantalla siguen las prácticas
   habituales, pero la app no se ha probado con un lector de pantalla real (NVDA, Narrador, VoiceOver).
 - **Tus copias son tu responsabilidad.** Todo se queda en esta computadora, también las copias de seguridad
