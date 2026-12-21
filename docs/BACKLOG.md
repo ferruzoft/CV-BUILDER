@@ -58,7 +58,7 @@ Suggested order (each is a work package with its own review and commits):
     2026-12-20 (ADR 0027).
 13. **Cleanup** — #22, first, so the rest lands on a clean base. ✅ Done 2026-12-21.
 14. **Starter kit by hand and the GitHub summary** — #20 and #23 (texts only). ✅ Done 2026-12-21.
-15. **Requirements check** — #19.
+15. **Requirements check** — #19. ✅ Done 2026-12-21 (ADR 0028).
 16. **CV readiness score** — #21, the largest; it needs the clean base and touches Home and the editor.
 
 ## Decisions
@@ -653,6 +653,11 @@ fits the CSP.
 preload, renderer), a test, a skill, release steps for the videos. **L.**
 
 ## 19. Check what the computer needs before it fails
+
+**Status.** ✅ Done 2026-12-21 (ADR 0028), as proposed: Windows installer stops before Windows 10 in the system's
+language, macOS minimum 13 Ventura (Electron 45's own list), startup checks (data folder, app files, free space)
+with localized dialogs and official links, a developer preflight for Node and npm, _System requirements_ in the
+READMEs and the manual. Nothing about Node or environment variables for end users: the app carries its own runtime.
 
 **Request** (2026-12-21). If someone receives the installer, the app should first check that their computer has what
 it needs — the user mentioned Node and environment variables — and otherwise say what is missing, with official

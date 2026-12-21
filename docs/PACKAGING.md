@@ -96,3 +96,12 @@ request filter. Must remain optional and disableable.
 
 ADR 0005 keeps the `enableNodeCliInspectArguments` fuse on so Playwright can drive the packaged app. For a release
 build that will not be E2E-tested, set it to `false` in `electron-builder.yml`.
+
+## What the installers refuse (ADR 0028)
+
+- **Windows**: `build/installer.nsh` stops the NSIS installer on Windows older than 10 with a message in the system's
+  language. Checked: the include is compiled into the installer (`builder-debug.yml`) and a silent install and
+  uninstall still work on Windows 10. The portable `.exe` has no installer and no such check.
+- **macOS**: `mac.minimumSystemVersion: '13.0'` (Electron 45 supports Ventura and later). Not tried on a Mac.
+- **Linux**: electron-builder's default dependency lists for `.deb` and `.rpm`; the AppImage needs FUSE (the READMEs
+  link the AppImage documentation).
