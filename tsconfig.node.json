@@ -17,6 +17,7 @@
     "tests/unit/**/*",
     "scripts/lib/*.d.mts",
     "scripts/manual/*.d.mts",
+    "scripts/check-env.d.mts",
     "fixtures/**/*.json"
   ]
 }

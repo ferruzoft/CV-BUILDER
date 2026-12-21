@@ -11,9 +11,12 @@
   },
   "main": "./out/main/index.js",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.12.0",
+    "npm": ">=10.0.0"
   },
   "scripts": {
+    "preinstall": "node scripts/check-env.mjs",
+    "predev": "node scripts/check-env.mjs",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "preview": "electron-vite preview",
