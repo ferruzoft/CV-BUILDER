@@ -30,6 +30,11 @@ Every item's definition of done includes its docs (README, the user manual in do
 | 16  | Help tip cut off at the edge of a panel (bug)       | The bubble opens to the right and is clipped by its scrolling panel  | Renderer (HelpTip) + E2E                       | S      |
 | 17  | CV preview in its own window, kept in sync          | Preview only inside each screen's pane (two panes in _Compare_)      | Main (window, relay), preload, renderer, E2E   | M–L    |
 | 18  | Illustrated user manual in the app (es, pt, en)     | A text-only USER_GUIDE.md in English, outside the app                | Docs, capture scripts, main, renderer, a skill | L      |
+| 19  | Check what the computer needs before it fails       | Requirements only in the README; an unsupported OS just fails        | Installer config, main (startup check), docs   | M      |
+| 20  | Starter kit: fill the JSON by hand, without an AI   | The kit's guide lists fields but assumes an AI does the work         | Starter kit READMEs (3 languages), one test    | S      |
+| 21  | CV readiness score (gamified, 0–100 %)              | ATS review lists findings per check; no overall score or next steps  | Core (score), renderer (Home, editor), i18n    | M–L    |
+| 22  | Remove unused dependencies, code and Markdown       | Not audited since the MVP                                            | package.json, files, notices                   | S      |
+| 23  | A summary for the GitHub "About" box                | None (the repository is not published yet)                           | Text for the user to paste                     | S      |
 
 Suggested order (each is a work package with its own review and commits):
 
@@ -51,35 +56,46 @@ Suggested order (each is a work package with its own review and commits):
     2026-12-20 (ADR 0026).
 12. **Illustrated user manual** — #18, last as the user asked (2026-12-20); see D21 on how it relates to #12. ✅ Done
     2026-12-20 (ADR 0027).
+13. **Cleanup** — #22, first, so the rest lands on a clean base.
+14. **Starter kit by hand and the GitHub summary** — #20 and #23 (texts only).
+15. **Requirements check** — #19.
+16. **CV readiness score** — #21, the largest; it needs the clean base and touches Home and the editor.
 
 ## Decisions
 
 All recommendations below were accepted by the user on 2026-12-19 (D14 and D15, added later, the same day).
 D16–D21 were accepted by the user on 2026-12-20. Packages 10–12 wait until the user asks to start them.
+D22–D27 (2026-12-21) are proposals awaiting the user's answer.
 
-| Id  | Question                                                                                                | Recommendation                                                                                                                                                                                                                                                                                                                                     |
-| --- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | Appearance options                                                                                      | **System** (default, follows Windows/macOS), **Light**, **Dark**. High contrast later, if wanted: it needs a third palette and its own contrast audit.                                                                                                                                                                                             |
-| D2  | Keep the automatic "seed file found, import it?" offer on the welcome screen?                           | **Remove it.** _Import a file_ covers the same need with no special file name; the test-only variable stays (renamed, see #5).                                                                                                                                                                                                                     |
-| D3  | Where does the privacy check get the real values once the seed file is gone? (#5)                       | Real values from the app's own project (`<app folder>/data/cv.json`); the fictitious replica in `fixtures/` as the hook's self-test. See #5 for why.                                                                                                                                                                                               |
-| D4  | Old ADRs that name the seed file                                                                        | Reword them generically ("the private seed"); add ADR 0016 for the new privacy source. The alternative — leaving history untouched — contradicts request 5.                                                                                                                                                                                        |
-| D5  | Replace `docs/PLAN.md` with this backlog?                                                               | **Yes.** Phase history stays in git and in the ADRs' "Phase" field.                                                                                                                                                                                                                                                                                |
-| D6  | Font formats accepted                                                                                   | **TTF only** (and OTF with TrueType outlines). Word embeds TrueType reliably; WOFF/WOFF2 and CFF-based OTF would work in the PDF but not in the DOCX.                                                                                                                                                                                              |
-| D7  | Where custom rating icons live                                                                          | A **library** in the app folder (`icons/`), usable by any theme and chosen per variant, rather than inside one theme folder.                                                                                                                                                                                                                       |
-| D8  | Re-run the tutorial from where?                                                                         | Settings → _Repeat tutorial_, the home screen, and the native **Help** menu.                                                                                                                                                                                                                                                                       |
-| D9  | Deleting `PROMPT_Claude_Code_CV_Builder_Electron.md` (git-ignored; a deny rule protects it from Claude) | The user deletes it, or approves the deletion explicitly when the cleanup starts.                                                                                                                                                                                                                                                                  |
-| D10 | Should the app's Spanish and Portuguese UI texts also be labelled es-MX and pt-BR?                      | Keep the `es` / `pt` codes; their wording is already Latin-American Spanish and Brazilian Portuguese. Review them together with the translated guides.                                                                                                                                                                                             |
-| D11 | Which licence? (#13)                                                                                    | **MIT**: shortest, compatible with every shipped dependency, maximum reuse. Apache-2.0 if an explicit patent grant matters; GPL-3.0 only to force derivatives open.                                                                                                                                                                                |
-| D12 | Who is the copyright holder in LICENSE? (#13)                                                           | The GitHub handle or "CV Builder contributors", not the owner's real name: the privacy rule (and `check:privacy`) treats that name as private.                                                                                                                                                                                                     |
-| D13 | Commits carry the author's personal e-mail; publish the history as it is? (#13)                         | Switch to the GitHub no-reply address from now on; before going public, either rewrite the author e-mail (user runs it; needs a force push) or publish a squashed fresh history.                                                                                                                                                                   |
-| D14 | Which format does the starter kit's example use? (#14)                                                  | The **seed format** (top-level `person`, `experience`, `education`…, texts as `{ "en": …, "es": … }`): short, readable, multilingual, and what an AI fills in reliably. The app keeps importing CV Builder projects and JSON Resume too; the guide says so.                                                                                        |
-| D15 | Hover tooltips or click/keyboard help buttons? (#15)                                                    | A small **"?" button** next to the term that opens a short explanation (a "toggletip"): works with keyboard, screen readers and touch, unlike hover-only tooltips.                                                                                                                                                                                 |
-| D16 | How does the help bubble stay readable wherever its "?" is? (#16)                                       | Show it in the page's **top layer** (popover) placed next to the "?" with CSS anchor positioning, flipping left or up when there is no room, so no panel can clip it. If the spike shows a gap, fall back to measuring and clamping it to the window.                                                                                              |
-| D17 | What does the preview window show? (#17)                                                                | **What the screen it was opened from shows**: the active variant and language from the editor, themes and export; both compared variants side by side from _Compare_. One window, reused; it follows changes live, unsaved theme edits included.                                                                                                   |
-| D18 | Where do the manual's screenshots and videos come from? (#18)                                           | **Generated by a script** (Playwright driving the real app with the fictitious fixture, a fixed window size and scale), with the arrows and coloured frames drawn by the script on the elements it points at. Never captured by hand: the privacy check cannot read pictures, and a script redoes every image in every language after a UI change. |
-| D19 | Image format and weight (#18)                                                                           | **WebP** screenshots (Chromium encodes them, no new tool), about 40–80 KB each, committed and shipped with the app; a test keeps the manual under a size budget (≈ 1.5 MB per language) and fails when it grows past it.                                                                                                                           |
-| D20 | Where do the videos live? (#18)                                                                         | **Few and short** (one per main task, ≤ 30 s, silent, WebM) as **assets of each GitHub release**, linked from the manual (a screenshot opens the video in the browser): not in git history, not in the installer. Every step is also in screenshots, so the manual works offline. Alternative: ship them in the installer (≈ +10–20 MB).           |
-| D21 | The manual and the USER_GUIDE (#12) would say the same twice                                            | **One guide**: the manual's Markdown pages become the user guide in the three languages (GitHub shows them too), and package 11 translates only the README. Otherwise the guide is translated in package 11 and rewritten as the manual in package 12.                                                                                             |
+| Id  | Question                                                                                                | Recommendation                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| --- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Appearance options                                                                                      | **System** (default, follows Windows/macOS), **Light**, **Dark**. High contrast later, if wanted: it needs a third palette and its own contrast audit.                                                                                                                                                                                                                                                                                                        |
+| D2  | Keep the automatic "seed file found, import it?" offer on the welcome screen?                           | **Remove it.** _Import a file_ covers the same need with no special file name; the test-only variable stays (renamed, see #5).                                                                                                                                                                                                                                                                                                                                |
+| D3  | Where does the privacy check get the real values once the seed file is gone? (#5)                       | Real values from the app's own project (`<app folder>/data/cv.json`); the fictitious replica in `fixtures/` as the hook's self-test. See #5 for why.                                                                                                                                                                                                                                                                                                          |
+| D4  | Old ADRs that name the seed file                                                                        | Reword them generically ("the private seed"); add ADR 0016 for the new privacy source. The alternative — leaving history untouched — contradicts request 5.                                                                                                                                                                                                                                                                                                   |
+| D5  | Replace `docs/PLAN.md` with this backlog?                                                               | **Yes.** Phase history stays in git and in the ADRs' "Phase" field.                                                                                                                                                                                                                                                                                                                                                                                           |
+| D6  | Font formats accepted                                                                                   | **TTF only** (and OTF with TrueType outlines). Word embeds TrueType reliably; WOFF/WOFF2 and CFF-based OTF would work in the PDF but not in the DOCX.                                                                                                                                                                                                                                                                                                         |
+| D7  | Where custom rating icons live                                                                          | A **library** in the app folder (`icons/`), usable by any theme and chosen per variant, rather than inside one theme folder.                                                                                                                                                                                                                                                                                                                                  |
+| D8  | Re-run the tutorial from where?                                                                         | Settings → _Repeat tutorial_, the home screen, and the native **Help** menu.                                                                                                                                                                                                                                                                                                                                                                                  |
+| D9  | Deleting `PROMPT_Claude_Code_CV_Builder_Electron.md` (git-ignored; a deny rule protects it from Claude) | The user deletes it, or approves the deletion explicitly when the cleanup starts.                                                                                                                                                                                                                                                                                                                                                                             |
+| D10 | Should the app's Spanish and Portuguese UI texts also be labelled es-MX and pt-BR?                      | Keep the `es` / `pt` codes; their wording is already Latin-American Spanish and Brazilian Portuguese. Review them together with the translated guides.                                                                                                                                                                                                                                                                                                        |
+| D11 | Which licence? (#13)                                                                                    | **MIT**: shortest, compatible with every shipped dependency, maximum reuse. Apache-2.0 if an explicit patent grant matters; GPL-3.0 only to force derivatives open.                                                                                                                                                                                                                                                                                           |
+| D12 | Who is the copyright holder in LICENSE? (#13)                                                           | The GitHub handle or "CV Builder contributors", not the owner's real name: the privacy rule (and `check:privacy`) treats that name as private.                                                                                                                                                                                                                                                                                                                |
+| D13 | Commits carry the author's personal e-mail; publish the history as it is? (#13)                         | Switch to the GitHub no-reply address from now on; before going public, either rewrite the author e-mail (user runs it; needs a force push) or publish a squashed fresh history.                                                                                                                                                                                                                                                                              |
+| D14 | Which format does the starter kit's example use? (#14)                                                  | The **seed format** (top-level `person`, `experience`, `education`…, texts as `{ "en": …, "es": … }`): short, readable, multilingual, and what an AI fills in reliably. The app keeps importing CV Builder projects and JSON Resume too; the guide says so.                                                                                                                                                                                                   |
+| D15 | Hover tooltips or click/keyboard help buttons? (#15)                                                    | A small **"?" button** next to the term that opens a short explanation (a "toggletip"): works with keyboard, screen readers and touch, unlike hover-only tooltips.                                                                                                                                                                                                                                                                                            |
+| D16 | How does the help bubble stay readable wherever its "?" is? (#16)                                       | Show it in the page's **top layer** (popover) placed next to the "?" with CSS anchor positioning, flipping left or up when there is no room, so no panel can clip it. If the spike shows a gap, fall back to measuring and clamping it to the window.                                                                                                                                                                                                         |
+| D17 | What does the preview window show? (#17)                                                                | **What the screen it was opened from shows**: the active variant and language from the editor, themes and export; both compared variants side by side from _Compare_. One window, reused; it follows changes live, unsaved theme edits included.                                                                                                                                                                                                              |
+| D18 | Where do the manual's screenshots and videos come from? (#18)                                           | **Generated by a script** (Playwright driving the real app with the fictitious fixture, a fixed window size and scale), with the arrows and coloured frames drawn by the script on the elements it points at. Never captured by hand: the privacy check cannot read pictures, and a script redoes every image in every language after a UI change.                                                                                                            |
+| D19 | Image format and weight (#18)                                                                           | **WebP** screenshots (Chromium encodes them, no new tool), about 40–80 KB each, committed and shipped with the app; a test keeps the manual under a size budget (≈ 1.5 MB per language) and fails when it grows past it.                                                                                                                                                                                                                                      |
+| D20 | Where do the videos live? (#18)                                                                         | **Few and short** (one per main task, ≤ 30 s, silent, WebM) as **assets of each GitHub release**, linked from the manual (a screenshot opens the video in the browser): not in git history, not in the installer. Every step is also in screenshots, so the manual works offline. Alternative: ship them in the installer (≈ +10–20 MB).                                                                                                                      |
+| D21 | The manual and the USER_GUIDE (#12) would say the same twice                                            | **One guide**: the manual's Markdown pages become the user guide in the three languages (GitHub shows them too), and package 11 translates only the README. Otherwise the guide is translated in package 11 and rewritten as the manual in package 12.                                                                                                                                                                                                        |
+| D22 | What should the requirements check (#19) check?                                                         | **Not Node or environment variables**: the installed app carries its own runtime (Electron includes Node and Chromium), so the person you give it to installs nothing else. Check what can really fail: an unsupported OS version or processor (refused by the installer or the OS, with a clear message), a data folder that cannot be written, too little disk space, missing app files — and, only for people building from source, Node and npm versions. |
+| D23 | In which language do those messages appear?                                                             | The **operating system's** language: Spanish or Portuguese when it is one of those, English otherwise (as the user asked). The app's own language preference applies once it has started.                                                                                                                                                                                                                                                                     |
+| D24 | Filling the starter kit's JSON without an AI (#20)                                                      | Two paths in the guide: **recommended**, start with an empty CV and type it in the app (the editor guides each field); **or** edit the example JSON in a free text editor that marks JSON mistakes, step by step, with the five usual mistakes and how the import error points at the line.                                                                                                                                                                   |
+| D25 | What does the score (#21) measure, and what is it called?                                               | **"CV readiness"**, not "ATS %": no tool can know how a particular company's system reads a CV, and promising it would mislead. It combines content completeness (contact, headline, summary, dated experience, education, skills, translations) with the ATS review's checks for the active variant and language; each missing point says what to do and how much it adds.                                                                                   |
+| D26 | How to find unused dependencies and files (#22)?                                                        | Run a dead-code and dependency finder (knip) **once through npx**, without adding it to the project; remove what it and a manual check confirm, update the notices. Add it to `verify` only if it finds something it would keep finding.                                                                                                                                                                                                                      |
+| D27 | GitHub "About" box (#23)                                                                                | **English** (GitHub shows one text), ≤ 350 characters, plus topics; the user pastes it when publishing (ADR 0017's step). Spanish and Portuguese versions for the user's own use.                                                                                                                                                                                                                                                                             |
 
 ---
 
@@ -635,3 +651,103 @@ fits the CSP.
 
 **Impact.** Docs (≈ 10 chapters × 3 languages), capture scripts, a manual window and Home/Help entries (main,
 preload, renderer), a test, a skill, release steps for the videos. **L.**
+
+## 19. Check what the computer needs before it fails
+
+**Request** (2026-12-21). If someone receives the installer, the app should first check that their computer has what
+it needs — the user mentioned Node and environment variables — and otherwise say what is missing, with official
+links to install it, in the OS language (Spanish, Portuguese, else English).
+
+**Today.** The packaged app bundles Electron, which **includes its own Node.js and Chromium**: the person who installs
+CV Builder needs no Node, no npm and no environment variables (those are only for building it from source, where
+`package.json` asks for Node ≥ 22.12). What can still go wrong for a user: Windows older than 10, an old macOS or a
+Mac of another processor, a Linux AppImage without FUSE, a data folder that cannot be written, a full disk. Today
+those end in an installer or OS error, or in a crash, with no guidance.
+
+**Proposal** (D22, D23).
+
+- **Before installing — the installer and the OS**: the Windows installer refuses Windows versions Electron no
+  longer supports with a message in the OS language; the macOS app declares its minimum macOS version, so macOS
+  shows its own message; the Linux `.deb`/`.rpm` declare their libraries, and the guide explains FUSE for the
+  AppImage with the distribution's official instructions. The minimum versions are taken from Electron's release
+  notes during the package (spike).
+- **When the app starts — what can fail after launch**: data folder writable, some free disk space, the app's own
+  files present (themes, fonts, the manual). If something fails, one window in the OS language says what and how to
+  fix it (with official links where there is one), instead of a blank window or a crash.
+- **For people building from source**: `npm ci`/`npm run dev` first check Node and npm against `engines` and print
+  what to install, with the official links (nodejs.org) and how to check the `PATH`, in the OS language.
+- **Docs**: a _System requirements_ section in the three READMEs and the manual's first chapter — what the app needs,
+  and that nothing else has to be installed.
+- **Tests**: unit tests for the language choice and each check (fake folders, fake free space); E2E starting the app
+  with a read-only data folder; the installer's version guard checked by reading the generated NSIS script.
+
+**Impact.** electron-builder config (NSIS include, macOS minimum, Linux dependencies), a small startup check in main,
+a developer preflight script, docs in three languages. **M.**
+
+## 20. Starter kit: fill the JSON by hand, without an AI
+
+**Request** (2026-12-21). The starter kit's README should explain how to fill the JSON by hand for people who cannot
+use an AI assistant.
+
+**Today.** The kit's `README.md` explains every field, the rules that avoid errors and the AI prompt, but not the
+steps of doing it yourself.
+
+**Proposal** (D24). A section _Without an AI_ in the three kit READMEs:
+
+1. **Easiest**: in the app, _Start with an empty CV_ and type it in the editor — no JSON at all.
+2. **Or edit the example**: copy `cv-example.json`, open it in a free editor that marks JSON mistakes (official link
+   to Visual Studio Code; Notepad works but marks nothing), replace the texts field by field keeping the quotes,
+   commas and brackets, delete the items you do not need, save as UTF-8, import. The five usual mistakes (a missing
+   comma, a comma after the last item, straight quotes inside a text, a date not written `yyyy` or `yyyy-mm`, a
+   language code that is not in `locales`) and what the app's import error tells you.
+
+The existing test that checks the kit's guides name the app's buttons exactly covers the new text. **S.**
+
+## 21. CV readiness score (gamified)
+
+**Request** (2026-12-21). When importing a CV or starting from zero, show what percentage of ATS criteria it meets, so
+the user wants to reach 100 % — a gamified approach — with clear evaluation criteria.
+
+**Today.** Export → _ATS review_ lists checks (reading order, columns, fonts, headings, dates, contact, length, links,
+hidden text, translations) as ok / info / warning for the PDF just rendered. There is no overall figure, it is far
+from the editor, and it does not look at missing content (an empty summary, experience without dates).
+
+**Proposal** (D25).
+
+- **A score from 0 to 100 %** for the active variant and language, computed in `src/core` from (a) content: name and
+  contact, headline, summary, at least one dated experience with bullets, education, skills, every text translated
+  in that language; (b) format: the ATS review's checks. Each criterion has a weight and a plain-language "how to get
+  it" with a link to the field or screen that fixes it. The criteria and weights are listed in the manual, so the
+  score is never a mystery.
+- **Where**: a progress ring on Home and in the editor's top bar ("CV readiness 72 %"), opening a checklist: done,
+  to do (next three first, "+8 %"), and what does not apply to this variant.
+- **Gamified, not noisy**: milestones at 50, 80 and 100 % with a short message the first time each is reached; a
+  badge "Ready to send" at 100 %; the score never blocks anything. Words are honest: _readiness_, not a promise that
+  an ATS will pass the CV.
+- **Tests**: unit tests per criterion and weight (fixture and variations), the ring and checklist in E2E, the three
+  languages, a picture and a section in the manual.
+
+**Impact.** Core (score), renderer (ring, checklist, milestones), i18n, manual (`manual-upkeep`). **M–L.**
+
+## 22. Remove unused dependencies, code and Markdown
+
+**Request** (2026-12-21). Remove dependencies and Markdown files that are no longer used.
+
+**Proposal** (D26). Run knip once through npx (unused files, exports and dependencies), check each finding by hand,
+remove what is really unused, regenerate `THIRD_PARTY_NOTICES.md`, and list Markdown files nothing links to (the
+docs table, CLAUDE.md, skills) for removal. Nothing that the build, the tests, the scripts or the skills use. `verify`
+green and the packaged app tested afterwards. **S.**
+
+## 23. A summary for the GitHub "About" box
+
+**Request** (2026-12-21). A summary of CV Builder for the repository's _About_ section.
+
+**Proposal** (D27). For the user to paste when publishing (ADR 0017):
+
+- **Description** (English, 247 characters): _Offline desktop app to keep your CV as structured, multilingual data
+  (es/pt/en) and export it as tagged PDF, Word, HTML, Markdown, ATS text or JSON Resume — in several designs, tailored
+  per job with variants, with ATS checks. No account, no cloud._
+- **Topics**: `cv`, `resume`, `resume-builder`, `cv-generator`, `ats`, `electron`, `react`, `typescript`, `offline-first`,
+  `multilingual`, `pdf`, `docx`, `json-resume`, `privacy`.
+- Website: empty until there is a download page. Spanish and Portuguese versions of the description for the user's
+  other profiles. **S.**
