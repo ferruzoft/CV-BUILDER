@@ -69,6 +69,10 @@ function imageUrl(src: string): string | undefined {
 }
 
 const VIDEOS = videos as { baseUrl: string | null; chapters: Record<string, string> };
+/** videos.json's address, else the build's (`.env.local`); only an https address shows the video buttons. */
+const VIDEO_BASE = [VIDEOS.baseUrl, import.meta.env.RENDERER_VITE_MANUAL_VIDEOS_URL]
+  .map((url) => url?.trim().replace(/\/+$/, ''))
+  .find((url) => url?.startsWith('https://') === true);
 
 export function ManualApp() {
   const { t } = useTranslation();
@@ -255,14 +259,14 @@ export function ManualApp() {
         data-chapter={chapter?.id}
       >
         {chapter ? chapter.blocks.map(renderBlock) : <p className="muted">{t('manual.empty')}</p>}
-        {video !== undefined && VIDEOS.baseUrl !== null && (
+        {video !== undefined && VIDEO_BASE !== undefined && (
           <p>
             <button
               type="button"
               className="button"
               data-testid="manual-video"
               onClick={() => {
-                openExternal(`${VIDEOS.baseUrl ?? ''}/${language}-${video}.webm`);
+                openExternal(`${VIDEO_BASE}/${language}-${video}.webm`);
               }}
             >
               {t('manual.video')}
