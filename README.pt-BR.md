@@ -46,8 +46,8 @@ Leia isto antes de contar com o aplicativo para uma candidatura importante.
   existe, mas ninguém executou o aplicativo em um Mac ainda — espere problemas e, por favor, informe-os. No
   **Linux** ele só foi compilado (AppImage) no WSL2; os testes da interface não foram executados lá.
 - **Instaladores sem assinatura, sem atualizações automáticas.** O SmartScreen do Windows (e o Gatekeeper do
-  macOS) mostram um aviso na primeira vez; versões novas são instaladas manualmente. Não há página de download:
-  os instaladores são gerados localmente.
+  macOS) mostram um aviso na primeira vez; versões novas são instaladas manualmente. Só os instaladores do
+  Windows são publicados (em Releases); os do macOS e do Linux são gerados localmente.
 - **Os arquivos Word foram conferidos só no Microsoft Word 365 para Windows.** LibreOffice, Google Docs, Pages e
   versões antigas do Word não foram testados e podem diagramar o currículo de outro jeito (colunas laterais,
   espaçamento). O PDF é a referência.
@@ -103,8 +103,8 @@ o seu usuário sem permissões de administrador.
 
 ## Instalação
 
-Os instaladores são gerados localmente (não há CI nem página de download): veja
-[Empacotamento](#empacotamento).
+Windows: baixe o instalador em [Releases](../../releases/latest). Os instaladores do macOS e do Linux não são publicados:
+gere-os você mesmo, veja [Empacotamento](#empacotamento).
 
 - **Windows**: `CV-Builder-<version>-setup-x64.exe` (ou `-arm64`) instala para o usuário atual; ou execute
   `CV-Builder-<version>-portable-x64.exe` sem instalar. Eles não têm assinatura: o SmartScreen pergunta uma vez

@@ -105,3 +105,15 @@ build that will not be E2E-tested, set it to `false` in `electron-builder.yml`.
 - **macOS**: `mac.minimumSystemVersion: '13.0'` (Electron 45 supports Ventura and later). Not tried on a Mac.
 - **Linux**: electron-builder's default dependency lists for `.deb` and `.rpm`; the AppImage needs FUSE (the READMEs
   link the AppImage documentation).
+
+## Before building a release: the manual's videos
+
+The manual shows its video buttons only if the build knows where the videos are published (ADR 0027): put the
+release's download URL in the git-ignored `.env.local` in the project root, then build the installers:
+
+```text
+RENDERER_VITE_MANUAL_VIDEOS_URL=https://github.com/<user>/<repo>/releases/download/v<version>
+```
+
+Upload the installers, `SHA256SUMS.txt` and the videos (`release/manual/*.webm`) to that release. Without the
+setting (and with `baseUrl: null` in `docs/manual/videos.json`) the manual simply shows no video buttons.

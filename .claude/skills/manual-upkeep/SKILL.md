@@ -32,7 +32,10 @@ a picture is missing, orphaned or has no capture, when a chapter grows past 450 
    nothing cut off. The script fails rather than frame something hidden.
 4. **Videos** (`VIDEOS` in `shots.mjs`, listed in `docs/manual/videos.json`): if a recorded flow changed, say so in
    the work package summary. `npm run manual:videos` writes `release/manual/<lang>-<id>.webm` (git-ignored); the user
-   uploads them to a GitHub release and sets `baseUrl` in `videos.json` (the app shows the video buttons only then).
+   uploads them to a GitHub release. The app shows the video buttons only once it knows that release's download URL:
+   `baseUrl` in `videos.json`, or — when the address contains words of the owner's private data (the GitHub user
+   name can), which `check:privacy` rejects in versioned files — `RENDERER_VITE_MANUAL_VIDEOS_URL` in the
+   git-ignored `.env.local`, read at build time. Build the installers after setting it.
 5. `npx vitest run tests/unit/manual.test.ts`, then the full `verify`.
 
 ## Rules

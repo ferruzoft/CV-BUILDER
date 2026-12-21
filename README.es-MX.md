@@ -48,8 +48,8 @@ Lee esto antes de confiar en la app para una postulación importante.
   repórtalos. En **Linux** solo se compiló (AppImage) en WSL2; ahí no se han ejecutado las pruebas de la
   interfaz.
 - **Instaladores sin firmar, sin actualizaciones automáticas.** Windows SmartScreen (y Gatekeeper en macOS)
-  muestran una advertencia la primera vez; las versiones nuevas se instalan a mano. No hay página de descarga:
-  los instaladores se generan localmente.
+  muestran una advertencia la primera vez; las versiones nuevas se instalan a mano. Solo se publican los
+  instaladores de Windows (en Releases); los de macOS y Linux se generan localmente.
 - **Los archivos de Word se revisaron solo en Microsoft Word 365 para Windows.** LibreOffice, Google Docs,
   Pages y versiones anteriores de Word no se probaron y pueden acomodar el CV de otra forma (columnas laterales,
   espaciado). El PDF es la referencia.
@@ -105,8 +105,8 @@ permisos de administrador.
 
 ## Instalación
 
-Los instaladores se generan localmente (no hay CI ni página de descarga): consulta
-[Empaquetado](#empaquetado).
+Windows: descarga el instalador desde [Releases](../../releases/latest). Los instaladores de macOS y Linux no se publican:
+genéralos tú, consulta [Empaquetado](#empaquetado).
 
 - **Windows**: `CV-Builder-<version>-setup-x64.exe` (o `-arm64`) se instala para el usuario actual; o ejecuta
   `CV-Builder-<version>-portable-x64.exe` sin instalar. No están firmados: SmartScreen pregunta una vez

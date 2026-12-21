@@ -44,7 +44,8 @@ Read this before relying on the app for an important application.
   the app on a Mac yet — expect problems, and please report them. **Linux** was only built (AppImage) in WSL2;
   its interface tests have not been run there.
 - **Unsigned installers, no automatic updates.** Windows SmartScreen (and macOS Gatekeeper) warn the first
-  time; a new version is installed by hand. There is no download page: installers are built locally.
+  time; a new version is installed by hand. Only the Windows installers are published (in Releases); macOS and
+  Linux ones are built locally.
 - **Word files were checked in Microsoft Word 365 on Windows only.** LibreOffice, Google Docs, Pages and older
   versions of Word were not tested and may lay out the CV differently (side columns, spacing). The PDF is the
   reference.
@@ -95,7 +96,8 @@ to set up), works without internet and, on Windows, installs for your user witho
 
 ## Install
 
-Installers are built locally (there is no CI or download page): see [Packaging](#packaging).
+Windows: download the installer from [Releases](../../releases/latest). macOS and Linux installers are not published: build
+them yourself, see [Packaging](#packaging).
 
 - **Windows**: `CV-Builder-<version>-setup-x64.exe` (or `-arm64`) installs for the current user; or run
   `CV-Builder-<version>-portable-x64.exe` without installing. They are unsigned: SmartScreen asks once
