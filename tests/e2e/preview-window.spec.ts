@@ -59,7 +59,7 @@ test('follows the main window: content language, variant settings and unsaved th
   await window.getByTestId('variant-page').selectOption('Letter');
   await expect(pages).toHaveAttribute('data-rendered', /\|Letter\|es\|/, { timeout: 30_000 });
 
-  // An unsaved theme change (the largest margins) adds pages in the window too.
+  // An unsaved theme change (the largest top and bottom margins) adds pages in the window too…
   const before = Number(await pages.getAttribute('data-page-count'));
   await window.getByTestId('nav-themes').click();
   await window.getByTestId('theme-margin-top').fill('60');
@@ -67,9 +67,15 @@ test('follows the main window: content language, variant settings and unsaved th
   await expect
     .poll(async () => Number(await pages.getAttribute('data-page-count')), { timeout: 30_000 })
     .toBeGreaterThan(before);
+  // …and discarding it brings the theme's own layout back, there too (the rest of the test, and anyone watching
+  // it run, see the normal margins: the 60 mm ones made the CV look sunk and centred).
+  await window.getByTestId('theme-discard').click();
+  await expect
+    .poll(async () => Number(await pages.getAttribute('data-page-count')), { timeout: 30_000 })
+    .toBe(before);
 
   // An unsaved text edit in the editor: a much longer summary adds pages again.
-  const withMargins = Number(await pages.getAttribute('data-page-count'));
+  const baseline = before;
   await window.getByTestId('nav-editor').click();
   await window.getByTestId('tree-summary').click();
   const card = window.getByTestId('item-summary');
@@ -77,7 +83,7 @@ test('follows the main window: content language, variant settings and unsaved th
   await window.locator('[id="f__summary__summary__text__-"]').fill('Resumen largo de prueba. '.repeat(300));
   await expect
     .poll(async () => Number(await pages.getAttribute('data-page-count')), { timeout: 30_000 })
-    .toBeGreaterThan(withMargins);
+    .toBeGreaterThan(baseline);
 });
 
 test('fits the window: no zoom or magnifier, pages that keep their width, and opening it again reuses it', async () => {
