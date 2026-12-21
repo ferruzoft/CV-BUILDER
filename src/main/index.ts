@@ -12,7 +12,10 @@ import { registerExportHandlers } from './export/export-handlers';
 import { registerProjectHandlers } from './project-handlers';
 import { isUiLanguage, type Preferences, type UiLanguage } from '@shared/preferences';
 import { PreferencesStore } from './preferences';
-import { fontsDir, legalFiles, userFontsDir } from './resources';
+import { builtinThemesDir, fontsDir, legalFiles, starterKitDir, userFontsDir } from './resources';
+import { checkStartup } from './system/startup-check';
+import { reportStartupProblems } from './system/startup-dialogs';
+import { messageLanguage } from '@shared/startup-messages';
 import {
   applySessionSecurity,
   hardenAllWebContents,
@@ -237,6 +240,24 @@ if (!gotLock) {
     handleAppScheme(join(__dirname, '../renderer'), fontsDir(), userFontsDir());
     applyMenu(interfaceLanguage(preferences.get()));
     registerIpcHandlers(preferences);
+    // What can still fail on this computer (ADR 0028): told in the person's language, before any window.
+    // A failure of the check itself must not keep the app from starting: it opens as before.
+    const minFree = Number(process.env.CV_BUILDER_E2E_MIN_FREE_BYTES);
+    const proceed = await checkStartup({
+      dataDir: join(app.getPath('userData'), 'data'),
+      resourceDirs: [builtinThemesDir(), fontsDir(), starterKitDir()],
+      ...(Number.isFinite(minFree) && minFree > 0 ? { minFreeBytes: minFree } : {}),
+    })
+      .then((problems) => {
+        const chosen = preferences.get().language;
+        const language = messageLanguage([chosen, ...app.getPreferredSystemLanguages(), app.getLocale()]);
+        return reportStartupProblems(problems, language);
+      })
+      .catch(() => true);
+    if (!proceed) {
+      app.quit();
+      return;
+    }
     openMainWindow();
 
     app.on('activate', () => {
