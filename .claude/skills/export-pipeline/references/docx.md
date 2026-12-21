@@ -21,7 +21,7 @@ Pipeline: `resolveCv` → `renderDocx` (`src/core/export/docx.ts`) → `Packer.p
   unsplittable row per main block, a vertically merged sidebar cell and a final splittable filler row.
   Without the filler row a sidebar longer than the main column leaves half a page blank.
 - The bottom margin of a vertically merged cell counts in its first row only → it is a spacer paragraph.
-- "Multiple" line spacing multiplies the font's natural line height: divide by `BundledFont.lineRatio`.
+- "Multiple" line spacing multiplies the font's natural line height: divide by `FontFamily.lineRatio`.
 - Word needs a paragraph after a table at the end of the body (`tinyParagraph()`).
 
 ## Checking it

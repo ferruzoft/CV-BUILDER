@@ -29,7 +29,7 @@ Word has no stylesheet: whatever the theme says in CSS has to be said again for 
   metric-compatible system font is declared as `w:altName` (Arimo → Arial, Carlito → Calibri). Cost: about
   1.1 MB per file (four Arimo faces); accepted, portals typically allow 2–5 MB.
 - **Line spacing**: Word's "multiple" spacing multiplies the font's natural line height, CSS multiplies the
-  font size. `BundledFont.lineRatio` (hhea/typo metrics read from the files) converts one into the other.
+  font size. `BundledFont.lineRatio` (now `FontFamily.lineRatio`) (hhea/typo metrics read from the files) converts one into the other.
 - **Metadata**: `docProps/core.xml` and `docProps/app.xml` are rewritten completely after packing (title,
   subject, creator, keywords as one comma-separated string, description, lastModifiedBy, category, language,
   W3CDTF dates; `Application` = CV Builder) — nothing else (user name, machine) travels in them. Category is

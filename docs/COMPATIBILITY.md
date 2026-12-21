@@ -21,7 +21,7 @@ All versions are pinned **exactly** in `package.json` (`save-exact=true` in `.np
 | electron-vite                        | 6.0.0                  | peer `vite ^6 \|\| ^7 \|\| ^8` ✔; Node ≥ 22.12 ✔                                          |
 | vite                                 | 8.4.4                  | Uses Rolldown (`build.rolldownOptions`)                                                   |
 | @vitejs/plugin-react                 | 6.3.1                  | peer `vite ^8` ✔ (Babel/React-Compiler peers are optional, not installed)                 |
-| react / react-dom                    | 19.3.1                 | radix-ui, react-hook-form, react-i18next, zustand all accept React 19 ✔                   |
+| react / react-dom                    | 19.3.1                 | react-i18next, zustand and @dnd-kit all accept React 19 ✔                                 |
 | typescript                           | **6.0.3**              | **Not 7.1.2**: typescript-eslint 8.76 requires `typescript >=4.8.4 <6.1.0` (see ADR 0001) |
 | eslint / typescript-eslint           | 10.17.0 / 8.76.0       | peer `eslint ^8.57 \|\| ^9 \|\| ^10` ✔                                                    |
 | eslint-plugin-react-hooks            | 7.1.1                  | peer accepts eslint 10 ✔                                                                  |
@@ -32,7 +32,6 @@ All versions are pinned **exactly** in `package.json` (`save-exact=true` in `.np
 | zod                                  | 4.6.7                  | Also used to build validators from field definitions at runtime (ADR 0006)                |
 | zustand                              | 5.1.0                  |                                                                                           |
 | i18next / react-i18next              | 27.2.15 / 18.0.3       | peer `i18next >= 27.0.1`, `typescript ^5 \|\| ^6 \|\| ^7` ✔                               |
-| radix-ui                             | 1.9.1                  | peer React ^19 ✔                                                                          |
 | @dnd-kit/core · sortable · utilities | 6.3.1 · 10.0.0 · 3.2.2 |                                                                                           |
 
 ## Export libraries
@@ -76,6 +75,8 @@ Hyperlegible** (Braille Institute, SIL OFL 1.1, unmodified, from `google/fonts/o
 
 - `react-hook-form` and `@hookform/resolvers` (Phase 1): the editor is generated from field definitions at runtime
   and autosaves on every change; see ADR 0007.
+- `radix-ui` (2026-12-21, backlog item 22): installed in Phase 0, never imported — the app's dialogs, tabs and
+  toggletips are its own components. Found with knip; its 69 packages left the lockfile.
 
 Since Phase 3 the app also bundles **Carlito** (Calibri-compatible), **Lato** and **PT Serif**, all SIL OFL 1.1,
 static TTFs from `google/fonts` (verified 2026-12-18; license files in `resources/fonts/<family>/OFL.txt`). See

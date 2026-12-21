@@ -28,7 +28,7 @@ Field reference and class names: [references/manifest.md](references/manifest.md
 
 ## Matching a reference design
 
-Use the `verify` skill, visual level: export with `scripts/export-cv.cjs`, read both PDFs, compare
+Use the `verify` skill, visual level: export with `.claude/skills/verify/scripts/export-cv.cjs`, read both PDFs, compare
 structure first, then measure (≈111.8 px per inch at the Read tool's width) and change **tokens**
 (font size, line height, margins, entry spacing) before CSS. Accept when the page count and structure
 match; texts that grew since the references explain small differences.

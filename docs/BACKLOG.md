@@ -56,7 +56,7 @@ Suggested order (each is a work package with its own review and commits):
     2026-12-20 (ADR 0026).
 12. **Illustrated user manual** — #18, last as the user asked (2026-12-20); see D21 on how it relates to #12. ✅ Done
     2026-12-20 (ADR 0027).
-13. **Cleanup** — #22, first, so the rest lands on a clean base.
+13. **Cleanup** — #22, first, so the rest lands on a clean base. ✅ Done 2026-12-21.
 14. **Starter kit by hand and the GitHub summary** — #20 and #23 (texts only).
 15. **Requirements check** — #19.
 16. **CV readiness score** — #21, the largest; it needs the clean base and touches Home and the editor.
@@ -65,7 +65,7 @@ Suggested order (each is a work package with its own review and commits):
 
 All recommendations below were accepted by the user on 2026-12-19 (D14 and D15, added later, the same day).
 D16–D21 were accepted by the user on 2026-12-20. Packages 10–12 wait until the user asks to start them.
-D22–D27 (2026-12-21) are proposals awaiting the user's answer.
+D22–D27 were accepted by the user on 2026-12-21, with the order of packages 13–16.
 
 | Id  | Question                                                                                                | Recommendation                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | --- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -730,6 +730,16 @@ from the editor, and it does not look at missing content (an empty summary, expe
 **Impact.** Core (score), renderer (ring, checklist, milestones), i18n, manual (`manual-upkeep`). **M–L.**
 
 ## 22. Remove unused dependencies, code and Markdown
+
+**Status.** ✅ Done 2026-12-21. knip (once, through npx, with a temporary configuration naming electron-vite's
+entries) found: `radix-ui` never imported (removed, with its 69 packages); dead code — `FORMAT_MIME`,
+`isLocaleCode`, `textIn`, `sameInAll`, `sortDateField`, unused re-exports and five unused types (removed). Kept on
+purpose: `translation-provider.ts` (the documented extension point of ADR 0006), `KNOWN_SECTION_ROLES` (the
+reference list EXTENDING_THE_SCHEMA points to), `pixelmatch` (loaded by URL in the visual test) and exports used
+inside their own module. Every versioned Markdown file is linked from somewhere; none removed. COMPATIBILITY.md
+no longer lists libraries the project does not have. Not added to `verify`: knip needs a hand-written entry list
+here and reports intentional exports. Found in review: a type's `@deprecated` comment left behind would have marked
+`BUNDLED_FONTS` deprecated (lint error), and a skill pointed at a script path that does not exist; both fixed.
 
 **Request** (2026-12-21). Remove dependencies and Markdown files that are no longer used.
 

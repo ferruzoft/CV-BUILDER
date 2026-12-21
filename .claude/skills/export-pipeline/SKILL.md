@@ -37,7 +37,7 @@ document + variant ──resolveCv──▶ ResolvedCv ──▶ renderHtml ─�
 
 ## Adding a format
 
-1. `EXPORT_FORMATS`, `FORMAT_EXTENSION`, `FORMAT_MIME` in `src/core/export/formats.ts`.
+1. `EXPORT_FORMATS` and `FORMAT_EXTENSION` in `src/core/export/formats.ts`.
 2. A pure renderer in `src/core/export/` consuming `ResolvedCv`, with unit tests on the fixture.
 3. A `case` in `ExportService.build` (`src/main/export/export-service.ts`) and its verification.
 4. UI strings `export.formats.<id>.{name,hint}` in es/pt/en; E2E that exports and inspects the file.
