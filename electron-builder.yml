@@ -62,6 +62,8 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   artifactName: CV-Builder-${version}-setup-${arch}.${ext}
+  # Refuses Windows older than 10 with a message in the system's language (ADR 0028).
+  include: build/installer.nsh
 
 portable:
   artifactName: CV-Builder-${version}-portable-${arch}.${ext}
@@ -74,6 +76,8 @@ mac:
     - target: zip
       arch: [universal]
   category: public.app-category.productivity
+  # Electron 45 supports macOS 13 Ventura and later: older macOS refuses to open the app with its own message.
+  minimumSystemVersion: '13.0'
   hardenedRuntime: true
   # Notarization is optional: requires an Apple Developer account (see docs/PACKAGING.md).
   notarize: false
