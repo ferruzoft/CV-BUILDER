@@ -17,7 +17,14 @@ import { normalizeRating } from '../rating/rating';
 import { orderedItems } from '../sorting/entries';
 import { omitKey } from '../util/object';
 import { newId, uniqueId } from './ids';
-import { defaultFieldsForType, field as makeField, fields as presetFields } from './presets';
+import {
+  defaultFieldsForType,
+  field as makeField,
+  fields as presetFields,
+  sectionPresets,
+  STANDARD_SECTION_ORDER,
+  type SectionPresetId,
+} from './presets';
 import {
   TRANSLATABLE_FIELD_TYPES,
   type CvDocument,
@@ -70,6 +77,28 @@ export function addSection(
     items: [],
   };
   return { doc: { ...doc, sections: [...doc.sections, section] }, sectionId: id };
+}
+
+/**
+ * A standard section (summary, experience, education…) from its preset — with its role, so themes and the
+ * readiness score recognize it — placed where the standard order puts it among the sections already there.
+ */
+export function addStandardSection(doc: Doc, presetId: SectionPresetId): { doc: Doc; sectionId: string } {
+  const base = sectionPresets[presetId]();
+  const section: Section = {
+    ...base,
+    id: uniqueId(
+      base.id,
+      doc.sections.map((s) => s.id),
+    ),
+  };
+  const rank = (role: string | undefined) =>
+    STANDARD_SECTION_ORDER.findIndex((id) => sectionPresets[id]().role === role);
+  const mine = rank(base.role);
+  const before = doc.sections.findIndex((s) => rank(s.role) > mine);
+  const sections = [...doc.sections];
+  sections.splice(before < 0 ? sections.length : before, 0, section);
+  return { doc: { ...doc, sections }, sectionId: section.id };
 }
 
 /** A copy of a section (fields and items) placed right after it. Titles get `suffix` in every language. */

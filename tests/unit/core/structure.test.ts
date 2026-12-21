@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { addItem, setItemValue } from '@core/model/operations';
 import type { CvDocument, Section } from '@core/model/schema';
 import {
+  addStandardSection,
   addField,
   addSection,
   changeFieldType,
@@ -300,5 +301,21 @@ describe('changing field types without losing data', () => {
     expect(section(next, 'skills').items.find((i) => i.id === 'cypress')?.values[added.fieldId]).toBe(4.5);
     expect(impact.inexact).toEqual([{ itemId: 'cypress', before: '4.3' }]);
     valid(next);
+  });
+});
+
+describe('addStandardSection (readiness fixes, ADR 0029)', () => {
+  it('adds the preset with its role where the standard order puts it, with a free id', () => {
+    const doc = fixtureDocument();
+    doc.sections = doc.sections.filter((s) => s.role !== 'summary' && s.role !== 'education');
+    const summary = addStandardSection(doc, 'summary');
+    expect(summary.sectionId).toBe('summary');
+    expect(summary.doc.sections[0]).toMatchObject({ id: 'summary', role: 'summary', items: [] });
+    const education = addStandardSection(summary.doc, 'education');
+    const roles = education.doc.sections.map((s) => s.role);
+    expect(roles.indexOf('education')).toBe(roles.indexOf('earlierExperience') + 1);
+    expect(parseDocument(education.doc).ok).toBe(true);
+    // The id is taken: a second one gets another.
+    expect(addStandardSection(fixtureDocument(), 'summary').sectionId).not.toBe('summary');
   });
 });
