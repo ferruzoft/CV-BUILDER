@@ -64,6 +64,21 @@ Leia isto antes de contar com o aplicativo para uma candidatura importante.
   habilidade). Seu currículo pode estar em qualquer idioma, mas nos outros você mesmo digita esses textos; os
   nomes dos meses vêm dos dados regionais incluídos no aplicativo.
 
+## Fontes, ícones e temas para importar
+
+Onde encontrar material que o CV Builder consegue importar. Confira a licença de cada um antes de usar.
+
+- **Fontes**: arquivos TrueType (`.ttf`) cuja licença permita incorporá-los em documentos e que tenham os acentos
+  do espanhol e do português — por exemplo [Google Fonts](https://fonts.google.com) (baixe a família e use os arquivos da pasta
+  `static`), [Font Squirrel](https://www.fontsquirrel.com) e [The League of Moveable Type](https://www.theleagueofmoveabletype.com), quase todas sob a SIL Open Font
+  License.
+- **Ícones de avaliação**: SVG de uma só cor com formas preenchidas — [Material Symbols](https://fonts.google.com/icons) (ative _Fill_;
+  Apache 2.0), [Tabler Icons](https://tabler.io/icons) (o conjunto preenchido; MIT), [Phosphor Icons](https://phosphoricons.com) (o estilo _Fill_; MIT) e
+  [Bootstrap Icons](https://icons.getbootstrap.com) (os ícones que terminam em `-fill`; MIT).
+- **Temas**: um tema do CV Builder é um `.cvtheme.zip` feito com o aplicativo, então ainda não existe um catálogo
+  externo: importe um que outra pessoa exportou, ou parta de um tema incluído e salve o seu
+  ([Criar um tema](docs/CREATING_THEMES.md), em inglês).
+
 ## Instalação
 
 Os instaladores são gerados localmente (não há CI nem página de download): veja

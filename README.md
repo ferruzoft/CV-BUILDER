@@ -59,6 +59,20 @@ Read this before relying on the app for an important application.
 - **Ready-made texts exist in Spanish, Portuguese and English** (section titles, "Present", skill levels). Your CV
   can be in any language, but for others you type those texts yourself; month names come from the app's built-in locale data.
 
+## Fonts, icons and themes to import
+
+Where to find material CV Builder can import. Check each item's licence before you use it.
+
+- **Fonts**: TrueType (`.ttf`) files whose licence allows embedding in documents and that have the Spanish and
+  Portuguese accents — for example [Google Fonts](https://fonts.google.com) (download the family and use the files in its `static`
+  folder), [Font Squirrel](https://www.fontsquirrel.com) and [The League of Moveable Type](https://www.theleagueofmoveabletype.com), mostly under the SIL Open Font License.
+- **Rating icons**: single-colour SVGs with filled shapes — [Material Symbols](https://fonts.google.com/icons) (turn on _Fill_; Apache 2.0),
+  [Tabler Icons](https://tabler.io/icons) (the filled set; MIT), [Phosphor Icons](https://phosphoricons.com) (the _Fill_ weight; MIT) and
+  [Bootstrap Icons](https://icons.getbootstrap.com) (icons ending in `-fill`; MIT).
+- **Themes**: a CV Builder theme is a `.cvtheme.zip` made with the app, so there is no outside catalogue yet: import
+  one another user exported, or start from an included theme and save your own
+  ([Creating a theme](docs/CREATING_THEMES.md)).
+
 ## Install
 
 Installers are built locally (there is no CI or download page): see [Packaging](#packaging).

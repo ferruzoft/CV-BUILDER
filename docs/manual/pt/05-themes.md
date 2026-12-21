@@ -13,10 +13,14 @@ incluídos; o mais seguro para portais de emprego é o C · Minimal ATS.
 
 **Adicionar uma fonte…** aceita arquivos TrueType (`.ttf`) de uma mesma família: a normal e, se você tiver, negrito
 e itálico. A licença precisa permitir a incorporação, e a fonte precisa ter os acentos do espanhol e do português.
+Fontes gratuitas: [Google Fonts](https://fonts.google.com) (use os arquivos da pasta `static` do download), [Font Squirrel](https://www.fontsquirrel.com) e
+[The League of Moveable Type](https://www.theleagueofmoveabletype.com); confira a licença de cada fonte.
 
 ## Seu próprio ícone de avaliação
 
-1. Procure um SVG de uma só cor com formas preenchidas (ícones só de contorno não desenham nada).
+1. Procure um SVG de uma só cor com formas preenchidas (ícones só de contorno não desenham nada): por exemplo
+   [Material Symbols](https://fonts.google.com/icons) com _Fill_ ativado, os [Tabler Icons](https://tabler.io/icons) preenchidos, [Phosphor Icons](https://phosphoricons.com) no
+   estilo _Fill_ ou os [Bootstrap Icons](https://icons.getbootstrap.com) que terminam em `-fill`.
 2. Em **Estilo de avaliação**, escolha **Ícone próprio** e depois **Adicionar um ícone…**. Dê um nome e diga como se
    chama uma unidade em cada idioma ("dentes"): o Word e os leitores de tela dizem "2,5 de 5 dentes".
 3. Salve o tema. O ícone usa as cores do tema; uma metade é a metade esquerda preenchida.
@@ -24,4 +28,5 @@ e itálico. A licença precisa permitir a incorporação, e a fonte precisa ter 
 ## Compartilhar um tema
 
 **Importar um tema…** adiciona um tema que alguém passou para você (nunca por cima de um que você já tem);
-**Exportar este tema…** salva o seu como zip, com a fonte e o ícone.
+**Exportar este tema…** salva o seu como zip, com a fonte e o ícone. Ainda não existe um catálogo de temas fora do
+aplicativo: os temas passam de uma pessoa para outra como esses arquivos zip.
