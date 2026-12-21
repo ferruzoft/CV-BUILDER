@@ -57,7 +57,7 @@ Suggested order (each is a work package with its own review and commits):
 12. **Illustrated user manual** — #18, last as the user asked (2026-12-20); see D21 on how it relates to #12. ✅ Done
     2026-12-20 (ADR 0027).
 13. **Cleanup** — #22, first, so the rest lands on a clean base. ✅ Done 2026-12-21.
-14. **Starter kit by hand and the GitHub summary** — #20 and #23 (texts only).
+14. **Starter kit by hand and the GitHub summary** — #20 and #23 (texts only). ✅ Done 2026-12-21.
 15. **Requirements check** — #19.
 16. **CV readiness score** — #21, the largest; it needs the clean base and touches Home and the editor.
 
@@ -686,6 +686,14 @@ a developer preflight script, docs in three languages. **M.**
 
 ## 20. Starter kit: fill the JSON by hand, without an AI
 
+**Status.** ✅ Done 2026-12-21: a _Without an AI_ section in the three kit guides (start empty in the
+app, or fill the example in Visual Studio Code step by step), the five usual mistakes — the date and `status` ones
+checked against the real import; the fifth is the certification `status` instead of a language code missing from
+`locales`, which the import accepts — and how to read the import errors (`→ at experience[0].start`). Found in review:
+the first wording of adding and removing items left an invalid file in two common cases, and "other languages are not
+used" would have kept the example's texts in the user's project; both rewritten and checked against the importer. The old advice
+to paste the file into an online JSON validator was replaced: that would send the CV to a third party.
+
 **Request** (2026-12-21). The starter kit's README should explain how to fill the JSON by hand for people who cannot
 use an AI assistant.
 
@@ -749,6 +757,12 @@ docs table, CLAUDE.md, skills) for removal. Nothing that the build, the tests, t
 green and the packaged app tested afterwards. **S.**
 
 ## 23. A summary for the GitHub "About" box
+
+**Status.** ✅ Done 2026-12-21: the texts below, for the user to paste when publishing (ADR 0017). Spanish
+(264 characters) and Portuguese (269) versions for the user's own profiles:
+
+- _es_: App de escritorio sin conexión para guardar tu CV como datos estructurados en varios idiomas (es/pt/en) y exportarlo a PDF etiquetado, Word, HTML, Markdown, texto ATS o JSON Resume — con varios diseños, variantes por postulación y revisión ATS. Sin cuenta ni nube.
+- _pt_: Aplicativo de desktop sem internet para guardar seu currículo como dados estruturados em vários idiomas (es/pt/en) e exportá-lo em PDF com tags, Word, HTML, Markdown, texto ATS ou JSON Resume — com vários layouts, variantes por vaga e revisão ATS. Sem conta, sem nuvem.
 
 **Request** (2026-12-21). A summary of CV Builder for the repository's _About_ section.
 
