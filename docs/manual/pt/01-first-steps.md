@@ -25,3 +25,15 @@ prontos, no layout e no idioma que você escolher. Tudo fica no seu computador.
 - Começar com outro currículo (2): importe um arquivo ou comece do zero. O aplicativo pergunta antes e guarda uma
   cópia de segurança do currículo que estava aberto.
 - **Manual do usuário** abre este guia em uma janela própria; **Ajuda → Manual do usuário** (F1) também.
+
+## Requisitos do sistema
+
+O CV Builder não precisa que você instale mais nada: ele traz o próprio ambiente de execução e funciona sem
+internet.
+
+- Windows 10 ou 11 (64 bits), macOS 13 Ventura ou posterior, ou um Linux de 64 bits com suporte vigente
+  ([FUSE](https://docs.appimage.org/user-guide/troubleshooting/fuse.html) para a AppImage).
+- Cerca de 400 MB para o aplicativo e 100 MB livres para o seu currículo, os backups e as exportações.
+
+> Se algo no computador atrapalhar — a pasta de dados não pode ser gravada, o disco está quase cheio, falta um
+> arquivo do aplicativo — o aplicativo avisa ao iniciar, no seu idioma, com o que fazer.

@@ -79,6 +79,24 @@ Onde encontrar material que o CV Builder consegue importar. Confira a licença d
   externo: importe um que outra pessoa exportou, ou parta de um tema incluído e salve o seu
   ([Criar um tema](docs/CREATING_THEMES.md), em inglês).
 
+## Requisitos do sistema
+
+O aplicativo instalado não precisa de mais nada: ele traz o próprio ambiente de execução (não é preciso instalar
+Node.js, Java nem .NET nem configurar variáveis de ambiente), funciona sem internet e, no Windows, é instalado para
+o seu usuário sem permissões de administrador.
+
+- **Windows** 10 ou 11, de 64 bits (x64 ou ARM64). Em um Windows anterior o instalador para com uma mensagem e um
+  link para [atualizar o Windows](https://www.microsoft.com/software-download/windows11).
+- **macOS** 13 Ventura ou posterior, Intel ou Apple silicon (ainda não testado). Um macOS anterior se recusa a
+  abrir o aplicativo: [como atualizar o macOS](https://support.apple.com/en-us/108382).
+- **Linux** de 64 bits (x64; as versões ARM64 são compiladas em uma máquina ARM64) em um Ubuntu, Fedora ou Debian com suporte vigente. A AppImage precisa do
+  FUSE: [como instalar](https://docs.appimage.org/user-guide/troubleshooting/fuse.html).
+- **Disco**: cerca de 400 MB para o aplicativo e cerca de 100 MB livres para o seu currículo, os backups e as
+  exportações. Ao iniciar, o aplicativo confere se consegue salvar na pasta de dados, se há espaço livre e se os
+  próprios arquivos estão completos; se não, diz o que fazer, no seu idioma.
+- **Para compilar a partir do código** (só desenvolvedores): Node.js 22.12 ou posterior e npm 10 ou posterior
+  ([baixar o Node.js](https://nodejs.org/en/download)). `npm run dev` confere isso antes de iniciar e `npm ci` ao terminar de instalar; os dois dizem o que falta.
+
 ## Instalação
 
 Os instaladores são gerados localmente (não há CI nem página de download): veja

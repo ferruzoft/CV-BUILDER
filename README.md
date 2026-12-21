@@ -73,6 +73,23 @@ Where to find material CV Builder can import. Check each item's licence before y
   one another user exported, or start from an included theme and save your own
   ([Creating a theme](docs/CREATING_THEMES.md)).
 
+## System requirements
+
+The installed app needs nothing else: it carries its own runtime (no Node.js, Java, .NET or environment variables
+to set up), works without internet and, on Windows, installs for your user without administrator rights.
+
+- **Windows** 10 or 11, 64-bit (x64 or ARM64). On an older Windows the installer stops with a message and a link
+  to [update Windows](https://www.microsoft.com/software-download/windows11).
+- **macOS** 13 Ventura or later, Intel or Apple silicon (not tested yet). An older macOS refuses to open the app:
+  [how to update macOS](https://support.apple.com/en-us/108382).
+- **Linux** 64-bit (x64; ARM64 builds are made on an ARM64 machine) on a current Ubuntu, Fedora or Debian. The AppImage needs FUSE:
+  [how to install it](https://docs.appimage.org/user-guide/troubleshooting/fuse.html).
+- **Disk**: about 400 MB for the app, and about 100 MB free for your CV, its backups and exports. When it starts,
+  the app checks that it can save in its data folder, that there is free space and that its own files are
+  complete; if not, it says what to do, in your language.
+- **To build it from source** (developers only): Node.js 22.12 or later and npm 10 or later
+  ([download Node.js](https://nodejs.org/en/download)). `npm run dev` checks them before starting, and `npm ci` when it finishes installing; both say what is missing.
+
 ## Install
 
 Installers are built locally (there is no CI or download page): see [Packaging](#packaging).

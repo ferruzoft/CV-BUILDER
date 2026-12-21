@@ -24,3 +24,14 @@ el diseño y el idioma que elijas. Todo se queda en tu computadora.
 - Empezar con otro CV (2): importa un archivo o empieza vacío. La app pregunta antes y guarda una copia de seguridad
   del CV que tenías abierto.
 - **Manual de usuario** abre esta guía en su propia ventana; también **Ayuda → Manual de usuario** (F1).
+
+## Requisitos del sistema
+
+CV Builder no necesita que instales nada más: trae su propio entorno de ejecución y funciona sin internet.
+
+- Windows 10 u 11 (64 bits), macOS 13 Ventura o posterior, o un Linux de 64 bits con soporte vigente ([FUSE](https://docs.appimage.org/user-guide/troubleshooting/fuse.html)
+  para la AppImage).
+- Unos 400 MB para la app y 100 MB libres para tu CV, sus copias de seguridad y tus exportaciones.
+
+> Si algo de la computadora estorba — no se puede escribir la carpeta de datos, el disco está casi lleno, falta un
+> archivo de la app — la app lo dice al arrancar, en tu idioma, con lo que hay que hacer.
