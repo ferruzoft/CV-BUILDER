@@ -216,7 +216,6 @@ export const documentMetadataSchema = z.strictObject({
   description: localizedTextSchema,
   customProperties: z.array(customPropertySchema),
 });
-export type DocumentMetadata = z.infer<typeof documentMetadataSchema>;
 
 export const ratingLevelSchema = z.strictObject({
   id: idSchema,
@@ -251,7 +250,6 @@ export const textOverrideSchema = z.strictObject({
   fieldId: z.string(),
   value: localizedTextSchema,
 });
-export type TextOverride = z.infer<typeof textOverrideSchema>;
 
 /**
  * Document properties of a variant, per language. Each value replaces the automatic proposal and may

@@ -116,7 +116,7 @@ interface Ctx {
   };
   images: Map<string, ReturnType<typeof ratingImage>>;
   deflate: Deflate;
-  /** Natural line height of the theme font (see BundledFont.lineRatio). */
+  /** Natural line height of the theme font (see FontFamily.lineRatio). */
   lineRatio: number;
 }
 

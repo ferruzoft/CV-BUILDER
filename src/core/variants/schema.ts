@@ -7,16 +7,10 @@
 export {
   PAGE_SIZES,
   RATING_STYLES,
-  sectionOverrideSchema,
-  textOverrideSchema,
-  variantMetadataSchema,
   variantSchema,
   type PageSize,
   type RatingStyle,
-  type SectionOverride,
-  type TextOverride,
   type Variant,
-  type VariantMetadata,
 } from '../model/schema';
 import type { PageSize, Variant } from '../model/schema';
 

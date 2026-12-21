@@ -16,17 +16,8 @@ export type LocalizedText = Record<LocaleCode, string>;
 /** A list of strings per language, e.g. translated keywords: `{ en: ["QA"], es: ["QA"] }`. */
 export type LocalizedList = Record<LocaleCode, string[]>;
 
-export function isLocaleCode(value: string): boolean {
-  return LOCALE_CODE_PATTERN.test(value);
-}
-
 export function isFilled(text: string | undefined | null): text is string {
   return typeof text === 'string' && text.trim() !== '';
-}
-
-/** Returns the text in `locale`, or '' when it is missing. Never falls back silently. */
-export function textIn(value: LocalizedText | undefined, locale: LocaleCode): string {
-  return value?.[locale] ?? '';
 }
 
 /**
@@ -52,9 +43,4 @@ export function textWithFallback(
 export function withText(value: LocalizedText | undefined, locale: LocaleCode, text: string): LocalizedText {
   if (text === '') return omitKey(value ?? {}, locale);
   return { ...value, [locale]: text };
-}
-
-/** Builds a LocalizedText with the same text for every locale (for language-neutral seed data). */
-export function sameInAll(locales: readonly LocaleCode[], text: string): LocalizedText {
-  return Object.fromEntries(locales.map((l) => [l, text]));
 }

@@ -17,11 +17,6 @@ function isRange(value: unknown): value is DateRange {
   return typeof value === 'object' && value !== null && 'start' in value && 'end' in value;
 }
 
-/** Picks the first dateRange field, otherwise the first date field, of the section. */
-export function sortDateField(fields: readonly FieldDefinition[]): FieldDefinition | undefined {
-  return fields.find((f) => f.type === 'dateRange') ?? fields.find((f) => f.type === 'date');
-}
-
 /**
  * Sort keys from the first dateRange field (a range `end: null` = current → sorts first),
  * otherwise from the first date field (a single date counts as both start and end).

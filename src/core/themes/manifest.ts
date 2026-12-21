@@ -10,7 +10,6 @@ import { idSchema, localizedTextSchema, type SectionType } from '../model/schema
 import { RATING_STYLES } from '../variants/schema';
 
 export const LAYOUTS = ['single-column', 'sidebar-left', 'sidebar-right', 'banner-header'] as const;
-export type Layout = (typeof LAYOUTS)[number];
 
 /**
  * How a section is laid out:
@@ -46,7 +45,6 @@ export const sectionStyleSchema = z.strictObject({
   /** Separator between items of the `inline` display (default: the header contact separator). */
   separator: z.string().max(8).optional(),
 });
-export type SectionStyle = z.infer<typeof sectionStyleSchema>;
 
 const colorRef = z.enum([
   'text',

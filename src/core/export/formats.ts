@@ -15,16 +15,6 @@ export const FORMAT_EXTENSION: Record<ExportFormat, string> = {
   jsonresume: 'json',
 };
 
-export const FORMAT_MIME: Record<ExportFormat, string> = {
-  pdf: 'application/pdf',
-  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  html: 'text/html',
-  md: 'text/markdown',
-  txt: 'text/plain',
-  json: 'application/json',
-  jsonresume: 'application/json',
-};
-
 /** Resolver options derived from a theme: its rating style and heading aliases by role. */
 export function themeResolveOptions(theme: Theme): ResolveOptions {
   const titleAliases: Record<string, LocalizedText> = {};

@@ -24,9 +24,6 @@ export interface FontFamily {
   files: { regular: string; bold?: string; italic?: string; boldItalic?: string };
 }
 
-/** @deprecated name kept for readability where only bundled fonts are meant. */
-export type BundledFont = FontFamily;
-
 export const BUNDLED_FONTS: readonly FontFamily[] = [
   {
     // Metric-compatible with Arial/Helvetica (the reference designs).
