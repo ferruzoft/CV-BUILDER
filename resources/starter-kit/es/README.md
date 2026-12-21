@@ -50,8 +50,43 @@ idioma.
 - **`id`**: un nombre corto y único en su lista (`"trabajo-1"`, `"ingles"`); letras, números y guiones.
 - Quita lo que no tengas: una lista vacía `[]` está bien, y también omitir la sección.
 - JSON es estricto: textos entre comillas dobles, comas entre elementos, sin coma después del último y sin
-  comentarios. Si la app dice que el archivo no es un JSON válido, pégalo en cualquier validador de JSON en
-  línea para encontrar la línea.
+  comentarios. Un editor de texto que marque los errores de JSON te muestra la línea (ver _Sin IA_ abajo) — mejor
+  que un validador en línea, que recibiría tu CV.
+
+## Sin IA
+
+**Lo más fácil — sin JSON.** En la app elige **Empezar con un CV vacío** y escribe tu CV en el editor, sección
+por sección; la app se encarga del formato.
+
+**O llena este ejemplo a mano:**
+
+1. Instala un editor gratuito que marque los errores de JSON mientras escribes, como
+   [Visual Studio Code](https://code.visualstudio.com) (Windows, macOS y Linux). El Bloc de notas de Windows también sirve, pero no marca
+   nada; evita los procesadores de texto y TextEdit de macOS, que cambian las comillas y el formato del archivo.
+2. Haz una copia de `cv-example.json` (conserva el original para comparar) y abre la copia en el editor.
+3. Recórrelo de arriba abajo cambiando los valores que van después de cada `:` y dentro de cada lista: textos
+   entre comillas, números (`"rating": 4.5`), `true`/`false` y `null` (un empleo que terminó: cambia `null` por
+   una fecha entre comillas, `"2024-03"`). Deja igual los nombres de los campos, las comillas de los textos, las
+   comas, los corchetes `[ ]` y las llaves `{ }`.
+4. Para quitar un elemento, borra su bloque `{ … }` completo y una coma junto a él — la de después, o la de antes
+   si es el último. Para agregar uno, copia un bloque junto con su coma (`{ … },`), pégalo justo antes de otro
+   bloque y ponle un `id` nuevo.
+5. ¿Un solo idioma? Pon ese código en `locales` y `defaultLocale` (por ejemplo `["es"]` y `"es"`), llena ese
+   idioma en cada texto y borra la línea del otro idioma (la segunda, por ejemplo `"en": "…"`) y la coma al final de
+   la línea de arriba; si no, los textos del ejemplo se quedan en tu proyecto.
+6. Guárdalo (el editor guarda en UTF-8, que conserva los acentos) e impórtalo con **Importar archivo JSON…**.
+
+Los cinco errores más comunes:
+
+- Falta una coma entre dos campos o dos elementos.
+- Una coma después del último elemento de una lista o del último campo de un bloque.
+- Comillas dobles rectas dentro de un texto: escribe `\"` o usa comillas tipográficas (“ ”).
+- Una fecha escrita de otra forma: solo `"2024"` o `"2024-03"`, nunca `"03/2024"`.
+- Un `status` de certificación que no es `"completed"` ni `"inProgress"`.
+
+Si la app dice **El archivo no es un JSON válido.**, busca la marca roja en el editor. Si dice **El archivo no
+tiene el formato esperado**, el mensaje nombra el campo — por ejemplo `→ at experience[0].start` es la fecha de
+inicio de tu primer empleo (se cuenta desde 0).
 
 ## Usar un asistente de IA
 

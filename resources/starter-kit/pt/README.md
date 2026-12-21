@@ -50,8 +50,43 @@ tradução). Nomes, e-mail, telefone, links, datas, avaliações, `id`, `issuer`
 - **`id`**: um nome curto e único na sua lista (`"emprego-1"`, `"ingles"`); letras, números e hífens.
 - Tire o que você não tiver: uma lista vazia `[]` funciona, e também omitir a seção.
 - JSON é rigoroso: textos entre aspas duplas, vírgulas entre os itens, sem vírgula depois do último e sem
-  comentários. Se o aplicativo disser que o arquivo não é um JSON válido, cole-o em qualquer validador de JSON
-  on-line para achar a linha.
+  comentários. Um editor de texto que marque os erros de JSON mostra a linha (veja _Sem IA_ abaixo) — melhor do
+  que um validador on-line, que receberia o seu currículo.
+
+## Sem IA
+
+**O mais fácil — sem JSON.** No aplicativo, escolha **Começar com um currículo vazio** e digite seu currículo no
+editor, seção por seção; o aplicativo cuida do formato.
+
+**Ou preencha este exemplo à mão:**
+
+1. Instale um editor gratuito que marque os erros de JSON enquanto você digita, como
+   [Visual Studio Code](https://code.visualstudio.com) (Windows, macOS e Linux). O Bloco de Notas do Windows também funciona, mas não
+   marca nada; evite processadores de texto e o TextEdit do macOS, que mudam as aspas e o formato do arquivo.
+2. Faça uma cópia de `cv-example.json` (guarde o original para comparar) e abra a cópia no editor.
+3. Percorra de cima para baixo trocando os valores que vêm depois de cada `:` e dentro de cada lista: textos
+   entre aspas, números (`"rating": 4.5`), `true`/`false` e `null` (um emprego que terminou: troque `null` por uma
+   data entre aspas, `"2024-03"`). Mantenha os nomes dos campos, as aspas dos textos, as vírgulas, os colchetes
+   `[ ]` e as chaves `{ }` como estão.
+4. Para tirar um item, apague o bloco `{ … }` inteiro e uma vírgula ao lado dele — a de depois, ou a de antes se
+   for o último. Para adicionar um, copie um bloco junto com a vírgula (`{ … },`), cole logo antes de outro bloco e
+   dê a ele um `id` novo.
+5. Um idioma só? Coloque esse código em `locales` e `defaultLocale` (por exemplo `["pt"]` e `"pt"`), preencha esse
+   idioma em cada texto e apague a linha do outro idioma (a segunda, por exemplo `"en": "…"`) e a vírgula no fim da
+   linha de cima; senão, os textos do exemplo ficam no seu projeto.
+6. Salve (o editor salva em UTF-8, que mantém os acentos) e importe com **Importar arquivo JSON…**.
+
+Os cinco erros mais comuns:
+
+- Falta uma vírgula entre dois campos ou dois itens.
+- Uma vírgula depois do último item de uma lista ou do último campo de um bloco.
+- Aspas duplas retas dentro de um texto: escreva `\"` ou use aspas tipográficas (“ ”).
+- Uma data escrita de outro jeito: só `"2024"` ou `"2024-03"`, nunca `"03/2024"`.
+- Um `status` de certificação que não é `"completed"` nem `"inProgress"`.
+
+Se o aplicativo disser **O arquivo não é um JSON válido.**, procure a marca vermelha no editor. Se disser **O
+arquivo não tem o formato esperado**, a mensagem nomeia o campo — por exemplo `→ at experience[0].start` é a data
+de início do seu primeiro emprego (a contagem começa em 0).
 
 ## Usar um assistente de IA
 
