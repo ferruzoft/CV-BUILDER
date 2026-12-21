@@ -22,6 +22,22 @@ Seu currículo é uma lista de seções — resumo, experiência, habilidades…
 - Dentro de uma seção você pode mudar o tipo ou os campos. Nada do que você digitou se perde: o que não pode ser
   convertido fica guardado à parte.
 
+## Preparo do currículo
+
+O anel **Preparo do currículo**, acima do editor e em **Início**, diz de 0 a 100 % o quanto a variante ativa está
+completa e legível no idioma que você está vendo. Ele incentiva, nunca bloqueia, e não promete que um sistema de
+recrutamento vá aceitar o currículo. Clique nele para ver a lista.
+
+![A lista de preparo: próximos passos (1) e o que está feito (2)](../images/pt/readiness.webp)
+
+1. Próximos passos, os que mais somam primeiro: quanto cada um soma e um botão que leva até lá.
+2. O que está feito. Abaixo, o que não conta para esta variante, como uma seção que ela oculta.
+
+Pontos: nome, e-mail, telefone e título profissional, 5 cada; resumo 10; um emprego com datas 10; último emprego
+descrito 5; formação 5; habilidades 5; traduções 10; títulos padrão, datas coerentes, links com https:// e texto
+legível, 5 cada; uma coluna 4; níveis como texto 3; no máximo duas páginas 8. O número é a parte dos pontos que
+contam. Um aviso comemora 50, 80 e 100 % na primeira vez.
+
 ## Desfazer
 
 Cada mudança se desfaz com Ctrl+Z e se refaz com Ctrl+Y (no macOS ⌘Z e ⇧⌘Z), ou com os botões no canto inferior

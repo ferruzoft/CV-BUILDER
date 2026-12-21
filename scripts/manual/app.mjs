@@ -28,7 +28,8 @@ export async function launch(lang, { project = true, video = null } = {}) {
   const exportDir = mkdtempSync(join(tmpdir(), 'cvb-manual-out-'));
   writeFileSync(
     join(userData, 'preferences.json'),
-    JSON.stringify({ language: lang, appearance: 'light', tutorialDone: true }),
+    // Milestones of the readiness score already seen: no note in the pictures (ADR 0029).
+    JSON.stringify({ language: lang, appearance: 'light', tutorialDone: true, readinessMilestone: 100 }),
   );
   const env = {
     ...process.env,

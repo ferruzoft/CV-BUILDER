@@ -61,9 +61,18 @@ async function annotate(page, annotations) {
     ({ items, color }) => {
       const layer = document.createElement('div');
       layer.id = 'manual-overlay';
+      // A popover in the top layer, so the marks are drawn above an open modal dialog too (z-index cannot).
+      layer.popover = 'manual';
       Object.assign(layer.style, {
         position: 'fixed',
         inset: '0',
+        width: '100vw',
+        height: '100vh',
+        margin: '0',
+        padding: '0',
+        border: 'none',
+        background: 'transparent',
+        overflow: 'visible',
         pointerEvents: 'none',
         zIndex: '2147483647',
       });
@@ -151,6 +160,7 @@ async function annotate(page, annotations) {
         }
       }
       document.body.appendChild(layer);
+      layer.showPopover();
     },
     { items: boxes, color: COLOR },
   );

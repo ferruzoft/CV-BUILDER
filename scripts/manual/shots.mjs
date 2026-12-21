@@ -73,6 +73,20 @@ export const SHOTS = [
     ],
   },
   {
+    id: 'readiness',
+    chapter: '02-editor',
+    steps: async ({ page }) => {
+      await page.getByTestId('nav-editor').click();
+      await page.getByTestId('readiness-open').click();
+      await page.getByTestId('readiness-dialog').waitFor();
+    },
+    annotate: [
+      { kind: 'frame', target: 'testid:readiness-next' },
+      { kind: 'frame', target: 'testid:readiness-done' },
+      { kind: 'arrow', target: 'testid:readiness-how', from: 'below' },
+    ],
+  },
+  {
     id: 'preview',
     chapter: '03-preview',
     steps: async ({ page }) => {
