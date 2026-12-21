@@ -14,7 +14,12 @@ interface NavigationState {
   /** Remembered while the app runs, so coming back to Export shows the same tab. */
   exportMode: ExportMode;
   setExportMode: (mode: ExportMode) => void;
+  /** The editor's side panel; the readiness checklist opens the translations from elsewhere. */
+  editorAside: EditorAside;
+  setEditorAside: (aside: EditorAside) => void;
 }
+
+export type EditorAside = 'preview' | 'translations';
 
 /** Which screen (and Export tab) is shown; a store because the native menu and the tour navigate too. */
 export const useNavigation = create<NavigationState>()((set) => ({
@@ -25,5 +30,9 @@ export const useNavigation = create<NavigationState>()((set) => ({
   exportMode: 'single',
   setExportMode: (exportMode) => {
     set({ exportMode });
+  },
+  editorAside: 'preview',
+  setEditorAside: (editorAside) => {
+    set({ editorAside });
   },
 }));

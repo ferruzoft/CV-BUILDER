@@ -83,7 +83,8 @@ export function ProfileForm() {
         </div>
       </div>
 
-      <fieldset className="field">
+      {/* Focusable, so the readiness checklist can take the user to the links (ADR 0029). */}
+      <fieldset className="field" id={id('links')} tabIndex={-1}>
         <legend className="field-label">{t('editor.profileFields.links')}</legend>
         <ul className="links-list">
           {profile.links.map((link, index) => {

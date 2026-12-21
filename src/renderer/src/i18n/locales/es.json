@@ -584,6 +584,131 @@
       "missing": "textos sin traducir (se muestran en otro idioma): {{count}}."
     }
   },
+  "readiness": {
+    "label": "Preparación del CV",
+    "percent": "{{value}} %",
+    "title": "Preparación del CV: {{value}} %",
+    "scope": "Variante activa «{{variant}}», idioma {{locale}}.",
+    "pendingNote": "La extensión cuenta cuando el CV se haya impreso para la vista previa.",
+    "ready": "Listo para enviar",
+    "gain": "+{{value}} %",
+    "next": "Siguientes pasos",
+    "later": "También pendiente",
+    "done": "Hecho ({{count}})",
+    "notCounted": "No cuenta para esta variante",
+    "allDone": "Todo lo que cuenta está hecho. Exporta el CV y revisa la revisión ATS del archivo.",
+    "nextStep": "Siguiente: {{step}} (+{{value}} %)",
+    "honest": "La preparación mide qué tan completo y legible está el CV. No es una promesa de que un sistema de seguimiento de candidatos (ATS) lo vaya a aceptar: ninguna herramienta puede saber cómo lee un CV el sistema de cada empresa. El orden de lectura y las fuentes incrustadas se comprueban en el PDF exportado, en Exportar → Revisión ATS.",
+    "how": "¿Cómo se calcula?",
+    "close": "Cerrar",
+    "milestone": {
+      "m50": "Vas a la mitad: tu CV está listo al 50 %. La lista muestra qué suma más a continuación.",
+      "m80": "Listo al 80 %: lo esencial ya está. Solo quedan unos detalles.",
+      "m100": "100 %: ¡listo para enviar! Todo lo que cuenta para esta variante está hecho."
+    },
+    "fix": {
+      "profile": "Ir al campo",
+      "section": "Abrir",
+      "addSection": "Agregar la sección",
+      "translations": "Abrir traducciones",
+      "variants": "Abrir Variantes",
+      "themes": "Abrir Temas"
+    },
+    "reason": {
+      "done": "hecho.",
+      "pending": "aún no comprobado."
+    },
+    "criteria": {
+      "name": {
+        "name": "Nombre",
+        "missing": "escribe tu nombre completo en el perfil."
+      },
+      "email": {
+        "name": "Correo",
+        "missing": "agrega un correo electrónico: la mayoría de los reclutadores responde por correo."
+      },
+      "phone": {
+        "name": "Teléfono",
+        "missing": "agrega un teléfono con su código de país."
+      },
+      "headline": {
+        "name": "Titular",
+        "missing": "agrega un titular bajo tu nombre: el puesto que ocupas o que buscas."
+      },
+      "summary": {
+        "name": "Resumen",
+        "missing": "agrega una sección de Resumen: 2 a 4 oraciones sobre quién eres y qué aportas.",
+        "empty": "escribe 2 a 4 oraciones sobre quién eres y qué aportas.",
+        "hidden": "el resumen está oculto a propósito (en esta variante o en la lista de secciones)."
+      },
+      "experience": {
+        "name": "Experiencia",
+        "missing": "agrega una sección de Experiencia con tus trabajos.",
+        "empty": "agrega al menos un trabajo con su puesto, empresa y fechas.",
+        "undated": "pon fecha de inicio a tus trabajos (un año, o año y mes).",
+        "hidden": "esta variante oculta tu experiencia: muéstrala en la pantalla Variantes.",
+        "untitled": "ponle título a tus trabajos: el puesto que tuviste.",
+        "hiddenInDocument": "tu experiencia está oculta en el CV: marca su casilla en la lista de secciones."
+      },
+      "experienceDetails": {
+        "name": "Último trabajo descrito",
+        "missing": "«{{list}}» no tiene viñetas: escribe de 2 a 5 cosas que hiciste o lograste ahí.",
+        "noExperience": "cuenta cuando haya un trabajo."
+      },
+      "education": {
+        "name": "Educación",
+        "missing": "agrega una sección de Educación.",
+        "empty": "agrega tu carrera o estudios.",
+        "hidden": "la educación está oculta a propósito (en esta variante o en la lista de secciones)."
+      },
+      "skills": {
+        "name": "Habilidades",
+        "missing": "agrega una sección de Habilidades: los sistemas la comparan con la vacante.",
+        "empty": "enumera tus habilidades principales.",
+        "hidden": "las habilidades están ocultas a propósito (en esta variante o en la lista de secciones)."
+      },
+      "translations": {
+        "name": "Traducciones",
+        "missing_one": "{{count}} texto no está traducido a este idioma (se muestra en otro).",
+        "missing_other": "{{count}} textos no están traducidos a este idioma (se muestran en otro).",
+        "defaultLanguage": "es el idioma principal del CV: no hay nada que traducir."
+      },
+      "headings": {
+        "name": "Títulos estándar",
+        "nonStandard": "títulos que los lectores automáticos podrían no reconocer: {{list}}. Prefiere nombres como Experiencia, Educación o Habilidades."
+      },
+      "dateFormats": {
+        "name": "Fechas coherentes",
+        "mixedInSection": "periodos con y sin mes en: {{list}}. Usa el mismo formato dentro de cada sección."
+      },
+      "links": {
+        "name": "Enlaces",
+        "noProtocol": "enlaces sin https://: {{list}}.",
+        "none": "no hay enlaces."
+      },
+      "hiddenText": {
+        "name": "Texto legible",
+        "hidden": "el tema tiene texto casi invisible ({{list}}): cambia sus colores en la pantalla Temas.",
+        "lowContrast": "contraste bajo en el tema ({{list}}): cambia sus colores en la pantalla Temas."
+      },
+      "columns": {
+        "name": "Una columna",
+        "sidebar": "este tema tiene barra lateral: la mayoría de los sistemas la lee, algunos mezclan su orden. Un tema de una columna es lo más seguro.",
+        "grid": "secciones en columnas: {{list}}. Un tema de una columna es lo más seguro."
+      },
+      "ratingsAsText": {
+        "name": "Niveles como texto",
+        "ratings": "los niveles se dibujan como gráficos, que los lectores automáticos no pueden leer: elige el estilo de nivel «Texto» en la variante.",
+        "none": "nada tiene nivel."
+      },
+      "pageCount": {
+        "name": "Extensión",
+        "done_one": "{{count}} página.",
+        "done_other": "{{count}} páginas.",
+        "tooMany": "{{count}} páginas; más de {{max}} es largo para la mayoría de las postulaciones: oculta los elementos más antiguos en la variante."
+      }
+    }
+  },
   "offer": {
     "title": "Coincidencia con una oferta",
     "hint": "Pega la descripción de la oferta. Se analiza solo en este equipo y no se guarda. No se reescribe nada de tu CV.",

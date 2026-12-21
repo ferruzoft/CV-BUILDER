@@ -584,6 +584,131 @@
       "missing": "textos sem tradução (mostrados em outro idioma): {{count}}."
     }
   },
+  "readiness": {
+    "label": "Preparo do currículo",
+    "percent": "{{value}} %",
+    "title": "Preparo do currículo: {{value}} %",
+    "scope": "Variante ativa “{{variant}}”, idioma {{locale}}.",
+    "pendingNote": "A extensão conta quando o currículo tiver sido impresso para a pré-visualização.",
+    "ready": "Pronto para enviar",
+    "gain": "+{{value}} %",
+    "next": "Próximos passos",
+    "later": "Também a fazer",
+    "done": "Feito ({{count}})",
+    "notCounted": "Não conta para esta variante",
+    "allDone": "Tudo o que conta está feito. Exporte o currículo e veja a revisão ATS do arquivo.",
+    "nextStep": "Próximo: {{step}} (+{{value}} %)",
+    "honest": "O preparo mede o quanto o currículo está completo e legível. Não é uma promessa de que um sistema de recrutamento (ATS) vá aceitá-lo: nenhuma ferramenta sabe como o sistema de cada empresa lê um currículo. A ordem de leitura e as fontes incorporadas são verificadas no PDF exportado, em Exportar → Revisão ATS.",
+    "how": "Como é calculado?",
+    "close": "Fechar",
+    "milestone": {
+      "m50": "Metade do caminho: seu currículo está 50 % pronto. A lista mostra o que soma mais em seguida.",
+      "m80": "80 % pronto: o essencial já está lá. Faltam só alguns detalhes.",
+      "m100": "100 %: pronto para enviar! Tudo o que conta para esta variante está feito."
+    },
+    "fix": {
+      "profile": "Ir ao campo",
+      "section": "Abrir",
+      "addSection": "Adicionar a seção",
+      "translations": "Abrir traduções",
+      "variants": "Abrir Variantes",
+      "themes": "Abrir Temas"
+    },
+    "reason": {
+      "done": "feito.",
+      "pending": "ainda não verificado."
+    },
+    "criteria": {
+      "name": {
+        "name": "Nome",
+        "missing": "escreva seu nome completo no perfil."
+      },
+      "email": {
+        "name": "E-mail",
+        "missing": "adicione um e-mail: a maioria dos recrutadores responde por e-mail."
+      },
+      "phone": {
+        "name": "Telefone",
+        "missing": "adicione um telefone com o código do país."
+      },
+      "headline": {
+        "name": "Título profissional",
+        "missing": "adicione um título abaixo do seu nome: o cargo que você ocupa ou procura."
+      },
+      "summary": {
+        "name": "Resumo",
+        "missing": "adicione uma seção de Resumo: 2 a 4 frases sobre quem você é e o que oferece.",
+        "empty": "escreva 2 a 4 frases sobre quem você é e o que oferece.",
+        "hidden": "o resumo está oculto de propósito (nesta variante ou na lista de seções)."
+      },
+      "experience": {
+        "name": "Experiência",
+        "missing": "adicione uma seção de Experiência com seus empregos.",
+        "empty": "adicione pelo menos um emprego com cargo, empresa e datas.",
+        "undated": "dê uma data de início aos seus empregos (um ano, ou ano e mês).",
+        "hidden": "esta variante oculta sua experiência: mostre-a na tela Variantes.",
+        "untitled": "dê um título aos seus empregos: o cargo que você ocupava.",
+        "hiddenInDocument": "sua experiência está oculta no currículo: marque a caixa dela na lista de seções."
+      },
+      "experienceDetails": {
+        "name": "Último emprego descrito",
+        "missing": "“{{list}}” não tem tópicos: escreva de 2 a 5 coisas que você fez ou conquistou lá.",
+        "noExperience": "conta quando houver um emprego."
+      },
+      "education": {
+        "name": "Formação",
+        "missing": "adicione uma seção de Formação.",
+        "empty": "adicione seu curso ou seus estudos.",
+        "hidden": "a formação está oculta de propósito (nesta variante ou na lista de seções)."
+      },
+      "skills": {
+        "name": "Habilidades",
+        "missing": "adicione uma seção de Habilidades: os sistemas a comparam com a vaga.",
+        "empty": "liste suas principais habilidades.",
+        "hidden": "as habilidades estão ocultas de propósito (nesta variante ou na lista de seções)."
+      },
+      "translations": {
+        "name": "Traduções",
+        "missing_one": "{{count}} texto não está traduzido para este idioma (aparece em outro).",
+        "missing_other": "{{count}} textos não estão traduzidos para este idioma (aparecem em outro).",
+        "defaultLanguage": "é o idioma principal do currículo: não há nada a traduzir."
+      },
+      "headings": {
+        "name": "Títulos padrão",
+        "nonStandard": "títulos que os leitores automáticos podem não reconhecer: {{list}}. Prefira nomes como Experiência, Formação ou Habilidades."
+      },
+      "dateFormats": {
+        "name": "Datas coerentes",
+        "mixedInSection": "períodos com e sem mês em: {{list}}. Use o mesmo formato dentro de cada seção."
+      },
+      "links": {
+        "name": "Links",
+        "noProtocol": "links sem https://: {{list}}.",
+        "none": "não há links."
+      },
+      "hiddenText": {
+        "name": "Texto legível",
+        "hidden": "o tema tem texto quase invisível ({{list}}): mude as cores na tela Temas.",
+        "lowContrast": "contraste baixo no tema ({{list}}): mude as cores na tela Temas."
+      },
+      "columns": {
+        "name": "Uma coluna",
+        "sidebar": "este tema tem barra lateral: a maioria dos sistemas a lê, alguns misturam a ordem. Um tema de uma coluna é a escolha mais segura.",
+        "grid": "seções em colunas: {{list}}. Um tema de uma coluna é a escolha mais segura."
+      },
+      "ratingsAsText": {
+        "name": "Níveis como texto",
+        "ratings": "os níveis são desenhados como gráficos, que os leitores automáticos não conseguem ler: escolha o estilo de nível “Texto” na variante.",
+        "none": "nada tem nível."
+      },
+      "pageCount": {
+        "name": "Extensão",
+        "done_one": "{{count}} página.",
+        "done_other": "{{count}} páginas.",
+        "tooMany": "{{count}} páginas; mais de {{max}} é longo para a maioria das candidaturas: oculte os itens mais antigos na variante."
+      }
+    }
+  },
   "offer": {
     "title": "Compatibilidade com uma vaga",
     "hint": "Cole a descrição da vaga. Ela é analisada só neste computador e não é salva. Nada no seu CV é reescrito.",

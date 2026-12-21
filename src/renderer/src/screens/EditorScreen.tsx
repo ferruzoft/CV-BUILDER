@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { gapsPerLocale, translationGaps } from '@core/i18n/translation-status';
 import { validateContent } from '@core/model/validate';
@@ -8,6 +8,8 @@ import { SectionForm } from '../editor/SectionForm';
 import { SectionTree } from '../editor/SectionTree';
 import { TranslationPanel } from '../editor/TranslationPanel';
 import { PreviewPane } from '../preview/PreviewPane';
+import { ReadinessRing } from '../readiness/ReadinessRing';
+import { useNavigation } from '../store/navigation';
 import { fieldDomId, useProjectStore } from '../store/project-store';
 import { FOLLOW_ACTIVE } from '../preview/preview-window';
 
@@ -17,8 +19,9 @@ export function EditorScreen() {
   const selection = useProjectStore((s) => s.selection);
   const editLocale = useProjectStore((s) => s.editLocale);
   const focus = useProjectStore((s) => s.focus);
-  const [asideTab, setAsideTab] = useState<'preview' | 'translations'>('preview');
   // Jumping to a field from the translations panel keeps that panel open.
+  const asideTab = useNavigation((s) => s.editorAside);
+  const setAsideTab = useNavigation((s) => s.setEditorAside);
 
   const gaps = useMemo(() => (doc ? translationGaps(doc) : []), [doc]);
   const perLocale = useMemo(() => (doc ? gapsPerLocale(gaps, doc.locales.available) : {}), [doc, gaps]);
@@ -38,8 +41,15 @@ export function EditorScreen() {
     const frame = requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         const el = document.getElementById(id) ?? document.getElementById(base);
-        el?.scrollIntoView({ block: 'center' });
-        el?.focus();
+        if (el) {
+          el.scrollIntoView({ block: 'center' });
+          el.focus();
+        } else if (itemId !== undefined) {
+          // A field with no element of its own (an empty list): at least show the item's card.
+          document
+            .querySelector(`[data-testid="item-${CSS.escape(itemId)}"]`)
+            ?.scrollIntoView({ block: 'center' });
+        }
       }),
     );
     return () => {
@@ -55,6 +65,7 @@ export function EditorScreen() {
     <div className="editor">
       <div className="editor__toolbar">
         <LocaleBar pendingPerLocale={perLocale} />
+        <ReadinessRing locale={editLocale} compact />
         {issues.length > 0 && (
           <span className="badge badge--warning" data-testid="issue-count">
             {t('editor.issues', { count: issues.length })}

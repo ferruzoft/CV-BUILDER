@@ -584,6 +584,131 @@
       "missing": "texts without a translation (shown in another language): {{count}}."
     }
   },
+  "readiness": {
+    "label": "CV readiness",
+    "percent": "{{value}}%",
+    "title": "CV readiness: {{value}}%",
+    "scope": "Active variant “{{variant}}”, language {{locale}}.",
+    "pendingNote": "The length counts once the CV has been printed for the preview.",
+    "ready": "Ready to send",
+    "gain": "+{{value}}%",
+    "next": "Next steps",
+    "later": "Also to do",
+    "done": "Done ({{count}})",
+    "notCounted": "Not counted for this variant",
+    "allDone": "Everything that counts is done. Export the CV and look at the ATS review of the file.",
+    "nextStep": "Next: {{step}} (+{{value}}%)",
+    "honest": "Readiness measures how complete and readable the CV is. It is not a promise that an applicant tracking system (ATS) will accept it: no tool can know how each company's system reads a CV. Reading order and embedded fonts are checked on the exported PDF, in Export → ATS review.",
+    "how": "How is it calculated?",
+    "close": "Close",
+    "milestone": {
+      "m50": "Halfway there: your CV is 50% ready. The checklist shows what adds the most next.",
+      "m80": "80% ready: the essentials are in place. Only a few details are left.",
+      "m100": "100%: ready to send! Everything that counts for this variant is done."
+    },
+    "fix": {
+      "profile": "Go to the field",
+      "section": "Open it",
+      "addSection": "Add the section",
+      "translations": "Open translations",
+      "variants": "Open Variants",
+      "themes": "Open Themes"
+    },
+    "reason": {
+      "done": "done.",
+      "pending": "not checked yet."
+    },
+    "criteria": {
+      "name": {
+        "name": "Name",
+        "missing": "write your full name in the profile."
+      },
+      "email": {
+        "name": "Email",
+        "missing": "add an email address: most recruiters reply by email."
+      },
+      "phone": {
+        "name": "Phone",
+        "missing": "add a phone number with its country code."
+      },
+      "headline": {
+        "name": "Headline",
+        "missing": "add a headline under your name: the role you do or are looking for."
+      },
+      "summary": {
+        "name": "Summary",
+        "missing": "add a Summary section: 2–4 sentences on who you are and what you bring.",
+        "empty": "write 2–4 sentences on who you are and what you bring.",
+        "hidden": "the summary is hidden on purpose (in this variant or in the section list)."
+      },
+      "experience": {
+        "name": "Experience",
+        "missing": "add an Experience section with your jobs.",
+        "empty": "add at least one job with its title, company and dates.",
+        "undated": "give your jobs a start date (a year, or a year and month).",
+        "hidden": "this variant hides your experience: show it on the Variants screen.",
+        "untitled": "give your jobs a title: the role you had.",
+        "hiddenInDocument": "your experience is hidden in the CV: tick its box in the section list."
+      },
+      "experienceDetails": {
+        "name": "Latest job described",
+        "missing": "“{{list}}” has no bullets: write 2–5 things you did or achieved there.",
+        "noExperience": "counts once there is a job."
+      },
+      "education": {
+        "name": "Education",
+        "missing": "add an Education section.",
+        "empty": "add your degree or studies.",
+        "hidden": "education is hidden on purpose (in this variant or in the section list)."
+      },
+      "skills": {
+        "name": "Skills",
+        "missing": "add a Skills section: systems match it against the job ad.",
+        "empty": "list your main skills.",
+        "hidden": "skills are hidden on purpose (in this variant or in the section list)."
+      },
+      "translations": {
+        "name": "Translations",
+        "missing_one": "{{count}} text is not translated into this language (it shows in another one).",
+        "missing_other": "{{count}} texts are not translated into this language (they show in another one).",
+        "defaultLanguage": "this is the CV's main language: nothing to translate."
+      },
+      "headings": {
+        "name": "Standard headings",
+        "nonStandard": "headings that parsers may not recognize: {{list}}. Prefer names like Experience, Education or Skills."
+      },
+      "dateFormats": {
+        "name": "Consistent dates",
+        "mixedInSection": "periods with and without a month in: {{list}}. Use the same format within each section."
+      },
+      "links": {
+        "name": "Links",
+        "noProtocol": "links without https://: {{list}}.",
+        "none": "there are no links."
+      },
+      "hiddenText": {
+        "name": "Readable text",
+        "hidden": "the theme has nearly invisible text ({{list}}): change its colors on the Themes screen.",
+        "lowContrast": "low contrast in the theme ({{list}}): change its colors on the Themes screen."
+      },
+      "columns": {
+        "name": "One column",
+        "sidebar": "this theme has a sidebar: most systems read it, some mix up its order. A one-column theme is the safest choice.",
+        "grid": "sections laid out in columns: {{list}}. A one-column theme is the safest choice."
+      },
+      "ratingsAsText": {
+        "name": "Levels as text",
+        "ratings": "levels are drawn as graphics, which parsers cannot read: choose the “Text” rating style in the variant.",
+        "none": "nothing has a level."
+      },
+      "pageCount": {
+        "name": "Length",
+        "done_one": "{{count}} page.",
+        "done_other": "{{count}} pages.",
+        "tooMany": "{{count}} pages; more than {{max}} is long for most applications: hide older items in the variant."
+      }
+    }
+  },
   "offer": {
     "title": "Match a job offer",
     "hint": "Paste the job description. It is analysed on this computer only and not saved. Nothing in your CV is rewritten.",

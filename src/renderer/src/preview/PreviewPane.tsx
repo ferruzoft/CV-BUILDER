@@ -7,6 +7,7 @@ import type { PreviewApi } from '@shared/api';
 import { draftFor, useOutputSettings } from '../store/output-settings';
 import { useProjectStore } from '../store/project-store';
 import { useActiveVariant } from '../store/variants';
+import { usePageCounts } from '../readiness/page-counts';
 import { followSource, usePreviewWindow, type PreviewSource } from './preview-window';
 import {
   drawLens,
@@ -119,6 +120,8 @@ export function PreviewView({
           const result = await render(doc, variant, themePatch);
           if (id !== request.current) return;
           rendered.current?.({ pdf: result.pdf.slice(), pageCount: result.pageCount });
+          // Without the theme editor's unsaved changes, the length is the variant's own (readiness score).
+          if (themePatch === undefined) usePageCounts.getState().remember(variant, result.pageCount, doc);
           setPageCount(result.pageCount);
           setMissing(result.missingTranslations);
           setPdfBytes(result.pdf);

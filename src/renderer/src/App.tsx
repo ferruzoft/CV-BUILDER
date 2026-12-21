@@ -14,6 +14,7 @@ import { SCREEN_IDS, useNavigation } from './store/navigation';
 import { useOutputSettings } from './store/output-settings';
 import { useProjectStore } from './store/project-store';
 import { adoptLegacyOutputSettings } from './store/variants';
+import { useMilestones } from './readiness/milestones';
 import { TourOffer } from './tour/TourOffer';
 import { TourOverlay } from './tour/TourOverlay';
 import { useTour } from './tour/tour-store';
@@ -29,6 +30,7 @@ export function App() {
     void useProjectStore.getState().init();
     void useOutputSettings.getState().loadThemes();
     void useTour.getState().load();
+    void useMilestones.getState().load();
     // File → Home and Help → Tutorial (native menu). Both need an open project.
     const stopCommands = window.cvApi.onAppCommand((command) => {
       // The manual needs no open CV.
