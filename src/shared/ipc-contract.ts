@@ -5,7 +5,7 @@ import { MAX_ICON_NAME, MAX_ICON_UNIT, ratingIconSchema } from '@core/rating/ico
 import { LAYOUTS, themeManifestSchema, themePatchSchema } from '@core/themes/manifest';
 import { RATING_STYLES, variantSchema } from '@core/variants/schema';
 import { IpcChannel } from './ipc-channels';
-import { APPEARANCES, UI_LANGUAGES } from './preferences';
+import { APPEARANCES, READINESS_MILESTONE_VALUES, UI_LANGUAGES } from './preferences';
 
 /**
  * Zod schemas for every IPC request and response. The main process validates
@@ -31,6 +31,7 @@ const preferencesSchema = z.strictObject({
   language: z.enum(UI_LANGUAGES).nullable(),
   appearance: z.enum(APPEARANCES),
   tutorialDone: z.boolean(),
+  readinessMilestone: z.union(READINESS_MILESTONE_VALUES.map((v) => z.literal(v))),
 });
 
 const loadResponse = z.discriminatedUnion('status', [
@@ -242,8 +243,9 @@ export const ipcContract = {
         language: z.enum(UI_LANGUAGES).optional(),
         appearance: z.enum(APPEARANCES).optional(),
         tutorialDone: z.boolean().optional(),
+        readinessMilestone: z.union(READINESS_MILESTONE_VALUES.map((v) => z.literal(v))).optional(),
       })
-      .refine((p) => p.language !== undefined || p.appearance !== undefined || p.tutorialDone !== undefined),
+      .refine((p) => Object.values(p).some((v) => v !== undefined)),
     response: preferencesSchema,
   },
   [IpcChannel.AppGetLegal]: {

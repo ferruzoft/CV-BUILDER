@@ -21,6 +21,7 @@ describe('PreferencesStore', () => {
       language: null,
       appearance: 'system',
       tutorialDone: false,
+      readinessMilestone: 0,
     });
   });
 
@@ -30,6 +31,7 @@ describe('PreferencesStore', () => {
       language: null,
       appearance: 'system',
       tutorialDone: false,
+      readinessMilestone: 0,
     });
   });
 
@@ -39,6 +41,7 @@ describe('PreferencesStore', () => {
       language: 'pt',
       appearance: 'system',
       tutorialDone: false,
+      readinessMilestone: 0,
     });
   });
 
@@ -49,17 +52,20 @@ describe('PreferencesStore', () => {
       language: null,
       appearance: 'dark',
       tutorialDone: false,
+      readinessMilestone: 0,
     });
     await store.update({ language: 'en' });
     expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({
       language: 'en',
       appearance: 'dark',
       tutorialDone: false,
+      readinessMilestone: 0,
     });
     expect(await new PreferencesStore(file).load()).toEqual({
       language: 'en',
       appearance: 'dark',
       tutorialDone: false,
+      readinessMilestone: 0,
     });
   });
 
@@ -72,6 +78,16 @@ describe('PreferencesStore', () => {
     expect((await new PreferencesStore(file).load()).tutorialDone).toBe(false);
   });
 
+  it('keeps the highest readiness milestone celebrated: it never goes down, and odd values are ignored', async () => {
+    const store = new PreferencesStore(file);
+    await store.load();
+    await store.update({ readinessMilestone: 80 });
+    await store.update({ readinessMilestone: 50 });
+    expect((await new PreferencesStore(file).load()).readinessMilestone).toBe(80);
+    writeFileSync(file, JSON.stringify({ readinessMilestone: 75 }));
+    expect((await new PreferencesStore(file).load()).readinessMilestone).toBe(0);
+  });
+
   it('applies quick successive changes in order, so the file ends with the last one', async () => {
     const store = new PreferencesStore(file);
     await store.load();
@@ -80,7 +96,12 @@ describe('PreferencesStore', () => {
       ...sequence.map((appearance) => store.update({ appearance })),
       store.update({ language: 'pt' }),
     ]);
-    expect(store.get()).toEqual({ language: 'pt', appearance: 'light', tutorialDone: false });
+    expect(store.get()).toEqual({
+      language: 'pt',
+      appearance: 'light',
+      tutorialDone: false,
+      readinessMilestone: 0,
+    });
     expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual(store.get());
   });
 

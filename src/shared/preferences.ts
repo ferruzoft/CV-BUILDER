@@ -17,9 +17,23 @@ export interface Preferences {
   appearance: Appearance;
   /** The first-run setup and the tour were finished or dismissed for good (ADR 0019). */
   tutorialDone: boolean;
+  /**
+   * The highest CV readiness milestone already celebrated (0, 50, 80 or 100; ADR 0029): each one is shown once,
+   * the first time it is reached. It only goes up.
+   */
+  readinessMilestone: ReadinessMilestoneValue;
 }
 
-export const DEFAULT_PREFERENCES: Preferences = { language: null, appearance: 'system', tutorialDone: false };
+/** 0 = none yet. Kept here (not imported from core) because the sandboxed preload imports this file. */
+export const READINESS_MILESTONE_VALUES = [0, 50, 80, 100] as const;
+export type ReadinessMilestoneValue = (typeof READINESS_MILESTONE_VALUES)[number];
+
+export const DEFAULT_PREFERENCES: Preferences = {
+  language: null,
+  appearance: 'system',
+  tutorialDone: false,
+  readinessMilestone: 0,
+};
 
 /**
  * Commands the native menu sends to the main window (File → Home, Help → Tutorial, View → Preview in window,
@@ -30,6 +44,10 @@ export type AppCommand = (typeof APP_COMMANDS)[number];
 
 export function isUiLanguage(value: unknown): value is UiLanguage {
   return typeof value === 'string' && (UI_LANGUAGES as readonly string[]).includes(value);
+}
+
+export function isReadinessMilestone(value: unknown): value is ReadinessMilestoneValue {
+  return typeof value === 'number' && (READINESS_MILESTONE_VALUES as readonly number[]).includes(value);
 }
 
 export function isAppearance(value: unknown): value is Appearance {

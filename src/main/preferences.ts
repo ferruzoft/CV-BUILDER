@@ -2,9 +2,11 @@ import { readFile } from 'node:fs/promises';
 import {
   DEFAULT_PREFERENCES,
   isAppearance,
+  isReadinessMilestone,
   isUiLanguage,
   type Appearance,
   type Preferences,
+  type ReadinessMilestoneValue,
   type UiLanguage,
 } from '@shared/preferences';
 import { atomicWriteFile, toPrettyJson } from './storage/atomic-write';
@@ -32,6 +34,9 @@ export class PreferencesStore {
       appearance: isAppearance(value.appearance) ? value.appearance : DEFAULT_PREFERENCES.appearance,
       tutorialDone:
         typeof value.tutorialDone === 'boolean' ? value.tutorialDone : DEFAULT_PREFERENCES.tutorialDone,
+      readinessMilestone: isReadinessMilestone(value.readinessMilestone)
+        ? value.readinessMilestone
+        : DEFAULT_PREFERENCES.readinessMilestone,
     };
     return this.get();
   }
@@ -49,12 +54,18 @@ export class PreferencesStore {
     language?: UiLanguage | undefined;
     appearance?: Appearance | undefined;
     tutorialDone?: boolean | undefined;
+    readinessMilestone?: ReadinessMilestoneValue | undefined;
   }): Promise<Preferences> {
     const run = this.queue.then(async () => {
       const next: Preferences = {
         language: patch.language ?? this.current.language,
         appearance: patch.appearance ?? this.current.appearance,
         tutorialDone: patch.tutorialDone ?? this.current.tutorialDone,
+        // A milestone is celebrated once: it never goes back down.
+        readinessMilestone: Math.max(
+          patch.readinessMilestone ?? 0,
+          this.current.readinessMilestone,
+        ) as ReadinessMilestoneValue,
       };
       await atomicWriteFile(this.filePath, toPrettyJson(next));
       this.current = next;
