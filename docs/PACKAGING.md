@@ -108,14 +108,7 @@ build that will not be E2E-tested, set it to `false` in `electron-builder.yml`.
 
 ## Before building a release: the manual's videos
 
-The manual shows its video buttons only if the build knows where the videos are published (ADR 0027): put the
-release's download URL in the git-ignored `.env.local` in the project root, then build the installers:
-
-```text
-RENDERER_VITE_MANUAL_VIDEOS_URL=https://github.com/<user>/<repo>/releases/download/<tag>
-```
-
-`<tag>` is the release's tag exactly as created (`0.1.0` and `v0.1.0` are different). The address alone answers
-404 (it is not a page); the app adds `/<lang>-<video>.webm`. The value is fixed at build time: changing it means
-building and uploading the installers again. Upload the installers, `SHA256SUMS.txt` and the videos (`release/manual/*.webm`) to that release. Without the
-setting (and with `baseUrl: null` in `docs/manual/videos.json`) the manual simply shows no video buttons.
+The manual's videos are MP4 files in `docs/manual/videos/`, bundled with the app and played inside the manual window
+(ADR 0030): nothing to upload or configure. If a recorded flow changed in this version, re-record it before building
+(`npm run build`, then `npm run manual:videos -- --only <id>`; needs ffmpeg). Attach the three installers and
+`SHA256SUMS.txt` to the release.

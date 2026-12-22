@@ -31,7 +31,9 @@ text (`docs/USER_GUIDE.md`) outside the app.
   a 1280 × 800 window at scale 1, light appearance, and writes WebP (0.8). Targets are scrolled into view last-first
   and measured through every clipping panel: a target that is not visible fails the run instead of being framed
   wrongly (both happened during development). 14 pictures, ≈ 0.95 MB per language.
-- **Videos (D20)**: three flows (first steps, comparing variants, exporting a PDF), ≈ 2.5 MB each, recorded by
+- **Videos (D20)** — _superseded by ADR 0030 (2026-12-22): the videos are now MP4, versioned and played inside the
+  manual window; the release upload and `baseUrl` below no longer apply._ Three flows (first steps, comparing
+  variants, exporting a PDF), ≈ 2.5 MB each, recorded by
   `npm run manual:videos` into `release/manual/` (git-ignored) with a drawn pointer and click marks; published as
   assets of a GitHub release by the user. `docs/manual/videos.json` lists them; the app shows a video button only
   once `baseUrl` points at that release, so the manual stays complete offline.

@@ -36,7 +36,8 @@ only in the session scratchpad, and those files are deleted afterwards.
   There is no remote CI, so this is what "green" means.
 - `npm run dev`, `npm run build`, `npm run check:compat`, `npm run dist:win|dist:mac|dist:linux`.
 - `npm run manual:shots` / `npm run manual:videos` — regenerate the user manual's pictures / record its videos
-  from the built app and the fixture (`manual-upkeep` skill).
+  (MP4 in `docs/manual/videos/`, bundled with the app; needs ffmpeg) from the built app and the fixture
+  (`manual-upkeep` skill).
 - After adding, removing or upgrading a dependency: `npm run notices` (regenerates `THIRD_PARTY_NOTICES.md`;
   `verify` fails while it is stale).
 - E2E tests run the built app in `out/`: `npm run build` before `npx playwright test`.
@@ -50,10 +51,8 @@ only in the session scratchpad, and those files are deleted afterwards.
   (first-run setup and tour offer treated as seen; the E2E helper sets it unless `intro: true`),
   `CV_BUILDER_E2E_DIALOG_LOG` (startup problems written to that file as JSON lines instead of shown; ADR 0028),
   `CV_BUILDER_E2E_MIN_FREE_BYTES` (free-space threshold of the startup check, to force its warning).
-- Build-time setting in the git-ignored `.env.local` (project root): `RENDERER_VITE_MANUAL_VIDEOS_URL`, the GitHub
-  release with the manual's videos. The repository's address contains the owner's user name, which
-  `check:privacy` treats as private, so it never goes in a versioned file (README links to releases are relative:
-  `../../releases/latest`).
+- The repository's address contains the owner's user name, which `check:privacy` treats as private: it never goes
+  in a versioned file (links to the repository's pages are relative, e.g. `../../releases/latest`).
 - Interface language and appearance live in `<userData>/preferences.json`, owned by main and applied before
   the window opens (ADR 0018). Playwright emulates `prefers-color-scheme: light`: E2E that checks the
   appearance launches with `realColorScheme: true`.

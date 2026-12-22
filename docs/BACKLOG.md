@@ -67,7 +67,7 @@ Suggested order (each is a work package with its own review and commits):
 From 2026-12-22 work is organised by version (`release-workflow` skill): each package below goes on a feature branch
 of its version and reaches `main` with the approved version.
 
-17. **v0.1.1 — videos that play** — #24 (branch `v0.1.1-mp4-videos`).
+17. **v0.1.1 — videos that play** — #24 (branch `v0.1.1-mp4-videos`). ✅ Done 2026-12-22 (ADR 0030).
 18. **v0.1.1 — signed installers** — #25 (branch `v0.1.1-code-signing`); it needs the user's decision D29 and, for
     most options, a purchase and an identity check that only the user can do.
 
@@ -76,7 +76,7 @@ of its version and reaches `main` with the approved version.
 All recommendations below were accepted by the user on 2026-12-19 (D14 and D15, added later, the same day).
 D16–D21 were accepted by the user on 2026-12-20. Packages 10–12 wait until the user asks to start them.
 D22–D27 were accepted by the user on 2026-12-21, with the order of packages 13–16.
-D28 and D29 (version 0.1.1) are proposals: they wait for the user.
+D28 was accepted by the user on 2026-12-22; D29 (version 0.1.1) waits for the user.
 
 | Id  | Question                                                                                                | Recommendation                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | --- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -800,6 +800,10 @@ green and the packaged app tested afterwards. **S.**
   other profiles. **S.**
 
 ## 24. Manual videos that play without downloading (MP4)
+
+**Status.** ✅ Done 2026-12-22 (ADR 0030), as proposed: nine MP4 files (3.4 MB in all, against 25 MB of WebM),
+versioned in `docs/manual/videos/` and played inside the manual window. The app's protocol needed the `stream`
+privilege and byte ranges for the videos to play and to seek. No GitHub Pages fallback was needed.
 
 **Request** (2026-12-22). Convert the manual's videos to MP4 so they play without being downloaded; for v0.1.1.
 

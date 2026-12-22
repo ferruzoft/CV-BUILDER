@@ -30,12 +30,11 @@ a picture is missing, orphaned or has no capture, when a chapter grows past 450 
    ```
    **Look at every regenerated picture** with the Read tool: frames on the right element, numbers matching the text,
    nothing cut off. The script fails rather than frame something hidden.
-4. **Videos** (`VIDEOS` in `shots.mjs`, listed in `docs/manual/videos.json`): if a recorded flow changed, say so in
-   the work package summary. `npm run manual:videos` writes `release/manual/<lang>-<id>.webm` (git-ignored); the user
-   uploads them to a GitHub release. The app shows the video buttons only once it knows that release's download URL:
-   `baseUrl` in `videos.json`, or — when the address contains words of the owner's private data (the GitHub user
-   name can), which `check:privacy` rejects in versioned files — `RENDERER_VITE_MANUAL_VIDEOS_URL` in the
-   git-ignored `.env.local`, read at build time. Build the installers after setting it.
+4. **Videos** (`VIDEOS` in `shots.mjs`, listed in `docs/manual/videos.json`; ADR 0030): when a recorded flow
+   changed, re-record it — `npm run build`, then `npm run manual:videos -- --only <id>` (all three languages; needs
+   ffmpeg on the PATH or in `FFMPEG`). It writes `docs/manual/videos/<lang>-<id>.mp4` (H.264, versioned, ≈ 0.4 MB
+   each); the app bundles them and plays them inside the manual window. Look at a frame of each new video
+   (`ffmpeg -ss 6 -i <file> -frames:v 1 <png>` in the scratchpad) before committing.
 5. `npx vitest run tests/unit/manual.test.ts`, then the full `verify`.
 
 ## Rules
@@ -43,6 +42,7 @@ a picture is missing, orphaned or has no capture, when a chapter grows past 450 
 - **Only the fictitious fixture ever appears in a picture.** The capture script imports `fixtures/cv-fixture.json`
   and nothing else; never add an option to use another project, never capture the real app by hand — the privacy
   check reads text, not pictures.
-- Never commit videos (size; D20). Pictures are WebP from the script only.
+- Videos are versioned MP4 files (ADR 0030): re-record only the flows that changed, so git history grows slowly.
+  Pictures are WebP from the script only.
 - Pictures change only when their screen changed: re-capture what you touched, not everything, so git history
   grows slowly.
