@@ -4,6 +4,7 @@
 - **Date:** 2026-12-22
 - **Backlog:** item 24 (version 0.1.1, branch `v0.1.1-mp4-videos`); decision D28 (accepted by the user 2026-12-22)
 - **Supersedes:** the video part of ADR 0027 (D20)
+- **Changed by:** ADR 0032 — videos are placed by the chapters' Markdown; `videos.json` is gone
 
 ## Context
 
