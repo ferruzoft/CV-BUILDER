@@ -27,6 +27,7 @@ prontos, no layout e no idioma que você escolher. Tudo fica no seu computador.
 - Começar com outro currículo (2): importe um arquivo ou comece do zero. O aplicativo pergunta antes e guarda uma
   cópia de segurança do currículo que estava aberto.
 - **Manual do usuário** abre este guia em uma janela própria; **Ajuda → Manual do usuário** (F1) também.
+  Os vídeos têm narração; **Legendas** mostra o texto falado.
 
 ## Requisitos do sistema
 
