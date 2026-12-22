@@ -13,6 +13,11 @@ import { useNavigation } from '../store/navigation';
 import { fieldDomId, useProjectStore } from '../store/project-store';
 import { FOLLOW_ACTIVE } from '../preview/preview-window';
 
+/** The fold button's text without its arrow, for screen readers ("Hide", not "Hide rightwards arrow to bar"). */
+function stripArrows(text: string): string {
+  return text.replace(/[⇤⇥]/g, '').trim();
+}
+
 export function EditorScreen() {
   const { t } = useTranslation();
   const doc = useProjectStore((s) => s.document);
@@ -22,6 +27,8 @@ export function EditorScreen() {
   // Jumping to a field from the translations panel keeps that panel open.
   const asideTab = useNavigation((s) => s.editorAside);
   const setAsideTab = useNavigation((s) => s.setEditorAside);
+  const folded = useNavigation((s) => s.editorAsideFolded);
+  const setFolded = useNavigation((s) => s.setEditorAsideFolded);
 
   const gaps = useMemo(() => (doc ? translationGaps(doc) : []), [doc]);
   const perLocale = useMemo(() => (doc ? gapsPerLocale(gaps, doc.locales.available) : {}), [doc, gaps]);
@@ -75,39 +82,64 @@ export function EditorScreen() {
       {editLocale !== doc.locales.default && (
         <p className="editor__hint">{t('editor.translationOnlyHint', { locale: editLocale })}</p>
       )}
-      <div className="editor__body">
+      <div className={`editor__body${folded ? ' editor__body--folded' : ''}`}>
         <SectionTree gaps={gaps} />
         <div className="editor__form">
           {section ? <SectionForm key={section.id} section={section} /> : <ProfileForm />}
         </div>
-        <aside className="editor__aside">
-          <div role="tablist" aria-label={t('preview.title')} className="aside-tabs">
-            {(['preview', 'translations'] as const).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                role="tab"
-                id={`aside-tab-${tab}`}
-                aria-selected={asideTab === tab}
-                aria-controls={`aside-panel-${tab}`}
-                className="aside-tabs__tab"
-                data-testid={`aside-tab-${tab}`}
-                onClick={() => {
-                  setAsideTab(tab);
-                }}
-              >
-                {t(`aside.${tab}`)}
-                {tab === 'translations' && gaps.length > 0 && (
-                  <span className="badge badge--warning">{gaps.length}</span>
-                )}
-              </button>
-            ))}
+        <aside
+          className={`editor__aside${folded ? ' editor__aside--folded' : ''}`}
+          data-testid="editor-aside"
+          data-folded={folded}
+        >
+          <div className="aside-head">
+            <div role="tablist" aria-label={t('preview.title')} className="aside-tabs" hidden={folded}>
+              {(['preview', 'translations'] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  id={`aside-tab-${tab}`}
+                  aria-selected={asideTab === tab}
+                  aria-controls={`aside-panel-${tab}`}
+                  className="aside-tabs__tab"
+                  data-testid={`aside-tab-${tab}`}
+                  onClick={() => {
+                    setAsideTab(tab);
+                  }}
+                >
+                  {t(`aside.${tab}`)}
+                  {tab === 'translations' && gaps.length > 0 && (
+                    <span className="badge badge--warning">{gaps.length}</span>
+                  )}
+                </button>
+              ))}
+            </div>
+            {/*
+              One toggle that stays in the page (outside the tablist, which may hold only tabs), so keyboard focus
+              stays on it when the panel folds or unfolds. The arrow is decoration: the spoken name leaves it out.
+            */}
+            <button
+              type="button"
+              className="button button--small aside-fold"
+              aria-expanded={!folded}
+              aria-controls="aside-panel-preview aside-panel-translations"
+              aria-label={stripArrows(t(folded ? 'aside.unfold' : 'aside.fold'))}
+              data-testid={folded ? 'aside-unfold' : 'aside-fold'}
+              title={t(folded ? 'aside.unfoldHint' : 'aside.foldHint')}
+              onClick={() => {
+                setFolded(!folded);
+              }}
+            >
+              {t(folded ? 'aside.unfold' : 'aside.fold')}
+            </button>
           </div>
+          {/* Folded panels stay mounted: the preview keeps telling the readiness score the CV's length. */}
           <div
             role="tabpanel"
             id="aside-panel-preview"
             aria-labelledby="aside-tab-preview"
-            hidden={asideTab !== 'preview'}
+            hidden={folded || asideTab !== 'preview'}
           >
             <PreviewPane locale={editLocale} hideTitle windowSource={FOLLOW_ACTIVE} />
           </div>
@@ -115,7 +147,7 @@ export function EditorScreen() {
             role="tabpanel"
             id="aside-panel-translations"
             aria-labelledby="aside-tab-translations"
-            hidden={asideTab !== 'translations'}
+            hidden={folded || asideTab !== 'translations'}
           >
             <TranslationPanel gaps={gaps} />
           </div>

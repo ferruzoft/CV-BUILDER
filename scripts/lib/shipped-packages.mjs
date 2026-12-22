@@ -14,7 +14,8 @@ export function importedPackages(dir, found = new Set()) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) importedPackages(path, found);
-    else if (/\.(ts|tsx|mts|cts|js|mjs)$/.test(entry.name)) {
+    // Test files (also those next to the code, *.test.ts) are never shipped.
+    else if (/\.(ts|tsx|mts|cts|js|mjs)$/.test(entry.name) && !/\.test\.[cm]?[jt]sx?$/.test(entry.name)) {
       const text = readFileSync(path, 'utf8');
       for (const m of text.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"./][^'"]*)['"]/g)) {
         const spec = m[1];
