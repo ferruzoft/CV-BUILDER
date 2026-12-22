@@ -196,7 +196,11 @@
   },
   "aside": {
     "preview": "Pré-visualização",
-    "translations": "Traduções"
+    "translations": "Traduções",
+    "fold": "Ocultar ⇥",
+    "foldHint": "Oculte este painel para dar mais espaço ao formulário",
+    "unfold": "⇤ Pré-visualização",
+    "unfoldHint": "Mostra o painel de pré-visualização e traduções"
   },
   "export": {
     "what": "O que exportar",

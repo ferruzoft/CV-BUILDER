@@ -196,7 +196,11 @@
   },
   "aside": {
     "preview": "Preview",
-    "translations": "Translations"
+    "translations": "Translations",
+    "fold": "Hide ⇥",
+    "foldHint": "Hide this panel to give the form more room",
+    "unfold": "⇤ Preview",
+    "unfoldHint": "Show the preview and translations panel"
   },
   "export": {
     "what": "What to export",
