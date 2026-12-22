@@ -14,6 +14,8 @@ design and language you choose. Everything stays on your computer.
 
 > Once your CV is open, a two-minute tour shows where everything is. Repeat it any time from **Help → Tutorial**.
 
+[Video: importing a CV and finding your way around](../videos/en-first-steps.mp4)
+
 ## Home
 
 ![Home: continue (1), start from another CV (2); the arrow opens this manual](../images/en/home.webp)

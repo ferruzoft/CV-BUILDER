@@ -16,6 +16,8 @@ prontos, no layout e no idioma que você escolher. Tudo fica no seu computador.
 > Com o currículo aberto, um tour de dois minutos mostra onde fica cada coisa. Repita quando quiser em **Ajuda →
 > Tutorial**.
 
+[Vídeo: importar um currículo e se orientar no aplicativo](../videos/pt-first-steps.mp4)
+
 ## Início
 
 ![Início: continuar (1), começar com outro currículo (2); a seta abre este manual](../images/pt/home.webp)

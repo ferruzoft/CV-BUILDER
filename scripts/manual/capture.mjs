@@ -191,7 +191,7 @@ for (const lang of langs) {
   for (const shot of SHOTS.filter((s) => !only || only.includes(s.id))) {
     const ctx = await launch(lang, { project: shot.project !== false });
     try {
-      await shot.steps({ page: ctx.page, lang });
+      await shot.steps({ page: ctx.page, lang, exportDir: ctx.exportDir });
       await settle(ctx.page);
       await annotate(ctx.page, shot.annotate);
       const bytes = await webp(ctx.page);

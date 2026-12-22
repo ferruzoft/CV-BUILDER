@@ -117,23 +117,35 @@ for (const lang of langs) {
     const dir = join(out, `.${lang}-${video.id}`);
     const ctx = await launch(lang, { project: video.project !== false, video: dir });
     const { page } = ctx;
-    const point = async (target) => {
+    /** Moves the pointer to a control and clicks it (`click: false`: only points, e.g. at a file chooser). */
+    const point = async (target, { click = true } = {}) => {
       await pointer(page);
       const el = locate(page, target).first();
-      await el.scrollIntoViewIfNeeded();
+      await el.scrollIntoViewIfNeeded({ timeout: 10_000 }).catch((error) => {
+        throw new Error(
+          `${target}: ${error instanceof Error ? error.message.split('\n')[0] : String(error)}`,
+        );
+      });
+      // To the middle of its panel: at an edge it can sit under a pinned bar (the export button), which would
+      // take the click.
+      await el.evaluate((node) => {
+        node.scrollIntoView({ block: 'center', inline: 'nearest' });
+      });
       const box = await el.boundingBox();
       if (!box) throw new Error(`Target not visible: ${target}`);
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 30 });
       await page.waitForTimeout(350);
-      await page.mouse.down();
-      await page.mouse.up();
+      if (click) {
+        await page.mouse.down();
+        await page.mouse.up();
+      }
       await settle(page).catch(() => undefined);
       await page.waitForTimeout(1500);
     };
     try {
       await pointer(page);
       await page.waitForTimeout(800);
-      await video.script({ page, point });
+      await video.script({ page, point, exportDir: ctx.exportDir });
       await page.waitForTimeout(1000);
       const recorded = page.video();
       await ctx.dispose();

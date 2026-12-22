@@ -72,6 +72,8 @@ export async function launch(lang, { project = true, video = null } = {}) {
   return {
     app,
     page,
+    /** Where exports are written without a save dialog (CV_BUILDER_E2E_EXPORT_DIR). */
+    exportDir,
     async dispose() {
       await app.close();
       rmSync(userData, { recursive: true, force: true });

@@ -494,6 +494,7 @@
     "editProperties": "Revisar propiedades"
   },
   "inspect": {
+    "producer": "Productor (PDF)",
     "title": "Inspeccionar archivo",
     "hint": "Abre cualquier PDF o DOCX para ver los metadatos que lleva ahora. El archivo se lee en este equipo y no se modifica.",
     "choose": "Elegir un archivo PDF o DOCX",
@@ -1007,7 +1008,6 @@
     "noResults": "Ningún capítulo menciona eso.",
     "empty": "El manual no está disponible en este idioma.",
     "previous": "← Anterior",
-    "next": "Siguiente →",
-    "video": "Video: los pasos de este capítulo"
+    "next": "Siguiente →"
   }
 }

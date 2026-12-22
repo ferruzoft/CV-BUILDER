@@ -15,6 +15,28 @@ async function openFirstItem(page, sectionId) {
   if ((await card.locator('details').getAttribute('open')) === null) await card.locator('summary').click();
 }
 
+/** The PDF the single-file export wrote into the capture's export folder (the fixture, in that language). */
+async function exportedPdf(page, exportDir) {
+  await page.getByTestId('export-result').waitFor();
+  const { readdirSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const pdf = readdirSync(exportDir).find((f) => f.endsWith('.pdf'));
+  if (!pdf) throw new Error('No PDF was exported.');
+  return join(exportDir, pdf);
+}
+
+/** Export → Single file, with step 3 (the file properties) unfolded. */
+async function openProperties(page) {
+  await page.getByTestId('nav-export').click();
+  await page.getByTestId('export-mode-single').click();
+  await page.getByTestId('export-format-pdf').check();
+  const toggle = page.getByTestId('meta-toggle');
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+}
+
+/** A title made of placeholders, the same in every language. */
+const TITLE_WITH_PLACEHOLDERS = '{nombre} · {titular}';
+
 /** A fictitious job offer in each language (the offer-matching picture). */
 const OFFER = {
   en: 'QA Automation Engineer. We are looking for an engineer with Cypress, Playwright, API testing (REST), CI/CD and SQL. Accessibility testing and mentoring are a plus. English C1.',
@@ -166,6 +188,36 @@ export const SHOTS = [
     ],
   },
   {
+    id: 'properties',
+    chapter: '06-export',
+    steps: async ({ page }) => {
+      await openProperties(page);
+      await page.getByTestId('meta-title').fill(TITLE_WITH_PLACEHOLDERS);
+      await page.getByTestId('meta-title').scrollIntoViewIfNeeded();
+    },
+    annotate: [
+      { kind: 'frame', target: '.meta-field:has([data-testid="meta-title"])' },
+      { kind: 'frame', target: '.meta-field:has([data-testid="meta-subject"])' },
+      { kind: 'arrow', target: 'testid:meta-reset-title', from: 'right' },
+    ],
+  },
+  {
+    id: 'inspect',
+    chapter: '06-export',
+    steps: async ({ page, exportDir }) => {
+      await openProperties(page);
+      await page.getByTestId('export-run').click();
+      const pdf = await exportedPdf(page, exportDir);
+      await page.getByTestId('export-mode-inspect').click();
+      await page.getByTestId('inspect-input').setInputFiles(pdf);
+      await page.getByTestId('inspect-result').waitFor();
+    },
+    annotate: [
+      { kind: 'frame', target: 'testid:inspect-choose' },
+      { kind: 'frame', target: 'testid:inspect-result' },
+    ],
+  },
+  {
     id: 'ats',
     chapter: '06-export',
     steps: async ({ page }) => {
@@ -247,12 +299,52 @@ export const VIDEOS = [
   {
     id: 'export-pdf',
     chapter: '06-export',
-    script: async ({ point }) => {
+    script: async ({ page, point }) => {
       await point('testid:nav-export');
       await point('testid:export-mode-single');
       await point('testid:export-format-pdf');
+      // Step 3: a property of the file, typed with placeholders, and what will be written.
+      // Step 3 opens by itself when something needs attention: click it only when it is closed.
+      const open = (await page.getByTestId('meta-toggle').getAttribute('aria-expanded')) === 'true';
+      await point('testid:meta-toggle', { click: !open });
+      await point('testid:meta-title');
+      await page.getByTestId('meta-title').pressSequentially(TITLE_WITH_PLACEHOLDERS, { delay: 60 });
+      await page.waitForTimeout(800);
+      await point('testid:meta-final-title');
       await point('testid:export-tab-ats');
       await point('testid:export-run');
+    },
+  },
+  {
+    id: 'export-batch',
+    chapter: '06-export',
+    script: async ({ page, point }) => {
+      await point('testid:nav-export');
+      await point('testid:export-mode-batch');
+      await point('testid:batch-locale-es');
+      await point('testid:batch-format-html');
+      await point('testid:batch-preflight');
+      await point('testid:batch-run');
+      await page.getByTestId('batch-results').waitFor();
+      await point('testid:batch-results');
+    },
+  },
+  {
+    id: 'inspect-file',
+    chapter: '06-export',
+    script: async ({ page, point, exportDir }) => {
+      await point('testid:nav-export');
+      await point('testid:export-mode-single');
+      await point('testid:export-format-pdf');
+      await point('testid:export-run');
+      const pdf = await exportedPdf(page, exportDir);
+      await point('testid:export-mode-inspect');
+      // Pointing, not clicking: a click would open the system's file dialog in the recording; the exported PDF is
+      // given to the picker directly.
+      await point('testid:inspect-choose', { click: false });
+      await page.getByTestId('inspect-input').setInputFiles(pdf);
+      await page.getByTestId('inspect-result').waitFor();
+      await point('testid:inspect-result');
     },
   },
 ];

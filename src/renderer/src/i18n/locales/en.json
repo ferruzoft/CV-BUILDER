@@ -494,6 +494,7 @@
     "editProperties": "Review properties"
   },
   "inspect": {
+    "producer": "Producer (PDF)",
     "title": "Inspect file",
     "hint": "Open any PDF or DOCX to see the metadata it carries now. The file is read on this computer and not changed.",
     "choose": "Choose a PDF or DOCX file",
@@ -1007,7 +1008,6 @@
     "noResults": "No chapter mentions that.",
     "empty": "The manual is not available in this language.",
     "previous": "← Previous",
-    "next": "Next →",
-    "video": "Video: the steps of this chapter"
+    "next": "Next →"
   }
 }

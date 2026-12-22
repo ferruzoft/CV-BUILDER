@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { readPdfFacts } from '@core/ats/pdf-facts';
 import { readDocxMetadata } from '@core/export/docx-metadata';
@@ -15,6 +15,7 @@ const MAX_BYTES = 30 * 1024 * 1024;
 export function InspectFile() {
   const { t } = useTranslation();
   const ids = useId();
+  const input = useRef<HTMLInputElement>(null);
   const [rows, setRows] = useState<Rows | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -31,12 +32,13 @@ export function InspectFile() {
         const m = await readPdfMetadata(bytes);
         const facts = await readPdfFacts(bytes);
         setRows([
-          ['Title', m.title],
-          ['Author', m.author],
-          ['Subject', m.subject],
-          ['Keywords', m.keywords],
-          ['Creator', m.creator],
-          ['Producer', m.producer],
+          // In the interface language, like the Word rows below (they used to show the PDF's own key names).
+          [t('export.meta.title'), m.title],
+          [t('export.meta.author'), m.author],
+          [t('export.meta.subject'), m.subject],
+          [t('export.meta.keywords'), m.keywords],
+          [t('export.meta.creator'), m.creator],
+          [t('inspect.producer'), m.producer],
           [t('export.meta.language'), m.language],
           [t('inspect.created'), m.creationDate ?? ''],
           [t('inspect.modified'), m.modificationDate ?? ''],
@@ -76,8 +78,24 @@ export function InspectFile() {
     <section className="card" aria-labelledby={`${ids}-title`} data-testid="export-inspect">
       <h2 id={`${ids}-title`}>{t('inspect.title')}</h2>
       <p className="muted">{t('inspect.hint')}</p>
+      {/*
+        The browser's own file input would label itself in the system's language ("Seleccionar archivo" in an
+        English interface): a button of the app opens the same picker, and the input stays out of sight.
+      */}
+      <button
+        type="button"
+        className="button"
+        data-testid="inspect-choose"
+        onClick={() => {
+          input.current?.click();
+        }}
+      >
+        {t('inspect.choose')}
+      </button>
       <input
+        ref={input}
         type="file"
+        hidden
         accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         data-testid="inspect-input"
         aria-label={t('inspect.choose')}

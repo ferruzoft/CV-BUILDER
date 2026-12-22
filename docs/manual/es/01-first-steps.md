@@ -15,6 +15,8 @@ el diseño y el idioma que elijas. Todo se queda en tu computadora.
 > Cuando tu CV está abierto, un recorrido de dos minutos te muestra dónde está todo. Repítelo cuando quieras desde
 > **Ayuda → Tutorial**.
 
+[Video: importar un CV y moverte por la app](../videos/es-first-steps.mp4)
+
 ## Inicio
 
 ![Inicio: seguir (1), empezar con otro CV (2); la flecha abre este manual](../images/es/home.webp)

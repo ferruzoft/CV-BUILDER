@@ -16,6 +16,8 @@ cómo.
 
 **Comparar** pone dos variantes lado a lado, para que veas qué deja fuera cada una.
 
+[Video: duplicar una variante y comparar las dos](../videos/es-compare-variants.mp4)
+
 ## Oferta
 
 ![Pega la oferta (1) y lee qué cubre tu CV (2)](../images/es/offer.webp)

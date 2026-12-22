@@ -46,6 +46,26 @@ describe('the manual’s Markdown subset', () => {
     expect(blocks[7]).toMatchObject({ type: 'heading', level: 3 });
   });
 
+  it('reads a paragraph that is only a link to a manual video as a video; other links stay links', () => {
+    const blocks = parseMarkdown(
+      [
+        '[Video: exporting a PDF](../videos/en-export-pdf.mp4)',
+        '',
+        'See [the video](../videos/en-export-pdf.mp4) too.',
+        '',
+        '[A clip elsewhere](https://example.com/clip.mp4)',
+        '',
+        '[Not a video](../videos/en-export-pdf.webm)',
+      ].join('\n'),
+    );
+    expect(blocks[0]).toEqual({
+      type: 'video',
+      caption: 'Video: exporting a PDF',
+      src: '../videos/en-export-pdf.mp4',
+    });
+    expect(blocks.slice(1).map((b) => b.type)).toEqual(['paragraph', 'paragraph', 'paragraph']);
+  });
+
   it('reads strong, emphasis, code and links, nested where it makes sense', () => {
     const inlines = parseInline(
       'Press **Export → _now_**, see `{nombre}` and [the guide](02-editor.md); snake_case_word.',

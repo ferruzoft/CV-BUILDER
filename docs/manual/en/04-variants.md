@@ -16,6 +16,8 @@ to show and how.
 
 **Compare** puts two variants side by side, so you can see what each one leaves out.
 
+[Video: duplicating a variant and comparing the two](../videos/en-compare-variants.mp4)
+
 ## Job offer
 
 ![Paste the offer (1) and read what your CV covers (2)](../images/en/offer.webp)

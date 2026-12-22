@@ -3,7 +3,8 @@
  * React elements — never as HTML, so nothing in a page can become markup or script. Dependency-free.
  *
  * Blocks: `#`–`###` headings, paragraphs, `-` and `1.` lists (one level; indented lines continue an item),
- * `>` notes, a paragraph that is only an image. Inline: `**strong**`, `_emphasis_`, `` `code` ``, `[text](href)`.
+ * `>` notes, a paragraph that is only an image, and a paragraph that is only a link to one of the manual's videos
+ * (`[caption](../videos/<lang>-<id>.mp4)`, ADR 0032: the app plays it there; elsewhere it stays a link). Inline: `**strong**`, `_emphasis_`, `` `code` ``, `[text](href)`.
  * Anything else is kept as plain text.
  */
 
@@ -19,7 +20,8 @@ export type Block =
   | { type: 'paragraph'; children: Inline[] }
   | { type: 'list'; ordered: boolean; items: Inline[][] }
   | { type: 'note'; children: Inline[] }
-  | { type: 'image'; alt: string; src: string };
+  | { type: 'image'; alt: string; src: string }
+  | { type: 'video'; caption: string; src: string };
 
 const INLINE = /`([^`]+)`|\*\*(.+?)\*\*|(?<![\w])_(.+?)_(?![\w])|\[([^\]]+)\]\(([^)\s]+)\)/g;
 
@@ -47,6 +49,7 @@ export function inlineText(inlines: readonly Inline[]): string {
 }
 
 const IMAGE = /^!\[([^\]]*)\]\(([^)\s]+)\)$/;
+const VIDEO = /^\[([^\]]+)\]\((\.\.\/videos\/[\w-]+\.mp4)\)$/;
 const BULLET = /^(?:[-*]|(\d+)\.) (.*)$/;
 
 export function parseMarkdown(source: string): Block[] {
@@ -60,10 +63,13 @@ export function parseMarkdown(source: string): Block[] {
     if (paragraph.length > 0) {
       const text = paragraph.join(' ').trim();
       const image = IMAGE.exec(text);
+      const video = VIDEO.exec(text);
       blocks.push(
         image
           ? { type: 'image', alt: image[1] ?? '', src: image[2] ?? '' }
-          : { type: 'paragraph', children: parseInline(text) },
+          : video
+            ? { type: 'video', caption: video[1] ?? '', src: video[2] ?? '' }
+            : { type: 'paragraph', children: parseInline(text) },
       );
       paragraph = [];
     }

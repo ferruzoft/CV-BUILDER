@@ -27,6 +27,8 @@ async function manualWindow(): Promise<Page> {
 async function picturesLoaded(page: Page): Promise<number> {
   return page.evaluate(async () => {
     const imgs = [...document.querySelectorAll<HTMLImageElement>('#manual-content img')];
+    // Pictures load lazily: one far down a long chapter would wait for a scroll that never comes.
+    for (const img of imgs) img.loading = 'eager';
     await Promise.all(imgs.map((img) => img.decode().catch(() => undefined)));
     return imgs.filter((img) => img.naturalWidth > 0).length;
   });
@@ -100,14 +102,19 @@ test('moves between chapters, searches, and switches language', async () => {
   const manual = await manualWindow();
   await manual.getByTestId('manual-chapter-06-export').click();
   await expect(manual.getByTestId('manual-content')).toHaveAttribute('data-chapter', '06-export');
-  expect(await picturesLoaded(manual)).toBe(3);
-  // Its video plays inside the manual, from the app itself, in the manual's language; seeking works.
+  expect(await picturesLoaded(manual)).toBe(5);
+  // One video per section, where the chapter puts it (ADR 0032): making a PDF, a batch, inspecting a file.
+  await expect(manual.locator('#manual-content video')).toHaveCount(3);
+  await expect(manual.locator('#manual-content figure.manual__video figcaption').nth(2)).toHaveText(
+    'Video: inspeccionar un archivo exportado',
+  );
+  // Its first video plays inside the manual, from the app itself, in the manual's language; seeking works.
   const video = await chapterVideo(manual);
   expect(video?.src).toMatch(/es-export-pdf[^/]*\.mp4$/);
   expect(video?.src.startsWith('app://')).toBe(true);
   expect(video?.duration).toBeGreaterThan(5);
   expect(video?.at).toBeGreaterThan(1);
-  expect(video?.label).toBe('Video: los pasos de este capítulo');
+  expect(video?.label).toBe('Video: exportar un PDF, con una propiedad del archivo');
   // The protocol answers byte ranges: a part (206), the whole file with Accept-Ranges (200), out of range (416).
   const ranges = await manual.evaluate(async (src) => {
     const part = await fetch(src, { headers: { Range: 'bytes=0-9' } });
@@ -147,7 +154,7 @@ test('moves between chapters, searches, and switches language', async () => {
   await manual.getByTestId('manual-lang-pt').click();
   await expect(manual.locator('#manual-content h1')).toHaveText('Exportar');
   await expect(manual.getByTestId('manual-chapter-01-first-steps')).toHaveText('Primeiros passos');
-  expect(await picturesLoaded(manual)).toBe(3);
+  expect(await picturesLoaded(manual)).toBe(5);
   expect((await chapterVideo(manual))?.src).toMatch(/pt-export-pdf[^/]*\.mp4$/);
 });
 
