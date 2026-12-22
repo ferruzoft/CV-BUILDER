@@ -78,7 +78,7 @@ of its version and reaches `main` with the approved version.
 20. **v0.1.1 — the export chapter** — #26 (branch `v0.1.1-export-manual`): text, pictures and videos. ✅ Done
     2026-12-22 (ADR 0032).
 21. **v0.1.1 — voice-over** — #27 (branch `v0.1.1-voice-over`), last: it re-records every video once, with the
-    flows of #26 included.
+    flows of #26 included. ✅ Done 2026-12-22 (ADR 0033).
 
 ## Decisions
 
@@ -919,6 +919,11 @@ E2E plays each section's video.
 **Impact.** Manual, capture and video scripts, `videos.json` shape, manual window. **M.**
 
 ## 27. Female voice-over in the manual videos
+
+**Status.** ✅ Done 2026-12-22 (ADR 0033): Piper voices chosen by the owner by ear — `en_US-ljspeech-medium`,
+`es_MX-claude-high`, `pt_BR-faber-medium` (Piper documents no female Brazilian voice; `faber` was the owner's choice) —
+narrate every step of the five flows in three languages, with captions in every language that a _Captions_ button turns on
+and off. Voice credits are in `THIRD_PARTY_NOTICES.md`.
 
 **Request** (2026-12-22). The videos should have a female voice in each language guiding the steps; an improvement of
 the `manual-upkeep` skill.
