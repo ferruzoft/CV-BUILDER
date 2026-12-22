@@ -35,6 +35,8 @@ Every item's definition of done includes its docs (README, the user manual in do
 | 21  | CV readiness score (gamified, 0–100 %)              | ATS review lists findings per check; no overall score or next steps  | Core (score), renderer (Home, editor), i18n    | M–L    |
 | 22  | Remove unused dependencies, code and Markdown       | Not audited since the MVP                                            | package.json, files, notices                   | S      |
 | 23  | A summary for the GitHub "About" box                | None (the repository is not published yet)                           | Text for the user to paste                     | S      |
+| 24  | Manual videos that play without downloading (MP4)   | WebM files attached to the release: the browser downloads them       | Video script, manual window, maybe installer   | M      |
+| 25  | No SmartScreen warning, the legal way (signing)     | Unsigned installers: "Windows protected your PC" the first time      | Signing setup, build config, docs; user's cost | M      |
 
 Suggested order (each is a work package with its own review and commits):
 
@@ -62,11 +64,19 @@ Suggested order (each is a work package with its own review and commits):
 16. **CV readiness score** — #21, the largest; it needs the clean base and touches Home and the editor. ✅ Done
     2026-12-21 (ADR 0029).
 
+From 2026-12-22 work is organised by version (`release-workflow` skill): each package below goes on a feature branch
+of its version and reaches `main` with the approved version.
+
+17. **v0.1.1 — videos that play** — #24 (branch `v0.1.1-mp4-videos`).
+18. **v0.1.1 — signed installers** — #25 (branch `v0.1.1-code-signing`); it needs the user's decision D29 and, for
+    most options, a purchase and an identity check that only the user can do.
+
 ## Decisions
 
 All recommendations below were accepted by the user on 2026-12-19 (D14 and D15, added later, the same day).
 D16–D21 were accepted by the user on 2026-12-20. Packages 10–12 wait until the user asks to start them.
 D22–D27 were accepted by the user on 2026-12-21, with the order of packages 13–16.
+D28 and D29 (version 0.1.1) are proposals: they wait for the user.
 
 | Id  | Question                                                                                                | Recommendation                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | --- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -97,6 +107,8 @@ D22–D27 were accepted by the user on 2026-12-21, with the order of packages 13
 | D25 | What does the score (#21) measure, and what is it called?                                               | **"CV readiness"**, not "ATS %": no tool can know how a particular company's system reads a CV, and promising it would mislead. It combines content completeness (contact, headline, summary, dated experience, education, skills, translations) with the ATS review's checks for the active variant and language; each missing point says what to do and how much it adds.                                                                                   |
 | D26 | How to find unused dependencies and files (#22)?                                                        | Run a dead-code and dependency finder (knip) **once through npx**, without adding it to the project; remove what it and a manual check confirm, update the notices. Add it to `verify` only if it finds something it would keep finding.                                                                                                                                                                                                                      |
 | D27 | GitHub "About" box (#23)                                                                                | **English** (GitHub shows one text), ≤ 350 characters, plus topics; the user pastes it when publishing (ADR 0017's step). Spanish and Portuguese versions for the user's own use.                                                                                                                                                                                                                                                                             |
+| D28 | Where should the manual videos (#24) play?                                                              | **Inside the manual window, from the installer**: MP4 (H.264) files bundled with the app and played by a `<video>` element — offline like the rest of the app, no browser, no download, no address to configure. Measure the size first (WebM total today: 25 MB; the installer is 129 MB). If it is too large: MP4 on GitHub Pages, which plays in the browser.                                                                                              |
+| D29 | How to avoid the SmartScreen warning (#25) legally?                                                     | **Sign the installers** with a code-signing certificate tied to the user's identity: Microsoft's cloud signing service if it is offered in the user's country, otherwise a certificate from a certification authority. A spike confirms availability, price and what the user must provide before anything is bought. Microsoft Store distribution is the alternative.                                                                                        |
 
 ---
 
@@ -786,3 +798,57 @@ green and the packaged app tested afterwards. **S.**
   `multilingual`, `pdf`, `docx`, `json-resume`, `privacy`.
 - Website: empty until there is a download page. Spanish and Portuguese versions of the description for the user's
   other profiles. **S.**
+
+## 24. Manual videos that play without downloading (MP4)
+
+**Request** (2026-12-22). Convert the manual's videos to MP4 so they play without being downloaded; for v0.1.1.
+
+**Today.** `npm run manual:videos` records WebM files (Playwright's format). They are attached to the GitHub release,
+and the manual's _Watch the video_ button opens that address in the browser. GitHub serves release files as
+downloads (`application/octet-stream`, checked 2026-12-22), so the browser saves the file instead of playing it,
+and the Windows 10 player does not always open WebM.
+
+**Note.** MP4 alone does not stop the download: any file attached to a release is served as a download. Playing
+needs a place that serves the video for viewing.
+
+**Proposal** (D28).
+
+- Convert each recording to MP4 (H.264, no audio, `+faststart`) after recording, with ffmpeg (a developer tool;
+  users need nothing). Keep the file names (`<lang>-<video>.mp4`).
+- Play them **inside the manual window**: bundle the MP4 files as app resources and show them with a `<video>`
+  element under the chapter, served by the app's own protocol — no network, no browser, nothing to configure, and
+  the CSP keeps forbidding remote content (ADR 0005). `RENDERER_VITE_MANUAL_VIDEOS_URL` and the release upload of
+  videos are then no longer needed.
+- Spike first: sizes of the nine MP4 files and of the installer; if the installer grows too much, fall back to
+  GitHub Pages (the address of the user's site, again kept in `.env.local`), where the browser plays them.
+- Tests: the video element plays (E2E: `readyState`, duration), the manual test lists the videos; ADR 0027 updated.
+
+**Impact.** Video script, manual window, packaging (resources), ADR 0027, manual and READMEs. **M.**
+
+## 25. No SmartScreen warning, the legal way
+
+**Request** (2026-12-22). Avoid the SmartScreen warning that appears when the installer is opened, legally.
+
+**Today.** The installers are not signed. Windows SmartScreen shows "Windows protected your PC" until the user
+clicks _More info → Run anyway_; the READMEs and the release notes say so.
+
+**What decides the warning** (to confirm in the spike). SmartScreen trusts files by the reputation of the signature
+behind them. The legitimate way is to sign the installers with a code-signing certificate issued to a verified
+identity, and let reputation build up with downloads; tricks that hide the file from SmartScreen are not an option.
+
+**Proposal** (D29). A spike, before any purchase, that answers for the user's country:
+
+- **Microsoft's cloud signing service** (pay-per-month, identity validated by Microsoft; electron-builder can call
+  it): is it available to an individual there, what does it cost, how long does validation take?
+- **A certificate from a certification authority** (OV; keys on a hardware token or a cloud HSM, as required since
+  2023): price, and how electron-builder signs with it on Windows (`CSC_LINK` / a signing hook).
+- **Microsoft Store** (the Store signs what it distributes): cost of a developer account and what changes for
+  users (Store installs, updates).
+- Free signing offered to open-source projects usually requires builds on a trusted CI, which this project does not
+  use (no remote CI); noted, not proposed.
+
+Then: configure signing in `electron-builder.yml` without any secret in the repository (environment variables or
+the signing service's login), sign both installers and the portable executable, verify the signature
+(`Get-AuthenticodeSignature`), update `docs/PACKAGING.md`, the READMEs' limitations and the release-notes template.
+
+**Impact.** Build config and docs; cost and identity check on the user's side. **M** (plus waiting for validation).
