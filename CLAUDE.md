@@ -35,9 +35,9 @@ only in the session scratchpad, and those files are deleted afterwards.
 - `npm run verify` — the full local gate (privacy, format, lint, typecheck, unit + coverage, build, E2E).
   There is no remote CI, so this is what "green" means.
 - `npm run dev`, `npm run build`, `npm run check:compat`, `npm run dist:win|dist:mac|dist:linux`.
-- `npm run manual:shots` / `npm run manual:videos` — regenerate the user manual's pictures / record its videos
-  (MP4 in `docs/manual/videos/`, bundled with the app; needs ffmpeg) from the built app and the fixture
-  (`manual-upkeep` skill).
+- `npm run manual:shots` / `npm run manual:videos` — regenerate the user manual's pictures / record its narrated
+  videos (MP4 + captions in `docs/manual/videos/`, bundled with the app; needs ffmpeg, and Piper through
+  `PIPER_PYTHON`/`PIPER_VOICES`) from the built app and the fixture (`manual-upkeep` skill).
 - After adding, removing or upgrading a dependency: `npm run notices` (regenerates `THIRD_PARTY_NOTICES.md`;
   `verify` fails while it is stale).
 - E2E tests run the built app in `out/`: `npm run build` before `npx playwright test`.

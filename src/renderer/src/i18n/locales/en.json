@@ -999,6 +999,7 @@
     "noProject": "Open a CV in the main window to see its preview here."
   },
   "manual": {
+    "captions": "Captions",
     "title": "User manual",
     "open": "User manual",
     "openHint": "Step-by-step guide with pictures, in its own window",

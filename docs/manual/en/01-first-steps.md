@@ -24,7 +24,8 @@ design and language you choose. Everything stays on your computer.
 - **Continue editing** (1) takes you back to your CV.
 - Start from another CV (2): import a file or start empty. The app asks first and keeps a backup of the CV you
   had open.
-- **User manual** opens this guide in its own window; so does **Help → User Manual** (F1).
+- **User manual** opens this guide in its own window; so does **Help → User Manual** (F1). Its videos
+  are narrated; **Captions** shows the spoken text.
 
 ## System requirements
 

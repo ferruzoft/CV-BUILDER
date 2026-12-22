@@ -26,6 +26,7 @@ el diseño y el idioma que elijas. Todo se queda en tu computadora.
 - Empezar con otro CV (2): importa un archivo o empieza vacío. La app pregunta antes y guarda una copia de seguridad
   del CV que tenías abierto.
 - **Manual de usuario** abre esta guía en su propia ventana; también **Ayuda → Manual de usuario** (F1).
+  Sus videos tienen voz; **Subtítulos** muestra el texto hablado.
 
 ## Requisitos del sistema
 

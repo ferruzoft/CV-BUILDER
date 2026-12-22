@@ -999,6 +999,7 @@
     "noProject": "Abra um CV na janela principal para ver a pré-visualização aqui."
   },
   "manual": {
+    "captions": "Legendas",
     "title": "Manual do usuário",
     "open": "Manual do usuário",
     "openHint": "Guia passo a passo com imagens, em uma janela própria",

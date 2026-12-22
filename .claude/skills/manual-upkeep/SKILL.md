@@ -30,13 +30,22 @@ a picture is missing, orphaned or has no capture, when a chapter grows past 450 
    ```
    **Look at every regenerated picture** with the Read tool: frames on the right element, numbers matching the text,
    nothing cut off. The script fails rather than frame something hidden.
-4. **Videos** (`VIDEOS` in `shots.mjs`; ADR 0030, 0032): a chapter shows a video where it has a paragraph that is only
-   a link to it — `[Video: what it shows](../videos/<lang>-<id>.mp4)`, in each language, under its section. A script
-   step that must not click (a file chooser would open the system dialog) uses `point(target, { click: false })`. When
-   a recorded flow changed, re-record it — `npm run build`, then `npm run manual:videos -- --only <id>` (all three languages; needs
-   ffmpeg on the PATH or in `FFMPEG`). It writes `docs/manual/videos/<lang>-<id>.mp4` (H.264, versioned, ≈ 0.3–0.8 MB
-   each, 1 MB max); the app bundles them and plays them inside the manual window. Look at a frame of each new video
-   (`ffmpeg -ss 6 -i <file> -frames:v 1 <png>` in the scratchpad) before committing.
+4. **Videos** (`VIDEOS` in `shots.mjs`; ADR 0030, 0032, 0033): a chapter shows a video where it has a paragraph that is
+   only a link to it — `[Video: what it shows](../videos/<lang>-<id>.mp4)`, in each language, under its section.
+   - **Narration**: each video's `lines` say every step in en/es/pt (Mexican Spanish, Brazilian Portuguese, the app's
+     labels); its script calls `say(key)` before `point()`. A changed flow usually needs changed lines — the manual
+     test fails until the captions say exactly the lines written.
+   - A step that must not click (a file chooser would open the system dialog) uses `point(target, { click: false })`.
+   - **Tools** (developer only): ffmpeg (PATH or `FFMPEG`) and Piper — a Python with `piper-tts`
+     (`python -m venv .piper && .piper\Scripts\pip install piper-tts`) in `PIPER_PYTHON`, and the three voices of
+     `scripts/manual/voices.mjs` downloaded into `PIPER_VOICES`
+     (`<python> -m piper_tts.download_voices --download-dir <folder> en_US-ljspeech-medium es_MX-claude-high pt_BR-faber-medium`).
+     Keep both outside the repository.
+   - Re-record: `npm run build`, then `npm run manual:videos -- --only <id>` (all three languages). It writes
+     `docs/manual/videos/<lang>-<id>.mp4` (H.264 + AAC voice, versioned, 1.5 MB max each) and `.vtt` (captions); the app
+     plays them inside the manual window, captions switchable. Look at a frame of each new video (`ffmpeg -ss 6 -i <file>
+-frames:v 1 <png>` in the scratchpad) and check its loudness (`-af volumedetect`) before committing; a new voice
+     needs its credit in `voices.mjs`, then `npm run notices`.
 5. `npx vitest run tests/unit/manual.test.ts`, then the full `verify`.
 
 ## Rules

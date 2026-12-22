@@ -1560,7 +1560,8 @@ input[aria-invalid='true'] {
   display: block;
 }
 
-.preview__lens-toggle[aria-pressed='true'] {
+.preview__lens-toggle[aria-pressed='true'],
+.manual__captions[aria-pressed='true'] {
   background: color-mix(in srgb, var(--accent) 15%, var(--surface));
   border-color: var(--accent);
 }
@@ -2141,6 +2142,14 @@ input[aria-invalid='true'] {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.12);
+}
+
+.manual__video-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
 
 .manual__video video {

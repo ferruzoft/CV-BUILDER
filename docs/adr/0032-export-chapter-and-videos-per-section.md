@@ -4,6 +4,7 @@
 - **Date:** 2026-12-22
 - **Backlog:** item 26 (version 0.1.1, branch `v0.1.1-export-manual`); decision D30 (accepted by the user 2026-12-22)
 - **Changes:** ADR 0030 (where a video is shown)
+- **Changed by:** ADR 0033 — narrated videos with captions; budgets 1.5 MB per video, 12 MB in all
 
 ## Context
 
