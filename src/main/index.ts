@@ -190,7 +190,7 @@ function registerIpcHandlers(preferences: PreferencesStore): void {
     return { license: await read(files.license), notices: await read(files.notices) };
   });
 
-  // The manual window opens its https links (videos) in the browser too (ADR 0027).
+  // The manual window opens its https links in the browser too (ADR 0027).
   handle(IpcChannel.ShellOpenExternal, async ({ url }) => ({ opened: await openExternalSafely(url) }), [
     'main',
     'manual',
