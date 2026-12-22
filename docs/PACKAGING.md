@@ -112,8 +112,10 @@ The manual shows its video buttons only if the build knows where the videos are 
 release's download URL in the git-ignored `.env.local` in the project root, then build the installers:
 
 ```text
-RENDERER_VITE_MANUAL_VIDEOS_URL=https://github.com/<user>/<repo>/releases/download/v<version>
+RENDERER_VITE_MANUAL_VIDEOS_URL=https://github.com/<user>/<repo>/releases/download/<tag>
 ```
 
-Upload the installers, `SHA256SUMS.txt` and the videos (`release/manual/*.webm`) to that release. Without the
+`<tag>` is the release's tag exactly as created (`0.1.0` and `v0.1.0` are different). The address alone answers
+404 (it is not a page); the app adds `/<lang>-<video>.webm`. The value is fixed at build time: changing it means
+building and uploading the installers again. Upload the installers, `SHA256SUMS.txt` and the videos (`release/manual/*.webm`) to that release. Without the
 setting (and with `baseUrl: null` in `docs/manual/videos.json`) the manual simply shows no video buttons.
