@@ -272,79 +272,224 @@ export const SHOTS = [
   },
 ];
 
-/** The manual's videos, played inside the manual window (ADR 0030): `npm run manual:videos` records them. */
+/**
+ * The manual's videos, played inside the manual window (ADR 0030, 0032): `npm run manual:videos` records them, with a
+ * female voice reading `lines` in the video's language (ADR 0033) and the same lines as captions. `say(key)` speaks a
+ * line and waits for it to end; `point()` then acts. Lines name buttons as the app does, in each language.
+ */
 export const VIDEOS = [
   {
     id: 'first-steps',
     chapter: '01-first-steps',
     project: false,
-    script: async ({ page, point }) => {
+    lines: {
+      welcome: {
+        en: 'Welcome to CV Builder. Let’s open a CV.',
+        es: 'Te damos la bienvenida a CV Builder. Abramos un CV.',
+        pt: 'Boas-vindas ao CV Builder. Vamos abrir um currículo.',
+      },
+      import: {
+        en: 'Import JSON file opens your CV, or the example from the starter kit.',
+        es: 'Importar archivo JSON abre tu CV, o el ejemplo del kit de inicio.',
+        pt: 'Importar arquivo JSON abre o seu currículo, ou o exemplo do kit inicial.',
+      },
+      language: {
+        en: 'Content language: these tabs choose the language you are writing in.',
+        es: 'Idioma del contenido: estas pestañas eligen el idioma en el que escribes.',
+        pt: 'Idioma do conteúdo: estas abas escolhem o idioma em que você escreve.',
+      },
+      sections: {
+        en: 'On the left are your sections. Click one to edit it.',
+        es: 'A la izquierda están tus secciones. Haz clic en una para editarla.',
+        pt: 'À esquerda ficam as suas seções. Clique em uma para editá-la.',
+      },
+      home: {
+        en: 'Home brings you back to the start whenever you want.',
+        es: 'Inicio te regresa al principio cuando quieras.',
+        pt: 'Início leva você de volta ao começo quando quiser.',
+      },
+    },
+    script: async ({ page, point, say }) => {
+      await say('welcome');
+      await say('import');
       await point('testid:welcome-import-file');
       await page.getByTestId('nav-editor').waitFor();
+      await say('language');
       await point('testid:locale-es');
+      await say('sections');
       await point('testid:tree-summary');
+      await say('home');
       await point('testid:nav-home');
     },
   },
   {
     id: 'compare-variants',
     chapter: '04-variants',
-    script: async ({ point }) => {
+    lines: {
+      variants: {
+        en: 'Variants are versions of your CV for each kind of application.',
+        es: 'Las variantes son versiones de tu CV para cada tipo de postulación.',
+        pt: 'As variantes são versões do seu currículo para cada tipo de candidatura.',
+      },
+      duplicate: {
+        en: 'Duplicate makes a copy you can change without touching the original.',
+        es: 'Duplicar hace una copia que puedes cambiar sin tocar la original.',
+        pt: 'Duplicar faz uma cópia que você pode mudar sem mexer na original.',
+      },
+      compare: {
+        en: 'Compare shows two variants side by side.',
+        es: 'Comparar muestra dos variantes lado a lado.',
+        pt: 'Comparar mostra duas variantes lado a lado.',
+      },
+      with: {
+        en: 'Choose here the variant to compare with.',
+        es: 'Aquí eliges con qué variante comparar.',
+        pt: 'Aqui você escolhe com qual variante comparar.',
+      },
+    },
+    script: async ({ point, say }) => {
+      await say('variants');
       await point('testid:nav-variants');
+      await say('duplicate');
       await point('testid:variant-duplicate');
+      await say('compare');
       await point('testid:variant-tab-compare');
+      await say('with');
       await point('testid:compare-with');
     },
   },
   {
     id: 'export-pdf',
     chapter: '06-export',
-    script: async ({ page, point }) => {
+    lines: {
+      export: {
+        en: 'Export turns a variant into a file. Here we choose PDF.',
+        es: 'Exportar convierte una variante en un archivo. Aquí elegimos PDF.',
+        pt: 'Exportar transforma uma variante em um arquivo. Aqui escolhemos PDF.',
+      },
+      metadata: {
+        en: 'In step three, File metadata, you decide what is written inside the file.',
+        es: 'En el paso tres, Metadatos del archivo, decides qué se escribe dentro del archivo.',
+        pt: 'No passo três, Metadados do arquivo, você decide o que é gravado dentro do arquivo.',
+      },
+      title: {
+        en: 'Type a title. Placeholders, such as your name and headline, are filled in for you.',
+        es: 'Escribe un título. Los marcadores, como tu nombre y tu titular, se completan solos.',
+        pt: 'Digite um título. Os marcadores, como o seu nome e o seu título profissional, são preenchidos sozinhos.',
+      },
+      result: {
+        en: 'In the file: shows exactly what will be written.',
+        es: 'En el archivo: muestra exactamente lo que se escribirá.',
+        pt: 'No arquivo: mostra exatamente o que será gravado.',
+      },
+      ats: {
+        en: 'Before you send it, the ATS review checks what recruiting systems read.',
+        es: 'Antes de enviarlo, la revisión ATS comprueba lo que leen los sistemas de reclutamiento.',
+        pt: 'Antes de enviar, a revisão ATS confere o que os sistemas de recrutamento leem.',
+      },
+      run: {
+        en: 'Export PDF saves the file, then reads it back to check it.',
+        es: 'Exportar PDF guarda el archivo y después lo vuelve a leer para verificarlo.',
+        pt: 'Exportar PDF salva o arquivo e depois o lê de novo para verificá-lo.',
+      },
+    },
+    script: async ({ page, point, say }) => {
+      await say('export');
       await point('testid:nav-export');
       await point('testid:export-mode-single');
       await point('testid:export-format-pdf');
-      // Step 3: a property of the file, typed with placeholders, and what will be written.
+      await say('metadata');
       // Step 3 opens by itself when something needs attention: click it only when it is closed.
       const open = (await page.getByTestId('meta-toggle').getAttribute('aria-expanded')) === 'true';
       await point('testid:meta-toggle', { click: !open });
+      await say('title');
       await point('testid:meta-title');
       await page.getByTestId('meta-title').pressSequentially(TITLE_WITH_PLACEHOLDERS, { delay: 60 });
-      await page.waitForTimeout(800);
-      await point('testid:meta-final-title');
+      await page.waitForTimeout(600);
+      await say('result');
+      await point('testid:meta-final-title', { click: false });
+      await say('ats');
       await point('testid:export-tab-ats');
+      await say('run');
       await point('testid:export-run');
     },
   },
   {
     id: 'export-batch',
     chapter: '06-export',
-    script: async ({ page, point }) => {
+    lines: {
+      batch: {
+        en: 'Batch writes many files at once.',
+        es: 'Por lotes escribe muchos archivos a la vez.',
+        pt: 'Em lote grava muitos arquivos de uma vez.',
+      },
+      choose: {
+        en: 'Tick the variants, languages and formats you need.',
+        es: 'Marca las variantes, los idiomas y los formatos que necesitas.',
+        pt: 'Marque as variantes, os idiomas e os formatos de que você precisa.',
+      },
+      before: {
+        en: 'Before exporting shows what still needs attention.',
+        es: 'Antes de exportar muestra lo que todavía necesita atención.',
+        pt: 'Antes de exportar mostra o que ainda precisa de atenção.',
+      },
+      run: {
+        en: 'Export files writes them into one folder, and checks every one.',
+        es: 'Exportar archivos los escribe en una carpeta y verifica cada uno.',
+        pt: 'Exportar arquivos grava todos em uma pasta e verifica cada um.',
+      },
+    },
+    script: async ({ page, point, say }) => {
+      await say('batch');
       await point('testid:nav-export');
       await point('testid:export-mode-batch');
+      await say('choose');
       await point('testid:batch-locale-es');
       await point('testid:batch-format-html');
-      await point('testid:batch-preflight');
+      await say('before');
+      await point('testid:batch-preflight', { click: false });
+      await say('run');
       await point('testid:batch-run');
       await page.getByTestId('batch-results').waitFor();
-      await point('testid:batch-results');
+      await point('testid:batch-results', { click: false });
     },
   },
   {
     id: 'inspect-file',
     chapter: '06-export',
-    script: async ({ page, point, exportDir }) => {
+    lines: {
+      export: {
+        en: 'First, we export a PDF.',
+        es: 'Primero, exportamos un PDF.',
+        pt: 'Primeiro, exportamos um PDF.',
+      },
+      inspect: {
+        en: 'Inspect a file opens any PDF or Word file, made here or anywhere else.',
+        es: 'Inspeccionar un archivo abre cualquier PDF o Word, hecho aquí o en otro lado.',
+        pt: 'Inspecionar um arquivo abre qualquer PDF ou Word, feito aqui ou em outro lugar.',
+      },
+      result: {
+        en: 'You read the properties it carries, as other programs see them. The file is not changed.',
+        es: 'Lees las propiedades que lleva, como las ven otros programas. El archivo no se modifica.',
+        pt: 'Você lê as propriedades que ele carrega, como outros programas as veem. O arquivo não é alterado.',
+      },
+    },
+    script: async ({ page, point, say, exportDir }) => {
+      await say('export');
       await point('testid:nav-export');
       await point('testid:export-mode-single');
       await point('testid:export-format-pdf');
       await point('testid:export-run');
       const pdf = await exportedPdf(page, exportDir);
+      await say('inspect');
       await point('testid:export-mode-inspect');
       // Pointing, not clicking: a click would open the system's file dialog in the recording; the exported PDF is
       // given to the picker directly.
       await point('testid:inspect-choose', { click: false });
       await page.getByTestId('inspect-input').setInputFiles(pdf);
       await page.getByTestId('inspect-result').waitFor();
-      await point('testid:inspect-result');
+      await say('result');
+      await point('testid:inspect-result', { click: false });
     },
   },
 ];
