@@ -1,5 +1,8 @@
 [
-  { "query": "sigue con la Fase 4", "expect": ["phase-workflow"] },
+  {
+    "query": "sigue con la Fase 4",
+    "expect": ["phase-workflow"]
+  },
   {
     "query": "continúa con el plan: toca la exportación DOCX con paridad visual y metadatos",
     "expect": ["phase-workflow", "export-pipeline"]
@@ -32,10 +35,28 @@
     "query": "las palabras clave del PDF exportado aparecen sin comas en las propiedades del documento, revísalo",
     "expect": ["export-pipeline"]
   },
-  { "query": "actualiza electron a la última versión estable", "expect": ["none"] },
-  { "query": "¿qué es un ATS y por qué importa el orden de lectura de un PDF?", "expect": ["none"] },
+  {
+    "query": "actualiza electron a la última versión estable",
+    "expect": ["none"]
+  },
+  {
+    "query": "¿qué es un ATS y por qué importa el orden de lectura de un PDF?",
+    "expect": ["none"]
+  },
   {
     "query": "explícame en dos frases qué hace la función resolveCv",
     "expect": ["none", "export-pipeline"]
+  },
+  {
+    "query": "ya terminamos lo de los videos, fusiona la rama del feature con la v0.1.1",
+    "expect": ["release-workflow"]
+  },
+  {
+    "query": "prepara la versión 0.2.0 y escribe las notas del release en inglés, español y portugués",
+    "expect": ["release-workflow"]
+  },
+  {
+    "query": "apruebo la v0.1.1, súbela a main y crea la etiqueta",
+    "expect": ["release-workflow"]
   }
 ]

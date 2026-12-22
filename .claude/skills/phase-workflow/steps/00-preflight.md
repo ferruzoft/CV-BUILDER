@@ -6,7 +6,8 @@ Goal: know exactly what this phase must deliver and where it can go wrong, befor
    - `docs/BACKLOG.md` — the item(s) of this work package: today's state, proposal, impact, and the decisions
      table (accepted recommendations are the plan; a "Status" line records what the user changed).
    - The ADRs the phase touches (`docs/adr/` — titles are descriptive) and `docs/COMPATIBILITY.md`.
-2. `git status` must be clean and `main` green. If unsure, run `npm test` (fast) before starting, so later
+2. Be on the right branch (`release-workflow` skill: the version branch, or a new `vX.Y.Z-<slug>` feature branch
+   for this package — never `main`). `git status` must be clean and the branch green. If unsure, run `npm test` (fast) before starting, so later
    failures are yours, not inherited.
 3. List the deliverables as checkable items and the risks as questions ("does library X preserve Y?").
    Anything that depends on unproven library or platform behavior goes to step 1 (spike).

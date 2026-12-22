@@ -13,7 +13,11 @@ Offline-first Electron app that keeps one person's CV as structured, multilingua
   manual (`docs/manual/<en|es|pt>/`, ADR 0027) is the other exception: a change users see updates it in the three
   languages, pictures included (`manual-upkeep` skill).
 - Work package by package (`phase-workflow` skill; packages and their order are in `docs/BACKLOG.md`) and stop
-  after each one with a short summary — the user approves the next one. Inside a package, decide ambiguous points yourself and record them in an ADR;
+  after each one with a short summary — the user approves the next one.
+- Never work on `main` (`release-workflow` skill): every change goes on the version branch `vX.Y.Z` (from 2026-12-22:
+  `v0.1.1`), larger pieces on feature branches `vX.Y.Z-<slug>` merged into it first; the version branch reaches
+  `main` only after the user approves, then it is tagged `vX.Y.Z` and released with notes in English, Spanish and
+  Portuguese (`docs/releases/`). Inside a package, decide ambiguous points yourself and record them in an ADR;
   ask only when something blocks progress.
 
 ## Private data — the one rule with no exceptions
