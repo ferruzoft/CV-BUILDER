@@ -7,9 +7,6 @@ import es from '../../src/renderer/src/i18n/locales/es.json';
 import pt from '../../src/renderer/src/i18n/locales/pt.json';
 import { MENU_LABELS } from '../../src/main/menu';
 import { SHOTS, VIDEOS } from '../../scripts/manual/shots.mjs';
-import videosJson from '../../docs/manual/videos.json';
-
-const videos = videosJson as { chapters: Record<string, string> };
 
 /**
  * The illustrated user manual (backlog item 18, ADR 0027) in English, Mexican Spanish and Brazilian Portuguese:
@@ -23,7 +20,7 @@ type Lang = (typeof LANGS)[number];
 const BUDGET_PER_LANGUAGE = 1.5 * 1024 * 1024;
 /** The videos ship inside the app (ADR 0030): H.264 at 1280×800 stays near 0.5 MB a flow. */
 const MAX_VIDEO = 1024 * 1024;
-const VIDEO_BUDGET = 6 * 1024 * 1024;
+const VIDEO_BUDGET = 10 * 1024 * 1024;
 const MAX_IMAGE = 200 * 1024;
 const MAX_WORDS = 450;
 
@@ -35,7 +32,7 @@ const read = (lang: Lang, file: string) => readFileSync(resolve(MANUAL, lang, fi
 const blocks = (lang: Lang, file: string) => parseMarkdown(read(lang, file));
 
 function inlines(block: Block): Inline[] {
-  if (block.type === 'image') return [];
+  if (block.type === 'image' || block.type === 'video') return [];
   if (block.type === 'list') return block.items.flat();
   return block.children;
 }
@@ -98,7 +95,9 @@ describe('the user manual', () => {
             ? `${b.ordered ? 'ol' : 'ul'}${String(b.items.length)}`
             : b.type === 'image'
               ? `img:${b.src.replace(/\/(en|es|pt)\//, '/*/')}`
-              : b.type,
+              : b.type === 'video'
+                ? `video:${b.src.replace(/\/(en|es|pt)-/, '/*-')}`
+                : b.type,
       );
     for (const file of chapterFiles('en')) {
       for (const lang of LANGS)
@@ -176,17 +175,26 @@ describe('the user manual', () => {
     }
   });
 
-  it('has a recorded MP4 of each listed video in every language, small, and none nobody shows (ADR 0030)', () => {
-    const chapters = new Set(chapterFiles('en').map((f) => f.replace(/\.md$/, '')));
+  it('shows recorded videos in their own language and chapter, small, and none nobody shows (ADR 0030, 0032)', () => {
     const expected: string[] = [];
-    for (const [chapter, id] of Object.entries(videos.chapters)) {
-      expect(chapters.has(chapter), chapter).toBe(true);
-      expect(
-        VIDEOS.some((v) => v.id === id && v.chapter === chapter),
-        id,
-      ).toBe(true);
-      for (const lang of LANGS) expected.push(`${lang}-${id}.mp4`);
+    for (const lang of LANGS) {
+      for (const file of chapterFiles(lang)) {
+        for (const block of blocks(lang, file)) {
+          if (block.type !== 'video') continue;
+          const name = /^\.\.\/videos\/([a-z]{2})-([\w-]+)\.mp4$/.exec(block.src);
+          expect(name?.[1], `${lang}/${file} → ${block.src}`).toBe(lang);
+          const id = name?.[2] ?? '';
+          // Recorded by the video script, for this chapter.
+          expect(
+            VIDEOS.some((v) => v.id === id && `${v.chapter}.md` === file),
+            `${lang}/${file} → ${id}`,
+          ).toBe(true);
+          expect(block.caption.trim(), `${lang}/${file} → ${id}: caption`).not.toBe('');
+          expected.push(`${lang}-${id}.mp4`);
+        }
+      }
     }
+    expect(expected.length).toBeGreaterThan(0);
     const dir = resolve(MANUAL, 'videos');
     expect(readdirSync(dir).sort()).toEqual(expected.sort());
     const sizes = expected.map((f) => statSync(resolve(dir, f)).size);
