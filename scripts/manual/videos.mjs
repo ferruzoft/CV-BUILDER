@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 /**
- * Records the user manual's videos (ADR 0027, D20): `npm run manual:videos [-- --only export-pdf] [--lang es]`.
- * Writes `release/manual/<lang>-<id>.webm` (git-ignored): they are published as assets of a GitHub release,
- * never committed or shipped. A visible pointer and click marks are drawn for the recording.
+ * Records the user manual's videos (ADR 0027, ADR 0030): `npm run manual:videos [-- --only export-pdf] [--lang es]`.
+ * Playwright records WebM; each recording is converted to MP4 (H.264, no audio, `+faststart`) with ffmpeg — a
+ * developer tool (`FFMPEG` or the PATH), users need nothing — and written to `docs/manual/videos/<lang>-<id>.mp4`,
+ * which the app bundles and plays inside the manual window. A visible pointer and click marks are drawn for the
+ * recording. Re-record only the flows that changed: the files are versioned.
  */
-import { mkdirSync, renameSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { LANGUAGES, launch, locate, ROOT, settle } from './app.mjs';
 import { VIDEOS } from './shots.mjs';
@@ -21,8 +24,45 @@ if (unknown.length > 0) {
   process.exit(1);
 }
 const langs = arg('lang')?.split(',') ?? LANGUAGES;
-const out = join(ROOT, 'release', 'manual');
+const out = join(ROOT, 'docs', 'manual', 'videos');
 mkdirSync(out, { recursive: true });
+
+const FFMPEG = process.env.FFMPEG ?? 'ffmpeg';
+try {
+  execFileSync(FFMPEG, ['-hide_banner', '-version'], { stdio: 'ignore' });
+} catch {
+  console.error(
+    'ffmpeg was not found. Install it (https://ffmpeg.org/download.html) or set FFMPEG to its full path.',
+  );
+  process.exit(1);
+}
+
+/** WebM → MP4 that plays in Chromium and in any player: H.264, 4:2:0, no audio, index at the start. */
+function toMp4(webm, mp4) {
+  execFileSync(
+    FFMPEG,
+    [
+      '-loglevel',
+      'error',
+      '-y',
+      '-i',
+      webm,
+      '-c:v',
+      'libx264',
+      '-preset',
+      'slow',
+      '-crf',
+      '30',
+      '-pix_fmt',
+      'yuv420p',
+      '-movflags',
+      '+faststart',
+      '-an',
+      mp4,
+    ],
+    { stdio: 'inherit' },
+  );
+}
 
 async function pointer(page) {
   await page.evaluate(() => {
@@ -98,8 +138,9 @@ for (const lang of langs) {
       const recorded = page.video();
       await ctx.dispose();
       const path = recorded ? await recorded.path() : null;
-      if (path) renameSync(path, join(out, `${lang}-${video.id}.webm`));
-      console.log(`${lang}-${video.id}.webm`);
+      if (!path) throw new Error('No recording.');
+      toMp4(path, join(out, `${lang}-${video.id}.mp4`));
+      console.log(`${lang}-${video.id}.mp4`);
     } catch (error) {
       failed += 1;
       console.error(`${lang}/${video.id}: ${error instanceof Error ? error.message : String(error)}`);
