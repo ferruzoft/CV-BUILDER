@@ -20,6 +20,12 @@ const IMAGES = import.meta.glob<string>('../../../../docs/manual/images/*/*.webp
   import: 'default',
   eager: true,
 });
+/** The chapters' videos (ADR 0030): MP4 files bundled like the pictures, played here — offline, no browser. */
+const VIDEO_FILES = import.meta.glob<string>('../../../../docs/manual/videos/*.mp4', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+});
 
 interface Chapter {
   /** File name without `.md`: `03-variants`. */
@@ -68,11 +74,12 @@ function imageUrl(src: string): string | undefined {
   return name ? IMAGES[`../../../../docs/manual/images/${name[1] ?? ''}/${name[2] ?? ''}`] : undefined;
 }
 
-const VIDEOS = videos as { baseUrl: string | null; chapters: Record<string, string> };
-/** videos.json's address, else the build's (`.env.local`); only an https address shows the video buttons. */
-const VIDEO_BASE = [VIDEOS.baseUrl, import.meta.env.RENDERER_VITE_MANUAL_VIDEOS_URL]
-  .map((url) => url?.trim().replace(/\/+$/, ''))
-  .find((url) => url?.startsWith('https://') === true);
+const VIDEOS = videos as { chapters: Record<string, string> };
+
+/** The bundled video of a chapter in a language, if it was recorded. */
+function videoUrl(language: string, id: string | undefined): string | undefined {
+  return id === undefined ? undefined : VIDEO_FILES[`../../../../docs/manual/videos/${language}-${id}.mp4`];
+}
 
 export function ManualApp() {
   const { t } = useTranslation();
@@ -201,7 +208,7 @@ export function ManualApp() {
     }
   };
 
-  const video = chapter ? VIDEOS.chapters[chapter.id] : undefined;
+  const video = videoUrl(language, chapter ? VIDEOS.chapters[chapter.id] : undefined);
   return (
     <div className="manual" data-testid="manual" data-language={language}>
       <nav className="manual__nav" aria-label={t('manual.chapters')}>
@@ -259,19 +266,19 @@ export function ManualApp() {
         data-chapter={chapter?.id}
       >
         {chapter ? chapter.blocks.map(renderBlock) : <p className="muted">{t('manual.empty')}</p>}
-        {video !== undefined && VIDEO_BASE !== undefined && (
-          <p>
-            <button
-              type="button"
-              className="button"
+        {video !== undefined && (
+          // key: a new chapter or language loads its own video from the start.
+          <figure key={video} className="manual__figure manual__video">
+            <video
+              src={video}
+              controls
+              preload="metadata"
+              playsInline
+              aria-labelledby="manual-video-caption"
               data-testid="manual-video"
-              onClick={() => {
-                openExternal(`${VIDEO_BASE}/${language}-${video}.webm`);
-              }}
-            >
-              {t('manual.video')}
-            </button>
-          </p>
+            />
+            <figcaption id="manual-video-caption">{t('manual.video')}</figcaption>
+          </figure>
         )}
         <div className="manual__pager">
           <button

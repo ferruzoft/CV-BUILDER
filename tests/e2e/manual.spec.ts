@@ -32,6 +32,52 @@ async function picturesLoaded(page: Page): Promise<number> {
   });
 }
 
+/** The chapter's video, bundled with the app (ADR 0030): it loads, plays and jumps; null when there is none. */
+async function chapterVideo(page: Page) {
+  return page.evaluate(async () => {
+    const video = document.querySelector<HTMLVideoElement>('#manual-content video');
+    if (!video) return null;
+    video.muted = true;
+    if (video.readyState < 1) {
+      await new Promise<void>((resolve, reject) => {
+        video.addEventListener(
+          'loadedmetadata',
+          () => {
+            resolve();
+          },
+          { once: true },
+        );
+        video.addEventListener(
+          'error',
+          () => {
+            reject(new Error(`video error ${String(video.error?.code)}`));
+          },
+          {
+            once: true,
+          },
+        );
+      });
+    }
+    await video.play();
+    video.pause();
+    const target = video.duration / 2;
+    const seeked = new Promise<void>((resolve) => {
+      video.addEventListener(
+        'seeked',
+        () => {
+          resolve();
+        },
+        { once: true },
+      );
+    });
+    video.currentTime = target;
+    await seeked;
+    const labelledBy = video.getAttribute('aria-labelledby');
+    const label = labelledBy === null ? null : document.getElementById(labelledBy)?.textContent;
+    return { duration: video.duration, at: video.currentTime, src: video.currentSrc, label };
+  });
+}
+
 test('opens from the welcome screen, in the interface language, with its pictures and only its own bridge', async () => {
   const { window } = ctx;
   await window.getByTestId('ui-language').selectOption('es');
@@ -55,8 +101,41 @@ test('moves between chapters, searches, and switches language', async () => {
   await manual.getByTestId('manual-chapter-06-export').click();
   await expect(manual.getByTestId('manual-content')).toHaveAttribute('data-chapter', '06-export');
   expect(await picturesLoaded(manual)).toBe(3);
+  // Its video plays inside the manual, from the app itself, in the manual's language; seeking works.
+  const video = await chapterVideo(manual);
+  expect(video?.src).toMatch(/es-export-pdf[^/]*\.mp4$/);
+  expect(video?.src.startsWith('app://')).toBe(true);
+  expect(video?.duration).toBeGreaterThan(5);
+  expect(video?.at).toBeGreaterThan(1);
+  expect(video?.label).toBe('Video: los pasos de este capítulo');
+  // The protocol answers byte ranges: a part (206), the whole file with Accept-Ranges (200), out of range (416).
+  const ranges = await manual.evaluate(async (src) => {
+    const part = await fetch(src, { headers: { Range: 'bytes=0-9' } });
+    const whole = await fetch(src);
+    const outside = await fetch(src, { headers: { Range: 'bytes=999999999-' } });
+    return {
+      part: [
+        part.status,
+        part.headers.get('content-range'),
+        part.headers.get('content-length'),
+        (await part.arrayBuffer()).byteLength,
+      ],
+      whole: [
+        whole.status,
+        whole.headers.get('accept-ranges'),
+        Number(whole.headers.get('content-length')),
+        (await whole.arrayBuffer()).byteLength,
+      ],
+      outside: [outside.status, outside.headers.get('content-range')],
+    };
+  }, video?.src ?? '');
+  const size = ranges.whole[2];
+  expect(ranges.part).toEqual([206, `bytes 0-9/${String(size)}`, '10', 10]);
+  expect(ranges.whole).toEqual([200, 'bytes', size, size]);
+  expect(ranges.outside).toEqual([416, `bytes */${String(size)}`]);
   await manual.getByTestId('manual-next').click();
   await expect(manual.getByTestId('manual-content')).toHaveAttribute('data-chapter', '07-data');
+  expect(await chapterVideo(manual)).toBeNull();
   await manual.getByTestId('manual-prev').click();
   await expect(manual.getByTestId('manual-content')).toHaveAttribute('data-chapter', '06-export');
 
@@ -69,6 +148,7 @@ test('moves between chapters, searches, and switches language', async () => {
   await expect(manual.locator('#manual-content h1')).toHaveText('Exportar');
   await expect(manual.getByTestId('manual-chapter-01-first-steps')).toHaveText('Primeiros passos');
   expect(await picturesLoaded(manual)).toBe(3);
+  expect((await chapterVideo(manual))?.src).toMatch(/pt-export-pdf[^/]*\.mp4$/);
 });
 
 test('Help → User Manual and the Home button reuse the window', async () => {
