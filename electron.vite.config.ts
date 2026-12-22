@@ -55,8 +55,6 @@ export default defineConfig({
   },
   renderer: {
     root: 'src/renderer',
-    // `.env.local` in the project root (git-ignored), e.g. RENDERER_VITE_MANUAL_VIDEOS_URL; not in src/renderer.
-    envDir: __dirname,
     resolve: {
       alias: { ...alias, '@renderer': resolve(__dirname, 'src/renderer/src') },
     },

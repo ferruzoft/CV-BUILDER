@@ -9,7 +9,7 @@ import { MENU_LABELS } from '../../src/main/menu';
 import { SHOTS, VIDEOS } from '../../scripts/manual/shots.mjs';
 import videosJson from '../../docs/manual/videos.json';
 
-const videos = videosJson as { baseUrl: string | null; chapters: Record<string, string> };
+const videos = videosJson as { chapters: Record<string, string> };
 
 /**
  * The illustrated user manual (backlog item 18, ADR 0027) in English, Mexican Spanish and Brazilian Portuguese:
@@ -21,6 +21,9 @@ const MANUAL = resolve(__dirname, '../../docs/manual');
 const LANGS = ['en', 'es', 'pt'] as const;
 type Lang = (typeof LANGS)[number];
 const BUDGET_PER_LANGUAGE = 1.5 * 1024 * 1024;
+/** The videos ship inside the app (ADR 0030): H.264 at 1280×800 stays near 0.5 MB a flow. */
+const MAX_VIDEO = 1024 * 1024;
+const VIDEO_BUDGET = 6 * 1024 * 1024;
 const MAX_IMAGE = 200 * 1024;
 const MAX_WORDS = 450;
 
@@ -173,15 +176,24 @@ describe('the user manual', () => {
     }
   });
 
-  it('lists videos of real chapters, published (https) or not yet', () => {
+  it('has a recorded MP4 of each listed video in every language, small, and none nobody shows (ADR 0030)', () => {
     const chapters = new Set(chapterFiles('en').map((f) => f.replace(/\.md$/, '')));
-    expect(videos.baseUrl === null || videos.baseUrl.startsWith('https://')).toBe(true);
+    const expected: string[] = [];
     for (const [chapter, id] of Object.entries(videos.chapters)) {
       expect(chapters.has(chapter), chapter).toBe(true);
       expect(
         VIDEOS.some((v) => v.id === id && v.chapter === chapter),
         id,
       ).toBe(true);
+      for (const lang of LANGS) expected.push(`${lang}-${id}.mp4`);
     }
+    const dir = resolve(MANUAL, 'videos');
+    expect(readdirSync(dir).sort()).toEqual(expected.sort());
+    const sizes = expected.map((f) => statSync(resolve(dir, f)).size);
+    for (const size of sizes) expect(size).toBeLessThanOrEqual(MAX_VIDEO);
+    expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(VIDEO_BUDGET);
+    // An MP4 file (ISO base media): "ftyp" at byte 4.
+    for (const f of expected)
+      expect(readFileSync(resolve(dir, f)).subarray(4, 8).toString('latin1'), f).toBe('ftyp');
   });
 });

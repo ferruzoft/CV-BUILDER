@@ -220,7 +220,7 @@ export const SHOTS = [
   },
 ];
 
-/** The manual's videos (published as release assets, D20): `npm run manual:videos` records them. */
+/** The manual's videos, played inside the manual window (ADR 0030): `npm run manual:videos` records them. */
 export const VIDEOS = [
   {
     id: 'first-steps',

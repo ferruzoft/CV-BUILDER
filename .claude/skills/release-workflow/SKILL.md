@@ -48,10 +48,8 @@ npm version 0.1.1 --no-git-tag-version       # package.json + package-lock.json,
 git commit -am "build: start version 0.1.1"
 ```
 
-Also set the manual's video address for this version in the git-ignored `.env.local` (it is fixed at build time;
-`docs/PACKAGING.md`): `RENDERER_VITE_MANUAL_VIDEOS_URL=https://github.com/<user>/<repo>/releases/download/v0.1.1`.
-Never write the repository's address in a versioned file: it contains the owner's user name, which
-`check:privacy` treats as private data.
+Never write the repository's address in a versioned file (notes, docs, code): it contains the owner's user name,
+which `check:privacy` treats as private data. Links to the repository's pages are relative (`../../releases/latest`).
 
 ## 3. A feature branch
 
@@ -91,7 +89,8 @@ git branch -d v0.1.1-mp4-videos
    the user asks; never `--force`. Before any push, run `npm run check:privacy -- --history` and tell the user
    what it reports — pushing publishes the whole history.
 6. Build from the tagged commit (`npm run dist:win`), write `SHA256SUMS.txt` next to the installers, and give the
-   user the list of files to attach (installers, checksums, videos if they changed) and the notes to paste.
+   user the list of files to attach (the three installers and `SHA256SUMS.txt`; the manual's videos are inside the
+   app since v0.1.1, ADR 0030) and the notes to paste.
 
 ## 5. Release notes in three languages
 
