@@ -30,12 +30,22 @@ a picture is missing, orphaned or has no capture, when a chapter grows past 450 
    ```
    **Look at every regenerated picture** with the Read tool: frames on the right element, numbers matching the text,
    nothing cut off. The script fails rather than frame something hidden.
-4. **Videos** (`VIDEOS` in `shots.mjs`, listed in `docs/manual/videos.json`): if a recorded flow changed, say so in
-   the work package summary. `npm run manual:videos` writes `release/manual/<lang>-<id>.webm` (git-ignored); the user
-   uploads them to a GitHub release. The app shows the video buttons only once it knows that release's download URL:
-   `baseUrl` in `videos.json`, or — when the address contains words of the owner's private data (the GitHub user
-   name can), which `check:privacy` rejects in versioned files — `RENDERER_VITE_MANUAL_VIDEOS_URL` in the
-   git-ignored `.env.local`, read at build time. Build the installers after setting it.
+4. **Videos** (`VIDEOS` in `shots.mjs`; ADR 0030, 0032, 0033): a chapter shows a video where it has a paragraph that is
+   only a link to it — `[Video: what it shows](../videos/<lang>-<id>.mp4)`, in each language, under its section.
+   - **Narration**: each video's `lines` say every step in en/es/pt (Mexican Spanish, Brazilian Portuguese, the app's
+     labels); its script calls `say(key)` before `point()`. A changed flow usually needs changed lines — the manual
+     test fails until the captions say exactly the lines written.
+   - A step that must not click (a file chooser would open the system dialog) uses `point(target, { click: false })`.
+   - **Tools** (developer only): ffmpeg (PATH or `FFMPEG`) and Piper — a Python with `piper-tts`
+     (`python -m venv .piper && .piper\Scripts\pip install piper-tts`) in `PIPER_PYTHON`, and the three voices of
+     `scripts/manual/voices.mjs` downloaded into `PIPER_VOICES`
+     (`<python> -m piper_tts.download_voices --download-dir <folder> en_US-ljspeech-medium es_MX-claude-high pt_BR-faber-medium`).
+     Keep both outside the repository.
+   - Re-record: `npm run build`, then `npm run manual:videos -- --only <id>` (all three languages). It writes
+     `docs/manual/videos/<lang>-<id>.mp4` (H.264 + AAC voice, versioned, 1.5 MB max each) and `.vtt` (captions); the app
+     plays them inside the manual window, captions switchable. Look at a frame of each new video (`ffmpeg -ss 6 -i <file>
+-frames:v 1 <png>` in the scratchpad) and check its loudness (`-af volumedetect`) before committing; a new voice
+     needs its credit in `voices.mjs`, then `npm run notices`.
 5. `npx vitest run tests/unit/manual.test.ts`, then the full `verify`.
 
 ## Rules
@@ -43,6 +53,7 @@ a picture is missing, orphaned or has no capture, when a chapter grows past 450 
 - **Only the fictitious fixture ever appears in a picture.** The capture script imports `fixtures/cv-fixture.json`
   and nothing else; never add an option to use another project, never capture the real app by hand — the privacy
   check reads text, not pictures.
-- Never commit videos (size; D20). Pictures are WebP from the script only.
+- Videos are versioned MP4 files (ADR 0030): re-record only the flows that changed, so git history grows slowly.
+  Pictures are WebP from the script only.
 - Pictures change only when their screen changed: re-capture what you touched, not everything, so git history
   grows slowly.

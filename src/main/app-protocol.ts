@@ -1,8 +1,12 @@
 import { randomBytes } from 'node:crypto';
+import { createReadStream } from 'node:fs';
+import { stat } from 'node:fs/promises';
+import { Readable } from 'node:stream';
 import { pathToFileURL } from 'node:url';
 import { net, protocol } from 'electron';
 import { PRODUCTION_CSP } from '@shared/csp';
 import { APP_HOST, APP_SCHEME } from '@shared/url-policy';
+import { parseByteRange } from './byte-range';
 import { resolveInside } from './path-guard';
 
 /** CSP of CV documents printed to PDF: no scripts at all, only inline styles and bundled fonts. */
@@ -29,14 +33,60 @@ export function registerAppSchemeAsPrivileged(): void {
   protocol.registerSchemesAsPrivileged([
     {
       scheme: APP_SCHEME,
-      privileges: { standard: true, secure: true, supportFetchAPI: true, codeCache: true },
+      // `stream`: the manual's videos (ADR 0030) play from app://; without it Chromium rejects them.
+      privileges: { standard: true, secure: true, supportFetchAPI: true, codeCache: true, stream: true },
     },
   ]);
 }
 
-async function serveFile(root: string, path: string, csp: string | null): Promise<Response> {
+/**
+ * A video (the manual's MP4 files, ADR 0030), with byte ranges: Chromium asks for parts of the file to start and
+ * to jump, and seeking only works when it gets them (206). `net.fetch` on a file ignores the Range header, so the
+ * part is read here (Electron's fs reads inside the app's asar archive too).
+ */
+async function serveVideo(filePath: string, range: string | null, csp: string): Promise<Response> {
+  try {
+    const { size } = await stat(filePath);
+    const part = parseByteRange(range, size);
+    const base = {
+      'Content-Type': 'video/mp4',
+      'Accept-Ranges': 'bytes',
+      'Content-Security-Policy': csp,
+      'X-Content-Type-Options': 'nosniff',
+    };
+    if (part.kind === 'unsatisfiable') {
+      return new Response(null, {
+        status: 416,
+        headers: { ...base, 'Content-Range': `bytes */${String(size)}` },
+      });
+    }
+    if (size === 0) return new Response(null, { status: 200, headers: { ...base, 'Content-Length': '0' } });
+    const [start, end] = part.kind === 'part' ? [part.start, part.end] : [0, size - 1];
+    const body = Readable.toWeb(createReadStream(filePath, { start, end })) as ReadableStream<Uint8Array>;
+    return new Response(body, {
+      status: part.kind === 'part' ? 206 : 200,
+      headers: {
+        ...base,
+        'Content-Length': String(end - start + 1),
+        ...(part.kind === 'part'
+          ? { 'Content-Range': `bytes ${String(start)}-${String(end)}/${String(size)}` }
+          : {}),
+      },
+    });
+  } catch {
+    return new Response('Not found', { status: 404 });
+  }
+}
+
+async function serveFile(
+  root: string,
+  path: string,
+  csp: string | null,
+  range: string | null = null,
+): Promise<Response> {
   const filePath = resolveInside(root, path);
   if (filePath === null) return new Response('Forbidden', { status: 403 });
+  if (filePath.toLowerCase().endsWith('.mp4')) return serveVideo(filePath, range, csp ?? PRODUCTION_CSP);
   try {
     const fileResponse = await net.fetch(pathToFileURL(filePath).toString());
     const headers = new Headers(fileResponse.headers);
@@ -74,6 +124,6 @@ export function handleAppScheme(rendererRoot: string, fontsRoot: string, userFon
     if (url.pathname.startsWith('/user-fonts/')) {
       return serveFile(userFontsRoot, url.pathname.slice('/user-fonts'.length), null);
     }
-    return serveFile(rendererRoot, url.pathname, PRODUCTION_CSP);
+    return serveFile(rendererRoot, url.pathname, PRODUCTION_CSP, request.headers.get('Range'));
   });
 }

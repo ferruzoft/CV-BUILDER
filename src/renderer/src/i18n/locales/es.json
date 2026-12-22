@@ -196,7 +196,11 @@
   },
   "aside": {
     "preview": "Vista previa",
-    "translations": "Traducciones"
+    "translations": "Traducciones",
+    "fold": "Ocultar ⇥",
+    "foldHint": "Oculta este panel para darle más espacio al formulario",
+    "unfold": "⇤ Vista previa",
+    "unfoldHint": "Muestra el panel de vista previa y traducciones"
   },
   "export": {
     "what": "Qué exportar",
@@ -490,6 +494,7 @@
     "editProperties": "Revisar propiedades"
   },
   "inspect": {
+    "producer": "Productor (PDF)",
     "title": "Inspeccionar archivo",
     "hint": "Abre cualquier PDF o DOCX para ver los metadatos que lleva ahora. El archivo se lee en este equipo y no se modifica.",
     "choose": "Elegir un archivo PDF o DOCX",
@@ -994,6 +999,7 @@
     "noProject": "Abre un CV en la ventana principal para ver aquí su vista previa."
   },
   "manual": {
+    "captions": "Subtítulos",
     "title": "Manual de usuario",
     "open": "Manual de usuario",
     "openHint": "Guía paso a paso con imágenes, en su propia ventana",
@@ -1003,7 +1009,6 @@
     "noResults": "Ningún capítulo menciona eso.",
     "empty": "El manual no está disponible en este idioma.",
     "previous": "← Anterior",
-    "next": "Siguiente →",
-    "video": "▶ Ver el video"
+    "next": "Siguiente →"
   }
 }

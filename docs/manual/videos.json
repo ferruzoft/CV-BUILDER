@@ -1,9 +1,0 @@
-{
-  "$comment": "Videos of the user manual (ADR 0027): recorded by `npm run manual:videos`, published as assets of a GitHub release (not in git, not in the installer). baseUrl: that release's download URL, which shows the video buttons; null hides them, unless the build sets RENDERER_VITE_MANUAL_VIDEOS_URL in the git-ignored .env.local (for an address that must not be in a versioned file).",
-  "baseUrl": null,
-  "chapters": {
-    "01-first-steps": "first-steps",
-    "04-variants": "compare-variants",
-    "06-export": "export-pdf"
-  }
-}

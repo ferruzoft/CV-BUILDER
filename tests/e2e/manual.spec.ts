@@ -27,8 +27,56 @@ async function manualWindow(): Promise<Page> {
 async function picturesLoaded(page: Page): Promise<number> {
   return page.evaluate(async () => {
     const imgs = [...document.querySelectorAll<HTMLImageElement>('#manual-content img')];
+    // Pictures load lazily: one far down a long chapter would wait for a scroll that never comes.
+    for (const img of imgs) img.loading = 'eager';
     await Promise.all(imgs.map((img) => img.decode().catch(() => undefined)));
     return imgs.filter((img) => img.naturalWidth > 0).length;
+  });
+}
+
+/** The chapter's video, bundled with the app (ADR 0030): it loads, plays and jumps; null when there is none. */
+async function chapterVideo(page: Page) {
+  return page.evaluate(async () => {
+    const video = document.querySelector<HTMLVideoElement>('#manual-content video');
+    if (!video) return null;
+    video.muted = true;
+    if (video.readyState < 1) {
+      await new Promise<void>((resolve, reject) => {
+        video.addEventListener(
+          'loadedmetadata',
+          () => {
+            resolve();
+          },
+          { once: true },
+        );
+        video.addEventListener(
+          'error',
+          () => {
+            reject(new Error(`video error ${String(video.error?.code)}`));
+          },
+          {
+            once: true,
+          },
+        );
+      });
+    }
+    await video.play();
+    video.pause();
+    const target = video.duration / 2;
+    const seeked = new Promise<void>((resolve) => {
+      video.addEventListener(
+        'seeked',
+        () => {
+          resolve();
+        },
+        { once: true },
+      );
+    });
+    video.currentTime = target;
+    await seeked;
+    const labelledBy = video.getAttribute('aria-labelledby');
+    const label = labelledBy === null ? null : document.getElementById(labelledBy)?.textContent;
+    return { duration: video.duration, at: video.currentTime, src: video.currentSrc, label };
   });
 }
 
@@ -54,9 +102,63 @@ test('moves between chapters, searches, and switches language', async () => {
   const manual = await manualWindow();
   await manual.getByTestId('manual-chapter-06-export').click();
   await expect(manual.getByTestId('manual-content')).toHaveAttribute('data-chapter', '06-export');
-  expect(await picturesLoaded(manual)).toBe(3);
+  expect(await picturesLoaded(manual)).toBe(5);
+  // One video per section, where the chapter puts it (ADR 0032): making a PDF, a batch, inspecting a file.
+  await expect(manual.locator('#manual-content video')).toHaveCount(3);
+  await expect(manual.locator('#manual-content figure.manual__video figcaption > span').nth(2)).toHaveText(
+    'Video: inspeccionar un archivo exportado',
+  );
+  // Its first video plays inside the manual, from the app itself, in the manual's language; seeking works.
+  const video = await chapterVideo(manual);
+  expect(video?.src).toMatch(/es-export-pdf[^/]*\.mp4$/);
+  expect(video?.src.startsWith('app://')).toBe(true);
+  expect(video?.duration).toBeGreaterThan(5);
+  expect(video?.at).toBeGreaterThan(1);
+  expect(video?.label).toBe('Video: exportar un PDF, con una propiedad del archivo');
+  // The narration as captions: loaded, off at first, turned on with the button (ADR 0033).
+  const captions = () =>
+    manual.evaluate(async () => {
+      const track = document.querySelector<HTMLVideoElement>('#manual-content video')?.textTracks[0];
+      for (let i = 0; i < 50 && (track?.cues?.length ?? 0) === 0; i++)
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      return { mode: track?.mode, cues: track?.cues?.length ?? 0, language: track?.language };
+    });
+  expect(await captions()).toMatchObject({ mode: 'hidden', language: 'es' });
+  expect((await captions()).cues).toBeGreaterThan(3);
+  const toggle = manual.getByTestId('manual-captions').first();
+  await expect(toggle).toHaveText('Subtítulos');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  expect((await captions()).mode).toBe('showing');
+  // The protocol answers byte ranges: a part (206), the whole file with Accept-Ranges (200), out of range (416).
+  const ranges = await manual.evaluate(async (src) => {
+    const part = await fetch(src, { headers: { Range: 'bytes=0-9' } });
+    const whole = await fetch(src);
+    const outside = await fetch(src, { headers: { Range: 'bytes=999999999-' } });
+    return {
+      part: [
+        part.status,
+        part.headers.get('content-range'),
+        part.headers.get('content-length'),
+        (await part.arrayBuffer()).byteLength,
+      ],
+      whole: [
+        whole.status,
+        whole.headers.get('accept-ranges'),
+        Number(whole.headers.get('content-length')),
+        (await whole.arrayBuffer()).byteLength,
+      ],
+      outside: [outside.status, outside.headers.get('content-range')],
+    };
+  }, video?.src ?? '');
+  const size = ranges.whole[2];
+  expect(ranges.part).toEqual([206, `bytes 0-9/${String(size)}`, '10', 10]);
+  expect(ranges.whole).toEqual([200, 'bytes', size, size]);
+  expect(ranges.outside).toEqual([416, `bytes */${String(size)}`]);
   await manual.getByTestId('manual-next').click();
   await expect(manual.getByTestId('manual-content')).toHaveAttribute('data-chapter', '07-data');
+  expect(await chapterVideo(manual)).toBeNull();
   await manual.getByTestId('manual-prev').click();
   await expect(manual.getByTestId('manual-content')).toHaveAttribute('data-chapter', '06-export');
 
@@ -68,7 +170,16 @@ test('moves between chapters, searches, and switches language', async () => {
   await manual.getByTestId('manual-lang-pt').click();
   await expect(manual.locator('#manual-content h1')).toHaveText('Exportar');
   await expect(manual.getByTestId('manual-chapter-01-first-steps')).toHaveText('Primeiros passos');
-  expect(await picturesLoaded(manual)).toBe(3);
+  expect(await picturesLoaded(manual)).toBe(5);
+  expect((await chapterVideo(manual))?.src).toMatch(/pt-export-pdf[^/]*\.mp4$/);
+  // The captions choice holds in another language, with that language's captions.
+  expect(await captions()).toMatchObject({ mode: 'showing', language: 'pt' });
+  await expect(manual.getByTestId('manual-captions').first()).toHaveText('Legendas');
+  // Remembered on this computer: a reloaded manual opens with captions on.
+  await manual.reload();
+  await expect(manual.getByTestId('manual-content')).toHaveAttribute('data-chapter', '01-first-steps');
+  await expect(manual.getByTestId('manual-captions').first()).toHaveAttribute('aria-pressed', 'true');
+  expect((await captions()).mode).toBe('showing');
 });
 
 test('Help → User Manual and the Home button reuse the window', async () => {

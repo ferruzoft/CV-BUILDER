@@ -207,9 +207,21 @@ test('inspects any exported file', async () => {
   const pdfName = readdirSync(exportDir).find((f) => f.endsWith('.pdf'));
   if (!pdfName) throw new Error('no exported PDF');
   await window.getByTestId('export-mode-inspect').click();
-  await window.getByTestId('inspect-input').setInputFiles(join(exportDir, pdfName));
-  await expect(window.getByTestId('inspect-result')).toContainText('Ana Lucía Ejemplo Núñez – QA Lead – CV');
-  await expect(window.getByTestId('inspect-result')).toContainText('Disponibilidad');
+  // Through the app's own button (in the interface language), which opens the system's picker.
+  const language = (await window.locator('html').getAttribute('lang')) ?? 'en';
+  const ui = JSON.parse(
+    readFileSync(join(__dirname, `../../src/renderer/src/i18n/locales/${language}.json`), 'utf8'),
+  ) as { inspect: { choose: string; producer: string }; export: { meta: { title: string } } };
+  const chooser = window.waitForEvent('filechooser');
+  await expect(window.getByTestId('inspect-choose')).toHaveText(ui.inspect.choose);
+  await window.getByTestId('inspect-choose').click();
+  await (await chooser).setFiles(join(exportDir, pdfName));
+  const result = window.getByTestId('inspect-result');
+  await expect(result).toContainText('Ana Lucía Ejemplo Núñez – QA Lead – CV');
+  await expect(result).toContainText('Disponibilidad');
+  // The PDF's rows are named in the interface language, like the Word rows.
+  await expect(result.locator('tr th, tr td').first()).toHaveText(ui.export.meta.title);
+  await expect(result).toContainText(ui.inspect.producer);
 });
 
 test('exports variants × languages × formats in one batch, verifying every file', async () => {

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useNavigation } from '../store/navigation';
 import { TOUR_STEPS } from './steps';
 
 interface TourState {
@@ -56,6 +57,8 @@ export const useTour = create<TourState>()((set, get) => ({
 
   start() {
     offeredThisSession = true;
+    // One step shows the editor's side panel: a folded one is unfolded for it.
+    useNavigation.getState().setEditorAsideFolded(false);
     set({ offer: false, step: 0 });
   },
 

@@ -38,6 +38,11 @@
   box-sizing: border-box;
 }
 
+/* `hidden` always hides, also on elements whose class sets a display (flex, grid…). */
+[hidden] {
+  display: none !important;
+}
+
 html,
 body,
 #root {
@@ -67,7 +72,8 @@ body {
 
 .app-shell {
   display: grid;
-  grid-template-columns: 220px 1fr;
+  /* Narrower navigation on small windows (1024 px: 180 px), full width from about 1380 px. */
+  grid-template-columns: clamp(180px, 16vw, 220px) minmax(0, 1fr);
   height: 100%;
 }
 
@@ -535,9 +541,12 @@ input[aria-invalid='true'] {
 
 .section-tree__item {
   flex: 1;
-  /* Long section names wrap instead of pushing the visibility checkbox out of a narrow tree. */
+  /*
+   * Long section names wrap between words instead of pushing the visibility checkbox out of a narrow tree; a
+   * word is broken only when it alone is wider than the column (`anywhere` cut "profesional" at 1024 px).
+   */
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   display: flex;
   justify-content: space-between;
   gap: var(--space-2);
@@ -614,8 +623,16 @@ input[aria-invalid='true'] {
 
 .inline-field {
   display: inline-flex;
-  gap: var(--space-2);
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
   align-items: center;
+  max-width: 100%;
+}
+
+/* A long option ("No role (detail)") must not push the row wider than its column. */
+.inline-field select {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .field {
@@ -830,8 +847,42 @@ input[aria-invalid='true'] {
 /* ------------------------------------------------------------------ preview & export */
 
 .editor__body {
-  /* Every column gives way at the smallest window (1024 px): with fixed widths the form shrank to ~70 px. */
-  grid-template-columns: minmax(150px, 220px) minmax(260px, 1fr) minmax(240px, 400px);
+  /*
+   * The side columns are a share of the width with limits, and the form takes the rest. With
+   * minmax(…, 220px) / minmax(…, 400px) the grid filled the side columns up to their maximum first and left the
+   * form ~260 px at 1024 px, so its controls overflowed sideways and piled up (backlog item 28).
+   */
+  grid-template-columns: clamp(180px, 20%, 240px) minmax(0, 1fr) clamp(240px, 30%, 400px);
+}
+
+/* The side panel folded: only its unfold button remains, the form takes the space. */
+.editor__body--folded {
+  grid-template-columns: clamp(180px, 20%, 240px) minmax(0, 1fr) auto;
+}
+
+.aside-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.aside-head .aside-tabs {
+  flex: 1 1 auto;
+}
+
+.aside-fold {
+  margin-left: auto;
+}
+
+.editor__aside--folded .aside-head {
+  justify-content: center;
+}
+
+.editor__aside--folded .aside-fold {
+  margin: 0;
+  writing-mode: vertical-rl;
+  padding: var(--space-3) var(--space-1);
 }
 
 .aside-tabs {
@@ -900,9 +951,13 @@ input[aria-invalid='true'] {
 
 .preview__zoom {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: 2px;
   margin-left: auto;
+  /* In a narrow side panel the buttons go onto a second line instead of scrolling the panel sideways. */
+  max-width: 100%;
 }
 
 .preview__zoom-value {
@@ -936,7 +991,8 @@ input[aria-invalid='true'] {
 
 .export {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
+  /* The side column (preview, files to write) is a share with limits; the form takes the rest. */
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 38%, 420px);
   gap: var(--space-4);
   height: 100%;
 }
@@ -1007,6 +1063,12 @@ input[aria-invalid='true'] {
 .batch-plan h2 {
   font-size: 1rem;
   margin-top: 0;
+}
+
+/* Short headers and values ("Variant", "General") wrap between words, never inside one. */
+.batch-preflight .meta-table th,
+.batch-preflight .meta-table td {
+  overflow-wrap: break-word;
 }
 
 .batch-preflight h3 {
@@ -1113,8 +1175,8 @@ input[aria-invalid='true'] {
 
 .themes {
   display: grid;
-  /* Every column gives way at the smallest window (1024 px), as in the editor. */
-  grid-template-columns: minmax(170px, 260px) minmax(280px, 1fr) minmax(240px, 400px);
+  /* Side columns: a share with limits; the middle takes the rest (see .editor__body). */
+  grid-template-columns: clamp(170px, 20%, 260px) minmax(0, 1fr) clamp(240px, 30%, 400px);
   gap: var(--space-4);
   /* Fills what the title and any notice leave (.app-main is a flex column). */
   flex: 1;
@@ -1251,8 +1313,8 @@ input[aria-invalid='true'] {
 
 .variants {
   display: grid;
-  /* Every column gives way at the smallest window (1024 px), as in the editor. */
-  grid-template-columns: minmax(160px, 240px) minmax(280px, 1fr) minmax(240px, 400px);
+  /* Side columns: a share with limits; the middle takes the rest (see .editor__body). */
+  grid-template-columns: clamp(160px, 18%, 240px) minmax(0, 1fr) clamp(240px, 30%, 400px);
   gap: var(--space-4);
   /* Fills what the title and any notice leave (.app-main is a flex column). */
   flex: 1;
@@ -1260,7 +1322,7 @@ input[aria-invalid='true'] {
 }
 
 .variants--wide {
-  grid-template-columns: minmax(160px, 240px) minmax(0, 1fr);
+  grid-template-columns: clamp(160px, 18%, 240px) minmax(0, 1fr);
 }
 
 .variants__list,
@@ -1402,6 +1464,14 @@ input[aria-invalid='true'] {
   gap: var(--space-3);
 }
 
+/* One option per line: side by side, "PDF ☑ Word" read as if the box belonged to the option before it. */
+.batch-grid fieldset {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
 .batch-progress {
   display: flex;
   gap: var(--space-2);
@@ -1490,7 +1560,8 @@ input[aria-invalid='true'] {
   display: block;
 }
 
-.preview__lens-toggle[aria-pressed='true'] {
+.preview__lens-toggle[aria-pressed='true'],
+.manual__captions[aria-pressed='true'] {
   background: color-mix(in srgb, var(--accent) 15%, var(--surface));
   border-color: var(--accent);
 }
@@ -2063,13 +2134,28 @@ input[aria-invalid='true'] {
   margin: var(--space-4) 0;
 }
 
-.manual__figure img {
+.manual__figure img,
+.manual__video video {
   display: block;
   max-width: 100%;
   height: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.12);
+}
+
+.manual__video-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.manual__video video {
+  width: 100%;
+  aspect-ratio: 1280 / 800;
+  background: #000;
 }
 
 .manual__figure figcaption {

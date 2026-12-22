@@ -7,5 +7,5 @@
     "types": ["vite/client"],
     "tsBuildInfoFile": "./node_modules/.cache/tsconfig.web.tsbuildinfo"
   },
-  "include": ["src/renderer/src/**/*", "src/shared/**/*", "src/core/**/*", "docs/manual/videos.json"]
+  "include": ["src/renderer/src/**/*", "src/shared/**/*", "src/core/**/*"]
 }

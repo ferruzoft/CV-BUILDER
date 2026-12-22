@@ -1,0 +1,117 @@
+---
+name: release-workflow
+description: Versions and branches of CV Builder — every change lives on a version branch named vX.Y.Z (never on main), features on their own vX.Y.Z-<slug> branches merged into it first, the version branch merged into main only after the user approves, then the tag, the Windows build and the GitHub release with notes in English, Spanish and Portuguese. Use this before the first edit of any work (to be on the right branch), when the user talks about a version, "versión", "release", "rama", "branch", "merge", "subir a main", "publicar", "etiqueta", "tag", "notas de la versión", or asks to prepare, finish or publish vX.Y.Z.
+when_to_use: Starting any change (pick or create the branch); finishing a feature branch; closing a version; writing release notes; building and publishing a release.
+---
+
+# Versions, branches and releases
+
+The user approves what reaches `main`. Work happens on a **version branch** named exactly like the version
+(`v0.1.1`); larger or risky pieces get a **feature branch** of that version, finished and merged into the version
+branch first. When the whole version is approved, it is merged into `main`, tagged and published with notes in
+three languages. `main` only ever receives merges of approved versions.
+
+| Thing           | Name                                     | Example                   |
+| --------------- | ---------------------------------------- | ------------------------- |
+| Version         | `X.Y.Z` (SemVer) in `package.json`       | `0.1.1`                   |
+| Version branch  | `vX.Y.Z`, from `main`                    | `v0.1.1`                  |
+| Feature branch  | `vX.Y.Z-<slug>`, from the version branch | `v0.1.1-mp4-videos`       |
+| Tag and release | `vX.Y.Z`, on `main` after the merge      | `v0.1.1`                  |
+| Release notes   | `docs/releases/vX.Y.Z.md` (versioned)    | `docs/releases/v0.1.1.md` |
+
+Why these names: git cannot hold a branch `v0.1.1` and a branch `v0.1.1/foo` at once (one is a file, the other
+needs a folder of the same name), so feature branches use a hyphen. A branch and a tag with the same name make
+`v0.1.1` ambiguous to git, so the version branch is deleted once merged, before the tag is created. The first
+release was tagged `0.1.0` (no `v`); from `v0.1.1` on, tags carry the `v`.
+
+## 1. Before any edit: be on the right branch
+
+```bash
+git branch --show-current     # never main
+git status --short            # clean, or only this work's changes
+```
+
+- **On `main`?** Stop. Switch to the open version branch (`git branch --list 'v*'`) or start one (step 2).
+- **SemVer**: bug fixes only → patch (`0.1.1`); new features, compatible → minor (`0.2.0`); a change that breaks
+  existing projects, files or habits → major. When unsure which version a request belongs to, ask.
+- Small, single-topic changes (a doc fix, a skill) may be committed straight to the version branch. A backlog work
+  package, anything risky, or anything the user may want to drop on its own gets a feature branch (step 3).
+- The `phase-workflow` skill still governs how each work package is built, verified, reviewed and summarized;
+  this skill only adds where the commits go and how they reach `main`.
+
+## 2. Start a version
+
+```bash
+git switch main && git pull --ff-only        # only if the user works with the remote; otherwise skip the pull
+git switch -c v0.1.1
+npm version 0.1.1 --no-git-tag-version       # package.json + package-lock.json, no tag yet
+git commit -am "build: start version 0.1.1"
+```
+
+Never write the repository's address in a versioned file (notes, docs, code): it contains the owner's user name,
+which `check:privacy` treats as private data. Links to the repository's pages are relative (`../../releases/latest`).
+
+## 3. A feature branch
+
+```bash
+git switch v0.1.1 && git switch -c v0.1.1-mp4-videos
+# … the work package, per phase-workflow: commits, verify, review …
+npm run verify                                      # green before merging back
+git switch v0.1.1
+git merge --no-ff v0.1.1-mp4-videos -m "merge: mp4 videos into v0.1.1"
+git branch -d v0.1.1-mp4-videos
+```
+
+- Finish it before merging: verified, reviewed, documented, `git status` clean, the user's summary sent. A feature
+  the user did not approve stays unmerged (or is deleted with their OK) — it never blocks the rest of the version.
+- `--no-ff` keeps each feature visible as one merge in the history of the version.
+- Two features touching the same files: merge the first, then `git merge v0.1.1` into the second before finishing
+  it, so conflicts are solved on the feature branch, not on the version branch.
+
+## 4. Close the version (needs the user's approval)
+
+1. On the version branch: `npm run verify` and the packaged E2E (`verify` skill, full level), then
+   `npm run dist:win` and a silent install/uninstall of the x64 installer (`docs/PACKAGING.md`).
+2. Write the release notes (step 5) and commit them on the version branch.
+3. Send the user, in Spanish: what the version contains, the evidence, the notes file, and the question
+   "¿Apruebas fusionar vX.Y.Z en main y publicarla?". **Wait for an explicit yes.**
+4. Then:
+
+   ```bash
+   git switch main
+   git merge --no-ff v0.1.1 -m "release: v0.1.1"
+   npm run verify                       # main must be green after the merge
+   git branch -d v0.1.1                 # before the tag: a branch and a tag must not share a name
+   git tag -a v0.1.1 -m "CV Builder 0.1.1"
+   ```
+
+5. Push (`git push origin main v0.1.1`, and `git push origin --delete v0.1.1` if the branch was pushed) only when
+   the user asks; never `--force`. Before any push, run `npm run check:privacy -- --history` and tell the user
+   what it reports — pushing publishes the whole history.
+6. Build from the tagged commit (`npm run dist:win`), write `SHA256SUMS.txt` next to the installers, and give the
+   user the list of files to attach (the three installers and `SHA256SUMS.txt`; the manual's videos are inside the
+   app since v0.1.1, ADR 0030) and the notes to paste.
+
+## 5. Release notes in three languages
+
+GitHub shows one description per release, so the notes are one Markdown file with three sections — English,
+Español, Português — following [templates/release-notes.md](templates/release-notes.md), saved as
+`docs/releases/vX.Y.Z.md` (versioned: the history of versions stays in the repository).
+
+- Collect the changes from `git log --no-merges main..vX.Y.Z` and the BACKLOG items marked done for this version;
+  describe what **users** notice, grouped as New, Improved, Fixed, then Known issues. Internal refactors and tests
+  appear only when they change something users can rely on.
+- Spanish is Mexican Spanish, Portuguese is Brazilian (as in the READMEs); name buttons and menus exactly as the
+  app shows them in that language (`src/renderer/src/i18n/locales/<lang>.json`, `MENU_LABELS` in
+  `src/main/menu.ts`).
+- Always include the download line (which file to pick), the unsigned-installer warning while there is no code
+  signing (SmartScreen: _More info → Run anyway_), and what was not tested.
+- The notes are versioned: no user name, repository address, e-mail or any real CV data; links to the repository
+  are relative or omitted. `check:privacy` runs on the commit.
+
+## Rules
+
+- Never commit on `main`; never rebase or force-push a branch someone else may have; never delete an unmerged
+  branch without the user's OK.
+- The commit trailer and the privacy rules of `CLAUDE.md` apply on every branch.
+- After a release, the next work starts on a new version branch from the updated `main`.

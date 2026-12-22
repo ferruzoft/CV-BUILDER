@@ -6,8 +6,22 @@ Turn a variant into a file: PDF, Word, HTML, Markdown, ATS text, JSON or JSON Re
 
 1. In **Single file**, choose the variant, language, theme and page size.
 2. Choose the format. The file name comes from the variant's template.
-3. Check the file properties in step 3 — what is written inside the file, not printed on the page.
+3. Check **File metadata** in step 3 (below).
 4. Click **Export PDF…** (the label follows the format). After saving, the file is read back and checked.
+
+[Video: exporting a PDF, with a property of the file](../videos/en-export-pdf.mp4)
+
+## File metadata
+
+Written inside the PDF or Word file, not printed: title, subject, keywords, author… Recruiting systems and search
+tools read them.
+
+![A title with placeholders (1) and a field left to the proposal (2); the arrow points at Reset](../images/en/properties.webp)
+
+1. Type to replace the automatic proposal; _In the file:_ shows what will be written. Placeholders such as
+   `{nombre}` or `{titular}` are filled in when exporting.
+2. An empty field uses the proposal, in grey. Values are saved in the variant, for this language.
+3. **Reset** goes back to the proposal; **Reset everything to the automatic proposal** does it for every field.
 
 ## Before you send it
 
@@ -21,9 +35,17 @@ Turn a variant into a file: PDF, Word, HTML, Markdown, ATS text, JSON or JSON Re
 
 ![Batch: choose variants, languages and formats (1); the arrow points at the button](../images/en/batch.webp)
 
-**Batch** writes every combination you tick into one folder, checks every file, and shows first, in **Before
-exporting**, what still needs attention.
+1. In **Batch**, tick the variants, languages and formats; the files to write are listed on the right.
+2. **Before exporting** shows what still needs attention; **Review properties** opens that variant in **Single file**.
+3. **Export files (2)…** writes them into one folder and checks every file.
+
+[Video: exporting several files at once](../videos/en-export-batch.mp4)
 
 ## Inspect a file
 
-**Inspect a file** opens any PDF or Word file and shows the properties it carries.
+![Choose a file (1) and read what it carries (2)](../images/en/inspect.webp)
+
+1. In **Inspect a file**, choose any PDF or Word file, exported here or elsewhere.
+2. Read its properties, pages, fonts and dates, as other programs see them. The file is not changed.
+
+[Video: inspecting an exported file](../videos/en-inspect-file.mp4)

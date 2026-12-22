@@ -1,8 +1,7 @@
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { inlineText, parseMarkdown, type Block, type Inline } from '@shared/markdown';
 import { isUiLanguage, UI_LANGUAGES, type UiLanguage } from '@shared/preferences';
-import videos from '../../../../docs/manual/videos.json';
 import { applyUiLanguage } from '../i18n';
 
 /**
@@ -16,6 +15,12 @@ const SOURCES = import.meta.glob<string>('../../../../docs/manual/*/[0-9][0-9]-*
   eager: true,
 });
 const IMAGES = import.meta.glob<string>('../../../../docs/manual/images/*/*.webp', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+});
+/** The chapters' videos (ADR 0030): MP4 files bundled like the pictures, played here — offline, no browser. */
+const VIDEO_FILES = import.meta.glob<string>('../../../../docs/manual/videos/*.mp4', {
   query: '?url',
   import: 'default',
   eager: true,
@@ -40,6 +45,8 @@ function blockText(block: Block): string {
   switch (block.type) {
     case 'image':
       return block.alt;
+    case 'video':
+      return block.caption;
     case 'list':
       return block.items.map(inlineText).join(' ');
     default:
@@ -68,15 +75,119 @@ function imageUrl(src: string): string | undefined {
   return name ? IMAGES[`../../../../docs/manual/images/${name[1] ?? ''}/${name[2] ?? ''}`] : undefined;
 }
 
-const VIDEOS = videos as { baseUrl: string | null; chapters: Record<string, string> };
-/** videos.json's address, else the build's (`.env.local`); only an https address shows the video buttons. */
-const VIDEO_BASE = [VIDEOS.baseUrl, import.meta.env.RENDERER_VITE_MANUAL_VIDEOS_URL]
-  .map((url) => url?.trim().replace(/\/+$/, ''))
-  .find((url) => url?.startsWith('https://') === true);
+/** The narration of each video as captions (ADR 0033), next to it: `es-export-pdf.vtt`. */
+// `no-inline`: a small file would become a data: URL, which the CSP (rightly) refuses for a track.
+const CAPTION_FILES = import.meta.glob<string>('../../../../docs/manual/videos/*.vtt', {
+  query: '?url&no-inline',
+  import: 'default',
+  eager: true,
+});
+
+/** `../videos/es-export-pdf.mp4`, written in a chapter, → the bundled video's and captions' URLs (ADR 0032). */
+function videoUrls(src: string): { video: string; captions: string | undefined } | undefined {
+  const name = /^\.\.\/videos\/([\w-]+)\.mp4$/.exec(src)?.[1];
+  const video = name ? VIDEO_FILES[`../../../../docs/manual/videos/${name}.mp4`] : undefined;
+  return name && video
+    ? { video, captions: CAPTION_FILES[`../../../../docs/manual/videos/${name}.vtt`] }
+    : undefined;
+}
+
+const CAPTIONS_KEY = 'cv-builder.manualCaptions';
+
+/** Captions on or off for every video, remembered on this computer (off by default: the narration speaks). */
+function useCaptionsChoice(): [boolean, (on: boolean) => void] {
+  const [on, setOn] = useState(() => {
+    try {
+      return window.localStorage.getItem(CAPTIONS_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  return [
+    on,
+    (next: boolean) => {
+      setOn(next);
+      try {
+        window.localStorage.setItem(CAPTIONS_KEY, String(next));
+      } catch {
+        // Not remembered; the switch still works.
+      }
+    },
+  ];
+}
+
+/** A chapter's video with its narration as captions, which the reader turns on or off. */
+function ManualVideo(props: {
+  video: string;
+  captions: string | undefined;
+  caption: string;
+  language: string;
+  captionsOn: boolean;
+  onCaptions: (on: boolean) => void;
+  id: string;
+}) {
+  const { t } = useTranslation();
+  const element = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const tracks = element.current?.textTracks;
+    if (!tracks) return;
+    const apply = () => {
+      for (const track of tracks) track.mode = props.captionsOn ? 'showing' : 'hidden';
+    };
+    apply();
+    // A track added after this effect (the video loading) gets the same mode.
+    tracks.addEventListener('addtrack', apply);
+    // Captions turned on or off from the video's own menu: the button (and the remembered choice) follow.
+    const { onCaptions, captionsOn } = props;
+    const follow = () => {
+      const showing = [...tracks].some((track) => track.mode === 'showing');
+      if (showing !== captionsOn) onCaptions(showing);
+    };
+    tracks.addEventListener('change', follow);
+    return () => {
+      tracks.removeEventListener('addtrack', apply);
+      tracks.removeEventListener('change', follow);
+    };
+  }, [props.captionsOn, props.captions]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <figure className="manual__figure manual__video">
+      <video
+        ref={element}
+        src={props.video}
+        controls
+        preload="metadata"
+        playsInline
+        aria-labelledby={props.id}
+        data-testid="manual-video"
+      >
+        {props.captions !== undefined && (
+          <track kind="captions" src={props.captions} srcLang={props.language} label={t('manual.captions')} />
+        )}
+      </video>
+      <figcaption className="manual__video-caption">
+        <span id={props.id}>{props.caption}</span>
+        {props.captions !== undefined && (
+          <button
+            type="button"
+            className="button button--small manual__captions"
+            aria-pressed={props.captionsOn}
+            data-testid="manual-captions"
+            onClick={() => {
+              props.onCaptions(!props.captionsOn);
+            }}
+          >
+            {t('manual.captions')}
+          </button>
+        )}
+      </figcaption>
+    </figure>
+  );
+}
 
 export function ManualApp() {
   const { t } = useTranslation();
   const [language, setLanguage] = useState<UiLanguage>('es');
+  const [captionsOn, setCaptionsOn] = useCaptionsChoice();
   const [chapterId, setChapterId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
 
@@ -198,10 +309,25 @@ export function ManualApp() {
           </figure>
         ) : null;
       }
+      case 'video': {
+        // Played here, from the app (ADR 0030/0032), with its narration as captions (ADR 0033).
+        const urls = videoUrls(block.src);
+        return urls ? (
+          <ManualVideo
+            key={`${String(k)}-${urls.video}`}
+            video={urls.video}
+            captions={urls.captions}
+            caption={block.caption}
+            language={language}
+            captionsOn={captionsOn}
+            onCaptions={setCaptionsOn}
+            id={`manual-video-${String(k)}`}
+          />
+        ) : null;
+      }
     }
   };
 
-  const video = chapter ? VIDEOS.chapters[chapter.id] : undefined;
   return (
     <div className="manual" data-testid="manual" data-language={language}>
       <nav className="manual__nav" aria-label={t('manual.chapters')}>
@@ -259,20 +385,6 @@ export function ManualApp() {
         data-chapter={chapter?.id}
       >
         {chapter ? chapter.blocks.map(renderBlock) : <p className="muted">{t('manual.empty')}</p>}
-        {video !== undefined && VIDEO_BASE !== undefined && (
-          <p>
-            <button
-              type="button"
-              className="button"
-              data-testid="manual-video"
-              onClick={() => {
-                openExternal(`${VIDEO_BASE}/${language}-${video}.webm`);
-              }}
-            >
-              {t('manual.video')}
-            </button>
-          </p>
-        )}
         <div className="manual__pager">
           <button
             type="button"

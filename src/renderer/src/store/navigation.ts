@@ -16,7 +16,29 @@ interface NavigationState {
   setExportMode: (mode: ExportMode) => void;
   /** The editor's side panel; the readiness checklist opens the translations from elsewhere. */
   editorAside: EditorAside;
+  /** Shows that tab of the side panel (unfolding it). */
   setEditorAside: (aside: EditorAside) => void;
+  /** The side panel folded away to give the form the room (remembered on this computer; backlog item 28). */
+  editorAsideFolded: boolean;
+  setEditorAsideFolded: (folded: boolean) => void;
+}
+
+const FOLDED_KEY = 'cv-builder.editorAsideFolded';
+
+function loadFolded(): boolean {
+  try {
+    return window.localStorage.getItem(FOLDED_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function saveFolded(folded: boolean): void {
+  try {
+    window.localStorage.setItem(FOLDED_KEY, String(folded));
+  } catch {
+    // Not remembered; the panel still folds.
+  }
 }
 
 export type EditorAside = 'preview' | 'translations';
@@ -33,6 +55,12 @@ export const useNavigation = create<NavigationState>()((set) => ({
   },
   editorAside: 'preview',
   setEditorAside: (editorAside) => {
-    set({ editorAside });
+    saveFolded(false);
+    set({ editorAside, editorAsideFolded: false });
+  },
+  editorAsideFolded: loadFolded(),
+  setEditorAsideFolded: (editorAsideFolded) => {
+    saveFolded(editorAsideFolded);
+    set({ editorAsideFolded });
   },
 }));

@@ -7,9 +7,6 @@ import es from '../../src/renderer/src/i18n/locales/es.json';
 import pt from '../../src/renderer/src/i18n/locales/pt.json';
 import { MENU_LABELS } from '../../src/main/menu';
 import { SHOTS, VIDEOS } from '../../scripts/manual/shots.mjs';
-import videosJson from '../../docs/manual/videos.json';
-
-const videos = videosJson as { baseUrl: string | null; chapters: Record<string, string> };
 
 /**
  * The illustrated user manual (backlog item 18, ADR 0027) in English, Mexican Spanish and Brazilian Portuguese:
@@ -21,6 +18,9 @@ const MANUAL = resolve(__dirname, '../../docs/manual');
 const LANGS = ['en', 'es', 'pt'] as const;
 type Lang = (typeof LANGS)[number];
 const BUDGET_PER_LANGUAGE = 1.5 * 1024 * 1024;
+/** The videos ship inside the app (ADR 0030, 0033): H.264 1280×800 with an AAC voice, 0.55–1.3 MB a flow. */
+const MAX_VIDEO = 1.5 * 1024 * 1024;
+const VIDEO_BUDGET = 12 * 1024 * 1024;
 const MAX_IMAGE = 200 * 1024;
 const MAX_WORDS = 450;
 
@@ -32,7 +32,7 @@ const read = (lang: Lang, file: string) => readFileSync(resolve(MANUAL, lang, fi
 const blocks = (lang: Lang, file: string) => parseMarkdown(read(lang, file));
 
 function inlines(block: Block): Inline[] {
-  if (block.type === 'image') return [];
+  if (block.type === 'image' || block.type === 'video') return [];
   if (block.type === 'list') return block.items.flat();
   return block.children;
 }
@@ -95,7 +95,9 @@ describe('the user manual', () => {
             ? `${b.ordered ? 'ol' : 'ul'}${String(b.items.length)}`
             : b.type === 'image'
               ? `img:${b.src.replace(/\/(en|es|pt)\//, '/*/')}`
-              : b.type,
+              : b.type === 'video'
+                ? `video:${b.src.replace(/\/(en|es|pt)-/, '/*-')}`
+                : b.type,
       );
     for (const file of chapterFiles('en')) {
       for (const lang of LANGS)
@@ -173,15 +175,67 @@ describe('the user manual', () => {
     }
   });
 
-  it('lists videos of real chapters, published (https) or not yet', () => {
-    const chapters = new Set(chapterFiles('en').map((f) => f.replace(/\.md$/, '')));
-    expect(videos.baseUrl === null || videos.baseUrl.startsWith('https://')).toBe(true);
-    for (const [chapter, id] of Object.entries(videos.chapters)) {
-      expect(chapters.has(chapter), chapter).toBe(true);
-      expect(
-        VIDEOS.some((v) => v.id === id && v.chapter === chapter),
-        id,
-      ).toBe(true);
+  it('shows recorded videos in their own language and chapter, small, and none nobody shows (ADR 0030, 0032)', () => {
+    const expected: string[] = [];
+    for (const lang of LANGS) {
+      for (const file of chapterFiles(lang)) {
+        for (const block of blocks(lang, file)) {
+          if (block.type !== 'video') continue;
+          const name = /^\.\.\/videos\/([a-z]{2})-([\w-]+)\.mp4$/.exec(block.src);
+          expect(name?.[1], `${lang}/${file} → ${block.src}`).toBe(lang);
+          const id = name?.[2] ?? '';
+          // Recorded by the video script, for this chapter.
+          expect(
+            VIDEOS.some((v) => v.id === id && `${v.chapter}.md` === file),
+            `${lang}/${file} → ${id}`,
+          ).toBe(true);
+          expect(block.caption.trim(), `${lang}/${file} → ${id}: caption`).not.toBe('');
+          expected.push(`${lang}-${id}.mp4`);
+        }
+      }
+    }
+    expect(expected.length).toBeGreaterThan(0);
+    const dir = resolve(MANUAL, 'videos');
+    // Each video comes with its captions (ADR 0033).
+    const withCaptions = expected.flatMap((f) => [f, f.replace(/\.mp4$/, '.vtt')]);
+    expect(readdirSync(dir).sort()).toEqual(withCaptions.sort());
+    const sizes = expected.map((f) => statSync(resolve(dir, f)).size);
+    for (const size of sizes) expect(size).toBeLessThanOrEqual(MAX_VIDEO);
+    expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(VIDEO_BUDGET);
+    // An MP4 file (ISO base media): "ftyp" at byte 4.
+    for (const f of expected)
+      expect(readFileSync(resolve(dir, f)).subarray(4, 8).toString('latin1'), f).toBe('ftyp');
+  });
+
+  it('captions each video with exactly the lines its voice says, in order of time (ADR 0033)', () => {
+    const dir = resolve(MANUAL, 'videos');
+    const cue = /^(\d{2}):(\d{2}):(\d{2})\.(\d{3}) --> (\d{2}):(\d{2}):(\d{2})\.(\d{3})$/;
+    const seconds = (m: RegExpExecArray, at: number) =>
+      Number(m[at]) * 3600 + Number(m[at + 1]) * 60 + Number(m[at + 2]) + Number(m[at + 3]) / 1000;
+    for (const video of VIDEOS) {
+      for (const lang of LANGS) {
+        const file = `${lang}-${video.id}.vtt`;
+        const lines = readFileSync(resolve(dir, file), 'utf8').replace(/\r\n/g, '\n').split('\n');
+        expect(lines[0], file).toBe('WEBVTT');
+        const texts: string[] = [];
+        let last = 0;
+        lines.forEach((line, i) => {
+          const m = cue.exec(line);
+          if (!m) return;
+          const [start, end] = [seconds(m, 1), seconds(m, 5)];
+          expect(
+            start,
+            `${file}: cue ${String(texts.length + 1)} starts after the one before`,
+          ).toBeGreaterThanOrEqual(last);
+          expect(end, `${file}: cue ${String(texts.length + 1)} ends after it starts`).toBeGreaterThan(start);
+          last = end;
+          texts.push(lines[i + 1] ?? '');
+        });
+        // Every line written for the video is said (and captioned) once; a changed line means recording it again.
+        const written = Object.values(video.lines ?? {}).map((l) => l[lang]);
+        expect(texts.slice().sort(), file).toEqual(written.slice().sort());
+        expect(texts.length, file).toBeGreaterThan(0);
+      }
     }
   });
 });

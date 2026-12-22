@@ -14,6 +14,8 @@ design and language you choose. Everything stays on your computer.
 
 > Once your CV is open, a two-minute tour shows where everything is. Repeat it any time from **Help → Tutorial**.
 
+[Video: importing a CV and finding your way around](../videos/en-first-steps.mp4)
+
 ## Home
 
 ![Home: continue (1), start from another CV (2); the arrow opens this manual](../images/en/home.webp)
@@ -22,7 +24,8 @@ design and language you choose. Everything stays on your computer.
 - **Continue editing** (1) takes you back to your CV.
 - Start from another CV (2): import a file or start empty. The app asks first and keeps a backup of the CV you
   had open.
-- **User manual** opens this guide in its own window; so does **Help → User Manual** (F1).
+- **User manual** opens this guide in its own window; so does **Help → User Manual** (F1). Its videos
+  are narrated; **Captions** shows the spoken text.
 
 ## System requirements
 
