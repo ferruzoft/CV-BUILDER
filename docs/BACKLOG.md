@@ -74,7 +74,7 @@ of its version and reaches `main` with the approved version.
 18. **Signed installers** — #25: **on hold** (the user, 2026-12-22); the research is kept in the item for a later
     version.
 19. **v0.1.1 — responsive layout** — #28 (branch `v0.1.1-responsive`), first: pictures and videos are captured after
-    it.
+    it. ✅ Done 2026-12-22 (ADR 0031).
 20. **v0.1.1 — the export chapter** — #26 (branch `v0.1.1-export-manual`): text, pictures and videos.
 21. **v0.1.1 — voice-over** — #27 (branch `v0.1.1-voice-over`), last: it re-records every video once, with the
     flows of #26 included.
@@ -84,7 +84,8 @@ of its version and reaches `main` with the approved version.
 All recommendations below were accepted by the user on 2026-12-19 (D14 and D15, added later, the same day).
 D16–D21 were accepted by the user on 2026-12-20. Packages 10–12 wait until the user asks to start them.
 D22–D27 were accepted by the user on 2026-12-21, with the order of packages 13–16.
-D28 was accepted by the user on 2026-12-22; D29 is on hold; D30–D32 (version 0.1.1) wait for the user.
+D28 was accepted by the user on 2026-12-22; D29 is on hold; D30–D32 were accepted on 2026-12-22, D31 narrowed by the
+user to free voices only: Piper, or the voices built into Windows (no paid or cloud service).
 
 | Id  | Question                                                                                                | Recommendation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | --- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -932,6 +933,11 @@ the `manual-upkeep` skill.
 **Impact.** Video script, TTS tooling (developer side only), manual player, skill, ADR. **M–L.**
 
 ## 28. Responsive layout: no overlapping buttons
+
+**Status.** ✅ Done 2026-12-22 (ADR 0031): proportional side columns in the editor, Variants, Themes and Export (the
+grid used to give the form what was left: ~250 px at 1024), a fold button for the editor's side panel, rows that break onto the next line,
+words broken only when they must be, one option per line in the batch, and `tests/e2e/responsive.spec.ts` checking every
+screen at 1500, 1280 and 1024 px. All manual pictures re-captured.
 
 **Request** (2026-12-22). At times a _Delete_ button falls out of the layout, under another element; the app should
 adapt to changes of the window size.
