@@ -2,7 +2,6 @@ import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { inlineText, parseMarkdown, type Block, type Inline } from '@shared/markdown';
 import { isUiLanguage, UI_LANGUAGES, type UiLanguage } from '@shared/preferences';
-import videos from '../../../../docs/manual/videos.json';
 import { applyUiLanguage } from '../i18n';
 
 /**
@@ -46,6 +45,8 @@ function blockText(block: Block): string {
   switch (block.type) {
     case 'image':
       return block.alt;
+    case 'video':
+      return block.caption;
     case 'list':
       return block.items.map(inlineText).join(' ');
     default:
@@ -74,11 +75,10 @@ function imageUrl(src: string): string | undefined {
   return name ? IMAGES[`../../../../docs/manual/images/${name[1] ?? ''}/${name[2] ?? ''}`] : undefined;
 }
 
-const VIDEOS = videos as { chapters: Record<string, string> };
-
-/** The bundled video of a chapter in a language, if it was recorded. */
-function videoUrl(language: string, id: string | undefined): string | undefined {
-  return id === undefined ? undefined : VIDEO_FILES[`../../../../docs/manual/videos/${language}-${id}.mp4`];
+/** `../videos/es-export-pdf.mp4`, written in a chapter, → the bundled video's URL (ADR 0032). */
+function videoUrl(src: string): string | undefined {
+  const name = /^\.\.\/videos\/([\w-]+\.mp4)$/.exec(src);
+  return name ? VIDEO_FILES[`../../../../docs/manual/videos/${name[1] ?? ''}`] : undefined;
 }
 
 export function ManualApp() {
@@ -205,10 +205,27 @@ export function ManualApp() {
           </figure>
         ) : null;
       }
+      case 'video': {
+        // Played here, from the app (ADR 0030/0032); labelled by its caption, which says what it shows.
+        const url = videoUrl(block.src);
+        const captionId = `manual-video-${String(k)}`;
+        return url ? (
+          <figure key={k} className="manual__figure manual__video">
+            <video
+              src={url}
+              controls
+              preload="metadata"
+              playsInline
+              aria-labelledby={captionId}
+              data-testid="manual-video"
+            />
+            <figcaption id={captionId}>{block.caption}</figcaption>
+          </figure>
+        ) : null;
+      }
     }
   };
 
-  const video = videoUrl(language, chapter ? VIDEOS.chapters[chapter.id] : undefined);
   return (
     <div className="manual" data-testid="manual" data-language={language}>
       <nav className="manual__nav" aria-label={t('manual.chapters')}>
@@ -266,20 +283,6 @@ export function ManualApp() {
         data-chapter={chapter?.id}
       >
         {chapter ? chapter.blocks.map(renderBlock) : <p className="muted">{t('manual.empty')}</p>}
-        {video !== undefined && (
-          // key: a new chapter or language loads its own video from the start.
-          <figure key={video} className="manual__figure manual__video">
-            <video
-              src={video}
-              controls
-              preload="metadata"
-              playsInline
-              aria-labelledby="manual-video-caption"
-              data-testid="manual-video"
-            />
-            <figcaption id="manual-video-caption">{t('manual.video')}</figcaption>
-          </figure>
-        )}
         <div className="manual__pager">
           <button
             type="button"

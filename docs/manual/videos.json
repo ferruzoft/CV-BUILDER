@@ -1,8 +1,0 @@
-{
-  "$comment": "Videos of the user manual (ADR 0027, ADR 0030): `npm run manual:videos` records each flow and writes docs/manual/videos/<lang>-<video>.mp4; the app bundles them and plays them inside the manual window, under the chapter listed here.",
-  "chapters": {
-    "01-first-steps": "first-steps",
-    "04-variants": "compare-variants",
-    "06-export": "export-pdf"
-  }
-}
