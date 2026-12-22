@@ -999,6 +999,7 @@
     "noProject": "Abre un CV en la ventana principal para ver aquí su vista previa."
   },
   "manual": {
+    "captions": "Subtítulos",
     "title": "Manual de usuario",
     "open": "Manual de usuario",
     "openHint": "Guía paso a paso con imágenes, en su propia ventana",
