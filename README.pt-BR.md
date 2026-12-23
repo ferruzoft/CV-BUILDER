@@ -131,14 +131,15 @@ Configurações → _Abrir pasta de dados_ abre a pasta de dados. Desinstalar o 
 
 ## Documentação
 
-| Documento                                                | Para                                                                 |
-| -------------------------------------------------------- | -------------------------------------------------------------------- |
-| [Manual do usuário](docs/manual/pt/README.md)            | Usar o aplicativo, passo a passo e com imagens                       |
-| [Criar um tema](docs/CREATING_THEMES.md)                 | Layouts novos sem código                                             |
-| [Estender o esquema](docs/EXTENDING_THE_SCHEMA.md)       | Seções e campos novos (interface), tipos de campo novos, migrações   |
-| [Empacotamento](docs/PACKAGING.md)                       | Instaladores por sistema, assinatura, testes do aplicativo instalado |
-| [Compatibilidade](docs/COMPATIBILITY.md)                 | Versões fixadas e por quê                                            |
-| [Backlog](docs/BACKLOG.md) · [Decisões (ADRs)](docs/adr) | Melhorias planejadas e os motivos do design                          |
+| Documento                                                               | Para                                                                     |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [Manual do usuário](docs/manual/pt/README.md)                           | Usar o aplicativo, passo a passo e com imagens                           |
+| [Criar um tema](docs/CREATING_THEMES.md)                                | Layouts novos sem código                                                 |
+| [Estender o esquema](docs/EXTENDING_THE_SCHEMA.md)                      | Seções e campos novos (interface), tipos de campo novos, migrações       |
+| [Empacotamento](docs/PACKAGING.md)                                      | Instaladores por sistema, assinatura, testes do aplicativo instalado     |
+| [Compatibilidade](docs/COMPATIBILITY.md)                                | Versões fixadas e por quê                                                |
+| [Segurança](SECURITY.md) · [Como é verificada](docs/security/README.md) | Relatar um problema em particular; auditorias e revisão de pull requests |
+| [Backlog](docs/BACKLOG.md) · [Decisões (ADRs)](docs/adr)                | Melhorias planejadas e os motivos do design                              |
 
 Esses documentos estão em inglês, exceto este README e o manual do usuário.
 

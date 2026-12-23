@@ -30,6 +30,14 @@ a company name in a comment. Tests and examples use `fixtures/cv-fixture.json` (
 with the real data; `-- --history` scans the whole git history. Comparing output with `reference/` happens
 only in the session scratchpad, and those files are deleted afterwards.
 
+## Security
+
+- The repository is public. A branch or pull request from someone else is read before anything of it runs (no
+  install, no tests, no app), with the pull-request mode of the `security-audit` skill: it starts with
+  `npm run security:scan -- main...<branch>` (red flags), then a person reads the whole diff.
+- Audits and their fixes: `security-audit` and `security-fix` skills; reports and advisories in `docs/security/`
+  (ADR 0034).
+
 ## Commands
 
 - `npm run verify` — the full local gate (privacy, format, lint, typecheck, unit + coverage, build, E2E).
