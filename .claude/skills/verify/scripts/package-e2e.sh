@@ -10,6 +10,9 @@ if [[ ! -f "$root/electron-builder.yml" ]]; then
   exit 1
 fi
 
+# Its own folder, the only one it deletes: release/<version>/ may hold installers that were published.
+out="release/e2e-test"
+
 npm run build >/dev/null
 
 case "$(uname -s)" in
@@ -19,25 +22,25 @@ case "$(uname -s)" in
 esac
 # A test build, never published: normal `npm run build` (test hooks on) and the Node inspector fuse on, which
 # Playwright needs to attach. Releases ship with both off (`npm run dist:*`, scripts/check-release.mjs; ADR 0035).
-npx electron-builder "${target[@]}" -c.electronFuses.enableNodeCliInspectArguments=true --publish never >/dev/null
+npx electron-builder "${target[@]}" -c.electronFuses.enableNodeCliInspectArguments=true \
+  -c.directories.output="$out" --publish never >/dev/null
 
-version="$(node -p "require('./package.json').version")"
 exe=""
 for candidate in \
-  "release/$version/win-unpacked/CV Builder.exe" \
-  "release/$version/mac-universal/CV Builder.app/Contents/MacOS/CV Builder" \
-  "release/$version/mac/CV Builder.app/Contents/MacOS/CV Builder" \
-  "release/$version/mac-arm64/CV Builder.app/Contents/MacOS/CV Builder" \
-  "release/$version/linux-unpacked/cv-builder"; do
+  "$out/win-unpacked/CV Builder.exe" \
+  "$out/mac-universal/CV Builder.app/Contents/MacOS/CV Builder" \
+  "$out/mac/CV Builder.app/Contents/MacOS/CV Builder" \
+  "$out/mac-arm64/CV Builder.app/Contents/MacOS/CV Builder" \
+  "$out/linux-unpacked/cv-builder"; do
   if [[ -e "$candidate" ]]; then exe="$root/$candidate"; break; fi
 done
 if [[ -z "$exe" ]]; then
-  echo "Packaged executable not found under release/$version" >&2
+  echo "Packaged executable not found under $out" >&2
   exit 1
 fi
 
 echo "Resources:"; ls "$(dirname "$exe")/resources" 2>/dev/null || true
 status=0
 CV_BUILDER_E2E_EXECUTABLE="$exe" npx playwright test "$@" || status=$?
-rm -rf release
+rm -rf "$out"
 exit "$status"
