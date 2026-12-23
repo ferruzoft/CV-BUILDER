@@ -35,6 +35,8 @@ versions and says that CVs, themes, fonts, icons and backups are not touched.
 | Newer         | we recommend cancelling: the newer one goes, and this one may not open a CV it saved | Cancel  |
 | Only a record | nothing: the files are gone, so there is nothing to replace                          | —       |
 
+- Installed for all users, it adds that the same must be chosen in the next step: electron-builder leaves that copy in
+  place when the new one is installed only for the current user. With both kinds installed, it talks about the newer.
 - _Cancel_ leaves everything as it was and ends with code 1.
 - A silent install (`/S`) goes on without asking.
 - The second run with administrator rights does not ask again.
@@ -42,7 +44,7 @@ versions and says that CVs, themes, fonts, icons and backups are not touched.
 ### The app says it once
 
 `<userData>/versions.json` keeps which versions have opened the data (`src/main/system/version-marker.ts`). The first
-start of another version, with a CV already there, shows a notice: updated from one version to the other, or older
+start of another version, with a CV that opens, shows a notice: updated from one version to the other, or older
 than the one used before, and the data is still there.
 
 - **It covers the portable**, which installs nothing and so has no installer to say it. It adds that the portable and
@@ -59,6 +61,14 @@ after each step. It uses the real installer script under another name ("CV Build
 and registry entries, and a stand-in for the app. It never touches the CV Builder on the computer.
 
 The messages were opened and read by hand in the three languages, for the three cases, with both buttons.
+
+## Found in review
+
+- After a CV that could not be opened, the notice waited until the person started another one, and then said that
+  everything was as they left it. It is now asked for as soon as the start has an outcome, and only said when that
+  outcome is their CV.
+- "It will be replaced" was not true for a copy installed for all users when the new one is installed for one.
+- `check:update` looked for its name anywhere in an uninstall entry; now only in the entry's own name.
 
 ## Consequences
 

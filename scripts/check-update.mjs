@@ -66,17 +66,26 @@ function installer(version) {
   return join(out, `CV-Builder-${version}-setup-x64.exe`);
 }
 
-/** The test app's uninstall entry: its version and its silent uninstall command. */
+/** The test app's uninstall entry — only the one whose own name is the test name — with its version and command. */
 function installed() {
-  let text;
-  try {
-    text = execFileSync('reg', ['query', UNINSTALL, '/s', '/f', NAME, '/d'], { encoding: 'utf8' });
-  } catch {
-    return null; // nothing found
+  const read = (...args) => {
+    try {
+      return execFileSync('reg', ['query', ...args], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      });
+    } catch {
+      return ''; // nothing found
+    }
+  };
+  let key = null;
+  for (const line of read(UNINSTALL, '/s', '/v', 'DisplayName').split(/\r?\n/)) {
+    if (line.startsWith('HKEY_')) key = line.trim();
+    else if (/^\s+DisplayName\s+REG_SZ\s+(.*)$/.exec(line)?.[1].startsWith(`${NAME} `)) break;
+    else if (line.trim() !== '') key = null;
   }
-  const key = /^HKEY_\S.*$/m.exec(text)?.[0].trim();
-  if (!key) return null;
-  const entry = execFileSync('reg', ['query', key], { encoding: 'utf8' });
+  if (key === null) return null;
+  const entry = read(key);
   const value = (name) => new RegExp(`${name}\\s+REG_SZ\\s+(.*)`).exec(entry)?.[1].trim() ?? '';
   return { version: value('DisplayVersion'), uninstall: value('QuietUninstallString') };
 }

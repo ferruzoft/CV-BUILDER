@@ -143,6 +143,9 @@ test('the first start of another version says once that the CVs are still there'
     const second = await launchApp({ userDataDir, seed: null });
     try {
       await expect(second.window.getByTestId('nav-editor')).toBeVisible();
+      // Main had nothing to say: not just "not yet shown".
+      const answer = await second.window.evaluate(() => window.cvApi.takeVersionChange());
+      expect(answer.change).toBeNull();
       await expect(second.window.getByTestId('action-notice')).toHaveCount(0);
     } finally {
       await second.close();
@@ -151,5 +154,22 @@ test('the first start of another version says once that the CVs are still there'
     if (portable === undefined) delete process.env.PORTABLE_EXECUTABLE_FILE;
     else process.env.PORTABLE_EXECUTABLE_FILE = portable;
     rmSync(userDataDir, { recursive: true, force: true });
+  }
+});
+
+test('after a CV that cannot be opened, starting another one does not say that everything is as it was', async () => {
+  const userDataDir = mkdtempSync(join(tmpdir(), 'cv-builder-update-'));
+  mkdirSync(join(userDataDir, 'data'));
+  writeFileSync(join(userDataDir, 'data', 'cv.json'), 'not a CV');
+  writeFileSync(join(userDataDir, 'versions.json'), JSON.stringify({ last: '0.1.0', seen: ['0.1.0'] }));
+  const ctx = await launchApp({ userDataDir, seed: null });
+  try {
+    const { window } = ctx;
+    await window.getByTestId('welcome-empty').click();
+    await expect(window.getByTestId('nav-editor')).toBeVisible();
+    await window.waitForTimeout(500);
+    await expect(window.getByTestId('action-notice')).toHaveCount(0);
+  } finally {
+    await ctx.dispose();
   }
 });

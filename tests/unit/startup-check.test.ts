@@ -157,9 +157,12 @@ describe('the installers refuse what Electron 45 cannot run', () => {
       /\$\{IfNot\} \$\{UAC_IsInnerInstance\}\s+\$\{AndIfNot\} \$\{Silent\}\s+!insertmacro tellAboutInstalled/,
     );
     // Older, same and newer, in the three languages; each says that what the person made stays.
-    const texts = nsh.split('\n').filter((line) => line.trim().startsWith('StrCpy $3 "'));
+    const said = (start: string) => nsh.split('\n').filter((line) => line.trim().startsWith(start));
+    const texts = said('StrCpy $3 "').filter((line) => !line.includes('"$3$'));
     expect(texts).toHaveLength(9);
     for (const text of texts) expect(text).toContain('$5');
+    // Installed for everyone, it is only replaced by another installation for everyone.
+    expect(said('StrCpy $7 "')).toHaveLength(3);
     // Cancelling is the default over a newer version; a cancelled install says so to a script.
     const asks = nsh.split('\n').filter((line) => line.trim().startsWith('MessageBox MB_OKCANCEL'));
     expect(asks.map((line) => line.includes('MB_DEFBUTTON2'))).toEqual([true, false]);

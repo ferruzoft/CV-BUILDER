@@ -22,6 +22,7 @@ import { TourOverlay } from './tour/TourOverlay';
 import { useTour } from './tour/tour-store';
 import { startPreviewWindowSync, usePreviewWindow } from './preview/preview-window';
 import { useFeedback } from './feedback/feedback-store';
+import { versionNotice } from './feedback/version-notice';
 
 export function App() {
   const { t } = useTranslation();
@@ -88,17 +89,16 @@ export function App() {
     if (phase === 'ready') adoptLegacyOutputSettings();
   }, [phase]);
 
-  // The first start of another version (ADR 0038): the CVs are still there. Said once, and until it is closed.
+  // The first start of another version (ADR 0038): the CVs are still there. Said once, and until it is closed. Asked
+  // as soon as the start has an outcome, and said only when that is the person's CV: after one that cannot be opened,
+  // starting another CV must not end in "everything is as you left it".
   useEffect(() => {
-    if (phase !== 'ready') return;
+    if (phase === 'loading') return;
     void window.cvApi
       .takeVersionChange()
-      .then(({ change, portable }) => {
-        if (change === null) return;
-        const key = change.kind === 'older' ? 'older' : change.from === null ? 'updated' : 'updatedFrom';
-        const said = t(`update.${key}`, { from: change.from ?? '', to: change.to });
-        const text = portable ? `${said} ${t('update.portable')}` : said;
-        useFeedback.getState().notify({ kind: 'success', text, stays: true });
+      .then((answer) => {
+        const text = phase === 'ready' ? versionNotice(answer, t) : null;
+        if (text !== null) useFeedback.getState().notify({ kind: 'success', text, stays: true });
       })
       .catch(() => undefined);
   }, [phase, t]);
