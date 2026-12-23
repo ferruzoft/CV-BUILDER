@@ -11,7 +11,6 @@ const api: CvApi = {
   getLegal: () => ipcRenderer.invoke(IpcChannel.AppGetLegal),
   getPreferences: () => ipcRenderer.invoke(IpcChannel.PreferencesGet),
   setPreferences: (patch) => ipcRenderer.invoke(IpcChannel.PreferencesSet, patch),
-  openExternal: (url) => ipcRenderer.invoke(IpcChannel.ShellOpenExternal, { url }),
 
   loadProject: () => ipcRenderer.invoke(IpcChannel.ProjectLoad),
   saveProject: (document) => ipcRenderer.invoke(IpcChannel.ProjectSave, { document }),

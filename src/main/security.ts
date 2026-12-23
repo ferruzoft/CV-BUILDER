@@ -1,6 +1,6 @@
 import { app, session, shell, type WebContents } from 'electron';
 import { developmentCsp } from '@shared/csp';
-import { isAllowedExternalUrl, isAppUrl } from '@shared/url-policy';
+import { externalUrl, isAppUrl, isDevServerUrl } from '@shared/url-policy';
 
 /**
  * Electron security baseline (https://www.electronjs.org/docs/latest/tutorial/security).
@@ -20,9 +20,8 @@ export function applySessionSecurity(devServerUrl: string | undefined): void {
   ses.webRequest.onBeforeRequest(
     { urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] },
     (details, callback) => {
-      const allowed =
-        devOrigin !== undefined &&
-        (details.url.startsWith(devOrigin) || details.url.startsWith(devOrigin.replace(/^http/, 'ws')));
+      // Compared as origins: `http://localhost:5173.example` is not the dev server (SA-20261223-17).
+      const allowed = devOrigin !== undefined && isDevServerUrl(details.url, devOrigin);
       callback({ cancel: !allowed });
     },
   );
@@ -59,10 +58,11 @@ export function secureWebPreferences(preload: string): Electron.WebPreferences {
   };
 }
 
-/** Opens a URL in the OS only when it is `https:` or `mailto:`. */
+/** Opens a URL in the OS only when it is `https:` or a plain `mailto:`, as the parser normalized it. */
 export async function openExternalSafely(url: string): Promise<boolean> {
-  if (!isAllowedExternalUrl(url)) return false;
-  await shell.openExternal(url);
+  const href = externalUrl(url);
+  if (href === null) return false;
+  await shell.openExternal(href);
   return true;
 }
 

@@ -191,9 +191,8 @@ function registerIpcHandlers(preferences: PreferencesStore): void {
     return { license: await read(files.license), notices: await read(files.notices) };
   });
 
-  // The manual window opens its https links in the browser too (ADR 0027).
+  // Only the manual window opens links in the browser (ADR 0027); the main window has no use for it (SA-20261223-13).
   handle(IpcChannel.ShellOpenExternal, async ({ url }) => ({ opened: await openExternalSafely(url) }), [
-    'main',
     'manual',
   ]);
 

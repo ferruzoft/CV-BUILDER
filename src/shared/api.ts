@@ -20,7 +20,6 @@ export interface CvApi {
   getLegal(): R<typeof IpcChannel.AppGetLegal>;
   getPreferences(): R<typeof IpcChannel.PreferencesGet>;
   setPreferences(patch: IpcRequest<typeof IpcChannel.PreferencesSet>): R<typeof IpcChannel.PreferencesSet>;
-  openExternal(url: string): R<typeof IpcChannel.ShellOpenExternal>;
 
   loadProject(): R<typeof IpcChannel.ProjectLoad>;
   saveProject(document: CvDocument): R<typeof IpcChannel.ProjectSave>;
