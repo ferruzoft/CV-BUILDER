@@ -183,6 +183,7 @@ select {
   --warning-bg: #fff4d6;
   --warning-text: #7a4b00; /* 7.0:1 on --warning-bg */
   --error-text: #b42318; /* 6.0:1 on white */
+  --danger-contrast: #ffffff; /* 6.6:1 on --error-text */
   --info-bg: #e8f0fe;
 }
 
@@ -193,6 +194,7 @@ select {
     --warning-bg: #3d2e00;
     --warning-text: #ffd166;
     --error-text: #ff8a80;
+    --danger-contrast: #2b0b08; /* 8.0:1 on --error-text */
     --info-bg: #1c2a44;
   }
 }
@@ -2342,4 +2344,73 @@ input[aria-invalid='true'] {
   .readiness__value {
     transition: none;
   }
+}
+
+/* ------------------------------------------------------------------ confirm and notices (ADR 0036) */
+
+.confirm-dialog {
+  width: min(480px, calc(100vw - 48px));
+  padding: var(--space-6);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.confirm-dialog::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+
+.confirm-dialog h2 {
+  margin: 0 0 var(--space-3);
+  font-size: 1.15rem;
+}
+
+.confirm-dialog__actions {
+  justify-content: flex-end;
+  margin-top: var(--space-4);
+}
+
+.button--danger-solid,
+.button--danger-solid:hover:not(:disabled) {
+  background: var(--error-text);
+  color: var(--danger-contrast);
+  border-color: var(--error-text);
+}
+
+.button--danger-solid:hover:not(:disabled) {
+  filter: brightness(0.9);
+}
+
+.notices {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 50;
+  max-width: min(520px, calc(100vw - 32px));
+}
+
+.notices__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+}
+
+.notices__item--success {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.notices__item--error {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+
+.notices__text {
+  flex: 1;
+  overflow-wrap: anywhere;
 }

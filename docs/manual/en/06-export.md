@@ -7,7 +7,8 @@ Turn a variant into a file: PDF, Word, HTML, Markdown, ATS text, JSON or JSON Re
 1. In **Single file**, choose the variant, language, theme and page size.
 2. Choose the format. The file name comes from the variant's template.
 3. Check **File metadata** in step 3 (below).
-4. Click **Export PDF…** (the label follows the format). After saving, the file is read back and checked.
+4. Click **Export PDF…** (the label follows the format) and confirm with **Export**. After saving, the file is read
+   back and checked; a notice offers **Show in folder**.
 
 [Video: exporting a PDF, with a property of the file](../videos/en-export-pdf.mp4)
 
@@ -37,7 +38,7 @@ tools read them.
 
 1. In **Batch**, tick the variants, languages and formats; the files to write are listed on the right.
 2. **Before exporting** shows what still needs attention; **Review properties** opens that variant in **Single file**.
-3. **Export files (2)…** writes them into one folder and checks every file.
+3. **Export files (2)…**, confirmed with **Export**, writes them into one folder and checks every file.
 
 [Video: exporting several files at once](../videos/en-export-batch.mp4)
 

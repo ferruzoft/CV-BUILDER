@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import JSZip from 'jszip';
 import { expect, test, type Page } from '@playwright/test';
-import { launchWithFixtureProject, ROOT, type LaunchedApp } from './helpers/launch';
+import { confirmDialog, launchWithFixtureProject, ROOT, type LaunchedApp } from './helpers/launch';
 
 /** The user's own fonts: add a family, use it in a theme, export PDF and Word with it (ADR 0022). */
 
@@ -17,6 +17,7 @@ async function exportAs(window: Page, exportDir: string, format: 'pdf' | 'docx')
   await window.getByTestId(`export-format-${format}`).check();
   const fileName = (await window.getByTestId('export-filename').textContent()) ?? '';
   await window.getByTestId('export-run').click();
+  await confirmDialog(window);
   const result = window.getByTestId('export-result');
   await expect(result).toHaveAttribute('data-status', 'saved', { timeout: 60_000 });
   return readFileSync(join(exportDir, fileName));
@@ -89,7 +90,10 @@ test('a font no theme uses can be deleted', async () => {
     // Adding it only chose it in an unsaved draft: no saved theme uses it.
     await window.getByTestId('theme-discard').click();
     await window.getByTestId('font-delete').click();
-    await expect(window.getByTestId('fonts-result')).toHaveAttribute('data-kind', 'ok');
+    await confirmDialog(window);
+    // Done: said in the window's notice (ADR 0036).
+    await expect(window.getByTestId('action-notice')).toHaveAttribute('data-kind', 'success');
+    await expect(window.getByTestId('action-notice-text')).toContainText('Atkinson Hyperlegible');
     await expect(window.locator('[data-testid="user-font"]')).toHaveCount(0);
   } finally {
     await other.dispose();

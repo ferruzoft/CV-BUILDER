@@ -207,6 +207,7 @@ export const SHOTS = [
     steps: async ({ page, exportDir }) => {
       await openProperties(page);
       await page.getByTestId('export-run').click();
+      await page.getByTestId('confirm-ok').click();
       const pdf = await exportedPdf(page, exportDir);
       await page.getByTestId('export-mode-inspect').click();
       await page.getByTestId('inspect-input').setInputFiles(pdf);
@@ -392,6 +393,16 @@ export const VIDEOS = [
         es: 'Exportar PDF guarda el archivo y después lo vuelve a leer para verificarlo.',
         pt: 'Exportar PDF salva o arquivo e depois o lê de novo para verificá-lo.',
       },
+      confirm: {
+        en: 'It asks first, saying which file it will write.',
+        es: 'Primero pregunta, diciendo qué archivo va a escribir.',
+        pt: 'Primeiro pergunta, dizendo qual arquivo vai gravar.',
+      },
+      done: {
+        en: 'When it is done, a notice says so, with a button to show the file in its folder.',
+        es: 'Al terminar, un aviso lo dice, con un botón para mostrar el archivo en su carpeta.',
+        pt: 'Ao terminar, um aviso diz isso, com um botão para mostrar o arquivo na pasta.',
+      },
     },
     script: async ({ page, point, say }) => {
       await say('export');
@@ -412,6 +423,11 @@ export const VIDEOS = [
       await point('testid:export-tab-ats');
       await say('run');
       await point('testid:export-run');
+      await say('confirm');
+      await point('testid:confirm-ok');
+      await page.getByTestId('action-notice').waitFor();
+      await say('done');
+      await point('testid:action-notice', { click: false });
     },
   },
   {
@@ -438,6 +454,11 @@ export const VIDEOS = [
         es: 'Exportar archivos los escribe en una carpeta y verifica cada uno.',
         pt: 'Exportar arquivos grava todos em uma pasta e verifica cada um.',
       },
+      confirm: {
+        en: 'It asks first, saying how many files it will write.',
+        es: 'Primero pregunta, diciendo cuántos archivos va a escribir.',
+        pt: 'Primeiro pergunta, dizendo quantos arquivos vai gravar.',
+      },
     },
     script: async ({ page, point, say }) => {
       await say('batch');
@@ -450,6 +471,8 @@ export const VIDEOS = [
       await point('testid:batch-preflight', { click: false });
       await say('run');
       await point('testid:batch-run');
+      await say('confirm');
+      await point('testid:confirm-ok');
       await page.getByTestId('batch-results').waitFor();
       await point('testid:batch-results', { click: false });
     },
@@ -480,6 +503,7 @@ export const VIDEOS = [
       await point('testid:export-mode-single');
       await point('testid:export-format-pdf');
       await point('testid:export-run');
+      await point('testid:confirm-ok');
       const pdf = await exportedPdf(page, exportDir);
       await say('inspect');
       await point('testid:export-mode-inspect');

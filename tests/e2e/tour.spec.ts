@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 import {
+  cancelDialog,
+  confirmDialog,
   JSON_RESUME_FIXTURE_PATH,
   launchApp,
   launchWithFixtureProject,
@@ -211,13 +213,11 @@ test('Home: File → Home opens it; starting another CV asks first and keeps a b
 
     await window.getByTestId('nav-home').click();
     await window.getByTestId('home-empty').click();
-    await expect(window.getByTestId('home-replace-confirm')).toBeVisible();
-    await window.getByTestId('home-replace-no').click();
-    await expect(window.getByTestId('home-replace-confirm')).toHaveCount(0);
+    await cancelDialog(window);
     expect(ctx.readProject().profile.name).toBe('Ana Lucía Ejemplo Núñez');
 
     await window.getByTestId('home-empty').click();
-    await window.getByTestId('home-replace-yes').click();
+    await confirmDialog(window);
     await expect(window.getByTestId('nav-editor')).toHaveAttribute('aria-current', 'page');
     await expect.poll(() => ctx.readProject().profile.name).toBe('');
     // The backup made by "start empty" itself (the session's daily copy would not count).
@@ -236,7 +236,7 @@ test('Home: importing another file replaces the CV only when a file is chosen', 
     const { window } = cancelled;
     await window.getByTestId('nav-home').click();
     await window.getByTestId('home-import').click();
-    await window.getByTestId('home-replace-yes').click();
+    await confirmDialog(window);
     // Nothing picked: still on Home, same CV.
     await window.waitForTimeout(500);
     await expect(window.getByTestId('nav-home')).toHaveAttribute('aria-current', 'page');
@@ -250,7 +250,7 @@ test('Home: importing another file replaces the CV only when a file is chosen', 
     const { window } = picked;
     await window.getByTestId('nav-home').click();
     await window.getByTestId('home-import').click();
-    await window.getByTestId('home-replace-yes').click();
+    await confirmDialog(window);
     await expect(window.getByTestId('nav-editor')).toHaveAttribute('aria-current', 'page');
     await expect.poll(() => picked.readProject().profile.name).toBe(JSON_RESUME_NAME);
     const backups = join(picked.userDataDir, 'data', 'backups');

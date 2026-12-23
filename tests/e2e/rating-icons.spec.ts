@@ -3,7 +3,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import JSZip from 'jszip';
 import { expect, test, type Page } from '@playwright/test';
-import { launchWithFixtureProject, ROOT, type LaunchedApp } from './helpers/launch';
+import {
+  cancelDialog,
+  confirmDialog,
+  launchWithFixtureProject,
+  ROOT,
+  type LaunchedApp,
+} from './helpers/launch';
 
 /** The user's own rating icon: add it from an SVG, use it in a theme and a variant, export it (ADR 0024). */
 
@@ -13,6 +19,7 @@ async function exportAs(window: Page, exportDir: string, format: 'html' | 'docx'
   await window.getByTestId(`export-format-${format}`).check();
   const fileName = (await window.getByTestId('export-filename').textContent()) ?? '';
   await window.getByTestId('export-run').click();
+  await confirmDialog(window);
   await expect(window.getByTestId('export-result')).toHaveAttribute('data-status', 'saved', {
     timeout: 60_000,
   });
@@ -94,4 +101,30 @@ test('an icon a theme or a variant uses cannot be deleted; the message names who
   await window.getByTestId('icon-delete').click();
   await expect(result).toContainText('Dental');
   await expect(window.locator('[data-testid="rating-icon"]')).toHaveCount(1);
+});
+
+test('an icon nothing uses is deleted after asking, and the notice says so', async () => {
+  const other = await launchWithFixtureProject({ openFile: join(ROOT, 'fixtures/icons/tooth.svg') });
+  try {
+    const { window } = other;
+    await window.getByTestId('nav-themes').click();
+    await window.getByTestId('theme-minimal-ats').check();
+    await window.getByTestId('theme-rating-style').selectOption('icon');
+    await window.getByTestId('icons-add').click();
+    await window.getByTestId('icon-name').fill('Muela');
+    await window.getByTestId('icon-submit').click();
+    await expect(window.getByTestId('icons-result')).toHaveAttribute('data-kind', 'ok');
+    // Adding it only chose it in an unsaved draft: no saved theme uses it. The icon list shows with the icon style.
+    await window.getByTestId('theme-discard').click();
+    await window.getByTestId('theme-rating-style').selectOption('icon');
+    await window.getByTestId('icon-delete').click();
+    await cancelDialog(window);
+    await expect(window.locator('[data-testid="rating-icon"][data-id="muela"]')).toHaveCount(1);
+    await window.getByTestId('icon-delete').click();
+    await confirmDialog(window);
+    await expect(window.locator('[data-testid="rating-icon"][data-id="muela"]')).toHaveCount(0);
+    await expect(window.getByTestId('action-notice-text')).toContainText('Muela');
+  } finally {
+    await other.dispose();
+  }
 });

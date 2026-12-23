@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { InterfacePreferences } from '../settings/InterfacePreferences';
 import { StarterKitLink } from '../settings/StarterKitLink';
@@ -7,6 +7,7 @@ import { ReadinessRing } from '../readiness/ReadinessRing';
 import { useNavigation } from '../store/navigation';
 import { useProjectStore } from '../store/project-store';
 import { useTour } from '../tour/tour-store';
+import { confirmAction } from '../feedback/feedback-store';
 
 type Replace = 'import' | 'empty';
 
@@ -23,21 +24,23 @@ export function HomeScreen() {
   const createEmpty = useProjectStore((s) => s.createEmpty);
   const go = useNavigation((s) => s.go);
   const startTour = useTour((s) => s.start);
-  const [pending, setPending] = useState<Replace | null>(null);
 
   const name = doc?.profile.name.trim() ?? '';
   const items = doc?.sections.reduce((n, s) => n + s.items.length, 0) ?? 0;
 
-  const confirm = () => {
-    const action = pending;
-    setPending(null);
-    if (action === null) return;
+  /** Replacing the CV asks in the window's dialog first (ADR 0036); the current CV is backed up either way. */
+  const replace = async (action: Replace) => {
+    const ok = await confirmAction({
+      title: t('home.replaceTitle'),
+      body: t(action === 'import' ? 'home.replaceImport' : 'home.replaceEmpty'),
+      confirmLabel: t(action === 'import' ? 'home.chooseFile' : 'home.startEmptyConfirm'),
+      tone: 'danger',
+    });
+    if (!ok) return;
     const before = useProjectStore.getState().document;
+    await (action === 'import' ? importProject('dialog') : createEmpty());
     // Open the editor only when a project really replaced this one (the file dialog can be cancelled).
-    const done = () => {
-      if (useProjectStore.getState().document !== before) go('editor');
-    };
-    void (action === 'import' ? importProject('dialog') : createEmpty()).then(done);
+    if (useProjectStore.getState().document !== before) go('editor');
   };
 
   return (
@@ -76,9 +79,7 @@ export function HomeScreen() {
             type="button"
             className="button"
             data-testid="home-import"
-            onClick={() => {
-              setPending('import');
-            }}
+            onClick={() => void replace('import')}
           >
             {t('welcome.importFile')}
           </button>
@@ -86,46 +87,11 @@ export function HomeScreen() {
             type="button"
             className="button"
             data-testid="home-empty"
-            onClick={() => {
-              setPending('empty');
-            }}
+            onClick={() => void replace('empty')}
           >
             {t('welcome.startEmpty')}
           </button>
         </div>
-        {pending !== null && (
-          <div
-            className="notice impact impact--danger"
-            role="alertdialog"
-            aria-labelledby={`${ids}-confirm`}
-            data-testid="home-replace-confirm"
-          >
-            <p id={`${ids}-confirm`}>
-              <strong>{t('home.replaceTitle')}</strong>
-            </p>
-            <p>{t(pending === 'import' ? 'home.replaceImport' : 'home.replaceEmpty')}</p>
-            <div className="button-row">
-              <button
-                type="button"
-                className="button button--small button--danger"
-                data-testid="home-replace-yes"
-                onClick={confirm}
-              >
-                {t(pending === 'import' ? 'home.chooseFile' : 'home.startEmptyConfirm')}
-              </button>
-              <button
-                type="button"
-                className="button button--small"
-                data-testid="home-replace-no"
-                onClick={() => {
-                  setPending(null);
-                }}
-              >
-                {t('structure.cancel')}
-              </button>
-            </div>
-          </div>
-        )}
       </section>
 
       <section className="card" aria-labelledby={`${ids}-interface`}>

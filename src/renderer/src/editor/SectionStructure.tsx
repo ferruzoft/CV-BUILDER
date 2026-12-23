@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import {
   FIELD_ROLES,
   FIELD_TYPES,
@@ -36,6 +37,8 @@ import {
 import { useProjectStore } from '../store/project-store';
 import { DragHandle, SortableList } from './SortableList';
 import { useLabel } from './useLabel';
+import { confirmAction } from '../feedback/feedback-store';
+import { notifyUndoable } from '../feedback/undo-notice';
 
 type Pending =
   | { kind: 'sectionType'; type: SectionType; impact: SectionTypeChangeImpact }
@@ -68,8 +71,7 @@ export function SectionStructure({ section }: { section: Section }) {
     return f ? label(f.label) || f.id : id;
   };
 
-  const confirm = () => {
-    if (!pending) return;
+  const run = (pending: Pending) => {
     switch (pending.kind) {
       case 'sectionType':
         change((d) => changeSectionType(d, section.id, pending.type));
@@ -88,7 +90,39 @@ export function SectionStructure({ section }: { section: Section }) {
         change((d) => removeField(d, section.id, pending.fieldId));
         break;
     }
+  };
+  const confirm = () => {
+    if (!pending) return;
+    run(pending);
     setPending(null);
+  };
+  /**
+   * Deleting a section or a field asks in the window's dialog, with the same impact lines, then says it is done with
+   * an Undo (ADR 0036). Type changes keep the panel below: they delete nothing and show more detail.
+   */
+  const ask = (next: Pending) => {
+    if (next.kind !== 'removeSection' && next.kind !== 'removeField') {
+      setPending(next);
+      return;
+    }
+    setPending(null);
+    const name = next.kind === 'removeSection' ? label(section.title) || section.id : fieldName(next.fieldId);
+    void (async () => {
+      const ok = await confirmAction({
+        title: t(
+          next.kind === 'removeSection' ? 'confirm.removeSection.title' : 'confirm.removeField.title',
+          {
+            name,
+          },
+        ),
+        body: impactLines(next, t, fieldName).lines.join(' '),
+        confirmLabel: t('confirm.delete'),
+        tone: 'danger',
+      });
+      if (!ok) return;
+      run(next);
+      notifyUndoable(t('done.removed', { name }), t('done.undo'));
+    })();
   };
 
   return (
@@ -144,7 +178,7 @@ export function SectionStructure({ section }: { section: Section }) {
               className="button button--small button--danger"
               data-testid="section-remove"
               onClick={() => {
-                setPending({ kind: 'removeSection', impact: planRemoveSection(doc, section.id) });
+                ask({ kind: 'removeSection', impact: planRemoveSection(doc, section.id) });
               }}
             >
               {t('structure.removeSection')}
@@ -181,7 +215,7 @@ export function SectionStructure({ section }: { section: Section }) {
             handle={handle}
             editLocale={editLocale}
             onPending={(p) => {
-              setPending(p(doc));
+              ask(p(doc));
             }}
           />
         )}
@@ -447,14 +481,12 @@ function SelectOptions({
   );
 }
 
-function ImpactPanel(props: {
-  pending: Pending;
-  fieldName: (id: string) => string;
-  onConfirm: () => void;
-  onCancel: () => void;
-}) {
-  const { t } = useTranslation();
-  const p = props.pending;
+/** What a pending structure change would do, as sentences; `danger` when it deletes something. */
+function impactLines(
+  p: Pending,
+  t: TFunction,
+  fieldName: (id: string) => string,
+): { lines: string[]; danger: boolean } {
   let lines: string[];
   let danger = false;
   switch (p.kind) {
@@ -483,7 +515,7 @@ function ImpactPanel(props: {
     case 'removeField':
       danger = true;
       lines = [
-        t('structure.impact.removeField', { name: props.fieldName(p.fieldId), items: p.itemsWithValue }),
+        t('structure.impact.removeField', { name: fieldName(p.fieldId), items: p.itemsWithValue }),
         t('structure.impact.canUndo'),
       ];
       break;
@@ -493,11 +525,11 @@ function ImpactPanel(props: {
       lines = [
         p.kind === 'fieldType'
           ? t('structure.impact.fieldType', {
-              name: props.fieldName(p.fieldId),
+              name: fieldName(p.fieldId),
               type: t(`structure.type.${p.type}`),
             })
           : t(p.value ? 'structure.impact.makeTranslatable' : 'structure.impact.makeSingle', {
-              name: props.fieldName(p.fieldId),
+              name: fieldName(p.fieldId),
             }),
         t('structure.impact.values', { withValue: i.withValue, exact: i.withValue - i.inexact.length }),
         ...(i.inexact.length
@@ -509,13 +541,24 @@ function ImpactPanel(props: {
                   .map((x) => `«${x.before}»`)
                   .join(', '),
               }),
-              t('structure.impact.keepsOriginal', { name: `${props.fieldName(p.fieldId)} (original)` }),
+              t('structure.impact.keepsOriginal', { name: `${fieldName(p.fieldId)} (original)` }),
             ]
           : [t('structure.impact.allExact')]),
       ];
       break;
     }
   }
+  return { lines, danger };
+}
+
+function ImpactPanel(props: {
+  pending: Pending;
+  fieldName: (id: string) => string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const { t } = useTranslation();
+  const { lines, danger } = impactLines(props.pending, t, props.fieldName);
   return (
     <div
       className={`notice impact${danger ? ' impact--danger' : ''}`}

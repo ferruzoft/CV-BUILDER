@@ -7,7 +7,8 @@ Transforme uma variante em um arquivo: PDF, Word, HTML, Markdown, texto ATS, JSO
 1. Em **Um arquivo**, escolha a variante, o idioma, o tema e o tamanho da página.
 2. Escolha o formato. O nome do arquivo vem do modelo da variante.
 3. Confira **Metadados do arquivo** no passo 3 (abaixo).
-4. Clique em **Exportar PDF…** (o texto muda com o formato). Depois de salvo, o arquivo é lido de novo e verificado.
+4. Clique em **Exportar PDF…** (o texto muda com o formato) e confirme com **Exportar**. Depois de salvo, o arquivo é
+   lido de novo e verificado; um aviso oferece **Mostrar na pasta**.
 
 [Vídeo: exportar um PDF, com uma propriedade do arquivo](../videos/pt-export-pdf.mp4)
 
@@ -38,7 +39,7 @@ buscadores as leem.
 1. Na aba **Em lote**, marque as variantes, os idiomas e os formatos; à direita aparecem os arquivos.
 2. **Antes de exportar** mostra o que ainda precisa de atenção; **Revisar propriedades** abre essa variante em
    **Um arquivo**.
-3. **Exportar arquivos (2)…** grava todos em uma pasta e verifica cada um.
+3. **Exportar arquivos (2)…**, confirmado com **Exportar**, grava todos em uma pasta e verifica cada um.
 
 [Vídeo: exportar vários arquivos de uma vez](../videos/pt-export-batch.mp4)
 

@@ -1,25 +1,33 @@
 WEBVTT
 
 1
-00:00:00.301 --> 00:00:04.423
+00:00:00.300 --> 00:00:04.352
 Export turns a variant into a file. Here we choose PDF.
 
 2
-00:00:14.029 --> 00:00:19.288
+00:00:14.086 --> 00:00:19.264
 In step three, File metadata, you decide what is written inside the file.
 
 3
-00:00:22.475 --> 00:00:27.398
+00:00:22.505 --> 00:00:27.312
 Type a title. Placeholders, such as your name and headline, are filled in for you.
 
 4
-00:00:32.728 --> 00:00:36.048
+00:00:32.642 --> 00:00:35.765
 In the file: shows exactly what will be written.
 
 5
-00:00:39.184 --> 00:00:43.979
+00:00:38.966 --> 00:00:43.691
 Before you send it, the ATS review checks what recruiting systems read.
 
 6
-00:00:47.165 --> 00:00:51.414
+00:00:46.932 --> 00:00:51.100
 Export PDF saves the file, then reads it back to check it.
+
+7
+00:00:54.320 --> 00:00:57.548
+It asks first, saying which file it will write.
+
+8
+00:01:00.740 --> 00:01:05.570
+When it is done, a notice says so, with a button to show the file in its folder.

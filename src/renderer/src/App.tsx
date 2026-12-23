@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HistoryButtons } from './editor/HistoryButtons';
+import { ConfirmDialog } from './feedback/ConfirmDialog';
+import { Notices } from './feedback/Notices';
 import { SaveIndicator } from './editor/SaveIndicator';
 import { EditorScreen } from './screens/EditorScreen';
 import { ExportScreen } from './screens/ExportScreen';
@@ -19,6 +21,7 @@ import { TourOffer } from './tour/TourOffer';
 import { TourOverlay } from './tour/TourOverlay';
 import { useTour } from './tour/tour-store';
 import { startPreviewWindowSync, usePreviewWindow } from './preview/preview-window';
+import { useFeedback } from './feedback/feedback-store';
 
 export function App() {
   const { t } = useTranslation();
@@ -51,6 +54,8 @@ export function App() {
     const stopPreviewSync = startPreviewWindowSync();
     // Edit → Undo / Redo (menu and its shortcuts) act on the project history.
     const stopHistory = window.cvApi.onHistoryCommand((command) => {
+      // Not while a confirmation is open: the change it asks about was computed from the document as it is.
+      if (useFeedback.getState().confirming) return;
       if (command === 'undo') useProjectStore.getState().undo();
       else useProjectStore.getState().redo();
     });
@@ -61,7 +66,7 @@ export function App() {
       const key = e.key.toLowerCase();
       const command =
         key === 'z' ? (e.shiftKey ? 'redo' : 'undo') : key === 'y' && !e.shiftKey ? 'redo' : null;
-      if (!command) return;
+      if (!command || useFeedback.getState().confirming) return;
       e.preventDefault();
       e.stopPropagation();
       if (command === 'undo') useProjectStore.getState().undo();
@@ -89,7 +94,22 @@ export function App() {
     if (phase === 'ready' && tutorialDone === false) useTour.getState().offerIfNeeded();
   }, [phase, tutorialDone]);
 
-  if (phase !== 'ready') return <WelcomeScreen />;
+  // The confirmation dialog and the notices serve every screen, the welcome screen included (ADR 0036).
+  const feedback = (
+    <>
+      <ConfirmDialog />
+      <Notices />
+    </>
+  );
+
+  if (phase !== 'ready') {
+    return (
+      <>
+        <WelcomeScreen />
+        {feedback}
+      </>
+    );
+  }
 
   return (
     <div className="app-shell">
@@ -139,6 +159,7 @@ export function App() {
       </main>
       <TourOffer />
       <TourOverlay />
+      {feedback}
     </div>
   );
 }

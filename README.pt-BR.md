@@ -15,7 +15,8 @@ Sem contas, sem servidores, sem telemetria: tudo fica no seu computador.
 - **Um currículo, vários idiomas**: cada texto por idioma (es / pt / en para começar, você pode adicionar
   outros), com um painel de traduções pendentes.
 - **Sua própria estrutura**: seções e campos são dados — crie, mude o tipo, reordene ou oculte direto no
-  editor; mudar um tipo nunca perde valores; desfazer e refazer para tudo.
+  editor; mudar um tipo nunca perde valores; desfazer e refazer para tudo. Excluir ou exportar pergunta antes, e um
+  aviso diz quando terminou (com Desfazer).
 - **Pré-visualização ao vivo** do PDF real com zoom e lupa, também em uma janela própria (outra tela) que
   acompanha suas alterações e se ajusta à largura dela.
 - **Variantes**: versões do currículo para cada tipo de candidatura (seções, itens, limites, outro resumo,

@@ -6,6 +6,7 @@ import { UI_LANGUAGES } from '@shared/preferences';
 import type { IconDetails } from '@shared/api';
 import { useOutputSettings, type IconSummary } from '../store/output-settings';
 import { useProjectStore } from '../store/project-store';
+import { confirmAction, notifySuccess } from '../feedback/feedback-store';
 
 /** A small picture of an icon; its path data passed the icon schema (only M/L/C/Z and numbers). */
 export function IconPreview({ icon, size = 20 }: { icon: IconSummary; size?: number }) {
@@ -93,7 +94,7 @@ export function RatingIcons({
 
   const remove = async (icon: IconSummary) => {
     setMessage(null);
-    // Variants live in the project (the renderer has it); themes are checked by main.
+    // Variants live in the project, themes in the list the renderer has; main checks themes again when deleting.
     const users = variants.filter((v) => v.ratingIcon === icon.id);
     if (users.length > 0) {
       setMessage({
@@ -105,6 +106,25 @@ export function RatingIcons({
       });
       return;
     }
+    // A theme that uses it: say so at once instead of asking first (main checks again when deleting).
+    const themeUsers = useOutputSettings
+      .getState()
+      .themes.filter((th) => th.manifest.ratingIcon === icon.id)
+      .map((th) => th.name);
+    if (themeUsers.length > 0) {
+      setMessage({
+        kind: 'error',
+        text: t('themes.icons.inUse', { name: icon.name, themes: names(themeUsers) }),
+      });
+      return;
+    }
+    const ok = await confirmAction({
+      title: t('confirm.deleteIcon.title', { name: icon.name }),
+      body: t('confirm.deleteIcon.body'),
+      confirmLabel: t('confirm.delete'),
+      tone: 'danger',
+    });
+    if (!ok) return;
     const result = await window.cvApi.deleteIcon(icon.id);
     if (result.status === 'inUse') {
       setMessage({
@@ -114,11 +134,8 @@ export function RatingIcons({
       return;
     }
     await loadThemes();
-    setMessage(
-      result.status === 'deleted'
-        ? { kind: 'ok', text: t('themes.icons.deleted', { name: icon.name }) }
-        : { kind: 'error', text: t('themes.icons.notFound', { name: icon.name }) },
-    );
+    if (result.status === 'deleted') notifySuccess(t('themes.icons.deleted', { name: icon.name }));
+    else setMessage({ kind: 'error', text: t('themes.icons.notFound', { name: icon.name }) });
   };
 
   return (

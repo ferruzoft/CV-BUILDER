@@ -7,11 +7,12 @@ import { expect, test, type Page } from '@playwright/test';
 import { readDocxMetadata } from '../../src/core/export/docx-metadata';
 import { readPdfMetadata } from '../../src/core/export/pdf-metadata';
 import {
+  confirmDialog,
   launchWithFixtureProject,
+  openMetadata,
   ROOT,
   waitForSaved,
   type LaunchedApp,
-  openMetadata,
 } from './helpers/launch';
 
 /** Text of a PDF in content order (pdf.js legacy build, as in export.spec.ts). */
@@ -35,6 +36,7 @@ async function exportCurrent(window: Page, format: 'pdf' | 'docx'): Promise<stri
   await window.getByTestId(`export-format-${format}`).check();
   const fileName = (await window.getByTestId('export-filename').textContent()) ?? '';
   await window.getByTestId('export-run').click();
+  await confirmDialog(window);
   const result = window.getByTestId('export-result');
   await expect(result).toHaveAttribute('data-status', 'saved', { timeout: 30_000 });
   await expect(result).toHaveAttribute('data-verified', 'true');
@@ -248,6 +250,7 @@ test('exports variants × languages × formats in one batch, verifying every fil
   await expect(window.getByTestId(`batch-variant-${secondId}`)).toBeChecked();
   await expect(window.getByTestId('batch-run')).toContainText('8');
   await window.getByTestId('batch-run').click();
+  await confirmDialog(window);
 
   const results = window.getByTestId('batch-results');
   await expect(results).toHaveAttribute('data-count', '8', { timeout: 120_000 });

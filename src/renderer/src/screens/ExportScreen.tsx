@@ -19,6 +19,7 @@ import { draftFor, useOutputSettings } from '../store/output-settings';
 import { useProjectStore } from '../store/project-store';
 import { activeVariantOf, editVariant } from '../store/variants';
 import { HelpTip, type HelpTopic } from '../help/HelpTip';
+import { confirmAction, notifySuccess } from '../feedback/feedback-store';
 
 type Tab = 'preview' | 'parser' | 'ats';
 
@@ -101,6 +102,18 @@ export function ExportScreen() {
   };
 
   const run = async () => {
+    // Ask first, say what will be written (ADR 0036); the save dialog then asks where.
+    const ok = await confirmAction({
+      title: t('confirm.exportFile.title', { file: fileName }),
+      // The CV Builder JSON holds every language; the other formats one variant in one language.
+      body: t(settings.format === 'json' ? 'confirm.exportFile.bodyAll' : 'confirm.exportFile.body', {
+        format: t(`export.formats.${settings.format}.name`),
+        variant: stored.name,
+        locale: exportLocale,
+      }),
+      confirmLabel: t('confirm.export'),
+    });
+    if (!ok) return;
     setBusy(true);
     setResult(null);
     try {
@@ -108,15 +121,28 @@ export function ExportScreen() {
       const current = useProjectStore.getState().document ?? doc;
       const latest = inLocale(activeVariantOf(current, settings.activeVariantId), exportLocale);
       const themePatch = draftFor(useOutputSettings.getState().draft, latest.themeId);
-      setResult(
-        await window.cvApi.exportCv({
-          document: current,
-          variant: latest,
-          format: settings.format,
-          fileName,
-          ...(themePatch ? { themePatch } : {}),
-        }),
-      );
+      const written = await window.cvApi.exportCv({
+        document: current,
+        variant: latest,
+        format: settings.format,
+        fileName,
+        ...(themePatch ? { themePatch } : {}),
+      });
+      setResult(written);
+      if (written.status === 'saved') {
+        notifySuccess(
+          t(written.verification.ok ? 'done.exported' : 'done.exportedUnverified', {
+            file: written.fileName,
+          }),
+          [
+            {
+              label: t('done.openFolder'),
+              testId: 'notice-open-folder',
+              run: () => void window.cvApi.revealExport(written.path),
+            },
+          ],
+        );
+      }
     } finally {
       setBusy(false);
     }

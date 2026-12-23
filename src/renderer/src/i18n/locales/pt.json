@@ -63,6 +63,74 @@
   "error": {
     "unexpected": "Algo deu errado: {{message}}"
   },
+  "confirm": {
+    "cancel": "Cancelar",
+    "delete": "Excluir",
+    "remove": "Remover",
+    "export": "Exportar",
+    "restore": "Restaurar",
+    "exportFile": {
+      "title": "Exportar “{{file}}”?",
+      "body": "{{format}} da variante “{{variant}}” em {{locale}}. Em seguida você escolhe onde salvar; o arquivo é conferido depois de gravado.",
+      "bodyAll": "{{format}} com todos os seus dados, em todos os idiomas. Em seguida você escolhe onde salvar; o arquivo é conferido depois de gravado."
+    },
+    "batch": {
+      "title_one": "Exportar 1 arquivo?",
+      "title_other": "Exportar {{count}} arquivos?",
+      "body": "Em seguida você escolhe uma pasta. Cada arquivo é conferido depois de gravado; arquivos com o mesmo nome nessa pasta são substituídos."
+    },
+    "removeItem": {
+      "title": "Excluir “{{name}}”?",
+      "body": "Você pode desfazer logo em seguida."
+    },
+    "removeSection": {
+      "title": "Excluir a seção “{{name}}”?"
+    },
+    "removeField": {
+      "title": "Excluir o campo “{{name}}”?"
+    },
+    "removeLanguage": {
+      "title": "Remover {{locale}} dos idiomas do currículo?",
+      "body": "Os textos são mantidos e reaparecem se você adicionar o idioma de novo."
+    },
+    "deleteVariant": {
+      "title": "Excluir a variante “{{name}}”?",
+      "body": "Só a variante sai: os dados do seu currículo ficam. Você pode desfazer logo em seguida."
+    },
+    "deleteTheme": {
+      "title": "Excluir o tema “{{name}}”?",
+      "body": "A pasta é movida para a lixeira. As variantes que o usam passam para o tema padrão."
+    },
+    "deleteFont": {
+      "title": "Excluir a fonte “{{family}}”?",
+      "body": "Os arquivos são movidos para a lixeira."
+    },
+    "deleteIcon": {
+      "title": "Excluir o ícone “{{name}}”?",
+      "body": "O arquivo é movido para a lixeira."
+    },
+    "restoreBackup": {
+      "title": "Restaurar a cópia de {{date}}?",
+      "body": "Ela substitui o seu currículo atual, do qual antes é guardada uma cópia para você poder voltar a ele."
+    },
+    "importZip": {
+      "title": "Importar um projeto zip?",
+      "body": "Em seguida você escolhe o arquivo. Ele substitui o seu currículo atual, do qual antes é guardada uma cópia; temas, fontes e ícones do zip são adicionados aos seus."
+    }
+  },
+  "done": {
+    "undo": "Desfazer",
+    "openFolder": "Mostrar na pasta",
+    "exported": "“{{file}}” salvo.",
+    "exportedUnverified": "“{{file}}” salvo, mas a conferência encontrou diferenças: veja abaixo.",
+    "removed": "“{{name}}” excluído.",
+    "languageRemoved": "{{locale}} removido dos idiomas do currículo.",
+    "variantDeleted": "Variante “{{name}}” excluída.",
+    "themeDeleted": "Tema “{{name}}” movido para a lixeira.",
+    "batch_one": "1 arquivo salvo.",
+    "batch_other": "{{count}} arquivos salvos.",
+    "batchProblems": "Arquivos salvos: {{count}}. Não gravados: {{failed}}; com diferenças na conferência: {{unverified}}. Veja abaixo."
+  },
   "importError": {
     "tooLarge": "O arquivo é grande demais.",
     "corrupt": "O arquivo não é um JSON válido.",
@@ -95,7 +163,6 @@
     "cancel": "Cancelar",
     "makeDefault": "Usar como idioma principal",
     "removeLanguage": "Remover idioma {{locale}}",
-    "removeLanguageConfirm": "Remover “{{locale}}” dos idiomas do currículo? Os textos são mantidos e reaparecem se você adicioná-lo de novo.",
     "localeError": {
       "invalidCode": "Código inválido. Use por exemplo fr, de ou pt-BR.",
       "alreadyExists": "Esse idioma já está na lista.",
@@ -125,7 +192,6 @@
     "items": "Itens",
     "addItem": "Adicionar item",
     "removeItem": "Excluir",
-    "removeItemConfirm": "Excluir “{{name}}”? Esta ação ainda não pode ser desfeita.",
     "moveUp": "Subir",
     "moveDown": "Descer",
     "itemVisible": "Visível",
@@ -371,7 +437,6 @@
     "create": "Criar tema",
     "discard": "Descartar alterações",
     "delete": "Excluir tema",
-    "deleteConfirm": "Excluir o tema “{{name}}”? A pasta será movida para a lixeira.",
     "saved": "Tema salvo.",
     "color": {
       "text": "Texto",
@@ -740,7 +805,6 @@
     "duplicate": "Duplicar",
     "copyOf": "{{name}} (cópia)",
     "delete": "Excluir",
-    "deleteConfirm": "Excluir «{{name}}»",
     "lastOne": "A última variante não pode ser excluída.",
     "tabs": "Variante",
     "tab": {
@@ -878,7 +942,6 @@
     "why": "Motivo",
     "size": "Tamanho",
     "restore": "Restaurar",
-    "restoreConfirm": "Substituir o projeto por esta cópia",
     "restored": "Cópia restaurada.",
     "reason": {
       "auto": "Cópia diária",
@@ -895,7 +958,6 @@
     "hint": "Seus dados em todos os idiomas e seus temas, fontes e ícones próprios em um só arquivo: para levar o currículo a outro computador ou guardá-lo em segurança.",
     "export": "Exportar projeto (.zip)…",
     "import": "Importar projeto (.zip)…",
-    "importConfirm": "Substituir o projeto atual (uma cópia é guardada)",
     "saved": "{{file}} salvo (temas próprios: {{themes}}).",
     "imported": "Projeto importado. Temas adicionados: {{themes}}; mantidos como estavam: {{skipped}}.",
     "exportFailed": "Não foi possível salvar o projeto como zip: {{message}}",
