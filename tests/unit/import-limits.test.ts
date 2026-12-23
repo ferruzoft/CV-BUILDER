@@ -8,9 +8,11 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { fromJsonResume, jsonResumeSchema } from '@core/export/json-resume';
 import { idAllocator } from '@core/model/ids';
-import { MAX_SECTION_ITEMS } from '@core/model/schema';
+import { MAX_DOCUMENT_BYTES, MAX_SECTION_ITEMS } from '@core/model/schema';
+import { ipcContract } from '@shared/ipc-contract';
+import { IpcChannel } from '@shared/ipc-channels';
 import { parseDocument } from '@core/model/validate';
-import { ProjectStore } from '../../src/main/storage/project-store';
+import { MAX_IMPORT_BYTES, ProjectStore } from '../../src/main/storage/project-store';
 import { importProjectZip, zipEntryCount, ZIP_MARKER } from '../../src/main/storage/project-zip';
 import JSZip from 'jszip';
 import { fixtureDocument } from './core/helpers';
@@ -150,5 +152,37 @@ describe('SA-20261223-15 and -19: project zip entries', () => {
       status: 'error',
       reason: 'tooLarge',
     });
+  });
+});
+
+describe('SA-20261223-11: documents over IPC', () => {
+  it('the contracts that carry a document refuse one larger than an import may be', () => {
+    const save = ipcContract[IpcChannel.ProjectSave].request;
+    const doc = fixtureDocument();
+    expect(save.safeParse({ document: doc }).success).toBe(true);
+    doc.profile.name = 'x'.repeat(MAX_DOCUMENT_BYTES);
+    expect(save.safeParse({ document: doc }).success).toBe(false);
+  });
+
+  it('every request that carries a document uses the bounded schema', () => {
+    const big = fixtureDocument();
+    big.profile.name = 'x'.repeat(MAX_DOCUMENT_BYTES);
+    const carriers = Object.entries(ipcContract).filter(([, c]) => {
+      const shape = (c.request as { shape?: Record<string, unknown> }).shape;
+      return shape !== undefined && 'document' in shape;
+    });
+    expect(carriers.length).toBeGreaterThan(3);
+    for (const [channel, contract] of carriers) {
+      const shape = (
+        contract.request as unknown as {
+          shape: Record<string, { safeParse(v: unknown): { success: boolean } }>;
+        }
+      ).shape;
+      expect(shape.document!.safeParse(big).success, channel).toBe(false);
+    }
+  });
+
+  it('imports and the IPC limit are the same number', () => {
+    expect(MAX_IMPORT_BYTES).toBe(MAX_DOCUMENT_BYTES);
   });
 });

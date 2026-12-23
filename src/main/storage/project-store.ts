@@ -13,11 +13,12 @@ import { z } from 'zod';
 import { fromJsonResume, jsonResumeSchema, looksLikeJsonResume } from '@core/export/json-resume';
 import { migrateToCurrent } from '@core/migrations';
 import { createEmptyDocument } from '@core/project/empty';
-import type { CvDocument } from '@core/model/schema';
+import { MAX_DOCUMENT_BYTES, type CvDocument } from '@core/model/schema';
 import { parseDocument } from '@core/model/validate';
 import { atomicWriteFile, fileTimestamp, toPrettyJson } from './atomic-write';
 
-export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+/** Largest project file imported: the same as a document over IPC (SA-20261223-11). */
+export const MAX_IMPORT_BYTES = MAX_DOCUMENT_BYTES;
 export const AUTO_BACKUP_EVERY_MS = 24 * 60 * 60 * 1000;
 export const AUTO_BACKUPS_KEPT = 20;
 

@@ -367,3 +367,15 @@ export const cvDocumentSchema = z
     });
   });
 export type CvDocument = z.infer<typeof cvDocumentSchema>;
+
+/** Largest document, serialized, that the app imports or accepts over IPC (5 MB: far more than any CV). */
+export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
+
+/**
+ * A document as it crosses IPC: the schema plus a size limit, so a page cannot make main hold and write any amount
+ * (SA-20261223-11). The same limit as an imported file, so whatever is saved can be imported again.
+ */
+export const cvDocumentPayloadSchema = cvDocumentSchema.refine(
+  (doc) => new TextEncoder().encode(JSON.stringify(doc)).length <= MAX_DOCUMENT_BYTES,
+  { error: `The document is larger than ${String(MAX_DOCUMENT_BYTES)} bytes` },
+);
