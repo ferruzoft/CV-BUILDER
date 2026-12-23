@@ -46,7 +46,13 @@ export async function launch(lang, { project = true, video = null } = {}) {
     env,
     ...(video ? { recordVideo: { dir: video, size: SIZE } } : {}),
   });
-  const page = await app.firstWindow();
+  // Not the loading screen that opens before the main window (ADR 0037).
+  const isMain = (w) => w.url().endsWith('/index.html');
+  let page = app.windows().find(isMain);
+  while (!page) {
+    await new Promise((done) => setTimeout(done, 50));
+    page = app.windows().find(isMain);
+  }
   await page.waitForLoadState('domcontentloaded');
   await page.locator('[data-testid="welcome"], [data-testid="nav-editor"]').first().waitFor();
   // The window opens maximized once shown: give it the fixed size afterwards.

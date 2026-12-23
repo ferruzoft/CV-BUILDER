@@ -49,8 +49,6 @@ win:
   target:
     - target: nsis
       arch: [x64, arm64]
-    - target: portable
-      arch: [x64]
   # Code signing is optional: set CSC_LINK / CSC_KEY_PASSWORD (see docs/PACKAGING.md).
   signAndEditExecutable: true
 
@@ -65,8 +63,7 @@ nsis:
   # Refuses Windows older than 10 with a message in the system's language (ADR 0028).
   include: build/installer.nsh
 
-portable:
-  artifactName: CV-Builder-${version}-portable-${arch}.${ext}
+# The portable .exe is built apart, with its own script: electron-builder.portable.yml (ADR 0037).
 
 # ---------- macOS (must be built on macOS) ----------
 mac:

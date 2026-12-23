@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { _electron as electron, expect, test } from '@playwright/test';
-import { ROOT } from './helpers/launch';
+import { mainPage, ROOT } from './helpers/launch';
 
 /** The startup check (ADR 0028): a computer where the app cannot save stops it with a message, in its language. */
 
@@ -56,7 +56,7 @@ test('a warning (little free space) is shown, and the app still opens after "Con
         ? await electron.launch({ executablePath, env })
         : await electron.launch({ args: [ROOT], env });
     try {
-      const window = await app.firstWindow();
+      const window = await mainPage(app);
       await expect(window.getByTestId('welcome')).toBeVisible();
       const lines = readFileSync(log, 'utf8')
         .trim()
@@ -68,6 +68,50 @@ test('a warning (little free space) is shown, and the app still opens after "Con
       await app.close();
     }
   } finally {
+    rmSync(userData, { recursive: true, force: true });
+  }
+});
+
+test('a slow start shows a loading screen in the interface language, gone when the main window shows', async () => {
+  const userData = mkdtempSync(join(tmpdir(), 'cv-builder-splash-'));
+  writeFileSync(join(userData, 'preferences.json'), JSON.stringify({ language: 'pt', appearance: 'dark' }));
+  const env = {
+    ...process.env,
+    CV_BUILDER_USER_DATA: userData,
+    CV_BUILDER_E2E_SLOW_START_MS: '2500',
+  } as Record<string, string>;
+  delete env.ELECTRON_RENDERER_URL;
+  const executablePath = process.env.CV_BUILDER_E2E_EXECUTABLE;
+  const app =
+    executablePath !== undefined && executablePath !== ''
+      ? await electron.launch({ executablePath, env })
+      : await electron.launch({ args: [ROOT], env });
+  try {
+    const splash = await app.firstWindow();
+    const seen = await splash.evaluate(() => ({
+      url: location.href,
+      lang: document.documentElement.lang,
+      text: document.querySelector('#splash-text')?.textContent,
+      bridge: 'cvApi' in window,
+    }));
+    expect(seen).toMatchObject({ lang: 'pt', text: 'Abrindo o CV Builder…', bridge: false });
+    expect(seen.url).toContain('/__render/');
+
+    const visible = () =>
+      app.evaluate(({ BrowserWindow }) =>
+        BrowserWindow.getAllWindows()
+          .filter((w) => w.isVisible())
+          .map((w) => w.webContents.getURL().replace(/\/[a-f0-9]{32}/, '')),
+      );
+    await expect.poll(visible).toEqual(['app://cv-builder/__render.html']);
+
+    await mainPage(app); // and only it
+    const windows = await app.evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows().map((w) => ({ visible: w.isVisible(), maximized: w.isMaximized() })),
+    );
+    expect(windows).toEqual([{ visible: true, maximized: true }]);
+  } finally {
+    await app.close();
     rmSync(userData, { recursive: true, force: true });
   }
 });

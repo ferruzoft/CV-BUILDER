@@ -33,6 +33,7 @@ CV Builder needs nothing else installed: it carries its own runtime and works wi
 
 - Windows 10 or 11 (64-bit), macOS 13 Ventura or later, or a current 64-bit Linux ([FUSE](https://docs.appimage.org/user-guide/troubleshooting/fuse.html) for the AppImage).
 - About 400 MB for the app and 100 MB free for your CV, backups and exports.
+- The portable version unpacks itself at every start: a small window with a moving bar shows it is opening.
 
 > If something on the computer gets in the way — the data folder cannot be written, the disk is almost full, a
 > file of the app is missing — the app says so when it starts, in your language, with what to do.
