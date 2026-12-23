@@ -39,9 +39,9 @@
     "manual:videos": "node scripts/manual/videos.mjs",
     "security:scan": "node scripts/security-scan.mjs",
     "prepare": "node scripts/install-git-hooks.mjs",
-    "dist:win": "npm run build && electron-builder --win --publish never",
-    "dist:mac": "npm run build && electron-builder --mac --publish never",
-    "dist:linux": "npm run build && electron-builder --linux --publish never"
+    "dist:win": "electron-vite build --mode release && electron-builder --win --publish never && node scripts/check-release.mjs",
+    "dist:mac": "electron-vite build --mode release && electron-builder --mac --publish never && node scripts/check-release.mjs",
+    "dist:linux": "electron-vite build --mode release && electron-builder --linux --publish never && node scripts/check-release.mjs"
   },
   "devDependencies": {
     "@cantoo/pdf-lib": "2.11.1",

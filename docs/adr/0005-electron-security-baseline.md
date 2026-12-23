@@ -30,6 +30,9 @@ Follows the official checklist (https://www.electronjs.org/docs/latest/tutorial/
 
 ## Trade-off: `enableNodeCliInspectArguments` stays **enabled**
 
+> **Superseded by ADR 0035 (2026-12-23):** releases ship with this fuse off; only the packaged E2E test build turns it
+> on, and `scripts/check-release.mjs` fails a release that has it on.
+
 Playwright's `_electron.launch` attaches through the Node inspector (`--inspect`). The brief's acceptance criteria
 require running the E2E suite against the **installed/packaged** app, so this fuse cannot be turned off.
 Impact: a local user who can already run the executable could start it with `--inspect` and run code as themselves —

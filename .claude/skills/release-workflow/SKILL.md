@@ -73,7 +73,8 @@ git branch -d v0.1.1-mp4-videos
 0. Security: `npm run security:scan -- <last tag>...vX.Y.Z` and explain every flag (`security-audit` skill); a full
    audit when the version touched imports, exports, IPC, packaging or dependencies.
 1. On the version branch: `npm run verify` and the packaged E2E (`verify` skill, full level), then
-   `npm run dist:win` and a silent install/uninstall of the x64 installer (`docs/PACKAGING.md`).
+   `npm run dist:win` (it ends with `check-release`: inspector fuse and test hooks off — never publish a build that
+   skipped it) and a silent install, smoke test and uninstall of the x64 installer (`docs/PACKAGING.md`).
 2. Write the release notes (step 5) and commit them on the version branch.
 3. Send the user, in Spanish: what the version contains, the evidence, the notes file, and the question
    "¿Apruebas fusionar vX.Y.Z en main y publicarla?". **Wait for an explicit yes.**

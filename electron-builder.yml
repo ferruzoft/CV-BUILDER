@@ -36,9 +36,9 @@ electronFuses:
   runAsNode: false
   enableCookieEncryption: true
   enableNodeOptionsEnvironmentVariable: false
-  # Kept enabled ON PURPOSE: Playwright drives the packaged app through the inspector
-  # (E2E acceptance criterion). Trade-off documented in docs/adr/0005-electron-security-baseline.md.
-  enableNodeCliInspectArguments: true
+  # Off in what we ship (SA-20261223-03, ADR 0035). Packaged E2E builds its own copy with it on
+  # (.claude/skills/verify/scripts/package-e2e.sh); `scripts/check-release.mjs` fails a release that has it on.
+  enableNodeCliInspectArguments: false
   enableEmbeddedAsarIntegrityValidation: true
   onlyLoadAppFromAsar: true
   loadBrowserProcessSpecificV8Snapshot: false

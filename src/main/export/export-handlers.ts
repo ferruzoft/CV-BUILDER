@@ -20,6 +20,7 @@ import { exportThemePackage, importThemePackage } from '../themes/theme-package'
 import { createUserTheme, isInside, updateUserTheme } from '../themes/theme-store';
 import { pickFile, pickFiles } from '../file-dialogs';
 import { ExportService } from './export-service';
+import { testHook } from '../test-hooks';
 
 const FILTER_NAMES: Record<ExportFormat, string> = {
   pdf: 'PDF',
@@ -294,7 +295,7 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
   }
 
   function exportFolderForTests(): string | undefined {
-    const testDir = process.env.CV_BUILDER_E2E_EXPORT_DIR;
+    const testDir = testHook('CV_BUILDER_E2E_EXPORT_DIR');
     return testDir !== undefined && testDir !== '' ? testDir : undefined;
   }
 

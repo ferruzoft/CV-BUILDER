@@ -9,6 +9,7 @@ import { atomicWriteFile } from './storage/atomic-write';
 import { buildStarterKit } from './storage/starter-kit';
 import { ProjectStore } from './storage/project-store';
 import { exportProjectZip, importProjectZip } from './storage/project-zip';
+import { testHook } from './test-hooks';
 
 async function isFile(path: string): Promise<boolean> {
   try {
@@ -24,7 +25,7 @@ async function isFile(path: string): Promise<boolean> {
  * imports with the open dialog (ADR 0016). The path stays in main; the renderer only learns the file name.
  */
 export async function findSeedCandidate(): Promise<string | null> {
-  const fromEnv = process.env.CV_BUILDER_E2E_IMPORT;
+  const fromEnv = testHook('CV_BUILDER_E2E_IMPORT');
   if (fromEnv === undefined || fromEnv === '') return null;
   return (await isFile(fromEnv)) ? fromEnv : null;
 }
@@ -62,7 +63,7 @@ export function registerProjectHandlers(handle: ReturnType<typeof createIpcRegis
   handle(IpcChannel.ProjectExportZip, async (_request, event) => {
     const name = `CV-Builder-project-${new Date().toISOString().slice(0, 10)}.zip`;
     let target: string;
-    const testDir = process.env.CV_BUILDER_E2E_EXPORT_DIR;
+    const testDir = testHook('CV_BUILDER_E2E_EXPORT_DIR');
     if (testDir !== undefined && testDir !== '') {
       target = join(testDir, name);
     } else {
@@ -116,7 +117,7 @@ export function registerProjectHandlers(handle: ReturnType<typeof createIpcRegis
   handle(IpcChannel.StarterKitSave, async ({ language }, event) => {
     const name = `cv-builder-starter-${language}.zip`;
     let target: string;
-    const testDir = process.env.CV_BUILDER_E2E_EXPORT_DIR;
+    const testDir = testHook('CV_BUILDER_E2E_EXPORT_DIR');
     if (testDir !== undefined && testDir !== '') {
       target = join(testDir, name);
     } else {

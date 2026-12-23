@@ -59,6 +59,8 @@ only in the session scratchpad, and those files are deleted afterwards.
   (first-run setup and tour offer treated as seen; the E2E helper sets it unless `intro: true`),
   `CV_BUILDER_E2E_DIALOG_LOG` (startup problems written to that file as JSON lines instead of shown; ADR 0028),
   `CV_BUILDER_E2E_MIN_FREE_BYTES` (free-space threshold of the startup check, to force its warning).
+  Release builds (`npm run dist:*`, `--mode release`) ignore every `CV_BUILDER_E2E_*` and ship with the inspector
+  fuse off; packaged E2E runs on a test build (`package-e2e.sh`), never published (ADR 0035).
 - The repository's address contains the owner's user name, which `check:privacy` treats as private: it never goes
   in a versioned file (links to the repository's pages are relative, e.g. `../../releases/latest`).
 - Interface language and appearance live in `<userData>/preferences.json`, owned by main and applied before
