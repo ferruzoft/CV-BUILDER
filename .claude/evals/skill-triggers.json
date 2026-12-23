@@ -58,5 +58,21 @@
   {
     "query": "apruebo la v0.1.1, súbela a main y crea la etiqueta",
     "expect": ["release-workflow"]
+  },
+  {
+    "query": "haz una auditoría de seguridad de la app antes de publicar la versión",
+    "expect": ["security-audit"]
+  },
+  {
+    "query": "alguien mandó un pull request que agrega una dependencia nueva, revísalo antes de instalar nada",
+    "expect": ["security-audit"]
+  },
+  {
+    "query": "corrige los hallazgos SA-20261223-01 y SA-20261223-02 del informe de seguridad",
+    "expect": ["security-fix"]
+  },
+  {
+    "query": "npm audit marca una vulnerabilidad alta en un paquete, ¿qué hacemos?",
+    "expect": ["security-fix"]
   }
 ]

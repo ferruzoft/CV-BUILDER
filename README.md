@@ -124,14 +124,15 @@ Settings → _Open data folder_ opens the data folder. Uninstalling the app does
 
 ## Documentation
 
-| Document                                                  | For                                                          |
-| --------------------------------------------------------- | ------------------------------------------------------------ |
-| [User manual](docs/manual/en/README.md)                   | Using the app, step by step with pictures                    |
-| [Creating a theme](docs/CREATING_THEMES.md)               | New designs without code                                     |
-| [Extending the schema](docs/EXTENDING_THE_SCHEMA.md)      | New sections and fields (UI) and new field types, migrations |
-| [Packaging](docs/PACKAGING.md)                            | Installers per OS, signing, testing the installed app        |
-| [Compatibility](docs/COMPATIBILITY.md)                    | Pinned versions and why                                      |
-| [Backlog](docs/BACKLOG.md) · [Decisions (ADRs)](docs/adr) | Planned improvements and the reasons behind the design       |
+| Document                                                               | For                                                           |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [User manual](docs/manual/en/README.md)                                | Using the app, step by step with pictures                     |
+| [Creating a theme](docs/CREATING_THEMES.md)                            | New designs without code                                      |
+| [Extending the schema](docs/EXTENDING_THE_SCHEMA.md)                   | New sections and fields (UI) and new field types, migrations  |
+| [Packaging](docs/PACKAGING.md)                                         | Installers per OS, signing, testing the installed app         |
+| [Compatibility](docs/COMPATIBILITY.md)                                 | Pinned versions and why                                       |
+| [Security](SECURITY.md) · [How it is checked](docs/security/README.md) | Reporting a problem privately; audits and pull-request review |
+| [Backlog](docs/BACKLOG.md) · [Decisions (ADRs)](docs/adr)              | Planned improvements and the reasons behind the design        |
 
 ## Development
 

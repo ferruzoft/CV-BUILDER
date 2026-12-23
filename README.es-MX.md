@@ -133,14 +133,15 @@ Ajustes → _Abrir carpeta de datos_ abre la carpeta de datos. Desinstalar la ap
 
 ## Documentación
 
-| Documento                                                 | Para                                                                     |
-| --------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [Manual de usuario](docs/manual/es/README.md)             | Usar la app, paso a paso y con imágenes                                  |
-| [Crear un tema](docs/CREATING_THEMES.md)                  | Diseños nuevos sin código                                                |
-| [Extender el esquema](docs/EXTENDING_THE_SCHEMA.md)       | Secciones y campos nuevos (interfaz), tipos de campo nuevos, migraciones |
-| [Empaquetado](docs/PACKAGING.md)                          | Instaladores por sistema, firma, pruebas de la app instalada             |
-| [Compatibilidad](docs/COMPATIBILITY.md)                   | Versiones fijadas y por qué                                              |
-| [Backlog](docs/BACKLOG.md) · [Decisiones (ADR)](docs/adr) | Mejoras previstas y las razones del diseño                               |
+| Documento                                                            | Para                                                                     |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [Manual de usuario](docs/manual/es/README.md)                        | Usar la app, paso a paso y con imágenes                                  |
+| [Crear un tema](docs/CREATING_THEMES.md)                             | Diseños nuevos sin código                                                |
+| [Extender el esquema](docs/EXTENDING_THE_SCHEMA.md)                  | Secciones y campos nuevos (interfaz), tipos de campo nuevos, migraciones |
+| [Empaquetado](docs/PACKAGING.md)                                     | Instaladores por sistema, firma, pruebas de la app instalada             |
+| [Compatibilidad](docs/COMPATIBILITY.md)                              | Versiones fijadas y por qué                                              |
+| [Seguridad](SECURITY.md) · [Cómo se revisa](docs/security/README.md) | Reportar un problema en privado; auditorías y revisión de pull requests  |
+| [Backlog](docs/BACKLOG.md) · [Decisiones (ADR)](docs/adr)            | Mejoras previstas y las razones del diseño                               |
 
 Estos documentos están en inglés, salvo este README y el manual de usuario.
 
