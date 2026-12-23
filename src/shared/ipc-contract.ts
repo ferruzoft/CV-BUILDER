@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { EXPORT_FORMATS } from '@core/export/formats';
-import { cvDocumentSchema, idSchema, localeCodeSchema, localizedTextSchema } from '@core/model/schema';
+import { cvDocumentPayloadSchema, idSchema, localeCodeSchema, localizedTextSchema } from '@core/model/schema';
 import { MAX_ICON_NAME, MAX_ICON_UNIT, ratingIconSchema } from '@core/rating/icon';
 import { LAYOUTS, themeManifestSchema, themePatchSchema } from '@core/themes/manifest';
 import { RATING_STYLES, variantSchema } from '@core/variants/schema';
@@ -37,7 +37,7 @@ const preferencesSchema = z.strictObject({
 const loadResponse = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('ready'),
-    document: cvDocumentSchema,
+    document: cvDocumentPayloadSchema,
     migratedFrom: z.number().nullable(),
     backupFile: z.string().nullable(),
   }),
@@ -57,7 +57,7 @@ const loadResponse = z.discriminatedUnion('status', [
 const importResponse = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('imported'),
-    document: cvDocumentSchema,
+    document: cvDocumentPayloadSchema,
     fromVersion: z.number(),
     format: z.enum(['cvBuilder', 'jsonResume']),
     backupFile: z.string().nullable(),
@@ -88,7 +88,7 @@ export const previewWindowContentSchema = z.strictObject({
     .array(
       z.strictObject({
         title: z.string().max(200),
-        document: cvDocumentSchema,
+        document: cvDocumentPayloadSchema,
         variant: variantSchema,
         themePatch: themePatchSchema.optional(),
       }),
@@ -106,7 +106,7 @@ const iconDetails = z.strictObject({
 const zipImportResponse = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('imported'),
-    document: cvDocumentSchema,
+    document: cvDocumentPayloadSchema,
     fromVersion: z.number(),
     format: z.enum(['cvBuilder', 'jsonResume']),
     backupFile: z.string().nullable(),
@@ -269,7 +269,7 @@ export const ipcContract = {
     response: loadResponse,
   },
   [IpcChannel.ProjectSave]: {
-    request: z.strictObject({ document: cvDocumentSchema }),
+    request: z.strictObject({ document: cvDocumentPayloadSchema }),
     response: z.object({ savedAt: z.string() }),
   },
   [IpcChannel.StarterKitSave]: {
@@ -288,7 +288,7 @@ export const ipcContract = {
   },
   [IpcChannel.ProjectCreateEmpty]: {
     request: z.strictObject({ locales: z.array(localeCodeSchema).min(1).max(20).optional() }),
-    response: z.object({ document: cvDocumentSchema, backupFile: z.string().nullable() }),
+    response: z.object({ document: cvDocumentPayloadSchema, backupFile: z.string().nullable() }),
   },
   [IpcChannel.ProjectRevealDataFolder]: {
     request: z.undefined(),
@@ -375,6 +375,7 @@ export const ipcContract = {
           'invalid',
           'notTheme',
           'remoteContent',
+          'hiddenText',
           'fontUnavailable',
           'io',
         ]),
@@ -503,7 +504,7 @@ export const ipcContract = {
   },
   [IpcChannel.PreviewRender]: {
     request: z.strictObject({
-      document: cvDocumentSchema,
+      document: cvDocumentPayloadSchema,
       variant: variantSchema,
       /** Unsaved theme-editor changes applied on top of the variant's theme. */
       themePatch: themePatchSchema.optional(),
@@ -516,7 +517,7 @@ export const ipcContract = {
   },
   [IpcChannel.ExportRun]: {
     request: z.strictObject({
-      document: cvDocumentSchema,
+      document: cvDocumentPayloadSchema,
       variant: variantSchema,
       format: z.enum(EXPORT_FORMATS),
       themePatch: themePatchSchema.optional(),
@@ -527,7 +528,7 @@ export const ipcContract = {
   },
   [IpcChannel.ExportBatch]: {
     request: z.strictObject({
-      document: cvDocumentSchema,
+      document: cvDocumentPayloadSchema,
       /** Each job: a variant (already in the language to export), a format and a bare file name. */
       jobs: z
         .array(

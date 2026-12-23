@@ -1,4 +1,5 @@
 import { BrowserWindow, dialog } from 'electron';
+import { testHook } from './test-hooks';
 
 /**
  * The native open dialog, or — in tests — CV_BUILDER_E2E_OPEN_FILE: a path used as the picked file, or
@@ -8,7 +9,7 @@ export async function pickFile(
   sender: Electron.WebContents,
   filters: Electron.FileFilter[],
 ): Promise<string | null> {
-  const forced = process.env.CV_BUILDER_E2E_OPEN_FILE;
+  const forced = testHook('CV_BUILDER_E2E_OPEN_FILE');
   if (forced !== undefined && forced !== '') return forced === ':cancel' ? null : forced;
   const parent = BrowserWindow.fromWebContents(sender);
   const options: Electron.OpenDialogOptions = { properties: ['openFile'], filters };
@@ -24,7 +25,7 @@ export async function pickFiles(
   sender: Electron.WebContents,
   filters: Electron.FileFilter[],
 ): Promise<string[]> {
-  const forced = process.env.CV_BUILDER_E2E_OPEN_FILE;
+  const forced = testHook('CV_BUILDER_E2E_OPEN_FILE');
   if (forced !== undefined && forced !== '') return forced === ':cancel' ? [] : forced.split('|');
   const parent = BrowserWindow.fromWebContents(sender);
   const options: Electron.OpenDialogOptions = { properties: ['openFile', 'multiSelections'], filters };

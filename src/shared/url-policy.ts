@@ -18,16 +18,36 @@ function parse(url: string): URL | null {
   }
 }
 
-/** Only `https:` and `mailto:` may be handed to the OS (shell.openExternal). */
-export function isAllowedExternalUrl(url: string): boolean {
-  const parsed = parse(url);
-  if (!parsed || !EXTERNAL_PROTOCOLS.has(parsed.protocol)) return false;
+/** One plain address after `mailto:`: no spaces, no list, no parameters such as `?attach=` (SA-20261223-13). */
+const PLAIN_MAILTO = /^mailto:[^\s@<>()[\]\\,;:"?&/%]+@[^\s@<>()[\]\\,;:"?&/%]+$/i;
+
+/**
+ * The address to hand the OS (shell.openExternal), normalized by the URL parser, or null when it may not go:
+ * only `https:` without credentials, and `mailto:` with one plain address.
+ */
+export function externalUrl(url: string): string | null {
+  const parsed = parse(url.trim());
+  if (!parsed || !EXTERNAL_PROTOCOLS.has(parsed.protocol)) return null;
   if (parsed.protocol === 'https:') {
     // Reject embedded credentials (https://user:pass@host) and empty hosts.
-    if (parsed.username !== '' || parsed.password !== '' || parsed.hostname === '') return false;
+    if (parsed.username !== '' || parsed.password !== '' || parsed.hostname === '') return null;
   }
-  if (parsed.protocol === 'mailto:' && parsed.pathname.trim() === '') return false;
-  return true;
+  if (parsed.protocol === 'mailto:' && !PLAIN_MAILTO.test(parsed.href)) return null;
+  return parsed.href;
+}
+
+/** Only `https:` and `mailto:` may be handed to the OS (shell.openExternal). */
+export function isAllowedExternalUrl(url: string): boolean {
+  return externalUrl(url) !== null;
+}
+
+/** True when `url` is on the dev server's own origin (http or its HMR websocket), compared as origins. */
+export function isDevServerUrl(url: string, devServerOrigin: string): boolean {
+  const parsed = parse(url);
+  const dev = parse(devServerOrigin);
+  if (!parsed || !dev) return false;
+  const ws = `${dev.protocol === 'https:' ? 'wss:' : 'ws:'}//${dev.host}`;
+  return parsed.origin === dev.origin || `${parsed.protocol}//${parsed.host}` === ws;
 }
 
 /**

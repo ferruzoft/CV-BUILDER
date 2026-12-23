@@ -5,7 +5,7 @@
  */
 import { z } from 'zod';
 import type { LocalizedText } from '../i18n/locales';
-import { slugify, uniqueId } from '../model/ids';
+import { idAllocator } from '../model/ids';
 import { sectionPresets } from '../model/presets';
 import {
   type dateRangeSchema,
@@ -107,13 +107,8 @@ export const seedV1Schema = z.looseObject({
 export type SeedV1 = z.infer<typeof seedV1Schema>;
 
 /** Ids from the seed are kept when valid, otherwise slugified and de-duplicated. */
-function itemIdFactory() {
-  const taken = new Set<string>();
-  return (raw: string): string => {
-    const id = uniqueId(slugify(raw), taken);
-    taken.add(id);
-    return id;
-  };
+function itemIdFactory(): (raw: string) => string {
+  return idAllocator();
 }
 
 function compact(values: Record<string, unknown>): Record<string, unknown> {

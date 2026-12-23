@@ -17,7 +17,9 @@ case "$(uname -s)" in
   Darwin*) target=(--mac dir) ;;
   *) target=(--linux dir) ;;
 esac
-npx electron-builder "${target[@]}" --publish never >/dev/null
+# A test build, never published: normal `npm run build` (test hooks on) and the Node inspector fuse on, which
+# Playwright needs to attach. Releases ship with both off (`npm run dist:*`, scripts/check-release.mjs; ADR 0035).
+npx electron-builder "${target[@]}" -c.electronFuses.enableNodeCliInspectArguments=true --publish never >/dev/null
 
 version="$(node -p "require('./package.json').version")"
 exe=""

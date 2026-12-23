@@ -60,6 +60,9 @@
     "newerVersion": "The project was created with a newer version of the app.",
     "io": "The project file could not be read."
   },
+  "error": {
+    "unexpected": "Something went wrong: {{message}}"
+  },
   "importError": {
     "tooLarge": "The file is too large.",
     "corrupt": "The file is not valid JSON.",
@@ -397,6 +400,7 @@
       "invalid": "This is not a valid theme:",
       "notTheme": "That is not a theme: choose a theme .zip, or the manifest.json inside a theme folder.",
       "remoteContent": "The theme was refused: its stylesheet loads files from the internet (@import or url()), which could track who opens your CV.",
+      "hiddenText": "The theme was refused: its stylesheet could hide text or add text of its own (for example a transparent color or content:). Applicant tracking systems would read that text as part of your CV.",
       "io": "The theme could not be read or saved.",
       "fontUnavailable": "The theme needs a font that is not available and could not be added:"
     },
@@ -503,7 +507,8 @@
     "pages": "Pages",
     "fontsEmbedded": "Fonts embedded",
     "tooLarge": "The file is too large to inspect (30 MB max).",
-    "unsupported": "Not a PDF or DOCX file."
+    "unsupported": "Not a PDF or DOCX file.",
+    "unreadable": "The file could not be read: it is damaged, or it is not really a PDF or DOCX."
   },
   "parser": {
     "title": "What the parser sees",

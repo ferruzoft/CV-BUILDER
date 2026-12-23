@@ -17,7 +17,7 @@ app's own surface ([threat model](threat-model.md)).
 | A7  | `shell.openExternal` only through the checked helper (https, mailto), with URLs parsed — never `startsWith`.                                          | `grep -rn "openExternal" src`                                   |
 | A8  | No `file://` pages; the custom protocol serves only files inside its roots (`resolveInside`), with `nosniff`.                                         | `src/main/app-protocol.ts`, `src/main/path-guard.ts`            |
 | A9  | Preloads expose one function per capability, never `ipcRenderer` or raw callbacks.                                                                    | `src/preload/*`                                                 |
-| A10 | Fuses of the packaged app match `electron-builder.yml`; risks kept on purpose (the inspector fuse for E2E) are reported with their ADR.               | `npx @electron/fuses read --app …`                              |
+| A10 | Fuses of the release build match `electron-builder.yml`, inspector off; the bundle was built with test hooks off (ADR 0035).                          | `node scripts/check-release.mjs` after a release build          |
 | A11 | Electron is a supported major (electronjs.org/docs/latest/tutorial/electron-timelines) and current within it.                                         | `package.json`, `docs/COMPATIBILITY.md`                         |
 
 ## B. IPC (ADR 0005, 0025; `ipc-channel` skill)

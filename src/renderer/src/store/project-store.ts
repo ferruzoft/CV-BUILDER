@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { CvDocument } from '@core/model/schema';
+import { errorText } from './error-text';
 
 export const AUTOSAVE_DELAY_MS = 600;
 /** Edits closer together than this form one undo step (typing a word is one step, not one per key). */
@@ -86,7 +87,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         set({ saveStatus: stillCurrent ? 'saved' : 'pending', lastSavedAt: savedAt, saveError: null });
         if (!stillCurrent) schedule();
       } catch (error) {
-        set({ saveStatus: 'error', saveError: error instanceof Error ? error.message : String(error) });
+        set({ saveStatus: 'error', saveError: errorText(error) });
       } finally {
         inFlight = null;
       }
@@ -135,7 +136,13 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     focus: null,
 
     async init() {
-      const result = await window.cvApi.loadProject();
+      // A rejected call (a reply that cannot cross IPC, a crash in main) must not leave the app on "loading",
+      // which looks like an empty project (SA-20261223-01, -09).
+      const result = await window.cvApi.loadProject().catch((error: unknown) => {
+        set({ phase: 'error', loadError: { reason: 'io', message: errorText(error) } });
+        return null;
+      });
+      if (result === null) return;
       if (result.status === 'ready') {
         openDocument(
           result.document,
@@ -207,7 +214,11 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
 
     async importProject(source) {
       await saveNow();
-      const result = await window.cvApi.importProject(source);
+      const result = await window.cvApi.importProject(source).catch((error: unknown) => {
+        set({ notice: { kind: 'error', key: 'error.unexpected', params: { message: errorText(error) } } });
+        return null;
+      });
+      if (result === null) return;
       if (result.status === 'imported') {
         openDocument(result.document, {
           kind: 'info',
@@ -224,7 +235,12 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
 
     async createEmpty() {
       await saveNow();
-      const { document, backupFile } = await window.cvApi.createEmptyProject();
+      const created = await window.cvApi.createEmptyProject().catch((error: unknown) => {
+        set({ notice: { kind: 'error', key: 'error.unexpected', params: { message: errorText(error) } } });
+        return null;
+      });
+      if (created === null) return;
+      const { document, backupFile } = created;
       openDocument(
         document,
         backupFile ? { kind: 'info', key: 'notice.newWithBackup', params: { file: backupFile } } : null,

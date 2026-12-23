@@ -1,5 +1,6 @@
 import { BrowserWindow } from 'electron';
 import { putRenderDocument } from '../app-protocol';
+import { secureWebPreferences } from '../security';
 
 /**
  * Prints HTML to PDF with Chromium (`webContents.printToPDF`) in a hidden, sandboxed window
@@ -17,16 +18,9 @@ export class PdfPrinter {
       width: 900,
       height: 1200,
       title: 'CV Builder – render',
-      webPreferences: {
-        sandbox: true,
-        contextIsolation: true,
-        nodeIntegration: false,
-        // Needed only so main can await document.fonts.ready; the page CSP forbids every script.
-        javascript: true,
-        webSecurity: true,
-        spellcheck: false,
-        backgroundThrottling: false,
-      },
+      // The same baseline as every window (SA-20261223-12), without a preload. JavaScript stays on only so main can
+      // await document.fonts.ready; the page's CSP forbids every script.
+      webPreferences: { ...secureWebPreferences(), spellcheck: false, backgroundThrottling: false },
     });
     return this.window;
   }

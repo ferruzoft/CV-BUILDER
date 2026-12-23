@@ -9,12 +9,13 @@ import { dialog } from 'electron';
 import { startupDialog, type MessageLanguage } from '@shared/startup-messages';
 import { openExternalSafely } from '../security';
 import type { StartupProblem } from './startup-check';
+import { testHook } from '../test-hooks';
 
 export async function reportStartupProblems(
   problems: readonly StartupProblem[],
   language: MessageLanguage,
 ): Promise<boolean> {
-  const log = process.env.CV_BUILDER_E2E_DIALOG_LOG;
+  const log = testHook('CV_BUILDER_E2E_DIALOG_LOG');
   for (const problem of problems) {
     const d = startupDialog(problem.id, problem.fatal, problem.detail, language, process.platform);
     if (log !== undefined && log !== '') {

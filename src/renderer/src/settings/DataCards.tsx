@@ -4,6 +4,7 @@ import type { CvApi } from '@shared/api';
 import { useOutputSettings } from '../store/output-settings';
 import { useProjectStore } from '../store/project-store';
 import { HelpTip } from '../help/HelpTip';
+import { errorText } from '../store/error-text';
 
 type Backup = Awaited<ReturnType<CvApi['listBackups']>>[number];
 
@@ -192,7 +193,15 @@ export function ProjectZipCard() {
               setConfirmImport(false);
               void (async () => {
                 await useProjectStore.getState().flush();
-                const result = await window.cvApi.importProjectZip();
+                // A failure main did not foresee (a full disk, a rejected reply) still gets a message (SA-20261223-09).
+                const result = await window.cvApi.importProjectZip().catch((error: unknown) => {
+                  setMessage({ kind: 'error', text: t('error.unexpected', { message: errorText(error) }) });
+                  // It may have failed after the project was replaced (writing a theme or a font): show what is on
+                  // disk, so the next autosave cannot put the old document back over it (found in review).
+                  void useProjectStore.getState().init();
+                  return null;
+                });
+                if (result === null) return;
                 if (result.status === 'imported') {
                   // New user themes: reload the list here and in main, or variants using them would
                   // silently print with the default theme until the next start.

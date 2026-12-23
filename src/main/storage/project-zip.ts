@@ -17,10 +17,13 @@ import { join } from 'node:path';
 import JSZip from 'jszip';
 import { sameFamily } from '@core/themes/fonts';
 import { themeManifestSchema } from '@core/themes/manifest';
+import { firstStylesheetProblem, upgradeLegacyStylesheet } from '@core/themes/stylesheet-policy';
 import { addFontFamily, loadUserFonts, MAX_FONT_FILE_BYTES } from '../fonts/font-library';
 import { adoptIcon, loadUserIcons, MAX_ICON_FILE_BYTES } from '../icons/icon-library';
+import { MAX_STYLESHEET_BYTES } from '../themes/theme-registry';
 import { atomicWriteFile } from './atomic-write';
 import { MAX_IMPORT_BYTES, type ImportResult, type ProjectStore } from './project-store';
+import { describeError } from '../error-text';
 
 export const ZIP_MARKER = 'cv-builder-project.json';
 export const MAX_ZIP_BYTES = 30 * 1024 * 1024;
@@ -31,6 +34,23 @@ const MAX_THEME_FILE = 1024 * 1024;
 const THEME_FILE = /^themes\/([a-z0-9][a-z0-9-]*)\/([\w.-]+)$/;
 const FONT_FILE = /^fonts\/([a-z0-9][a-z0-9-]*)\/([\w.-]+\.ttf)$/i;
 const ICON_ENTRY = /^icons\/([a-z0-9][a-z0-9-]*)\.json$/;
+
+/**
+ * Number of entries an archive declares in its end-of-central-directory record, read from its last bytes (65535
+ * for Zip64, which a project zip never needs); null when there is no such record. Lets an archive of 100 000 empty entries be refused before
+ * the zip library parses its whole directory (SA-20261223-19).
+ */
+export function zipEntryCount(bytes: Uint8Array): number | null {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const lowest = Math.max(0, bytes.length - 22 - 0xffff);
+  for (let at = bytes.length - 22; at >= lowest; at--) {
+    if (view.getUint32(at, true) === 0x06054b50) {
+      // 0xffff also marks Zip64; either way more than a project zip may hold (found in review).
+      return view.getUint16(at + 10, true);
+    }
+  }
+  return null;
+}
 
 export async function exportProjectZip(
   store: ProjectStore,
@@ -174,14 +194,25 @@ export async function importProjectZip(
     }
     bytes = await readFile(zipPath);
   } catch (error) {
-    return { status: 'error', reason: 'io', message: error instanceof Error ? error.message : String(error) };
+    return { status: 'error', reason: 'io', message: describeError(error) };
   }
 
+  if ((zipEntryCount(bytes) ?? 0) > MAX_ENTRIES) {
+    return { status: 'error', reason: 'tooLarge', message: 'The archive has too many entries.' };
+  }
   let zip: JSZip;
   try {
     zip = await JSZip.loadAsync(bytes);
   } catch {
     return { status: 'error', reason: 'corrupt', message: 'Not a zip file.' };
+  }
+  // A name the zip library had to clean (`../../cv.json`) is refused, not read under its cleaned name (SA-20261223-15).
+  if (
+    Object.values(zip.files).some(
+      (f) => f.unsafeOriginalName !== undefined && f.unsafeOriginalName !== f.name,
+    )
+  ) {
+    return { status: 'error', reason: 'invalid', message: 'The archive has an entry with an unsafe name.' };
   }
   const files = Object.values(zip.files).filter((f) => !f.dir);
   if (files.length > MAX_ENTRIES || files.reduce((n, f) => n + uncompressedSize(f), 0) > MAX_UNZIPPED_BYTES) {
@@ -217,7 +248,7 @@ export async function importProjectZip(
     return {
       status: 'error',
       reason: 'corrupt',
-      message: error instanceof Error ? error.message : String(error),
+      message: describeError(error),
     };
   }
 
@@ -263,11 +294,17 @@ export async function importProjectZip(
       continue;
     }
     try {
+      const cssText = upgradeLegacyStylesheet(await readEntry(css, budget, MAX_THEME_FILE));
+      // The same rules as a theme imported on its own, so the registry will load what is written (ADR 0035).
+      if (Buffer.byteLength(cssText) > MAX_STYLESHEET_BYTES || firstStylesheetProblem(cssText)) {
+        themesSkipped.push(id);
+        continue;
+      }
       toWrite.push({
         id,
         files: [
           ['manifest.json', await readEntry(manifestFile, budget, MAX_THEME_FILE)],
-          [parsed.data.stylesheet, await readEntry(css, budget, MAX_THEME_FILE)],
+          [parsed.data.stylesheet, cssText],
         ],
       });
     } catch (error) {
@@ -289,7 +326,7 @@ export async function importProjectZip(
       return {
         status: 'error',
         reason: 'corrupt',
-        message: error instanceof Error ? error.message : String(error),
+        message: describeError(error),
       };
     }
   }

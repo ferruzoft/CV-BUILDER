@@ -22,6 +22,7 @@ import {
   openExternalSafely,
   secureWebPreferences,
 } from './security';
+import { testHook } from './test-hooks';
 
 const devServerUrl = app.isPackaged ? undefined : process.env.ELECTRON_RENDERER_URL;
 
@@ -32,7 +33,7 @@ if (userDataOverride !== undefined && userDataOverride !== '') {
 }
 
 // Visual regression tests render at a fixed scale so their snapshots do not depend on display settings.
-const forcedScale = process.env.CV_BUILDER_E2E_SCALE;
+const forcedScale = testHook('CV_BUILDER_E2E_SCALE');
 if (forcedScale !== undefined && /^\d+(\.\d+)?$/.test(forcedScale)) {
   app.commandLine.appendSwitch('force-device-scale-factor', forcedScale);
 }
@@ -122,7 +123,7 @@ function applyMenu(language: UiLanguage): void {
  * E2E tests start every app with a fresh profile; CV_BUILDER_E2E_SKIP_INTRO=1 makes the first-run setup and
  * the tour offer behave as already seen, without writing it (ADR 0019).
  */
-const skipIntro = process.env.CV_BUILDER_E2E_SKIP_INTRO === '1';
+const skipIntro = testHook('CV_BUILDER_E2E_SKIP_INTRO') === '1';
 const forRenderer = (preferences: Preferences): Preferences =>
   skipIntro ? { ...preferences, tutorialDone: true } : preferences;
 
@@ -190,9 +191,8 @@ function registerIpcHandlers(preferences: PreferencesStore): void {
     return { license: await read(files.license), notices: await read(files.notices) };
   });
 
-  // The manual window opens its https links in the browser too (ADR 0027).
+  // Only the manual window opens links in the browser (ADR 0027); the main window has no use for it (SA-20261223-13).
   handle(IpcChannel.ShellOpenExternal, async ({ url }) => ({ opened: await openExternalSafely(url) }), [
-    'main',
     'manual',
   ]);
 
@@ -242,7 +242,7 @@ if (!gotLock) {
     registerIpcHandlers(preferences);
     // What can still fail on this computer (ADR 0028): told in the person's language, before any window.
     // A failure of the check itself must not keep the app from starting: it opens as before.
-    const minFree = Number(process.env.CV_BUILDER_E2E_MIN_FREE_BYTES);
+    const minFree = Number(testHook('CV_BUILDER_E2E_MIN_FREE_BYTES'));
     const proceed = await checkStartup({
       dataDir: join(app.getPath('userData'), 'data'),
       resourceDirs: [builtinThemesDir(), fontsDir(), starterKitDir()],

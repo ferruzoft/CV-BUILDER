@@ -26,7 +26,8 @@ Two modes:
    - `npm audit --json` and `npm audit --omit=dev --json` (the second is what ships); for each advisory, whether the
      package ships (`scripts/lib/shipped-packages.mjs`) and whether the vulnerable code is reachable from the app.
    - `npm run check:privacy -- --history` (the real CV must never be in git).
-   - Fuses of a packaged build: `npx --no-install @electron/fuses read --app "release/<version>/win-unpacked/CV Builder.exe"`.
+   - Fuses and test hooks of a release build: `npm run dist:win` (or `electron-vite build --mode release` plus
+     `electron-builder --dir`), then `node scripts/check-release.mjs`, which prints every fuse problem.
    - Packages that run scripts on install: `hasInstallScript` entries in `package-lock.json`.
    - `npm run security:scan -- <last release tag>...HEAD`: red flags added since the last release.
 3. **Walk the checklist** ([references/checklist.md](references/checklist.md)): for each point, open the file it names,
@@ -57,5 +58,5 @@ Two modes:
 - Never send the CV, the repository or the report to an online scanner; the audit is local.
 - Do not weaken a guard to test it on the real app data; use a temporary profile (`CV_BUILDER_USER_DATA`) and the
   fixture.
-- A risk accepted on purpose (for example the inspector fuse kept for E2E, ADR 0005) is reported as such, with its ADR,
+- A risk accepted on purpose (for example unsigned installers, backlog item 25) is reported as such, with its ADR,
   every time — it is the user's decision to keep it.

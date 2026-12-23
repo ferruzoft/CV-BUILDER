@@ -60,6 +60,9 @@
     "newerVersion": "El proyecto se creó con una versión más reciente de la aplicación.",
     "io": "No se pudo leer el archivo del proyecto."
   },
+  "error": {
+    "unexpected": "Algo salió mal: {{message}}"
+  },
   "importError": {
     "tooLarge": "El archivo es demasiado grande.",
     "corrupt": "El archivo no es un JSON válido.",
@@ -397,6 +400,7 @@
       "invalid": "No es un tema válido:",
       "notTheme": "Eso no es un tema: elige el .zip de un tema, o el manifest.json de la carpeta de un tema.",
       "remoteContent": "Se rechazó el tema: su hoja de estilos carga archivos de internet (@import o url()), lo que podría rastrear a quien abra tu CV.",
+      "hiddenText": "Se rechazó el tema: su hoja de estilos podría ocultar texto o agregar texto propio (por ejemplo, un color transparente o content:). Los sistemas de selección (ATS) leerían ese texto como parte de tu CV.",
       "io": "No se pudo leer o guardar el tema.",
       "fontUnavailable": "El tema necesita una fuente que no está disponible y no se pudo agregar:"
     },
@@ -503,7 +507,8 @@
     "pages": "Páginas",
     "fontsEmbedded": "Fuentes incluidas",
     "tooLarge": "El archivo es demasiado grande para inspeccionarlo (máx. 30 MB).",
-    "unsupported": "No es un archivo PDF ni DOCX."
+    "unsupported": "No es un archivo PDF ni DOCX.",
+    "unreadable": "No se pudo leer el archivo: está dañado o no es realmente un PDF o un DOCX."
   },
   "parser": {
     "title": "Lo que ve el parser",

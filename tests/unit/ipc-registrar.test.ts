@@ -80,3 +80,27 @@ describe('IPC gate by window (ADR 0025)', () => {
     ).rejects.toThrow(/Invalid payload/);
   });
 });
+
+describe('errors thrown by a handler (SA-20261223-09, found in review)', () => {
+  it('reach the window without absolute paths', async () => {
+    handlers.clear();
+    const main = contents(7);
+    assignWindowRole(main as unknown as Electron.WebContents, 'main');
+    const handle = createIpcRegistrar(undefined);
+    handle(IpcChannel.PreviewWindowOpen, () => {
+      throw Object.assign(
+        new Error(
+          "ENOENT: no such file or directory, rename 'C:\\Users\\someone\\AppData\\Roaming\\CV Builder\\data\\cv.json' -> 'C:\\Users\\someone\\AppData\\Roaming\\CV Builder\\data\\backups\\cv-before-new.json'",
+        ),
+        { code: 'ENOENT' },
+      );
+    });
+    const error = await call(IpcChannel.PreviewWindowOpen, main).then(
+      () => null,
+      (e: unknown) => e as Error,
+    );
+    expect(error?.message).toBe(
+      "ENOENT: no such file or directory, rename 'cv.json' -> 'cv-before-new.json'",
+    );
+  });
+});

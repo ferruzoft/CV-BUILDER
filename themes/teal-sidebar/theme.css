@@ -67,7 +67,7 @@
   margin-top: 1pt;
 }
 .cv-sidebar .cv-footnote {
-  color: #c6d5d7;
+  color: var(--cv-sidebar-text);
 }
 .cv-sidebar .cv-list li {
   margin-bottom: 2pt;

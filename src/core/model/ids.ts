@@ -29,6 +29,27 @@ export function newId(prefix: string, taken: Iterable<string> = []): string {
   }
 }
 
+/**
+ * Hands out `base`, `base-2`, `base-3`… (slugified), never the same id twice, in linear time overall: imports
+ * call it once per item, and copying the taken set on every call made a large file freeze the app (SA-20261223-02).
+ */
+export function idAllocator(): (base: string) => string {
+  const taken = new Set<string>();
+  const nextSuffix = new Map<string, number>();
+  return (base) => {
+    const slug = slugify(base);
+    let id = slug;
+    if (taken.has(id)) {
+      let n = nextSuffix.get(slug) ?? 2;
+      while (taken.has(`${slug}-${n}`)) n++;
+      id = `${slug}-${n}`;
+      nextSuffix.set(slug, n + 1);
+    }
+    taken.add(id);
+    return id;
+  };
+}
+
 /** `base`, or `base-2`, `base-3`… whichever is free. */
 export function uniqueId(base: string, taken: Iterable<string>): string {
   const used = new Set(taken);

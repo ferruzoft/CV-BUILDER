@@ -65,9 +65,27 @@ themes):
 - **Never use `position:`** (absolute, relative, fixed, sticky). Positioned boxes are painted after the rest,
   so their text comes out of order in the PDF.
 - No text in images and no text the color of its background (the contrast check flags it as an error).
-- No resources from elsewhere: no `@import`, and `url(...)` only with `data:` or `#fragment`. The app's CSP
-  blocks them, exported HTML carries its own CSP, and _Import a theme…_ refuses such a stylesheet (it would let
-  a shared theme track who opens a CV). Fonts are the bundled ones.
+- No resources from elsewhere: no `@import`, no `@font-face`, no `image-set()`, `image()`, `cross-fade()`,
+  `element()` or `src()`, and `url(...)` only with `data:` or `#fragment`. The app's CSP blocks them, exported
+  HTML carries its own CSP, and the app refuses such a stylesheet (it would let a shared theme track who opens a
+  CV). Fonts come from the manifest.
+- No hidden or added text:
+  - **Added text:** no `content:` other than `none`/`""`, no list markers with text, no `@counter-style`.
+  - **Visibility:** no `opacity`, `visibility: hidden`, `transparent`, `filter`, `mix-blend-mode`, `clip`/`mask`,
+    `transform`, `scale`, `zoom`, `overflow: hidden`, `line-clamp` or negative `text-indent`.
+  - **Size:** no font smaller than 0.5em, 50%, 6px or 5pt, no zero `line-height`, no zero size in the `font`
+    shorthand.
+  - **Colors:** text colors (`color:`) come only from the text tokens (`var(--cv-…)` except the `-bg` ones,
+    `inherit`, `currentColor`). Backgrounds come only from the `-bg` tokens, `none` or a `data:` image. No custom
+    properties of your own, so no token can be redefined. No color functions (`rgb()`, `color-mix()`…) and no colors
+    with transparency. Colors in the manifest are `#rgb` or `#rrggbb`.
+
+  Invisible text would still be in the PDF, where applicant tracking systems read it.
+
+- No CSS escapes (`\`) and comments are ignored: a rule cannot be spelled another way.
+
+The app applies these rules to every theme it loads: imported on its own, inside a project zip, or copied into
+the themes folder by hand (a theme that breaks them is listed with the reason on the Themes screen). See ADR 0035.
 
 ## Word (`docx` block)
 
