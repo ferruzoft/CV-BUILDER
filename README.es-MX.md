@@ -23,7 +23,8 @@ Sin cuentas, sin servidores, sin telemetría: todo se queda en tu computadora.
   idioma, tema, nombre de archivo), comparadas lado a lado.
 - **Tres diseños** (Navy Executive, Teal Sidebar, Minimal ATS) y un editor de temas; los temas nuevos son
   carpetas. Tus propias fuentes, y tu propio ícono de calificación (una muela para un dentista…) en lugar de
-  estrellas. Un tema compartido que cargue algo de internet, o que oculte o agregue texto, se rechaza.
+  estrellas. Un tema compartido que cargue algo de internet, o que use los trucos habituales para ocultar o
+  agregar texto, se rechaza.
 - **Exportaciones**: PDF etiquetado, Word nativo (fuentes incluidas, calificaciones como imágenes con texto
   alternativo), HTML autocontenido, Markdown, texto plano para ATS, JSON y JSON Resume — uno por uno o por
   lotes.
@@ -32,8 +33,9 @@ Sin cuentas, sin servidores, sin telemetría: todo se queda en tu computadora.
 - **Preparación del CV**: una cifra de 0 a 100 % en Inicio y en el editor, con los siguientes pasos primero (cuánto
   suma cada uno y un botón que te lleva ahí) y un aviso breve al 50, 80 y 100 %. Los criterios y sus pesos están en
   el [manual](docs/manual/es/02-editor.md).
-- **Datos seguros**: JSON legible, copias de seguridad automáticas, el proyecto completo como zip. Los archivos que
-  importas se revisan: uno dañado, o hecho para causar daño, se rechaza con el motivo, y los exportados no llevan scripts, macros ni enlaces peligrosos.
+- **Datos seguros**: JSON legible, copias de seguridad automáticas, el proyecto completo como zip. Los
+  archivos que importas se revisan: uno dañado, o hecho para causar daño, se rechaza con el motivo, y los
+  exportados no llevan scripts, macros ni enlaces peligrosos.
 - **Tu interfaz**: español, portugués o inglés (menús incluidos); apariencia clara, oscura o la del sistema;
   una pantalla de Inicio y un recorrido guiado corto, que puedes repetir desde Ayuda → Tutorial.
 - **Inicio fácil**: un kit de inicio (JSON de ejemplo, guía y un prompt de IA para convertir un CV en PDF o
@@ -99,10 +101,10 @@ permisos de administrador.
   la app: [cómo actualizar macOS](https://support.apple.com/en-us/108382).
 - **Linux** de 64 bits (x64; las compilaciones ARM64 se hacen en una máquina ARM64) en un Ubuntu, Fedora o Debian con soporte vigente. La AppImage necesita FUSE:
   [cómo instalarlo](https://docs.appimage.org/user-guide/troubleshooting/fuse.html).
-- **Disco**: unos 400 MB para la app (el portable ocupa lo mismo en la carpeta temporal mientras está abierto) y
-  unos 100 MB libres para tu CV, sus copias de seguridad y tus exportaciones. Al arrancar, la app revisa que
-  pueda guardar en su carpeta de datos, que haya espacio libre y que sus archivos estén completos; si no, te
-  dice qué hacer, en tu idioma.
+- **Disco**: unos 400 MB para la app (el portable necesita unos 500 MB libres en la carpeta temporal cada vez
+  que se abre) y unos 100 MB libres para tu CV, sus copias de seguridad y tus exportaciones. Al arrancar, la app
+  revisa que pueda guardar en su carpeta de datos, que haya espacio libre y que sus archivos estén completos; si
+  no, te dice qué hacer, en tu idioma.
 - **Para compilarla desde el código** (solo desarrolladores): Node.js 22.12 o posterior y npm 10 o posterior
   ([descargar Node.js](https://nodejs.org/en/download)). `npm run dev` los revisa antes de arrancar y `npm ci` al terminar de instalar; los dos dicen qué falta.
 

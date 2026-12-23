@@ -23,7 +23,8 @@ Sem contas, sem servidores, sem telemetria: tudo fica no seu computador.
   idioma, tema, nome do arquivo), comparadas lado a lado.
 - **Três layouts** (Navy Executive, Teal Sidebar, Minimal ATS) e um editor de temas; temas novos são pastas.
   Suas próprias fontes e seu próprio ícone de avaliação (um dente para um dentista…) no lugar de estrelas. Um
-  tema compartilhado que carregue algo da internet, ou que esconda ou acrescente texto, é recusado.
+  tema compartilhado que carregue algo da internet, ou que use os truques habituais para esconder ou
+  acrescentar texto, é recusado.
 - **Exportações**: PDF com tags, Word nativo (fontes incorporadas, avaliações como imagens com texto
   alternativo), HTML autocontido, Markdown, texto simples para ATS, JSON e JSON Resume — um de cada vez ou em
   lote.
@@ -32,9 +33,9 @@ Sem contas, sem servidores, sem telemetria: tudo fica no seu computador.
 - **Preparo do currículo**: um número de 0 a 100 % no Início e no editor, com os próximos passos primeiro (quanto
   cada um soma e um botão que leva até lá) e um aviso curto em 50, 80 e 100 %. Os critérios e seus pesos estão no
   [manual](docs/manual/pt/02-editor.md).
-- **Dados seguros**: JSON legível, backups automáticos, o projeto inteiro em um zip. Os arquivos que você importa são
-  verificados: um arquivo danificado, ou feito para causar dano, é recusado com o motivo, e os exportados não levam scripts, macros
-  nem links perigosos.
+- **Dados seguros**: JSON legível, cópias de segurança automáticas, o projeto inteiro em um zip. Os arquivos
+  que você importa são verificados: um arquivo danificado, ou feito para causar dano, é recusado com o motivo,
+  e os exportados não levam scripts, macros nem links perigosos.
 - **Sua interface**: espanhol, português ou inglês (menus incluídos); aparência clara, escura ou a do sistema;
   uma tela Início e um tour guiado curto, que pode ser repetido em Ajuda → Tutorial.
 - **Começo fácil**: um kit inicial (JSON de exemplo, guia e um prompt de IA para converter um currículo em PDF
@@ -60,9 +61,9 @@ Leia isto antes de contar com o aplicativo para uma candidatura importante.
   currículo.
 - **Acessibilidade**: o uso pelo teclado e os rótulos para leitores de tela seguem as práticas usuais, mas o
   aplicativo não foi testado com um leitor de tela real (NVDA, Narrador, VoiceOver).
-- **Suas cópias são responsabilidade sua.** Tudo fica neste computador, inclusive os backups (na mesma pasta).
-  Guarde uma cópia em outro lugar com _Projeto completo (zip)_ em Configurações. Desinstalar o aplicativo não
-  apaga seus dados.
+- **Suas cópias são responsabilidade sua.** Tudo fica neste computador, inclusive as cópias de segurança (na
+  mesma pasta). Guarde uma cópia em outro lugar com _Projeto completo (zip)_ em Configurações. Desinstalar o
+  aplicativo não apaga seus dados.
 - **O prompt de IA do kit inicial**: o aplicativo não envia nada para lugar nenhum, mas um assistente de IA
   online recebe tudo o que você colar ou anexar nele.
 - **As fontes e os ícones que você adicionar** são usados sob as próprias licenças, que cabe a você respeitar;
@@ -99,10 +100,10 @@ o seu usuário sem permissões de administrador.
   abrir o aplicativo: [como atualizar o macOS](https://support.apple.com/en-us/108382).
 - **Linux** de 64 bits (x64; as versões ARM64 são compiladas em uma máquina ARM64) em um Ubuntu, Fedora ou Debian com suporte vigente. A AppImage precisa do
   FUSE: [como instalar](https://docs.appimage.org/user-guide/troubleshooting/fuse.html).
-- **Disco**: cerca de 400 MB para o aplicativo (a versão portátil ocupa o mesmo na pasta temporária enquanto
-  está aberta) e cerca de 100 MB livres para o seu currículo, os backups e as exportações. Ao iniciar, o
-  aplicativo confere se consegue salvar na pasta de dados, se há espaço livre e se os próprios arquivos estão
-  completos; se não, diz o que fazer, no seu idioma.
+- **Disco**: cerca de 400 MB para o aplicativo (a versão portátil precisa de uns 500 MB livres na pasta
+  temporária a cada abertura) e cerca de 100 MB livres para o seu currículo, as cópias de segurança e as
+  exportações. Ao iniciar, o aplicativo confere se consegue salvar na pasta de dados, se há espaço livre e se os
+  próprios arquivos estão completos; se não, diz o que fazer, no seu idioma.
 - **Para compilar a partir do código** (só desenvolvedores): Node.js 22.12 ou posterior e npm 10 ou posterior
   ([baixar o Node.js](https://nodejs.org/en/download)). `npm run dev` confere isso antes de iniciar e `npm ci` ao terminar de instalar; os dois dizem o que falta.
 
@@ -112,10 +113,10 @@ Windows: baixe o instalador em [Releases](../../releases/latest). Os instaladore
 gere-os você mesmo, veja [Empacotamento](#empacotamento).
 
 - **Windows**: `CV-Builder-<version>-setup-x64.exe` (ou `-arm64`) instala para o usuário atual; ou execute
-  `CV-Builder-<version>-portable-x64.exe` sem instalar (ele se descompacta a cada vez: alguns segundos, com uma
-  barra em movimento). Eles não têm assinatura: o SmartScreen pergunta uma vez (_Mais informações → Executar
-  assim mesmo_). Para atualizar, execute o novo instalador: ele diz qual versão substitui, e seus currículos,
-  temas, fontes e backups são mantidos.
+  `CV-Builder-<version>-portable-x64.exe` sem instalar (ele se descompacta a cada vez: alguns segundos, com
+  uma barra em movimento). Eles não têm assinatura: o SmartScreen pergunta uma vez (_Mais informações →
+  Executar assim mesmo_). Para atualizar, execute o novo instalador: ele diz qual versão substitui, e seus
+  currículos, temas, fontes e cópias de segurança são mantidos.
 - **macOS** (ainda não testado, veja acima): abra o `.dmg` e arraste o aplicativo para Aplicativos. O macOS
   bloqueia aplicativos sem assinatura na primeira vez: permita em Ajustes do Sistema → Privacidade e Segurança →
   _Abrir Mesmo Assim_ (em versões anteriores, clique com o botão direito → _Abrir_).

@@ -21,8 +21,8 @@ No accounts, no servers, no telemetry: everything stays on your machine.
 - **Variants**: versions of the CV per kind of application (sections, items, limits, a different summary,
   language, theme, file name), compared side by side.
 - **Three designs** (Navy Executive, Teal Sidebar, Minimal ATS) and a theme editor; new themes are folders.
-  Your own fonts, and your own rating icon (a tooth for a dentist…) instead of stars. A shared theme that would
-  load something from the internet, or hide or add text, is refused.
+  Your own fonts, and your own rating icon (a tooth for a dentist…) instead of stars. A shared theme that
+  would load something from the internet, or that uses the usual tricks to hide or add text, is refused.
 - **Exports**: tagged PDF, native Word (fonts embedded, ratings as pictures with alternative text),
   self-contained HTML, Markdown, ATS plain text, JSON and JSON Resume — one at a time or in batches.
 - **File metadata** edited before exporting and **verified after**; ATS checks, "what the parser sees" and
@@ -30,7 +30,9 @@ No accounts, no servers, no telemetry: everything stays on your machine.
 - **CV readiness**: a figure from 0 to 100 % on Home and in the editor, with the next steps first (what each one
   adds and a button that takes you there) and a short note at 50, 80 and 100 %. The criteria and their weights are
   listed in the [manual](docs/manual/en/02-editor.md).
-- **Safe data**: readable JSON, automatic backups, the whole project as a zip. Files you import are checked: a damaged one, or one made to do harm, is refused with the reason, and exported files carry no scripts, macros or unsafe links.
+- **Safe data**: readable JSON, automatic backups, the whole project as a zip. Files you import are checked: a
+  damaged one, or one made to do harm, is refused with the reason, and exported files carry no scripts, macros
+  or unsafe links.
 - **Your interface**: Spanish, Portuguese or English (menus included); light, dark or the system's
   appearance; a Home screen and a short guided tour, repeatable from Help → Tutorial.
 - **Easy start**: a starter kit (example JSON, guide and an AI prompt to convert a PDF or Word CV) and a "?"
@@ -90,10 +92,10 @@ to set up), works without internet and, on Windows, installs for your user witho
   [how to update macOS](https://support.apple.com/en-us/108382).
 - **Linux** 64-bit (x64; ARM64 builds are made on an ARM64 machine) on a current Ubuntu, Fedora or Debian. The AppImage needs FUSE:
   [how to install it](https://docs.appimage.org/user-guide/troubleshooting/fuse.html).
-- **Disk**: about 400 MB for the app (the portable needs as much in the temporary folder while it is open), and
-  about 100 MB free for your CV, its backups and exports. When it starts, the app checks that it can save in its
-  data folder, that there is free space and that its own files are complete; if not, it says what to do, in your
-  language.
+- **Disk**: about 400 MB for the app (the portable needs about 500 MB free in the temporary folder each time it
+  opens), and about 100 MB free for your CV, its backups and exports. When it starts, the app checks that it can
+  save in its data folder, that there is free space and that its own files are complete; if not, it says what to
+  do, in your language.
 - **To build it from source** (developers only): Node.js 22.12 or later and npm 10 or later
   ([download Node.js](https://nodejs.org/en/download)). `npm run dev` checks them before starting, and `npm ci` when it finishes installing; both say what is missing.
 

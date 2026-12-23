@@ -12,8 +12,8 @@ Work in layers, each one testable before the next depends on it:
 3. **`src/renderer`** — Zustand stores, pure core operations, controlled inputs. A local draft that must
    follow a prop uses "adjust state when a prop changes" (compare with a stored previous value during
    render), not `setState` inside `useEffect` (the react-hooks lint rule rejects it).
-4. **i18n** — every UI string in `es`, `pt` and `en` with identical keys (a test checks); avoid plural keys
-   (Portuguese plural categories differ) — prefer neutral wording like "Páginas: {{count}}".
+4. **i18n** — every UI string in `es`, `pt` and `en` with identical keys (a test checks); prefer neutral
+   wording like "Páginas: {{count}}"; where a sentence needs it, `_one` and `_other` in the three languages.
 5. **Tests next to the code** — see the `write-tests` skill. Stable `data-testid`s for anything E2E touches.
 
 Editing tips that avoid silent failures:

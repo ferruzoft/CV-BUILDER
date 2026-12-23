@@ -69,12 +69,11 @@ async function mainWindow(app) {
         const name = await w.textContent('[data-testid="export-filename"]');
         await w.click('[data-testid="export-run"]');
         await w.click('[data-testid="confirm-ok"]'); // it asks first (ADR 0036)
-        // This file's result, not the one of the export before.
-        await w.waitForFunction(
-          (file) => document.querySelector('[data-testid="export-result"] code')?.textContent === file,
-          name,
-          { timeout: 30000 },
-        );
+        // This file's result (or an error), not the one of the export before.
+        await w
+          .locator('[data-testid="export-result"][data-status="error"]')
+          .or(w.locator('[data-testid="export-result"]', { has: w.locator('code', { hasText: name }) }))
+          .waitFor({ timeout: 30000 });
         const status = await w.getAttribute('[data-testid="export-result"]', 'data-status');
         const verified = await w.getAttribute('[data-testid="export-result"]', 'data-verified');
         if (status !== 'saved' || verified !== 'true') failures++;

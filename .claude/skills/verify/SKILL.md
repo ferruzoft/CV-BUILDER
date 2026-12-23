@@ -23,7 +23,7 @@ The E2E half runs three times faster in parts, each with its own app and profile
 pass; keep heavy disk work out of the same moment, or timing-sensitive unit tests fail):
 
 ```bash
-for i in 1 2 3; do npx playwright test --shard=$i/3 --output=<scratchpad>/res$i > <scratchpad>/part$i.log 2>&1 & done; wait
+for i in 1 2 3; do npx playwright test --shard=$i/3 --output=<scratchpad>/res$i > <scratchpad>/part$i.log 2>&1 & done; wait; tail -n 4 <scratchpad>/part*.log
 ```
 
 While iterating, run the narrow piece first: `npx vitest run <file>`, `npm run typecheck`,
