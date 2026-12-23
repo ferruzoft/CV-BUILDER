@@ -61,15 +61,63 @@ const RULES: readonly Rule[] = [
     // Text colors come from the manifest's tokens, whose contrast is checked; `color: #fff` on white is not.
     code: 'hiddenText',
     pattern:
-      /(?<![-\w])(?:-webkit-text-fill-color|color)\s*:(?!\s*(?:var\(\s*--cv-[a-z-]+\s*\)|inherit|currentcolor)\s*(?:!important\s*)?[;}])/i,
-    detail: 'a text color that is not one of the theme tokens',
+      /(?<![-\w])(?:-webkit-text-fill-color|color)\s*:(?!\s*(?:var\(\s*--cv-(?![a-z-]*-bg\s*\))[a-z-]+\s*\)|inherit|currentcolor)\s*(?:!important\s*)?[;}])/i,
+    detail: 'a text color that is not one of the text tokens',
   },
+  {
+    // Backgrounds come from the background tokens: text in a background painted with a text token disappears.
+    code: 'hiddenText',
+    pattern:
+      /(?<![-\w])background(?:-color)?\s*:(?!\s*(?:var\(\s*--cv-[a-z-]*-bg\s*\)|none|url\(\s*['"]?\s*data:[^)]*\))\s*(?:!important\s*)?[;}])/i,
+    detail: 'a background that is not one of the background tokens',
+  },
+  {
+    // Redefining a token (`--cv-text: #fff`) or adding one would get around the two rules above.
+    code: 'hiddenText',
+    pattern: /(?:^|[{;\s])--[\w-]+\s*:/,
+    detail: 'a custom property (tokens come from the manifest)',
+  },
+  { code: 'hiddenText', pattern: /\blist-style(?:-type)?\s*:[^;}]*["']/i, detail: 'list markers with text' },
+  { code: 'hiddenText', pattern: /@counter-style\b/i, detail: '@counter-style' },
+  {
+    code: 'hiddenText',
+    pattern: /\bfont\s*:[^;}]*(?<![\w.#-])0+(?:\.0+)?(?:[a-z%]+)?(?=\s*\/|\s|;|})/i,
+    detail: 'a zero size in the font shorthand',
+  },
+  { code: 'hiddenText', pattern: /\b(?:transform|scale|zoom)\s*:/i, detail: 'transform, scale or zoom' },
+  { code: 'hiddenText', pattern: /\boverflow(?:-[xy])?\s*:\s*(?:hidden|clip)/i, detail: 'overflow: hidden' },
+  { code: 'hiddenText', pattern: /\bline-clamp\s*:/i, detail: 'line-clamp' },
   { code: 'hiddenText', pattern: /\btext-indent\s*:\s*-/i, detail: 'a negative text-indent' },
   { code: 'hiddenText', pattern: /\b(?:clip|clip-path|mask|mask-image)\s*:/i, detail: 'clip or mask' },
   { code: 'hiddenText', pattern: /\bfilter\s*:/i, detail: 'filter' },
   { code: 'hiddenText', pattern: /\bmix-blend-mode\s*:/i, detail: 'mix-blend-mode' },
-  { code: 'hiddenText', pattern: /\bscale\s*\(\s*0*\.?0+\s*[,)]/i, detail: 'scale(0)' },
 ];
+
+/** Smallest readable font size per unit; below it the text is there for parsers, not for people. */
+const MIN_FONT_SIZE: Record<string, number> = { em: 0.5, rem: 0.5, '%': 50, px: 6, pt: 5, '': 0.0001 };
+
+function tinyFontSize(text: string): boolean {
+  for (const m of text.matchAll(
+    /\bfont-size\s*:\s*(\d*\.?\d+)\s*(em|rem|%|px|pt)?\s*(?:!important\s*)?[;}]/gi,
+  )) {
+    const value = Number(m[1]);
+    const min = MIN_FONT_SIZE[(m[2] ?? '').toLowerCase()];
+    if (min !== undefined && value < min) return true;
+  }
+  return false;
+}
+
+/**
+ * Stylesheets that earlier versions of the app wrote themselves: a user theme saved from `teal-sidebar` before 0.1.2
+ * copied its sidebar footnote color, a literal the policy now refuses. That one declaration becomes the token it
+ * stood for, so those themes keep loading (found in review).
+ */
+export function upgradeLegacyStylesheet(css: string): string {
+  return css.replace(
+    /(\.cv-sidebar \.cv-footnote\s*\{\s*color:\s*)#c6d5d7(\s*;)/g,
+    '$1var(--cv-sidebar-text)$2',
+  );
+}
 
 /** Removes `/* … *\/` comments (an unclosed one hides the rest, as in a browser). */
 function withoutComments(css: string): string {
@@ -85,6 +133,7 @@ export function stylesheetProblems(css: string): StylesheetProblem[] {
   for (const rule of RULES) {
     if (rule.pattern.test(text)) problems.push({ code: rule.code, detail: rule.detail });
   }
+  if (tinyFontSize(text)) problems.push({ code: 'hiddenText', detail: 'a font size too small to read' });
   return problems;
 }
 

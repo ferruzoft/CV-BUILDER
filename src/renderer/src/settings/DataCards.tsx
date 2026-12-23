@@ -196,6 +196,9 @@ export function ProjectZipCard() {
                 // A failure main did not foresee (a full disk, a rejected reply) still gets a message (SA-20261223-09).
                 const result = await window.cvApi.importProjectZip().catch((error: unknown) => {
                   setMessage({ kind: 'error', text: t('error.unexpected', { message: errorText(error) }) });
+                  // It may have failed after the project was replaced (writing a theme or a font): show what is on
+                  // disk, so the next autosave cannot put the old document back over it (found in review).
+                  void useProjectStore.getState().init();
                   return null;
                 });
                 if (result === null) return;

@@ -12,8 +12,11 @@ function lastName(path: string): string {
 
 /** A quoted absolute path: `'C:\…'`, `"\\server\…"`, `'/home/…'`. */
 const QUOTED_PATH = /(['"`])((?:[A-Za-z]:[\\/]|\\\\|\/)[^'"`\n]*)\1/g;
-/** An unquoted Windows or UNC path, up to the next space or quote. */
-const BARE_WINDOWS_PATH = /(?:\b[A-Za-z]:[\\/]|\\\\)[^\s'"`<>|]*/g;
+/**
+ * An unquoted Windows or UNC path, up to the end of the line or a quote: folder names may hold spaces, so what follows
+ * the path's last separator is kept and everything before it goes (`C:\Users\Jo Ann\cv.json now` → `cv.json now`).
+ */
+const BARE_WINDOWS_PATH = /(?:\b[A-Za-z]:[\\/]|\\\\)[^'"`<>|\n]*/g;
 /** An unquoted POSIX path of two or more levels, after a space or at the start. */
 const BARE_POSIX_PATH = /(^|[\s(])\/(?:[^\s/'"`]+\/)+[^\s/'"`)]*/g;
 

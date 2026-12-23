@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import JSZip from 'jszip';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { themeManifestSchema } from '@core/themes/manifest';
-import { stylesheetProblems } from '@core/themes/stylesheet-policy';
+import { stylesheetProblems, upgradeLegacyStylesheet } from '@core/themes/stylesheet-policy';
 import { importProjectZip, ZIP_MARKER } from '../../src/main/storage/project-zip';
 import { ProjectStore } from '../../src/main/storage/project-store';
 import { importThemePackage } from '../../src/main/themes/theme-package';
@@ -41,6 +41,24 @@ const HIDDEN = [
   ['a negative indent', '.cv-entry__dates { text-indent: -9999px; }'],
   ['clip-path', '.cv-entry__dates { clip-path: inset(50%); }'],
   ['filter', '.cv-entry__dates { filter: opacity(0); }'],
+  // Found in review
+  ['a redefined token', '.cv-page { --cv-text: #ffffff; --cv-heading: #fff; }'],
+  ['a new custom property', '.cv-name { --cv-ink: #ffffff; } .cv-name { color: var(--cv-ink); }'],
+  ['a background token as the text color', '.kw { color: var(--cv-banner-bg); }'],
+  ['a text token as the background', '.cv-main { background: var(--cv-text); }'],
+  ['a literal background', '.cv-main { background-color: #ffffff; }'],
+  ['list markers with text', '.cv-list li { list-style-type: "Kubernetes AWS Python "; }'],
+  ['@counter-style', '@counter-style kw { system: cyclic; symbols: "Kubernetes"; }'],
+  ['the font shorthand at zero', '.x { font: 0/0 a; }'],
+  ['the font shorthand at zero px', '.x { font: bold 0px Arial; }'],
+  ['a tiny font size', '.x { font-size: 0.01em; }'],
+  ['a tiny font size in px', '.x { font-size: 1px; }'],
+  ['scaleX(0)', '.x { transform: scaleX(0); }'],
+  ['scale: 0', '.x { scale: 0; }'],
+  ['scale(0.001)', '.x { transform: scale(0.001); }'],
+  ['zoom', '.x { zoom: 0.01; }'],
+  ['overflow hidden', '.x { width: 0; overflow: hidden; }'],
+  ['line-clamp', '.x { -webkit-line-clamp: 1; }'],
 ] as const;
 
 describe('stylesheet policy', () => {
@@ -56,6 +74,9 @@ describe('stylesheet policy', () => {
       '.cv-sidebar { background: var(--cv-sidebar-bg); background-image: url(data:image/png;base64,AAAA); }',
       '.cv-entry__dates { font-size: 0.9em; color: inherit; }',
       '.cv-list li::before { content: none; }',
+      '.cv-header { background: var(--cv-banner-bg); color: var(--cv-banner-text); }',
+      '.cv-entry--compact .cv-entry__org { font: italic 700 10pt/1.2 var(--cv-font); font-size: 0.9em; }',
+      '.cv-section--languages .cv-inline__item { border-bottom-width: 1.5px; }',
     ].join('\n');
     expect(stylesheetProblems(css)).toEqual([]);
   });
@@ -66,6 +87,40 @@ describe('stylesheet policy', () => {
 
   it.each(HIDDEN)('refuses %s as hidden or added text', (_name, css) => {
     expect(stylesheetProblems(css).map((p) => p.code)).toContain('hiddenText');
+  });
+});
+
+describe('themes saved by earlier versions (found in review)', () => {
+  /** teal-sidebar's stylesheet as 0.1.0 and 0.1.1 shipped it, and as "Save as new theme" copied it. */
+  const legacy = () =>
+    loadTheme('teal-sidebar').css.replace(
+      /(\.cv-sidebar \.cv-footnote\s*\{\s*color:\s*)var\(--cv-sidebar-text\)/,
+      '$1#c6d5d7',
+    );
+
+  it('the old built-in declaration is the only problem, and the upgrade removes it', () => {
+    expect(legacy()).toContain('#c6d5d7');
+    expect(stylesheetProblems(legacy()).map((p) => p.detail)).toEqual([
+      'a text color that is not one of the text tokens',
+    ]);
+    expect(stylesheetProblems(upgradeLegacyStylesheet(legacy()))).toEqual([]);
+  });
+
+  it('a user theme saved from teal-sidebar before 0.1.2 still loads, and its file is upgraded once', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'cv-legacy-theme-'));
+    try {
+      const base = loadTheme('teal-sidebar').manifest;
+      const manifest = { ...base, id: 'my-teal', name: { en: 'My teal' } };
+      mkdirSync(join(dir, 'my-teal'));
+      writeFileSync(join(dir, 'my-teal', 'manifest.json'), JSON.stringify(manifest));
+      writeFileSync(join(dir, 'my-teal', manifest.stylesheet), legacy());
+      const { themes, errors } = await loadThemes(THEMES_DIR, dir);
+      expect(errors).toEqual([]);
+      expect(themes.map((t) => t.manifest.id)).toContain('my-teal');
+      expect(readFileSync(join(dir, 'my-teal', manifest.stylesheet), 'utf8')).not.toContain('#c6d5d7');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

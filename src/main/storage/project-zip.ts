@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import JSZip from 'jszip';
 import { sameFamily } from '@core/themes/fonts';
 import { themeManifestSchema } from '@core/themes/manifest';
-import { firstStylesheetProblem } from '@core/themes/stylesheet-policy';
+import { firstStylesheetProblem, upgradeLegacyStylesheet } from '@core/themes/stylesheet-policy';
 import { addFontFamily, loadUserFonts, MAX_FONT_FILE_BYTES } from '../fonts/font-library';
 import { adoptIcon, loadUserIcons, MAX_ICON_FILE_BYTES } from '../icons/icon-library';
 import { MAX_STYLESHEET_BYTES } from '../themes/theme-registry';
@@ -36,8 +36,8 @@ const FONT_FILE = /^fonts\/([a-z0-9][a-z0-9-]*)\/([\w.-]+\.ttf)$/i;
 const ICON_ENTRY = /^icons\/([a-z0-9][a-z0-9-]*)\.json$/;
 
 /**
- * Number of entries an archive declares in its end-of-central-directory record, read from its last bytes; null
- * when there is no such record or it defers to Zip64. Lets an archive of 100 000 empty entries be refused before
+ * Number of entries an archive declares in its end-of-central-directory record, read from its last bytes (65535
+ * for Zip64, which a project zip never needs); null when there is no such record. Lets an archive of 100 000 empty entries be refused before
  * the zip library parses its whole directory (SA-20261223-19).
  */
 export function zipEntryCount(bytes: Uint8Array): number | null {
@@ -45,8 +45,8 @@ export function zipEntryCount(bytes: Uint8Array): number | null {
   const lowest = Math.max(0, bytes.length - 22 - 0xffff);
   for (let at = bytes.length - 22; at >= lowest; at--) {
     if (view.getUint32(at, true) === 0x06054b50) {
-      const total = view.getUint16(at + 10, true);
-      return total === 0xffff ? null : total;
+      // 0xffff also marks Zip64; either way more than a project zip may hold (found in review).
+      return view.getUint16(at + 10, true);
     }
   }
   return null;
@@ -294,7 +294,7 @@ export async function importProjectZip(
       continue;
     }
     try {
-      const cssText = await readEntry(css, budget, MAX_THEME_FILE);
+      const cssText = upgradeLegacyStylesheet(await readEntry(css, budget, MAX_THEME_FILE));
       // The same rules as a theme imported on its own, so the registry will load what is written (ADR 0035).
       if (Buffer.byteLength(cssText) > MAX_STYLESHEET_BYTES || firstStylesheetProblem(cssText)) {
         themesSkipped.push(id);

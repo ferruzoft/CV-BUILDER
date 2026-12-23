@@ -23,7 +23,7 @@ import { addFontFamily, MAX_FONT_FILE_BYTES } from '../fonts/font-library';
 import { adoptIcon, MAX_ICON_FILE_BYTES, removeIconFile } from '../icons/icon-library';
 import type { RatingIcon } from '@core/rating/icon';
 import { themeManifestSchema, type Theme, type ThemeManifest } from '@core/themes/manifest';
-import { firstStylesheetProblem } from '@core/themes/stylesheet-policy';
+import { firstStylesheetProblem, upgradeLegacyStylesheet } from '@core/themes/stylesheet-policy';
 import { atomicWriteFile, toPrettyJson } from '../storage/atomic-write';
 import { MAX_STYLESHEET_BYTES } from './theme-registry';
 import { describeError } from '../error-text';
@@ -317,6 +317,7 @@ export async function importThemePackage(
     return error('io', describeError(e));
   }
   if ('status' in read) return read;
+  read.css = upgradeLegacyStylesheet(read.css);
   const cssProblem = firstStylesheetProblem(read.css);
   if (cssProblem) return error(cssProblem.code, `The stylesheet may not use ${cssProblem.detail}.`);
   // The theme's font: available already (bundled or the user's), or brought by the theme and added now.

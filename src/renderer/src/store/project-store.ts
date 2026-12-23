@@ -87,7 +87,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         set({ saveStatus: stillCurrent ? 'saved' : 'pending', lastSavedAt: savedAt, saveError: null });
         if (!stillCurrent) schedule();
       } catch (error) {
-        set({ saveStatus: 'error', saveError: error instanceof Error ? error.message : String(error) });
+        set({ saveStatus: 'error', saveError: errorText(error) });
       } finally {
         inFlight = null;
       }

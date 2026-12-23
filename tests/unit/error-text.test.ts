@@ -17,6 +17,10 @@ describe('withoutPaths', () => {
     ['Cannot write C:/Users/someone/Desktop/CV.pdf now', 'Cannot write CV.pdf now'],
     ['Share \\\\server\\share\\folder\\CV.docx is offline', 'Share CV.docx is offline'],
     ['Folder /Users/someone/Library/fonts/arimo is broken', 'Folder arimo is broken'],
+    [
+      'Cannot write C:\\Users\\Jo Ann Example\\AppData\\Roaming\\CV Builder\\data\\cv.json now',
+      'Cannot write cv.json now',
+    ],
     ['Nested more than 32 levels deep', 'Nested more than 32 levels deep'],
     ['Use a hex color like #1f3a68 (and/or a token)', 'Use a hex color like #1f3a68 (and/or a token)'],
   ])('%s', (message, expected) => {

@@ -146,6 +146,11 @@ describe('SA-20261223-15 and -19: project zip entries', () => {
     const bytes = await zip.generateAsync({ type: 'uint8array' });
     expect(zipEntryCount(bytes)).toBe(700);
     expect(zipEntryCount(new Uint8Array([1, 2, 3]))).toBeNull();
+    // A Zip64 archive says 0xffff here: more than a project zip may hold either way (found in review).
+    const zip64 = new Uint8Array(22);
+    new DataView(zip64.buffer).setUint32(0, 0x06054b50, true);
+    new DataView(zip64.buffer).setUint16(10, 0xffff, true);
+    expect(zipEntryCount(zip64)).toBe(0xffff);
     const file = join(dir, 'many.zip');
     writeFileSync(file, bytes);
     expect(await importProjectZip(store, join(dir, 'themes'), file)).toMatchObject({
