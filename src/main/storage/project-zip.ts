@@ -34,6 +34,23 @@ const THEME_FILE = /^themes\/([a-z0-9][a-z0-9-]*)\/([\w.-]+)$/;
 const FONT_FILE = /^fonts\/([a-z0-9][a-z0-9-]*)\/([\w.-]+\.ttf)$/i;
 const ICON_ENTRY = /^icons\/([a-z0-9][a-z0-9-]*)\.json$/;
 
+/**
+ * Number of entries an archive declares in its end-of-central-directory record, read from its last bytes; null
+ * when there is no such record or it defers to Zip64. Lets an archive of 100 000 empty entries be refused before
+ * the zip library parses its whole directory (SA-20261223-19).
+ */
+export function zipEntryCount(bytes: Uint8Array): number | null {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const lowest = Math.max(0, bytes.length - 22 - 0xffff);
+  for (let at = bytes.length - 22; at >= lowest; at--) {
+    if (view.getUint32(at, true) === 0x06054b50) {
+      const total = view.getUint16(at + 10, true);
+      return total === 0xffff ? null : total;
+    }
+  }
+  return null;
+}
+
 export async function exportProjectZip(
   store: ProjectStore,
   userThemesDir: string,
@@ -179,11 +196,22 @@ export async function importProjectZip(
     return { status: 'error', reason: 'io', message: error instanceof Error ? error.message : String(error) };
   }
 
+  if ((zipEntryCount(bytes) ?? 0) > MAX_ENTRIES) {
+    return { status: 'error', reason: 'tooLarge', message: 'The archive has too many entries.' };
+  }
   let zip: JSZip;
   try {
     zip = await JSZip.loadAsync(bytes);
   } catch {
     return { status: 'error', reason: 'corrupt', message: 'Not a zip file.' };
+  }
+  // A name the zip library had to clean (`../../cv.json`) is refused, not read under its cleaned name (SA-20261223-15).
+  if (
+    Object.values(zip.files).some(
+      (f) => f.unsafeOriginalName !== undefined && f.unsafeOriginalName !== f.name,
+    )
+  ) {
+    return { status: 'error', reason: 'invalid', message: 'The archive has an entry with an unsafe name.' };
   }
   const files = Object.values(zip.files).filter((f) => !f.dir);
   if (files.length > MAX_ENTRIES || files.reduce((n, f) => n + uncompressedSize(f), 0) > MAX_UNZIPPED_BYTES) {

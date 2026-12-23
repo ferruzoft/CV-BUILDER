@@ -11,6 +11,8 @@ import { idAllocator } from '@core/model/ids';
 import { MAX_SECTION_ITEMS } from '@core/model/schema';
 import { parseDocument } from '@core/model/validate';
 import { ProjectStore } from '../../src/main/storage/project-store';
+import { importProjectZip, zipEntryCount, ZIP_MARKER } from '../../src/main/storage/project-zip';
+import JSZip from 'jszip';
 import { fixtureDocument } from './core/helpers';
 
 let dir: string;
@@ -119,5 +121,34 @@ describe('SA-20261223-02: JSON Resume import time', () => {
     const started = performance.now();
     for (let i = 0; i < 50_000; i++) many('same');
     expect(performance.now() - started).toBeLessThan(1000);
+  });
+});
+
+describe('SA-20261223-15 and -19: project zip entries', () => {
+  const marker = JSON.stringify({ format: 'cv-builder-project', version: 1 });
+
+  it('refuses entry names the zip library had to clean (../../cv.json)', async () => {
+    const zip = new JSZip();
+    zip.file(ZIP_MARKER, marker);
+    zip.file('../../cv.json', JSON.stringify(fixtureDocument()));
+    const file = join(dir, 'dotdot.zip');
+    writeFileSync(file, await zip.generateAsync({ type: 'uint8array' }));
+    const result = await importProjectZip(store, join(dir, 'themes'), file);
+    expect(result).toMatchObject({ status: 'error', reason: 'invalid' });
+    expect(() => readFileSync(store.cvPath)).toThrow();
+  });
+
+  it('reads the entry count from the end of the archive, before unpacking its directory', async () => {
+    const zip = new JSZip();
+    for (let i = 0; i < 700; i++) zip.file(`e${String(i)}`, '');
+    const bytes = await zip.generateAsync({ type: 'uint8array' });
+    expect(zipEntryCount(bytes)).toBe(700);
+    expect(zipEntryCount(new Uint8Array([1, 2, 3]))).toBeNull();
+    const file = join(dir, 'many.zip');
+    writeFileSync(file, bytes);
+    expect(await importProjectZip(store, join(dir, 'themes'), file)).toMatchObject({
+      status: 'error',
+      reason: 'tooLarge',
+    });
   });
 });

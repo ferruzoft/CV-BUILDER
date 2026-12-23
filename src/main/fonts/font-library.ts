@@ -212,6 +212,14 @@ export async function addFontFamily(
       [...byStyle.keys()].map((style) => [style, STYLE_FILE[style]]),
     ) as FontJson['files'],
   };
+  // What is written must load again at the next start (SA-20261223-16): a font the loader would refuse is refused now.
+  const valid = fontJsonSchema.safeParse(json);
+  if (!valid.success) {
+    return fail(
+      'notFont',
+      `The font's measurements are outside what the app can lay out (${z.prettifyError(valid.error)}).`,
+    );
+  }
   let staging: string | null = null;
   try {
     await mkdir(dir, { recursive: true });

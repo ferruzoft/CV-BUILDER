@@ -154,6 +154,16 @@ describe('the user font library', () => {
       ],
       'postscriptOutlines',
     ],
+    [
+      // SA-20261223-16: it used to be installed, then refused at every start, and could not be removed.
+      'a line height outside what the app lays out (font.json would be invalid)',
+      () => [
+        patched((b, v) => {
+          v.setInt16(tableOffset(b, 'hhea').offset + 4, 32000);
+        }),
+      ],
+      'notFont',
+    ],
   ] as const)('refuses %s', async (_label, files, reason) => {
     expect(await addFontFamily(dir, files(), [])).toMatchObject({ status: 'error', reason });
     expect(readdirSync(dir).filter((n) => !n.startsWith('.'))).toEqual([]);
