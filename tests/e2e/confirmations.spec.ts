@@ -171,7 +171,8 @@ test('restoring a backup and importing a project zip ask first; cancelling chang
   await window.getByTestId('nav-settings').click();
   await window.getByTestId('backup-now').click();
   const rows = window.getByTestId('backup-row');
-  await expect(rows.first()).toBeVisible();
+  // The list reloads after the copy is made: count once the new copy is in it.
+  await expect(window.locator('[data-testid="backup-row"][data-reason="manual"]')).toHaveCount(1);
   const before = await rows.count();
   await rows.first().getByTestId('backup-restore').click();
   await expect(window.getByTestId('confirm-dialog')).toBeVisible();

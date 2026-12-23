@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useFeedback, type Notice } from './feedback-store';
 
 /**
- * Where the window says an action worked (ADR 0036): bottom right, above everything. Two live regions side by side
- * — success announced politely, errors assertively — so a notice is announced once. A success notice closes by itself,
+ * Where the window says an action worked (ADR 0036): bottom right, above everything. Success goes into a polite
+ * live region that is always there, a problem into an alert inserted with it — so a notice is announced once. A success notice closes by itself,
  * but not while the pointer or the focus is on it; its actions (Undo, Show in folder) are real buttons, and after one
  * the focus goes back where it was before entering the notice.
  */
@@ -15,7 +15,12 @@ export function Notices() {
       <div role="status" aria-live="polite">
         {notice?.kind === 'success' && <NoticeItem key={notice.id} notice={notice} />}
       </div>
-      <div role="alert">{notice?.kind === 'error' && <NoticeItem key={notice.id} notice={notice} />}</div>
+      {/* An alert is announced when it is inserted with its text, so it exists only while there is one. */}
+      {notice?.kind === 'error' && (
+        <div role="alert">
+          <NoticeItem key={notice.id} notice={notice} />
+        </div>
+      )}
     </div>
   );
 }
