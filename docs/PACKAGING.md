@@ -76,15 +76,15 @@ npx electron-builder --dir -c.electronFuses.enableNodeCliInspectArguments=true
 Or let the `verify` skill's script build, test and clean up (it passes extra Playwright arguments through, e.g.
 `bash .claude/skills/verify/scripts/package-e2e.sh tests/e2e/visual.spec.ts --repeat-each=3`).
 
-Run the E2E suite against the packaged app:
+Run the E2E suite against that test build (a release build refuses Playwright):
 
 ```bash
 # Windows (Git Bash / PowerShell: set the variable accordingly)
-CV_BUILDER_E2E_EXECUTABLE="$PWD/release/0.1.0/win-unpacked/CV Builder.exe" npx playwright test
+CV_BUILDER_E2E_EXECUTABLE="$PWD/release/<version>/win-unpacked/CV Builder.exe" npx playwright test
 # macOS
-CV_BUILDER_E2E_EXECUTABLE="$PWD/release/0.1.0/mac-universal/CV Builder.app/Contents/MacOS/CV Builder" npx playwright test
+CV_BUILDER_E2E_EXECUTABLE="$PWD/release/<version>/mac-universal/CV Builder.app/Contents/MacOS/CV Builder" npx playwright test
 # Linux
-CV_BUILDER_E2E_EXECUTABLE="$PWD/release/0.1.0/linux-unpacked/cv-builder" npx playwright test
+CV_BUILDER_E2E_EXECUTABLE="$PWD/release/<version>/linux-unpacked/cv-builder" npx playwright test
 ```
 
 ## Linux from Windows with Docker
@@ -115,11 +115,6 @@ then `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`, and set `mac.no
 Not enabled (the app makes no network requests). If wanted later: add `electron-updater`, a `publish` provider in
 `electron-builder.yml`, an opt-in setting (off by default) and an exception for the update host in the session's
 request filter. Must remain optional and disableable.
-
-## Optional: fully hardened build
-
-ADR 0005 keeps the `enableNodeCliInspectArguments` fuse on so Playwright can drive the packaged app. For a release
-build that will not be E2E-tested, set it to `false` in `electron-builder.yml`.
 
 ## What the installers refuse (ADR 0028)
 

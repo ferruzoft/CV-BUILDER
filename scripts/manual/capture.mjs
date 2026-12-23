@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
  * Generates the user manual's pictures (ADR 0027): `npm run manual:shots [-- --only editor,home] [--lang es]`.
- * Needs a current build (`npm run build`). Writes `docs/manual/images/<lang>/<id>.webp`.
+ * Needs a current build (`npm run build`). Writes `docs/manual/images/<lang>/<id>.webp`, or `<dir>/<lang>/<id>.webp`
+ * with `--out <dir>`, to compare before replacing the ones that really changed.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { LANGUAGES, launch, locate, ROOT, settle } from './app.mjs';
 import { SHOTS } from './shots.mjs';
 
@@ -19,6 +20,7 @@ if (unknown.length > 0) {
   console.error(`Unknown id: ${unknown.join(', ')}`);
   process.exit(1);
 }
+const out = resolve(arg('out') ?? join(ROOT, 'docs', 'manual', 'images'));
 const langs = arg('lang')?.split(',') ?? LANGUAGES;
 const QUALITY = 0.8;
 const COLOR = '#d62839';
@@ -186,7 +188,7 @@ async function webp(page) {
 
 let failed = 0;
 for (const lang of langs) {
-  const dir = join(ROOT, 'docs', 'manual', 'images', lang);
+  const dir = join(out, lang);
   mkdirSync(dir, { recursive: true });
   for (const shot of SHOTS.filter((s) => !only || only.includes(s.id))) {
     const ctx = await launch(lang, { project: shot.project !== false });

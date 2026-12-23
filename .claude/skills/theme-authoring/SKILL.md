@@ -20,6 +20,10 @@ Field reference and class names: [references/manifest.md](references/manifest.md
   on it for every built-in theme. Use grid/flex, hanging indents, `box-decoration-break: clone`.
 - **Contrast**: `themeContrastIssues()` must return nothing for built-in themes (AA; < 1.5:1 counts as
   hidden text, which the app must never produce). Mind links: they can appear in the main column.
+- **The stylesheet policy** (`src/core/themes/stylesheet-policy.ts`, ADR 0035) applies to every theme, built-in ones
+  included: text colors only from the text tokens, backgrounds only from the `-bg` ones, no custom properties, color
+  functions, escapes, `content` text, `opacity`, `transform` or `overflow: hidden`, nothing that fetches. Need a new
+  color? Add a token to the manifest schema. The rules for authors are in `docs/CREATING_THEMES.md`: change both.
 - **Built-in themes are never modified at runtime**; the editor saves copies as user themes.
 - **Heading aliases** (`titleAlias`) only replace a section title that is still its preset default.
 - **Content decisions are not theme decisions**: hiding an item (e.g. a certification) is a variant setting.

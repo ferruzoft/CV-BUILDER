@@ -53,6 +53,9 @@ const HIDDEN = [
   ['the font shorthand at zero px', '.x { font: bold 0px Arial; }'],
   ['a tiny font size', '.x { font-size: 0.01em; }'],
   ['a tiny font size in px', '.x { font-size: 1px; }'],
+  ['a tiny font size in another unit', '.x { font-size: 0.01cm; }'],
+  ['a calculated font size', '.x { font-size: calc(1em - 0.99em); }'],
+  ['a negative exponent', '.x { font-size: 1e-3em !important; }'],
   ['scaleX(0)', '.x { transform: scaleX(0); }'],
   ['scale: 0', '.x { scale: 0; }'],
   ['scale(0.001)', '.x { transform: scale(0.001); }'],
@@ -77,6 +80,7 @@ describe('stylesheet policy', () => {
       '.cv-header { background: var(--cv-banner-bg); color: var(--cv-banner-text); }',
       '.cv-entry--compact .cv-entry__org { font: italic 700 10pt/1.2 var(--cv-font); font-size: 0.9em; }',
       '.cv-section--languages .cv-inline__item { border-bottom-width: 1.5px; }',
+      '.cv-footnote { font-size: var(--cv-size); } .cv-list { font-size: smaller } .cv-x { font-size: 9pt !important; }',
     ].join('\n');
     expect(stylesheetProblems(css)).toEqual([]);
   });

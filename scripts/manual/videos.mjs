@@ -14,7 +14,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { LANGUAGES, launch, locate, ROOT, settle } from './app.mjs';
 import { VIDEOS } from './shots.mjs';
 import { piperProblem, synthesize } from './voices.mjs';
@@ -31,7 +31,8 @@ if (unknown.length > 0) {
   process.exit(1);
 }
 const langs = arg('lang')?.split(',') ?? LANGUAGES;
-const out = join(ROOT, 'docs', 'manual', 'videos');
+// `--out <dir>` tries a recording without touching the published videos.
+const out = resolve(arg('out') ?? join(ROOT, 'docs', 'manual', 'videos'));
 mkdirSync(out, { recursive: true });
 
 const FFMPEG = process.env.FFMPEG ?? 'ffmpeg';

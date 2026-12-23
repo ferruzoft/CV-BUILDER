@@ -9,12 +9,12 @@ Seu currículo fica neste computador, em arquivos legíveis, com cópias automá
    **Exportar projeto (.zip)…** para levar a outro computador ou guardar uma cópia em outro lugar; **Importar
    projeto (.zip)…** substitui o projeto atual (antes é feita uma cópia).
 3. **Cópias de segurança**: uma cópia por dia de uso (as últimas 20) e antes de importar ou restaurar. **Fazer cópia
-   agora** cria uma; **Restaurar** recupera uma.
+   agora** cria uma; **Restaurar** recupera uma. Importar e restaurar perguntam antes.
 
 ## Onde seus dados ficam
 
 **Abrir pasta de dados** mostra a pasta. No Windows é `%APPDATA%\CV Builder\data\`, no macOS
-`~/Library/Application Support/CV Builder/data/` e no Linux `~/.config/CV Builder/data/`. Desinstalar o aplicativo
-não a apaga.
+`~/Library/Application Support/CV Builder/data/` e no Linux `~/.config/CV Builder/data/`. Atualizar ou desinstalar
+o aplicativo não mexe nela.
 
 > As cópias de segurança ficam neste computador: guarde também o zip do projeto em outro lugar.

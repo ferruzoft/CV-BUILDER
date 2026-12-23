@@ -96,13 +96,17 @@ const RULES: readonly Rule[] = [
 /** Smallest readable font size per unit; below it the text is there for parsers, not for people. */
 const MIN_FONT_SIZE: Record<string, number> = { em: 0.5, rem: 0.5, '%': 50, px: 6, pt: 5, '': 0.0001 };
 
+/** Sizes the check cannot judge (`0.01cm`, `1vw`, `calc(…)`) count as tiny: themes size text in em, rem, %, px or pt. */
 function tinyFontSize(text: string): boolean {
-  for (const m of text.matchAll(
-    /\bfont-size\s*:\s*(\d*\.?\d+)\s*(em|rem|%|px|pt)?\s*(?:!important\s*)?[;}]/gi,
-  )) {
-    const value = Number(m[1]);
-    const min = MIN_FONT_SIZE[(m[2] ?? '').toLowerCase()];
-    if (min !== undefined && value < min) return true;
+  for (const m of text.matchAll(/\bfont-size\s*:\s*([^;}]*)/gi)) {
+    const size = (m[1] ?? '').replace(/!\s*important/i, '').trim();
+    const number = /^(\d*\.?\d+)(em|rem|%|px|pt)?$/i.exec(size);
+    if (number) {
+      const min = MIN_FONT_SIZE[(number[2] ?? '').toLowerCase()];
+      if (min !== undefined && Number(number[1]) < min) return true;
+    } else if (/\d|\(/.test(size) && !/^var\(\s*--cv-size\s*\)$/i.test(size)) {
+      return true;
+    }
   }
   return false;
 }

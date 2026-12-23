@@ -30,7 +30,7 @@ The schema is `src/core/themes/manifest.ts` (validated with Zod when the theme l
 | `schemaVersion`                        | `1`                                                                                                                                                                                                                                       |
 | `id`, `name`, `description`, `version` | Folder name (lowercase, digits, dashes); texts per language (`{ "en": …, "es": …, "pt": … }`)                                                                                                                                             |
 | `layout`                               | `single-column` · `banner-header` · `sidebar-left` · `sidebar-right`                                                                                                                                                                      |
-| `ratingStyle`                          | `stars` · `dots` · `bars` · `text` · `hidden` (a variant may override it)                                                                                                                                                                 |
+| `ratingStyle`                          | `stars` · `dots` · `bars` · `icon` (one of the user's icons, named by `ratingIcon`; ADR 0024) · `text` · `hidden` (a variant may override it)                                                                                             |
 | `font`                                 | A bundled family — `Arimo` (metrics of Arial), `Carlito` (Calibri), `Lato`, `PT Serif` — or one of the user's own fonts (Themes → _Add a font…_, ADR 0022)                                                                                |
 | `tokens.fontSize`, `tokens.lineHeight` | Body size in pt (7–16) and line height (1–2)                                                                                                                                                                                              |
 | `tokens.colors`                        | `text muted accent heading rule link star starEmpty`; for sidebars `sidebarBackground/Text/Accent`; for banners `bannerBackground/Text/Accent`                                                                                            |
@@ -73,7 +73,7 @@ themes):
   - **Added text:** no `content:` other than `none`/`""`, no list markers with text, no `@counter-style`.
   - **Visibility:** no `opacity`, `visibility: hidden`, `transparent`, `filter`, `mix-blend-mode`, `clip`/`mask`,
     `transform`, `scale`, `zoom`, `overflow: hidden`, `line-clamp` or negative `text-indent`.
-  - **Size:** no font smaller than 0.5em, 50%, 6px or 5pt, no zero `line-height`, no zero size in the `font`
+  - **Size:** fonts in `em`, `rem`, `%`, `px` or `pt`, none smaller than 0.5em, 50%, 6px or 5pt, no zero `line-height`, no zero size in the `font`
     shorthand.
   - **Colors:** text colors (`color:`) come only from the text tokens (`var(--cv-…)` except the `-bg` ones,
     `inherit`, `currentColor`). Backgrounds come only from the `-bg` tokens, `none` or a `data:` image. No custom

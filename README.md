@@ -21,7 +21,8 @@ No accounts, no servers, no telemetry: everything stays on your machine.
 - **Variants**: versions of the CV per kind of application (sections, items, limits, a different summary,
   language, theme, file name), compared side by side.
 - **Three designs** (Navy Executive, Teal Sidebar, Minimal ATS) and a theme editor; new themes are folders.
-  Your own fonts, and your own rating icon (a tooth for a dentist…) instead of stars.
+  Your own fonts, and your own rating icon (a tooth for a dentist…) instead of stars. A shared theme that
+  would load something from the internet, or that uses the usual tricks to hide or add text, is refused.
 - **Exports**: tagged PDF, native Word (fonts embedded, ratings as pictures with alternative text),
   self-contained HTML, Markdown, ATS plain text, JSON and JSON Resume — one at a time or in batches.
 - **File metadata** edited before exporting and **verified after**; ATS checks, "what the parser sees" and
@@ -29,7 +30,9 @@ No accounts, no servers, no telemetry: everything stays on your machine.
 - **CV readiness**: a figure from 0 to 100 % on Home and in the editor, with the next steps first (what each one
   adds and a button that takes you there) and a short note at 50, 80 and 100 %. The criteria and their weights are
   listed in the [manual](docs/manual/en/02-editor.md).
-- **Safe data**: readable JSON, automatic backups, the whole project as a zip.
+- **Safe data**: readable JSON, automatic backups, the whole project as a zip. Files you import are checked: a
+  damaged one, or one made to do harm, is refused with the reason, and exported files carry no scripts, macros
+  or unsafe links.
 - **Your interface**: Spanish, Portuguese or English (menus included); light, dark or the system's
   appearance; a Home screen and a short guided tour, repeatable from Help → Tutorial.
 - **Easy start**: a starter kit (example JSON, guide and an AI prompt to convert a PDF or Word CV) and a "?"
@@ -40,8 +43,8 @@ No accounts, no servers, no telemetry: everything stays on your machine.
 Read this before relying on the app for an important application.
 
 - **Tested on Windows 10 (x64) only.** Every change runs the unit and interface tests there; the packaged app is
-  tested at the end of each work package, and the installer was run once. Windows 11 and the arm64 installer
-  have not been run. **macOS has never been built or tested**: the configuration is there, but nobody has run
+  tested at the end of each work package, and installing, updating and uninstalling before each release. Windows 11
+  and the arm64 installer have not been run. **macOS has never been built or tested**: the configuration is there, but nobody has run
   the app on a Mac yet — expect problems, and please report them. **Linux** was only built (AppImage) in WSL2;
   its interface tests have not been run there.
 - **Unsigned installers, no automatic updates.** Windows SmartScreen (and macOS Gatekeeper) warn the first
@@ -89,9 +92,10 @@ to set up), works without internet and, on Windows, installs for your user witho
   [how to update macOS](https://support.apple.com/en-us/108382).
 - **Linux** 64-bit (x64; ARM64 builds are made on an ARM64 machine) on a current Ubuntu, Fedora or Debian. The AppImage needs FUSE:
   [how to install it](https://docs.appimage.org/user-guide/troubleshooting/fuse.html).
-- **Disk**: about 400 MB for the app, and about 100 MB free for your CV, its backups and exports. When it starts,
-  the app checks that it can save in its data folder, that there is free space and that its own files are
-  complete; if not, it says what to do, in your language.
+- **Disk**: about 400 MB for the app (the portable needs about 500 MB free in the temporary folder each time it
+  opens), and about 100 MB free for your CV, its backups and exports. When it starts, the app checks that it can
+  save in its data folder, that there is free space and that its own files are complete; if not, it says what to
+  do, in your language.
 - **To build it from source** (developers only): Node.js 22.12 or later and npm 10 or later
   ([download Node.js](https://nodejs.org/en/download)). `npm run dev` checks them before starting, and `npm ci` when it finishes installing; both say what is missing.
 
@@ -101,9 +105,9 @@ Windows: download the installer from [Releases](../../releases/latest). macOS an
 them yourself, see [Packaging](#packaging).
 
 - **Windows**: `CV-Builder-<version>-setup-x64.exe` (or `-arm64`) installs for the current user; or run
-  `CV-Builder-<version>-portable-x64.exe` without installing (it unpacks itself each time: a few seconds, with a moving bar). They are unsigned: SmartScreen asks once
-  (_More info → Run anyway_). To update, run the new installer: it says which version it replaces, and your CVs,
-  themes, fonts and backups stay.
+  `CV-Builder-<version>-portable-x64.exe` without installing (it unpacks itself each time: a few seconds, with a
+  moving bar). They are unsigned: SmartScreen asks once (_More info → Run anyway_). To update, run the new
+  installer: it says which version it replaces, and your CVs, themes, fonts and backups stay.
 - **macOS** (not tested yet, see above): open the `.dmg` and drag the app to Applications. macOS blocks unsigned
   apps the first time: allow it in System Settings → Privacy & Security → _Open Anyway_ (on older versions,
   right-click → _Open_).
@@ -152,19 +156,21 @@ Tests and examples use `fixtures/cv-fixture.json` (fictitious data). `npm run ch
 and of a pre-commit hook) compares every versioned file with your real data and fails if any value appears;
 `npm run check:privacy -- --history` does the same for the whole git history.
 
-| Script                 | What it does                                                                                       |
-| ---------------------- | -------------------------------------------------------------------------------------------------- |
-| `npm run dev`          | Run the app in development mode                                                                    |
-| `npm run build`        | Production build into `out/`                                                                       |
-| `npm start`            | Run the production build                                                                           |
-| `npm run verify`       | **Full local check**: privacy, format, lint, typecheck, unit tests + coverage, build, E2E + visual |
-| `npm test`             | Unit tests (Vitest) with coverage                                                                  |
-| `npm run test:e2e`     | E2E and visual tests (Playwright + Electron) against `out/` (run `npm run build` first)            |
-| `npm run check:compat` | Toolchain versions, Electron support window, `npm outdated`, `npm audit`, licences of what ships   |
-| `npm run notices`      | Regenerate `THIRD_PARTY_NOTICES.md` (`verify` fails when it is out of date)                        |
-| `npm run dist:win`     | Windows installers (NSIS x64 + arm64) and portable `.exe`                                          |
-| `npm run dist:mac`     | macOS `dmg` + `zip`, universal (run on macOS)                                                      |
-| `npm run dist:linux`   | Linux AppImage, `.deb`, `.rpm` (run on Linux, WSL2 or Docker)                                      |
+| Script                  | What it does                                                                                       |
+| ----------------------- | -------------------------------------------------------------------------------------------------- |
+| `npm run dev`           | Run the app in development mode                                                                    |
+| `npm run build`         | Production build into `out/`                                                                       |
+| `npm start`             | Run the production build                                                                           |
+| `npm run verify`        | **Full local check**: privacy, format, lint, typecheck, unit tests + coverage, build, E2E + visual |
+| `npm test`              | Unit tests (Vitest) with coverage                                                                  |
+| `npm run test:e2e`      | E2E and visual tests (Playwright + Electron) against `out/` (run `npm run build` first)            |
+| `npm run check:compat`  | Toolchain versions, Electron support window, `npm outdated`, `npm audit`, licences of what ships   |
+| `npm run check:update`  | Windows: installs, updates and uninstalls a test copy and checks that the data stays               |
+| `npm run security:scan` | Red flags in someone else's branch, read before running anything of it                             |
+| `npm run notices`       | Regenerate `THIRD_PARTY_NOTICES.md` (`verify` fails when it is out of date)                        |
+| `npm run dist:win`      | Windows installers (NSIS x64 + arm64) and portable `.exe`                                          |
+| `npm run dist:mac`      | macOS `dmg` + `zip`, universal (run on macOS)                                                      |
+| `npm run dist:linux`    | Linux AppImage, `.deb`, `.rpm` (run on Linux, WSL2 or Docker)                                      |
 
 Architecture:
 

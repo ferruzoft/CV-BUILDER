@@ -95,8 +95,9 @@ Version 0.1.2 (requested 2026-12-23; branch `v0.1.2`), each package on its own f
 25. **Loading screen** — #29 (branch `v0.1.2-splash`). ✅ Done 2026-12-23 (ADR 0037).
 26. **Updating over an older version** — #33 (branch `v0.1.2-update-notice`), after the loading screen: both touch
     packaging and start-up. ✅ Done 2026-12-23 (ADR 0038).
-27. **Documentation pass** — the READMEs, the manual (pictures and videos where flows changed), `CLAUDE.md`, and the
-    owner's `/doctor prompt-audit` suggestions applied (item 4 of the request, in each package and once at the end).
+27. **Documentation pass** (branch `v0.1.2-docs`) — the READMEs, the manual (pictures and videos where flows changed),
+    `CLAUDE.md` and the skills. ✅ Done 2026-12-23. Waiting: the owner's `/doctor prompt-audit` suggestions, a command
+    only they can run.
 
 ## Decisions
 
