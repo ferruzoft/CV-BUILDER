@@ -120,6 +120,22 @@ export async function waitForSaved(window: Page): Promise<void> {
   await expect(window.getByTestId('save-status')).toHaveAttribute('data-status', 'saved');
 }
 
+/** Answers the window's confirmation dialog (ADR 0036) with its action button, and waits for it to close. */
+export async function confirmDialog(window: Page): Promise<void> {
+  const dialog = window.getByTestId('confirm-dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByTestId('confirm-ok').click();
+  await expect(dialog).toBeHidden();
+}
+
+/** Answers the window's confirmation dialog with Cancel. */
+export async function cancelDialog(window: Page): Promise<void> {
+  const dialog = window.getByTestId('confirm-dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByTestId('confirm-cancel').click();
+  await expect(dialog).toBeHidden();
+}
+
 /** Export → single file: unfolds step 3, the file properties (folded when nothing needs attention). */
 export async function openMetadata(window: Page): Promise<void> {
   const toggle = window.getByTestId('meta-toggle');

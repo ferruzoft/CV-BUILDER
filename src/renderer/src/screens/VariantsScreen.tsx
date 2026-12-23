@@ -23,11 +23,13 @@ import { activeVariantOf, editVariant } from '../store/variants';
 import { OfferMatch } from '../variants/OfferMatch';
 import { HelpTip } from '../help/HelpTip';
 import type { PreviewSource } from '../preview/preview-window';
+import { confirmAction } from '../feedback/feedback-store';
+import { notifyUndoable } from '../feedback/undo-notice';
 
 type Tab = 'settings' | 'content' | 'compare' | 'offer';
 
-const apply = (op: (doc: CvDocument) => CvDocument) => {
-  useProjectStore.getState().apply(op);
+const apply = (op: (doc: CvDocument) => CvDocument, options?: { checkpoint?: boolean }) => {
+  useProjectStore.getState().apply(op, options);
 };
 
 export function VariantsScreen() {
@@ -39,7 +41,6 @@ export function VariantsScreen() {
     useOutputSettings.getState().update({ activeVariantId: id });
   };
   const [tab, setTab] = useState<Tab>('settings');
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const variant = doc ? activeVariantOf(doc, activeId) : null;
   const [localeState, setLocale] = useState<string | null>(null);
   if (!doc || !variant) return null;
@@ -70,7 +71,6 @@ export function VariantsScreen() {
                   checked={v.id === variant.id}
                   onChange={() => {
                     setActive(v.id);
-                    setConfirmDelete(false);
                   }}
                 />
                 <span>
@@ -102,35 +102,33 @@ export function VariantsScreen() {
           >
             {t('variants.duplicate')}
           </button>
-          {confirmDelete ? (
-            <button
-              type="button"
-              className="button button--small button--danger"
-              data-testid="variant-delete-confirm"
-              onClick={() => {
-                const next = removeVariant(doc, variant.id);
-                setConfirmDelete(false);
+          <button
+            type="button"
+            className="button button--small button--danger"
+            data-testid="variant-delete"
+            disabled={doc.variants.length <= 1}
+            title={doc.variants.length <= 1 ? t('variants.lastOne') : undefined}
+            onClick={() => {
+              const target = variant;
+              void (async () => {
+                const ok = await confirmAction({
+                  title: t('confirm.deleteVariant.title', { name: target.name }),
+                  body: t('confirm.deleteVariant.body'),
+                  confirmLabel: t('confirm.delete'),
+                  tone: 'danger',
+                });
+                const current = useProjectStore.getState().document;
+                if (!ok || !current) return;
+                const next = removeVariant(current, target.id);
                 if (typeof next === 'string') return;
-                apply(() => next);
+                apply(() => next, { checkpoint: true });
                 setActive(next.variants[0]?.id ?? '');
-              }}
-            >
-              {t('variants.deleteConfirm', { name: variant.name })}
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="button button--small button--danger"
-              data-testid="variant-delete"
-              disabled={doc.variants.length <= 1}
-              title={doc.variants.length <= 1 ? t('variants.lastOne') : undefined}
-              onClick={() => {
-                setConfirmDelete(true);
-              }}
-            >
-              {t('variants.delete')}
-            </button>
-          )}
+                notifyUndoable(t('done.variantDeleted', { name: target.name }), t('done.undo'));
+              })();
+            }}
+          >
+            {t('variants.delete')}
+          </button>
         </div>
         <p className="field-help">{t('variants.listHint')}</p>
       </section>

@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type * as PdfJs from 'pdfjs-dist';
 import { readPdfMetadata } from '../../src/core/export/pdf-metadata';
-import { launchWithFixtureProject, ROOT, type LaunchedApp } from './helpers/launch';
+import { confirmDialog, launchWithFixtureProject, ROOT, type LaunchedApp } from './helpers/launch';
 
 async function pdfText(bytes: Uint8Array): Promise<string> {
   const pdfjs = (await import(
@@ -58,6 +58,7 @@ test('exports theme B with the sidebar content (contact first in reading order)'
   await window.getByTestId('export-format-pdf').check();
   const fileName = (await window.getByTestId('export-filename').textContent()) ?? '';
   await window.getByTestId('export-run').click();
+  await confirmDialog(window);
   await expect(window.getByTestId('export-result')).toHaveAttribute('data-verified', 'true', {
     timeout: 30_000,
   });

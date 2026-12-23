@@ -45,8 +45,8 @@ test('help tips explain technical terms, by mouse and by keyboard, in the interf
     await expect(ats).toHaveAttribute('aria-expanded', 'false');
     await ats.click();
     await expect(window.getByTestId('help-ats-text')).toContainText('ATS');
-    // A click elsewhere closes it.
-    await window.getByTestId('export-run').hover();
+    // A click elsewhere (on the screen title, which does nothing) closes it.
+    await window.locator('.app-main__title').hover();
     await window.mouse.down();
     await window.mouse.up();
     await expect(ats).toHaveAttribute('aria-expanded', 'false');

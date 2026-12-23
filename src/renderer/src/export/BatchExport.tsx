@@ -16,6 +16,7 @@ import type { CvApi } from '@shared/api';
 import { useOutputSettings } from '../store/output-settings';
 import { useProjectStore } from '../store/project-store';
 import { formatBytes } from './ResultCard';
+import { confirmAction, notifySuccess } from '../feedback/feedback-store';
 
 type BatchResult = Awaited<ReturnType<CvApi['exportBatch']>>;
 
@@ -48,6 +49,7 @@ export interface BatchSelection {
  * survives switching tabs while a batch runs.
  */
 export function useBatchSelection(doc: CvDocument | null): BatchSelection {
+  const { t } = useTranslation();
   const [variants, setVariants] = useState<string[]>(() => doc?.variants.map((v) => v.id) ?? []);
   const [locales, setLocales] = useState<string[]>(() => (doc ? [doc.locales.default] : []));
   const [formats, setFormats] = useState<ExportFormat[]>(['pdf', 'docx']);
@@ -88,19 +90,44 @@ export function useBatchSelection(doc: CvDocument | null): BatchSelection {
 
   const run = async () => {
     if (!doc) return;
+    // Ask first (ADR 0036): how many files, and that same-name files in the folder are replaced.
+    const ok = await confirmAction({
+      title: t('confirm.batch.title', { count: jobs.length }),
+      body: t('confirm.batch.body'),
+      confirmLabel: t('confirm.export'),
+    });
+    if (!ok) return;
     setRunning(true);
     setResult(null);
     setProgress({ done: 0, total: jobs.length, fileName: '' });
     try {
       await useProjectStore.getState().flush();
       const draft = useOutputSettings.getState().draft;
-      setResult(
-        await window.cvApi.exportBatch({
-          document: useProjectStore.getState().document ?? doc,
-          jobs,
-          ...(draft ? { themeDraft: draft } : {}),
-        }),
-      );
+      const written = await window.cvApi.exportBatch({
+        document: useProjectStore.getState().document ?? doc,
+        jobs,
+        ...(draft ? { themeDraft: draft } : {}),
+      });
+      setResult(written);
+      if (written.status === 'done') {
+        const saved = written.results.filter((r) => r.status === 'saved');
+        const failed = written.results.length - saved.length;
+        const first = saved[0];
+        notifySuccess(
+          failed > 0
+            ? t('done.batchWithErrors', { count: saved.length, failed })
+            : t('done.batch', { count: saved.length }),
+          first
+            ? [
+                {
+                  label: t('done.openFolder'),
+                  testId: 'notice-open-folder',
+                  run: () => void window.cvApi.revealExport(first.path),
+                },
+              ]
+            : [],
+        );
+      }
     } finally {
       setRunning(false);
     }

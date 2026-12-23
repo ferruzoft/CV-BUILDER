@@ -41,4 +41,5 @@ contam. Um aviso comemora 50, 80 e 100 % na primeira vez.
 ## Desfazer
 
 Cada mudança se desfaz com Ctrl+Z e se refaz com Ctrl+Y (no macOS ⌘Z e ⇧⌘Z), ou com os botões no canto inferior
-esquerdo.
+esquerdo. Antes de excluir um item, uma seção, um campo, um idioma ou uma variante, o aplicativo pergunta; o aviso
+que vem depois tem **Desfazer**.

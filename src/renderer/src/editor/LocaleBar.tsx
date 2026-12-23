@@ -4,6 +4,8 @@ import { addLocale, removeLocale, setDefaultLocale, type LocaleChangeError } fro
 import type { CvDocument } from '@core/model/schema';
 import { useProjectStore } from '../store/project-store';
 import { HelpTip } from '../help/HelpTip';
+import { confirmAction } from '../feedback/feedback-store';
+import { notifyUndoable } from '../feedback/undo-notice';
 
 /** Tabs to pick the language being edited, plus add / remove / make-default. */
 export function LocaleBar({ pendingPerLocale }: { pendingPerLocale: Record<string, number> }) {
@@ -72,9 +74,20 @@ export function LocaleBar({ pendingPerLocale }: { pendingPerLocale: Record<strin
           <button
             type="button"
             className="button button--small"
+            data-testid="locale-remove"
             onClick={() => {
-              if (!window.confirm(t('editor.removeLanguageConfirm', { locale: editLocale }))) return;
-              if (tryApply((d) => removeLocale(d, editLocale))) setEditLocale(defaultLocale);
+              const locale = editLocale;
+              void (async () => {
+                const ok = await confirmAction({
+                  title: t('confirm.removeLanguage.title', { locale }),
+                  body: t('confirm.removeLanguage.body'),
+                  confirmLabel: t('confirm.remove'),
+                  tone: 'danger',
+                });
+                if (!ok || !tryApply((d) => removeLocale(d, locale))) return;
+                setEditLocale(defaultLocale);
+                notifyUndoable(t('done.languageRemoved', { locale }), t('done.undo'));
+              })();
             }}
           >
             {t('editor.removeLanguage', { locale: editLocale })}

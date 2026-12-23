@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import type { LocalizedText } from '@core/i18n/locales';
 import { textWithFallback } from '@core/i18n/locales';
 import { useOutputSettings } from '../store/output-settings';
+import { confirmAction, notifySuccess } from '../feedback/feedback-store';
+import { sameFamily } from '@core/themes/fonts';
 
 /**
  * The user's own fonts (ADR 0022): add a family (1–4 TrueType files) and delete one no theme uses. A font
@@ -34,17 +36,30 @@ export function UserFonts({ onAdded }: { onAdded: (family: string) => void }) {
 
   const remove = async (family: string) => {
     setMessage(null);
+    // In use: say so at once instead of asking first (main checks again when deleting).
+    const users = useOutputSettings
+      .getState()
+      .themes.filter((th) => sameFamily(th.manifest.font, family))
+      .map((th) => th.name);
+    if (users.length > 0) {
+      setMessage({ kind: 'error', text: t('themes.fonts.inUse', { family, themes: names(users) }) });
+      return;
+    }
+    const ok = await confirmAction({
+      title: t('confirm.deleteFont.title', { family }),
+      body: t('confirm.deleteFont.body'),
+      confirmLabel: t('confirm.delete'),
+      tone: 'danger',
+    });
+    if (!ok) return;
     const result = await window.cvApi.deleteFont(family);
     if (result.status === 'inUse') {
       setMessage({ kind: 'error', text: t('themes.fonts.inUse', { family, themes: names(result.themes) }) });
       return;
     }
     await loadThemes();
-    setMessage(
-      result.status === 'deleted'
-        ? { kind: 'ok', text: t('themes.fonts.deleted', { family }) }
-        : { kind: 'error', text: t('themes.fonts.notFound', { family }) },
-    );
+    if (result.status === 'deleted') notifySuccess(t('themes.fonts.deleted', { family }));
+    else setMessage({ kind: 'error', text: t('themes.fonts.notFound', { family }) });
   };
 
   return (

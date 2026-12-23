@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import JSZip from 'jszip';
 import { expect, test, type Page } from '@playwright/test';
-import { launchWithFixtureProject, ROOT, type LaunchedApp } from './helpers/launch';
+import { confirmDialog, launchWithFixtureProject, ROOT, type LaunchedApp } from './helpers/launch';
 
 /** The user's own rating icon: add it from an SVG, use it in a theme and a variant, export it (ADR 0024). */
 
@@ -13,6 +13,7 @@ async function exportAs(window: Page, exportDir: string, format: 'html' | 'docx'
   await window.getByTestId(`export-format-${format}`).check();
   const fileName = (await window.getByTestId('export-filename').textContent()) ?? '';
   await window.getByTestId('export-run').click();
+  await confirmDialog(window);
   await expect(window.getByTestId('export-result')).toHaveAttribute('data-status', 'saved', {
     timeout: 60_000,
   });
