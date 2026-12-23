@@ -102,7 +102,8 @@ them yourself, see [Packaging](#packaging).
 
 - **Windows**: `CV-Builder-<version>-setup-x64.exe` (or `-arm64`) installs for the current user; or run
   `CV-Builder-<version>-portable-x64.exe` without installing (it unpacks itself each time: a few seconds, with a moving bar). They are unsigned: SmartScreen asks once
-  (_More info → Run anyway_).
+  (_More info → Run anyway_). To update, run the new installer: it says which version it replaces, and your CVs,
+  themes, fonts and backups stay.
 - **macOS** (not tested yet, see above): open the `.dmg` and drag the app to Applications. macOS blocks unsigned
   apps the first time: allow it in System Settings → Privacy & Security → _Open Anyway_ (on older versions,
   right-click → _Open_).

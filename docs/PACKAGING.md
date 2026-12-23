@@ -36,6 +36,10 @@ target with our own script, `build/portable.nsi`, configured in `electron-builde
 small window with a moving bar, in the language of Windows, until the app has a window of its own. zlib instead of
 lzma makes the file about 180 MB instead of 130, and it opens in less than half the time.
 
+**Updating** (ADR 0038): the installer says which version it replaces and that the CVs stay; the app says it once, on the
+first start of another version (`<userData>/versions.json`). `npm run check:update` proves that updating and
+uninstalling leave the data alone, with test installers under another name.
+
 ## How the Windows build is verified
 
 1. The whole E2E battery on a packaged **test build** (temporary data folders, the real data is never used):
@@ -47,7 +51,9 @@ lzma makes the file about 180 MB instead of 130, and it opens in less than half 
 4. Smoke test of the installed app and of the portable `.exe` with `CV_BUILDER_USER_DATA` pointing to a temp folder
    (still honoured by release builds: it only moves the whole profile): the window appears, the welcome screen
    imports the fixture through the open dialog, a PDF exports.
-5. Silent uninstall: `"C:\path\to\temp\install\Uninstall CV Builder.exe" /S` — removes the desktop and
+5. Updating: `npm run check:update`. By hand, with that version still installed, run the installer again: the message
+   names both versions, in the language of Windows; _Cancel_ changes nothing.
+6. Silent uninstall: `"C:\path\to\temp\install\Uninstall CV Builder.exe" /S` — removes the desktop and
    Start-menu shortcuts and the uninstall registry entry (checked). The data folder is kept, as for any
    uninstall.
 

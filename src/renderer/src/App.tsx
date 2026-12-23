@@ -88,6 +88,21 @@ export function App() {
     if (phase === 'ready') adoptLegacyOutputSettings();
   }, [phase]);
 
+  // The first start of another version (ADR 0038): the CVs are still there. Said once, and until it is closed.
+  useEffect(() => {
+    if (phase !== 'ready') return;
+    void window.cvApi
+      .takeVersionChange()
+      .then(({ change, portable }) => {
+        if (change === null) return;
+        const key = change.kind === 'older' ? 'older' : change.from === null ? 'updated' : 'updatedFrom';
+        const said = t(`update.${key}`, { from: change.from ?? '', to: change.to });
+        const text = portable ? `${said} ${t('update.portable')}` : said;
+        useFeedback.getState().notify({ kind: 'success', text, stays: true });
+      })
+      .catch(() => undefined);
+  }, [phase, t]);
+
   // The first time a CV is open, offer the tour (once preferences are known).
   const tutorialDone = useTour((s) => s.tutorialDone);
   useEffect(() => {

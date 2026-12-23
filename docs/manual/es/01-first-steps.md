@@ -37,6 +37,7 @@ CV Builder no necesita que instales nada más: trae su propio entorno de ejecuci
 - Unos 400 MB para la app y 100 MB libres para tu CV, sus copias de seguridad y tus exportaciones.
 - La versión portable se descomprime cada vez que la abres: una ventana pequeña con una barra en movimiento avisa que
   está abriendo.
+- Para actualizar, ejecuta el instalador nuevo o abre el portable nuevo: tus CV, temas, fuentes y copias se conservan.
 
 > Si algo de la computadora estorba — no se puede escribir la carpeta de datos, el disco está casi lleno, falta un
 > archivo de la app — la app lo dice al arrancar, en tu idioma, con lo que hay que hacer.

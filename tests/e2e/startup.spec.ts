@@ -1,8 +1,8 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { _electron as electron, expect, test } from '@playwright/test';
-import { mainPage, ROOT } from './helpers/launch';
+import { FIXTURE_PATH, launchApp, mainPage, ROOT } from './helpers/launch';
 
 /** The startup check (ADR 0028): a computer where the app cannot save stops it with a message, in its language. */
 
@@ -114,5 +114,42 @@ test('a slow start shows a loading screen in the interface language, gone when t
   } finally {
     await app.close();
     rmSync(userData, { recursive: true, force: true });
+  }
+});
+
+test('the first start of another version says once that the CVs are still there', async () => {
+  const userDataDir = mkdtempSync(join(tmpdir(), 'cv-builder-update-'));
+  const version = (JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { version: string })
+    .version;
+  writeFileSync(join(userDataDir, 'preferences.json'), JSON.stringify({ language: 'es' }));
+  mkdirSync(join(userDataDir, 'data'));
+  // Data an earlier version left: a CV in its format, and the record of who opened it.
+  copyFileSync(FIXTURE_PATH, join(userDataDir, 'data', 'cv.json'));
+  writeFileSync(join(userDataDir, 'versions.json'), JSON.stringify({ last: '0.1.0', seen: ['0.1.0'] }));
+  const portable = process.env.PORTABLE_EXECUTABLE_FILE;
+  process.env.PORTABLE_EXECUTABLE_FILE = 'C:/somewhere/CV-Builder-portable.exe';
+  try {
+    const first = await launchApp({ userDataDir, seed: null });
+    try {
+      const notice = first.window.getByTestId('action-notice-text');
+      await expect(notice).toContainText(`de la versión 0.1.0 a la ${version}`);
+      await expect(notice).toContainText('La versión portable y la instalada usan los mismos datos.');
+      expect(first.readProject().profile.name).toBe('Ana Lucía Ejemplo Núñez');
+      await first.window.getByTestId('action-notice-close').click();
+      await expect(notice).toHaveCount(0);
+    } finally {
+      await first.close();
+    }
+    const second = await launchApp({ userDataDir, seed: null });
+    try {
+      await expect(second.window.getByTestId('nav-editor')).toBeVisible();
+      await expect(second.window.getByTestId('action-notice')).toHaveCount(0);
+    } finally {
+      await second.close();
+    }
+  } finally {
+    if (portable === undefined) delete process.env.PORTABLE_EXECUTABLE_FILE;
+    else process.env.PORTABLE_EXECUTABLE_FILE = portable;
+    rmSync(userDataDir, { recursive: true, force: true });
   }
 });

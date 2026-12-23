@@ -94,7 +94,7 @@ Version 0.1.2 (requested 2026-12-23; branch `v0.1.2`), each package on its own f
 24. **Confirmations and notices** — #32 (branch `v0.1.2-confirmations`). ✅ Done 2026-12-23 (ADR 0036).
 25. **Loading screen** — #29 (branch `v0.1.2-splash`). ✅ Done 2026-12-23 (ADR 0037).
 26. **Updating over an older version** — #33 (branch `v0.1.2-update-notice`), after the loading screen: both touch
-    packaging and start-up.
+    packaging and start-up. ✅ Done 2026-12-23 (ADR 0038).
 27. **Documentation pass** — the READMEs, the manual (pictures and videos where flows changed), `CLAUDE.md`, and the
     owner's `/doctor prompt-audit` suggestions applied (item 4 of the request, in each package and once at the end).
 
@@ -1080,6 +1080,10 @@ manual's pictures and videos re-recorded where a flow gains a step.
 **Impact.** Renderer, i18n, manual (pictures, videos, narration). **M.**
 
 ## 33. Say that an update keeps your CVs
+
+**Status.** ✅ Done 2026-12-23 (ADR 0038). The installer says which version it replaces and that the CVs stay, in the
+language of Windows, and recommends cancelling over a newer version. The app says it once on the first start of
+another version, the portable included. `npm run check:update` proves the data stays the same.
 
 **Request** (2026-12-23). The installer, and the portable where it applies, should check whether an earlier version of
 the app is already on the computer and tell the person that it will be replaced by the new one without affecting the

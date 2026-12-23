@@ -18,6 +18,8 @@ export type IconDetails = IpcRequest<typeof IpcChannel.IconsAdd>;
 export interface CvApi {
   getAppInfo(): R<typeof IpcChannel.AppGetInfo>;
   getLegal(): R<typeof IpcChannel.AppGetLegal>;
+  /** The version change to tell the person about, once: later calls answer null. */
+  takeVersionChange(): R<typeof IpcChannel.AppTakeVersionChange>;
   getPreferences(): R<typeof IpcChannel.PreferencesGet>;
   setPreferences(patch: IpcRequest<typeof IpcChannel.PreferencesSet>): R<typeof IpcChannel.PreferencesSet>;
 

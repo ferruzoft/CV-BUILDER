@@ -15,6 +15,7 @@ import { PreferencesStore } from './preferences';
 import { builtinThemesDir, fontsDir, legalFiles, starterKitDir, userFontsDir } from './resources';
 import { checkStartup } from './system/startup-check';
 import { reportStartupProblems } from './system/startup-dialogs';
+import { noteVersion, type VersionChange } from './system/version-marker';
 import { messageLanguage } from '@shared/startup-messages';
 import {
   applySessionSecurity,
@@ -120,6 +121,9 @@ function guardCloseWithFlush(window: BrowserWindow): void {
 
 let mainWindow: BrowserWindow | null = null;
 
+/** Another version opened this data before (ADR 0038): kept until the main window asks for it. */
+let versionChange: VersionChange | null = null;
+
 /** The interface language: the chosen one, else the system's (same rule as the renderer), else Spanish. */
 function interfaceLanguage(preferences: Preferences): UiLanguage {
   if (preferences.language !== null) return preferences.language;
@@ -193,6 +197,12 @@ function registerIpcHandlers(preferences: PreferencesStore): void {
     platform: process.platform,
     isPackaged: app.isPackaged,
   }));
+
+  handle(IpcChannel.AppTakeVersionChange, () => {
+    const change = versionChange;
+    versionChange = null;
+    return { change, portable: process.env.PORTABLE_EXECUTABLE_FILE !== undefined };
+  });
 
   handle(IpcChannel.PreferencesGet, () => forRenderer(preferences.get()));
   handle(IpcChannel.PreferencesSet, async (patch) => {
@@ -281,6 +291,7 @@ if (!gotLock) {
       app.quit();
       return;
     }
+    versionChange = await noteVersion(app.getPath('userData'), app.getVersion()).catch(() => null);
     openMainWindow(splash);
 
     app.on('activate', () => {
