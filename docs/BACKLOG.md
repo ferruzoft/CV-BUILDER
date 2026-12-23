@@ -90,7 +90,7 @@ Version 0.1.2 (requested 2026-12-23; branch `v0.1.2`), each package on its own f
     2026-12-23 (ADR 0034).
 23. **Hardening** — #31 (branch `v0.1.2-hardening`): the audit's findings, fixed and tested. ✅ Done 2026-12-23
     (ADR 0035).
-24. **Confirmations and notices** — #32 (branch `v0.1.2-confirmations`).
+24. **Confirmations and notices** — #32 (branch `v0.1.2-confirmations`). ✅ Done 2026-12-23 (ADR 0036).
 25. **Loading screen** — #29 (branch `v0.1.2-splash`).
 26. **Documentation pass** — the READMEs, the manual (pictures and videos where flows changed), `CLAUDE.md`, and the
     owner's `/doctor prompt-audit` suggestions applied (item 4 of the request, in each package and once at the end).
@@ -1050,6 +1050,12 @@ check that written PDFs and DOCX files contain no active content. Results in `do
 **Impact.** Main (imports), core (exports), tests, i18n. **M–L.**
 
 ## 32. Confirm before acting, report when done
+
+**Status.** ✅ Done 2026-12-23 (ADR 0036). One dialog of the app (native modal, Cancel first, Escape cancels) asks
+before every export, batch export, deletion (item, section, field, language, variant, theme, font, icon), CV
+replacement, backup restore and project-zip import. One notice at the bottom right says it worked, with **Undo** for
+editor changes and **Show in folder** for exports. E2E for each kind; the export videos were re-recorded with the new
+step.
 
 **Request** (2026-12-23). Exporting should ask first whether to export, then say it worked; the same for other actions
 such as deleting.

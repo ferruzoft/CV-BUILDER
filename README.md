@@ -14,7 +14,8 @@ No accounts, no servers, no telemetry: everything stays on your machine.
 - **One CV, many languages**: every text per language (es / pt / en to start, add others), with a panel of
   missing translations.
 - **Your own structure**: sections and fields are data — create, retype, reorder or hide them from the
-  editor; type changes never lose values; undo/redo for everything.
+  editor; type changes never lose values; undo/redo for everything. Deleting or exporting asks first, and a notice
+  says when it is done (with Undo).
 - **Live preview** of the real PDF with zoom and a magnifier, also in a window of its own (a second screen)
   that follows your edits and fits its width.
 - **Variants**: versions of the CV per kind of application (sections, items, limits, a different summary,

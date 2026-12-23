@@ -15,7 +15,8 @@ Sin cuentas, sin servidores, sin telemetría: todo se queda en tu computadora.
 - **Un CV, muchos idiomas**: cada texto por idioma (es / pt / en para empezar, puedes agregar otros), con un
   panel de traducciones pendientes.
 - **Tu propia estructura**: las secciones y los campos son datos — créalos, cámbiales el tipo, reordénalos u
-  ocúltalos desde el editor; cambiar un tipo nunca pierde valores; deshacer y rehacer para todo.
+  ocúltalos desde el editor; cambiar un tipo nunca pierde valores; deshacer y rehacer para todo. Eliminar o exportar
+  pregunta antes, y un aviso dice cuando terminó (con Deshacer).
 - **Vista previa en vivo** del PDF real con zoom y lupa, también en una ventana propia (otra pantalla) que sigue
   tus cambios y se ajusta a su ancho.
 - **Variantes**: versiones del CV para cada tipo de postulación (secciones, elementos, límites, otro resumen,
