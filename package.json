@@ -1,7 +1,7 @@
 {
   "name": "cv-builder",
   "productName": "CV Builder",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Offline-first desktop app to maintain a CV as structured data and export it in multiple designs, formats and languages.",
   "homepage": "https://cv-builder.invalid",
   "private": true,
