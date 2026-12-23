@@ -5,7 +5,8 @@
  * Plain text is deliberately simple for applicant tracking systems: one column, standard
  * headings, one fact per line, dates in a consistent format, "- " bullets, no symbols.
  */
-import type { ResolvedCv, ResolvedItem, ResolvedSection } from '../resolver/types';
+import { emailLink } from '../resolver/resolve';
+import type { ResolvedCv, ResolvedItem, ResolvedLink, ResolvedSection } from '../resolver/types';
 
 // ---------------------------------------------------------------- shared helpers
 
@@ -47,6 +48,33 @@ export function escapeMarkdown(text: string): string {
   return text.replace(/([\\`*_[\]<>|])/g, '\\$1').replace(/^(#{1,6}\s|[-+]\s|\d+\.\s)/, '\\$1');
 }
 
+const MARKDOWN_TARGET_UNSAFE = new Set('()[]<>\\');
+
+/**
+ * A link target Markdown cannot misread: parentheses, brackets, angle brackets, backslashes, spaces and control
+ * characters are percent-encoded, so a crafted URL stays one link (SA-20261223-08).
+ */
+export function markdownTarget(url: string): string {
+  let out = '';
+  for (const c of url) {
+    const code = c.codePointAt(0) ?? 0;
+    const unsafe = MARKDOWN_TARGET_UNSAFE.has(c) || code <= 0x20 || code === 0x7f || /\s/u.test(c);
+    out += !unsafe
+      ? c
+      : code < 0x80
+        ? `%${code.toString(16).toUpperCase().padStart(2, '0')}`
+        : encodeURIComponent(c);
+  }
+  return out;
+}
+
+/** A safe link as `[display](target)`; any other link as plain text. */
+function mdLink(link: ResolvedLink): string {
+  return link.safe
+    ? `[${escapeMarkdown(link.display)}](${markdownTarget(link.url)})`
+    : escapeMarkdown(link.display);
+}
+
 export function renderMarkdown(cv: ResolvedCv): string {
   const md = escapeMarkdown;
   const out: string[] = [];
@@ -56,8 +84,8 @@ export function renderMarkdown(cv: ResolvedCv): string {
   const contact = [
     p.location && md(p.location),
     p.phone && md(p.phone),
-    p.email && `[${md(p.email)}](mailto:${p.email})`,
-    ...p.links.map((l) => (l.safe ? `[${md(l.display)}](${l.url})` : md(l.display))),
+    p.email && mdLink(emailLink(p.email)),
+    ...p.links.map(mdLink),
   ].filter((x): x is string => typeof x === 'string' && x !== '');
   if (contact.length) out.push(contact.join(' · '), '');
 
@@ -92,7 +120,10 @@ export function renderMarkdown(cv: ResolvedCv): string {
         if (item.bullets.length) out.push('');
         for (const t of item.tags) out.push(`**${md(t.label)}:** ${t.values.map(md).join(', ')}`, '');
         for (const d of item.details)
-          out.push(`**${md(d.label)}:** ${d.url?.safe ? `[${md(d.text)}](${d.url.url})` : md(d.text)}`, '');
+          out.push(
+            `**${md(d.label)}:** ${d.url?.safe ? mdLink({ ...d.url, display: d.text }) : md(d.text)}`,
+            '',
+          );
       }
     }
     if (section.footnote) out.push(`*${md(section.footnote)}*`, '');

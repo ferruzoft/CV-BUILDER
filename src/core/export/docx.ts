@@ -42,6 +42,7 @@ import { itemName, ratedName } from '../render/html';
 import { PAGE_DIMENSIONS_MM } from '../render/base-css';
 import { ratingAltText } from '../render/rating-graphics';
 import { ratingImage, type Deflate, type GraphicRatingStyle } from '../render/rating-raster';
+import { emailLink } from '../resolver/resolve';
 import type { ResolvedCv, ResolvedItem, ResolvedLink, ResolvedSection } from '../resolver/types';
 import { findFont } from '../themes/fonts';
 import { defaultDisplay, type DisplayMode, type DocxStyle, type Theme } from '../themes/manifest';
@@ -563,13 +564,7 @@ function contactItems(ctx: Ctx, style: RunStyle): ParagraphChild[][] {
   if (p.location) items.push([run(ctx, p.location, style)]);
   if (p.phone) items.push([run(ctx, p.phone, style)]);
   if (p.email) {
-    items.push([
-      linkRun(
-        ctx,
-        { label: 'email', url: `mailto:${p.email}`, display: p.email, safe: !/\s/.test(p.email) },
-        { size: style.size, color: ctx.colors.link },
-      ),
-    ]);
+    items.push([linkRun(ctx, emailLink(p.email), { size: style.size, color: ctx.colors.link })]);
   }
   for (const l of p.links) items.push([linkRun(ctx, l, { size: style.size })]);
   return items;

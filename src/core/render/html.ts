@@ -5,6 +5,7 @@
  * Semantic structure (header, section/h2, ul/li, article) gives the tagged PDF a correct logical
  * structure and reading order. All user text is escaped; links are emitted only for https:/mailto:.
  */
+import { emailLink } from '../resolver/resolve';
 import type { ResolvedCv, ResolvedItem, ResolvedLink, ResolvedSection } from '../resolver/types';
 import { defaultDisplay, type DisplayMode, type Theme } from '../themes/manifest';
 import { BASE_CSS, PAGE_DIMENSIONS_MM, pageCss, tokenCss } from './base-css';
@@ -47,8 +48,7 @@ function header(cv: ResolvedCv, theme: Theme): string {
   const contact = [
     p.location && esc(p.location),
     p.phone && esc(p.phone),
-    p.email &&
-      link({ label: 'email', url: `mailto:${p.email}`, display: p.email, safe: !/\s/.test(p.email) }),
+    p.email && link(emailLink(p.email)),
     ...p.links.map((l) => link(l)),
   ].filter((x): x is string => typeof x === 'string' && x !== '');
   const top =

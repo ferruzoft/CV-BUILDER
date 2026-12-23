@@ -41,6 +41,12 @@ export interface ResolveOptions {
 
 export const HEADLINE_SEPARATOR = ' · ';
 
+/**
+ * A plain e-mail address: no spaces, no second `@`, nothing a mail program would read as a parameter (`?attach=`)
+ * and nothing Markdown would read as link syntax (SA-20261223-08).
+ */
+const PLAIN_EMAIL = /^[^\s@<>()[\]\\,;:"?&/]+@[^\s@<>()[\]\\,;:"?&/]+$/;
+
 export function toLink(label: string, url: string): ResolvedLink {
   const trimmed = url.trim();
   let safe: boolean;
@@ -48,7 +54,7 @@ export function toLink(label: string, url: string): ResolvedLink {
     const parsed = new URL(trimmed);
     safe =
       (parsed.protocol === 'https:' && parsed.username === '' && parsed.password === '') ||
-      parsed.protocol === 'mailto:';
+      (parsed.protocol === 'mailto:' && PLAIN_EMAIL.test(trimmed.slice('mailto:'.length)));
   } catch {
     safe = false;
   }
@@ -58,6 +64,12 @@ export function toLink(label: string, url: string): ResolvedLink {
     .replace(/^www\./i, '')
     .replace(/\/$/, '');
   return { label, url: trimmed, display, safe };
+}
+
+/** The profile's e-mail as a link: a `mailto:` only when it is a plain address, otherwise shown as text. */
+export function emailLink(email: string): ResolvedLink {
+  const trimmed = email.trim();
+  return { label: 'email', url: `mailto:${trimmed}`, display: trimmed, safe: PLAIN_EMAIL.test(trimmed) };
 }
 
 class TextResolver {
