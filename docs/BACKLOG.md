@@ -103,8 +103,8 @@ Version 0.1.2 (requested 2026-12-23; branch `v0.1.2`), each package on its own f
 All recommendations below were accepted by the user on 2026-12-19 (D14 and D15, added later, the same day).
 D16–D21 were accepted by the user on 2026-12-20. Packages 10–12 wait until the user asks to start them.
 D22–D27 were accepted by the user on 2026-12-21, with the order of packages 13–16.
-D33–D36 (version 0.1.2) were accepted by the user on 2026-12-23; D37 (item 33, requested the same day) is proposed
-and waits for the user's acceptance. D28 was accepted by the user on 2026-12-22; D29 is on hold; D30–D32 were accepted on 2026-12-22, D31 narrowed by the
+D33–D36 (version 0.1.2) were accepted by the user on 2026-12-23; D37 (item 33, requested the same day) was accepted
+by the user on 2026-12-23 too. D28 was accepted by the user on 2026-12-22; D29 is on hold; D30–D32 were accepted on 2026-12-22, D31 narrowed by the
 user to free voices only: Piper, or the voices built into Windows (no paid or cloud service).
 
 | Id  | Question                                                                                                | Recommendation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
