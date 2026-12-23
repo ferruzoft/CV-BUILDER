@@ -1,0 +1,123 @@
+/**
+ * Hostile imports found in the 2026-12-23 audit (docs/security/audit-2026-12-23.md). Every input is built here from
+ * the fictitious fixture.
+ */
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { fromJsonResume, jsonResumeSchema } from '@core/export/json-resume';
+import { idAllocator } from '@core/model/ids';
+import { MAX_SECTION_ITEMS } from '@core/model/schema';
+import { parseDocument } from '@core/model/validate';
+import { ProjectStore } from '../../src/main/storage/project-store';
+import { fixtureDocument } from './core/helpers';
+
+let dir: string;
+let store: ProjectStore;
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'cv-limits-'));
+  store = new ProjectStore(join(dir, 'data'));
+});
+
+afterEach(() => {
+  rmSync(dir, { recursive: true, force: true });
+});
+
+/** `[[[…]]]`, `depth` levels deep, as JSON text (building it as an object would need the same depth to stringify). */
+const deepJson = (depth: number) => '['.repeat(depth) + ']'.repeat(depth);
+
+/** The fixture document as JSON text with `marker` (a JSON literal) put where the test says. */
+function documentWith(place: (doc: ReturnType<typeof fixtureDocument>) => void): string {
+  const doc = fixtureDocument();
+  place(doc);
+  return JSON.stringify(doc);
+}
+
+describe('SA-20261223-01: nesting depth of free-form values', () => {
+  const DEEP = '"__DEEP__"';
+
+  it.each([
+    [
+      'an item value',
+      (doc: ReturnType<typeof fixtureDocument>) => {
+        doc.sections[0]!.items[0]!.values.x = '__DEEP__';
+      },
+    ],
+    [
+      'a field default',
+      (doc: ReturnType<typeof fixtureDocument>) => {
+        doc.sections[0]!.fields[0]!.defaultValue = '__DEEP__';
+      },
+    ],
+  ])('refuses %s nested thousands of levels deep and keeps the current project', async (_where, place) => {
+    const current = fixtureDocument();
+    await store.save(current);
+    const before = readFileSync(store.cvPath, 'utf8');
+
+    const file = join(dir, 'deep.json');
+    writeFileSync(file, documentWith(place).replace(DEEP, deepJson(3000)));
+    const result = await store.importFile(file);
+
+    expect(result).toMatchObject({ status: 'error', reason: 'invalid' });
+    expect(readFileSync(store.cvPath, 'utf8')).toBe(before);
+  });
+
+  it('refuses such a document at the schema, whichever way it arrives (save, load, IPC)', () => {
+    const json = JSON.parse(
+      documentWith((doc) => {
+        doc.sections[0]!.items[0]!.values.x = '__DEEP__';
+      }).replace(DEEP, deepJson(100)),
+    ) as unknown;
+    expect(parseDocument(json).ok).toBe(false);
+  });
+
+  it('caps the items of a section', () => {
+    const doc = fixtureDocument();
+    const items = doc.sections[0]!.items;
+    doc.sections[0]!.items = Array.from({ length: MAX_SECTION_ITEMS + 1 }, (_, i) => ({
+      ...items[0]!,
+      id: `i-${i}`,
+    }));
+    expect(parseDocument(doc).ok).toBe(false);
+  });
+
+  it('still accepts the nesting real values use', () => {
+    expect(parseDocument(fixtureDocument()).ok).toBe(true);
+    const doc = fixtureDocument();
+    doc.sections[0]!.items[0]!.values.x = { a: [{ b: { c: ['d'] } }] };
+    expect(parseDocument(doc).ok).toBe(true);
+  });
+});
+
+describe('SA-20261223-02: JSON Resume import time', () => {
+  it('imports thousands of items with the same name in linear time', () => {
+    // Past the schema's cap on purpose: the id allocation itself must stay linear.
+    const json = {
+      basics: { name: 'Jane Example' },
+      work: Array.from({ length: 20_000 }, () => ({ name: 'a', position: 'a' })),
+    } as Parameters<typeof fromJsonResume>[0];
+    const started = performance.now();
+    const { document } = fromJsonResume(json);
+    expect(performance.now() - started).toBeLessThan(1000);
+    const ids = document.sections.flatMap((s) => s.items.map((i) => `${s.id}/${i.id}`));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('refuses a JSON Resume with more items in a section than a CV can use', () => {
+    const result = jsonResumeSchema.safeParse({
+      work: Array.from({ length: 20_000 }, () => ({ name: 'a' })),
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('idAllocator hands out base, base-2, base-3… without repeating, in linear time', () => {
+    const next = idAllocator();
+    expect([next('A'), next('a'), next('a-2'), next('a')]).toEqual(['a', 'a-2', 'a-2-2', 'a-3']);
+    const many = idAllocator();
+    const started = performance.now();
+    for (let i = 0; i < 50_000; i++) many('same');
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+});

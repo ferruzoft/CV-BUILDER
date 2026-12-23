@@ -12,6 +12,29 @@ import { PARTIAL_DATE_PATTERN } from '../dates/partial-date';
 
 export const CURRENT_SCHEMA_VERSION = 3;
 
+/**
+ * Deepest nesting a free-form value (item values, field defaults) may have. Real values use three or four levels; a
+ * file nested thousands of levels deep would be saved and then fail to reach the window (SA-20261223-01).
+ */
+export const MAX_VALUE_DEPTH = 32;
+
+/** Most items one section (or one imported list) may hold: far more than any CV, few enough to stay fast. */
+export const MAX_SECTION_ITEMS = 1000;
+
+function withinDepth(value: unknown, levels: number): boolean {
+  if (value === null || typeof value !== 'object') return true;
+  if (levels === 0) return false;
+  for (const child of Array.isArray(value) ? value : Object.values(value)) {
+    if (!withinDepth(child, levels - 1)) return false;
+  }
+  return true;
+}
+
+/** Any JSON value, at most {@link MAX_VALUE_DEPTH} levels deep (checked without deep recursion). */
+const freeValueSchema = z.unknown().refine((value) => withinDepth(value, MAX_VALUE_DEPTH), {
+  error: `Nested more than ${MAX_VALUE_DEPTH} levels deep`,
+});
+
 // ---------------------------------------------------------------- primitives
 
 export const localeCodeSchema = z.string().regex(LOCALE_CODE_PATTERN, 'Invalid locale code');
@@ -89,7 +112,7 @@ export const fieldDefinitionSchema = z
     visible: z.boolean(),
     role: z.enum(FIELD_ROLES).optional(),
     /** Value given to new items. Validated against the field type at runtime. */
-    defaultValue: z.unknown().optional(),
+    defaultValue: freeValueSchema.optional(),
     /** `select` only. */
     options: z.array(selectOptionSchema).optional(),
     /** `rating` only (default 5). */
@@ -130,7 +153,7 @@ export const sectionItemSchema = z.strictObject({
   id: idSchema,
   visible: z.boolean(),
   /** fieldId → value. The shape of each value depends on its field definition. */
-  values: z.record(z.string(), z.unknown()),
+  values: z.record(z.string(), freeValueSchema),
 });
 export type SectionItem = z.infer<typeof sectionItemSchema>;
 
@@ -148,7 +171,7 @@ export const sectionSchema = z
     /** `auto`: by end date desc, then start date desc. `manual`: array order. */
     sortMode: z.enum(['auto', 'manual']),
     fields: z.array(fieldDefinitionSchema).min(1),
-    items: z.array(sectionItemSchema),
+    items: z.array(sectionItemSchema).max(MAX_SECTION_ITEMS),
     /** Optional closing line, e.g. "Also: WebdriverIO, Cucumber…". */
     footnote: localizedTextSchema.optional(),
   })
