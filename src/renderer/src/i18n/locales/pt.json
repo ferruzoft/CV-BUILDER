@@ -71,15 +71,17 @@
     "restore": "Restaurar",
     "exportFile": {
       "title": "Exportar “{{file}}”?",
-      "body": "{{format}} da variante “{{variant}}” em {{locale}}. Em seguida você escolhe onde salvar; o arquivo é conferido depois de gravado."
+      "body": "{{format}} da variante “{{variant}}” em {{locale}}. Em seguida você escolhe onde salvar; o arquivo é conferido depois de gravado.",
+      "bodyAll": "{{format}} com todos os seus dados, em todos os idiomas. Em seguida você escolhe onde salvar; o arquivo é conferido depois de gravado."
     },
     "batch": {
-      "title": "Exportar {{count}} arquivos?",
+      "title_one": "Exportar 1 arquivo?",
+      "title_other": "Exportar {{count}} arquivos?",
       "body": "Em seguida você escolhe uma pasta. Cada arquivo é conferido depois de gravado; arquivos com o mesmo nome nessa pasta são substituídos."
     },
     "removeItem": {
       "title": "Excluir “{{name}}”?",
-      "body": "Você pode desfazer logo em seguida com Desfazer (Ctrl+Z)."
+      "body": "Você pode desfazer logo em seguida."
     },
     "removeSection": {
       "title": "Excluir a seção “{{name}}”?"
@@ -93,7 +95,7 @@
     },
     "deleteVariant": {
       "title": "Excluir a variante “{{name}}”?",
-      "body": "Só a variante sai: os dados do seu currículo ficam. Você pode desfazer logo em seguida com Desfazer (Ctrl+Z)."
+      "body": "Só a variante sai: os dados do seu currículo ficam. Você pode desfazer logo em seguida."
     },
     "deleteTheme": {
       "title": "Excluir o tema “{{name}}”?",
@@ -121,12 +123,13 @@
     "openFolder": "Mostrar na pasta",
     "exported": "“{{file}}” salvo.",
     "exportedUnverified": "“{{file}}” salvo, mas a conferência encontrou diferenças: veja abaixo.",
-    "batch": "{{count}} arquivos salvos.",
-    "batchWithErrors": "{{count}} arquivos salvos; {{failed}} não puderam ser gravados: veja abaixo.",
     "removed": "“{{name}}” excluído.",
     "languageRemoved": "{{locale}} removido dos idiomas do currículo.",
     "variantDeleted": "Variante “{{name}}” excluída.",
-    "themeDeleted": "Tema “{{name}}” movido para a lixeira."
+    "themeDeleted": "Tema “{{name}}” movido para a lixeira.",
+    "batch_one": "1 arquivo salvo.",
+    "batch_other": "{{count}} arquivos salvos.",
+    "batchProblems": "Arquivos salvos: {{count}}. Não gravados: {{failed}}; com diferenças na conferência: {{unverified}}. Veja abaixo."
   },
   "importError": {
     "tooLarge": "O arquivo é grande demais.",

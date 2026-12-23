@@ -105,7 +105,8 @@ export function ExportScreen() {
     // Ask first, say what will be written (ADR 0036); the save dialog then asks where.
     const ok = await confirmAction({
       title: t('confirm.exportFile.title', { file: fileName }),
-      body: t('confirm.exportFile.body', {
+      // The CV Builder JSON holds every language; the other formats one variant in one language.
+      body: t(settings.format === 'json' ? 'confirm.exportFile.bodyAll' : 'confirm.exportFile.body', {
         format: t(`export.formats.${settings.format}.name`),
         variant: stored.name,
         locale: exportLocale,

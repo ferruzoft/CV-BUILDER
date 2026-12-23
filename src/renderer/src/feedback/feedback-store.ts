@@ -41,6 +41,10 @@ interface FeedbackState {
   answer: (ok: boolean) => void;
   notify: (notice: Omit<Notice, 'id' | 'actions'> & { actions?: NoticeAction[] }) => void;
   dismiss: () => void;
+  /** The person is on the notice (pointer or focus): it stays until they leave. */
+  hold: () => void;
+  /** They left: a success notice gets its full time again. */
+  release: () => void;
 }
 
 let nextId = 1;
@@ -65,30 +69,44 @@ export const useFeedback = create<FeedbackState>()((set, get) => ({
   },
 
   notify({ kind, text, actions = [] }) {
-    if (timer !== null) clearTimeout(timer);
     const id = nextId++;
     set({ notice: { id, kind, text, actions } });
-    timer =
-      kind === 'success'
-        ? setTimeout(() => {
-            if (get().notice?.id === id) set({ notice: null });
-          }, NOTICE_MS)
-        : null;
+    startTimer(get().notice, () => {
+      if (get().notice?.id === id) set({ notice: null });
+    });
   },
 
   dismiss() {
-    if (timer !== null) clearTimeout(timer);
-    timer = null;
+    stopTimer();
     set({ notice: null });
   },
+
+  hold() {
+    stopTimer();
+  },
+
+  release() {
+    const notice = get().notice;
+    startTimer(notice, () => {
+      if (get().notice?.id === notice?.id) set({ notice: null });
+    });
+  },
 }));
+
+function stopTimer(): void {
+  if (timer !== null) clearTimeout(timer);
+  timer = null;
+}
+
+/** Success notices close by themselves; errors stay until closed. */
+function startTimer(notice: Notice | null, close: () => void): void {
+  stopTimer();
+  if (notice?.kind === 'success') timer = setTimeout(close, NOTICE_MS);
+}
 
 /** Shorthands for components and stores. */
 export const confirmAction = (request: ConfirmRequest): Promise<boolean> =>
   useFeedback.getState().confirm(request);
 export const notifySuccess = (text: string, actions: NoticeAction[] = []): void => {
   useFeedback.getState().notify({ kind: 'success', text, actions });
-};
-export const notifyError = (text: string): void => {
-  useFeedback.getState().notify({ kind: 'error', text });
 };

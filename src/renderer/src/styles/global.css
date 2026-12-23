@@ -183,7 +183,7 @@ select {
   --warning-bg: #fff4d6;
   --warning-text: #7a4b00; /* 7.0:1 on --warning-bg */
   --error-text: #b42318; /* 6.0:1 on white */
-  --danger-contrast: #ffffff; /* 6.0:1 on --error-text */
+  --danger-contrast: #ffffff; /* 6.6:1 on --error-text */
   --info-bg: #e8f0fe;
 }
 
@@ -194,7 +194,7 @@ select {
     --warning-bg: #3d2e00;
     --warning-text: #ffd166;
     --error-text: #ff8a80;
-    --danger-contrast: #2b0b08; /* 8.9:1 on --error-text */
+    --danger-contrast: #2b0b08; /* 8.0:1 on --error-text */
     --info-bg: #1c2a44;
   }
 }
@@ -2371,10 +2371,15 @@ input[aria-invalid='true'] {
   margin-top: var(--space-4);
 }
 
-.button--danger-solid {
+.button--danger-solid,
+.button--danger-solid:hover:not(:disabled) {
   background: var(--error-text);
   color: var(--danger-contrast);
   border-color: var(--error-text);
+}
+
+.button--danger-solid:hover:not(:disabled) {
+  filter: brightness(0.9);
 }
 
 .notices {

@@ -165,3 +165,38 @@ test('a batch export asks first, with the number of files', async () => {
   await cancelDialog(window);
   await expect(window.getByTestId('batch-results')).toHaveCount(0);
 });
+
+test('restoring a backup and importing a project zip ask first; cancelling changes nothing', async () => {
+  const { window } = ctx;
+  await window.getByTestId('nav-settings').click();
+  await window.getByTestId('backup-now').click();
+  const rows = window.getByTestId('backup-row');
+  await expect(rows.first()).toBeVisible();
+  const before = await rows.count();
+  await rows.first().getByTestId('backup-restore').click();
+  await expect(window.getByTestId('confirm-dialog')).toBeVisible();
+  await cancelDialog(window);
+  await expect(rows).toHaveCount(before);
+  await expect(window.locator('[data-testid="backup-row"][data-reason="before-restore"]')).toHaveCount(0);
+
+  await window.getByTestId('zip-import').click();
+  await cancelDialog(window);
+  await expect(window.getByTestId('zip-message')).toHaveCount(0);
+});
+
+test('the notice stays while the pointer is on it', async () => {
+  const { window } = ctx;
+  await window.getByTestId('nav-editor').click();
+  await window.getByTestId('tree-experience').click();
+  const card = window.locator('.item-card').first();
+  await card.locator('summary').click();
+  await card.getByTestId('item-remove').click();
+  await confirmDialog(window);
+  const notice = window.getByTestId('action-notice');
+  await notice.hover();
+  // Longer than a notice lasts on its own (10 s).
+  await window.waitForTimeout(11_000);
+  await expect(notice).toBeVisible();
+  await window.getByTestId('notice-undo').click();
+  await expect(notice).toHaveCount(0);
+});

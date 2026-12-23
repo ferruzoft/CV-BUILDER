@@ -16,7 +16,7 @@ import type { CvApi } from '@shared/api';
 import { useOutputSettings } from '../store/output-settings';
 import { useProjectStore } from '../store/project-store';
 import { formatBytes } from './ResultCard';
-import { confirmAction, notifySuccess } from '../feedback/feedback-store';
+import { confirmAction, useFeedback } from '../feedback/feedback-store';
 
 type BatchResult = Awaited<ReturnType<CvApi['exportBatch']>>;
 
@@ -112,20 +112,26 @@ export function useBatchSelection(doc: CvDocument | null): BatchSelection {
       if (written.status === 'done') {
         const saved = written.results.filter((r) => r.status === 'saved');
         const failed = written.results.length - saved.length;
+        const unverified = saved.filter((r) => !r.verified).length;
         const first = saved[0];
-        notifySuccess(
-          failed > 0
-            ? t('done.batchWithErrors', { count: saved.length, failed })
-            : t('done.batch', { count: saved.length }),
-          first
-            ? [
-                {
-                  label: t('done.openFolder'),
-                  testId: 'notice-open-folder',
-                  run: () => void window.cvApi.revealExport(first.path),
-                },
-              ]
-            : [],
+        const actions = first
+          ? [
+              {
+                label: t('done.openFolder'),
+                testId: 'notice-open-folder',
+                run: () => void window.cvApi.revealExport(first.path),
+              },
+            ]
+          : [];
+        // Anything not written, or written but not as meant, is not a success: that notice stays until closed.
+        useFeedback.getState().notify(
+          failed > 0 || unverified > 0
+            ? {
+                kind: 'error',
+                text: t('done.batchProblems', { count: saved.length, failed, unverified }),
+                actions,
+              }
+            : { kind: 'success', text: t('done.batch', { count: saved.length }), actions },
         );
       }
     } finally {

@@ -71,15 +71,17 @@
     "restore": "Restore",
     "exportFile": {
       "title": "Export “{{file}}”?",
-      "body": "{{format}} of the variant “{{variant}}” in {{locale}}. Next you choose where to save it; the file is checked after it is written."
+      "body": "{{format}} of the variant “{{variant}}” in {{locale}}. Next you choose where to save it; the file is checked after it is written.",
+      "bodyAll": "{{format}} with all your data, in every language. Next you choose where to save it; the file is checked after it is written."
     },
     "batch": {
-      "title": "Export {{count}} files?",
+      "title_one": "Export 1 file?",
+      "title_other": "Export {{count}} files?",
       "body": "Next you choose a folder. Each file is checked after it is written; files with the same name in that folder are replaced."
     },
     "removeItem": {
       "title": "Delete “{{name}}”?",
-      "body": "You can undo it right after with Undo (Ctrl+Z)."
+      "body": "You can undo it right after."
     },
     "removeSection": {
       "title": "Delete the section “{{name}}”?"
@@ -93,19 +95,19 @@
     },
     "deleteVariant": {
       "title": "Delete the variant “{{name}}”?",
-      "body": "Only the variant goes: your CV data stays. You can undo it right after with Undo (Ctrl+Z)."
+      "body": "Only the variant goes: your CV data stays. You can undo it right after."
     },
     "deleteTheme": {
       "title": "Delete the theme “{{name}}”?",
-      "body": "Its folder is moved to the recycle bin. Variants that use it switch to the default theme."
+      "body": "Its folder is moved to the trash. Variants that use it switch to the default theme."
     },
     "deleteFont": {
       "title": "Delete the font “{{family}}”?",
-      "body": "Its files are moved to the recycle bin."
+      "body": "Its files are moved to the trash."
     },
     "deleteIcon": {
       "title": "Delete the icon “{{name}}”?",
-      "body": "Its file is moved to the recycle bin."
+      "body": "Its file is moved to the trash."
     },
     "restoreBackup": {
       "title": "Restore the copy from {{date}}?",
@@ -121,12 +123,13 @@
     "openFolder": "Show in folder",
     "exported": "Saved “{{file}}”.",
     "exportedUnverified": "Saved “{{file}}”, but the check found differences: see below.",
-    "batch": "{{count}} files saved.",
-    "batchWithErrors": "{{count}} files saved; {{failed}} could not be written: see below.",
     "removed": "“{{name}}” deleted.",
     "languageRemoved": "{{locale}} removed from the CV languages.",
     "variantDeleted": "Variant “{{name}}” deleted.",
-    "themeDeleted": "Theme “{{name}}” moved to the recycle bin."
+    "themeDeleted": "Theme “{{name}}” moved to the trash.",
+    "batch_one": "1 file saved.",
+    "batch_other": "{{count}} files saved.",
+    "batchProblems": "Files saved: {{count}}. Not written: {{failed}}; with differences in the check: {{unverified}}. See below."
   },
   "importError": {
     "tooLarge": "The file is too large.",
@@ -471,7 +474,7 @@
       "add": "Add a font…",
       "requirements": "TrueType (.ttf) files of one family: the regular one, plus bold and italic if you have them. Its licence must allow embedding (open licences such as SIL OFL do), and it must have the accents of Spanish and Portuguese.",
       "added": "Font “{{family}}” added ({{styles}}) and chosen for this theme.",
-      "deleted": "Font “{{family}}” moved to the recycle bin.",
+      "deleted": "Font “{{family}}” moved to the trash.",
       "inUse": "“{{family}}” is still used by {{themes}}: choose another font in those themes first.",
       "delete": "Delete the font {{family}}",
       "deleteShort": "Delete",
@@ -514,7 +517,7 @@
       "deleteShort": "Delete",
       "added": "Icon «{{name}}» added and chosen for this theme.",
       "saved": "Icon «{{name}}» saved.",
-      "deleted": "Icon «{{name}}» moved to the recycle bin.",
+      "deleted": "Icon «{{name}}» moved to the trash.",
       "inUse": "«{{name}}» is still the icon of {{themes}}: choose another icon in those themes first.",
       "inVariant": "«{{name}}» is still the icon of the variants {{variants}}: choose another one there first.",
       "notFound": "«{{name}}» is no longer among your icons.",

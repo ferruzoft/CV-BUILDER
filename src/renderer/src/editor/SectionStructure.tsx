@@ -487,7 +487,6 @@ function impactLines(
   t: TFunction,
   fieldName: (id: string) => string,
 ): { lines: string[]; danger: boolean } {
-  const props = { fieldName };
   let lines: string[];
   let danger = false;
   switch (p.kind) {
@@ -516,7 +515,7 @@ function impactLines(
     case 'removeField':
       danger = true;
       lines = [
-        t('structure.impact.removeField', { name: props.fieldName(p.fieldId), items: p.itemsWithValue }),
+        t('structure.impact.removeField', { name: fieldName(p.fieldId), items: p.itemsWithValue }),
         t('structure.impact.canUndo'),
       ];
       break;
@@ -526,11 +525,11 @@ function impactLines(
       lines = [
         p.kind === 'fieldType'
           ? t('structure.impact.fieldType', {
-              name: props.fieldName(p.fieldId),
+              name: fieldName(p.fieldId),
               type: t(`structure.type.${p.type}`),
             })
           : t(p.value ? 'structure.impact.makeTranslatable' : 'structure.impact.makeSingle', {
-              name: props.fieldName(p.fieldId),
+              name: fieldName(p.fieldId),
             }),
         t('structure.impact.values', { withValue: i.withValue, exact: i.withValue - i.inexact.length }),
         ...(i.inexact.length
@@ -542,7 +541,7 @@ function impactLines(
                   .map((x) => `«${x.before}»`)
                   .join(', '),
               }),
-              t('structure.impact.keepsOriginal', { name: `${props.fieldName(p.fieldId)} (original)` }),
+              t('structure.impact.keepsOriginal', { name: `${fieldName(p.fieldId)} (original)` }),
             ]
           : [t('structure.impact.allExact')]),
       ];

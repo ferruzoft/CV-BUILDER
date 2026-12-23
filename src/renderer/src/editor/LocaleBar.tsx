@@ -22,13 +22,15 @@ export function LocaleBar({ pendingPerLocale }: { pendingPerLocale: Record<strin
 
   /** Runs an operation that may fail with a LocaleChangeError; shows the error instead of applying. */
   const tryApply = (op: (d: CvDocument) => CvDocument | LocaleChangeError): boolean => {
-    const result = op(doc);
+    // The document as it is now (a confirmation may have been open in between), as its own undo step.
+    const current = useProjectStore.getState().document ?? doc;
+    const result = op(current);
     if (typeof result === 'string') {
       setError(result);
       return false;
     }
     setError(null);
-    apply(() => result);
+    apply(() => result, { checkpoint: true });
     return true;
   };
 

@@ -94,7 +94,7 @@ export function RatingIcons({
 
   const remove = async (icon: IconSummary) => {
     setMessage(null);
-    // Variants live in the project (the renderer has it); themes are checked by main.
+    // Variants live in the project, themes in the list the renderer has; main checks themes again when deleting.
     const users = variants.filter((v) => v.ratingIcon === icon.id);
     if (users.length > 0) {
       setMessage({

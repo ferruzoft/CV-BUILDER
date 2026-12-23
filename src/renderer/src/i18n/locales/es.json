@@ -71,15 +71,17 @@
     "restore": "Restaurar",
     "exportFile": {
       "title": "¿Exportar «{{file}}»?",
-      "body": "{{format}} de la variante «{{variant}}» en {{locale}}. A continuación eliges dónde guardarlo; el archivo se revisa después de escribirlo."
+      "body": "{{format}} de la variante «{{variant}}» en {{locale}}. A continuación eliges dónde guardarlo; el archivo se revisa después de escribirlo.",
+      "bodyAll": "{{format}} con todos tus datos, en todos los idiomas. A continuación eliges dónde guardarlo; el archivo se revisa después de escribirlo."
     },
     "batch": {
-      "title": "¿Exportar {{count}} archivos?",
+      "title_one": "¿Exportar 1 archivo?",
+      "title_other": "¿Exportar {{count}} archivos?",
       "body": "A continuación eliges una carpeta. Cada archivo se revisa después de escribirlo; los archivos con el mismo nombre en esa carpeta se reemplazan."
     },
     "removeItem": {
       "title": "¿Eliminar «{{name}}»?",
-      "body": "Puedes deshacerlo justo después con Deshacer (Ctrl+Z)."
+      "body": "Puedes deshacerlo justo después."
     },
     "removeSection": {
       "title": "¿Eliminar la sección «{{name}}»?"
@@ -93,7 +95,7 @@
     },
     "deleteVariant": {
       "title": "¿Eliminar la variante «{{name}}»?",
-      "body": "Solo se elimina la variante: los datos de tu CV se quedan. Puedes deshacerlo justo después con Deshacer (Ctrl+Z)."
+      "body": "Solo se elimina la variante: los datos de tu CV se quedan. Puedes deshacerlo justo después."
     },
     "deleteTheme": {
       "title": "¿Eliminar el tema «{{name}}»?",
@@ -121,12 +123,13 @@
     "openFolder": "Mostrar en la carpeta",
     "exported": "Se guardó «{{file}}».",
     "exportedUnverified": "Se guardó «{{file}}», pero la revisión encontró diferencias: míralas abajo.",
-    "batch": "Se guardaron {{count}} archivos.",
-    "batchWithErrors": "Se guardaron {{count}} archivos; {{failed}} no se pudieron escribir: míralos abajo.",
     "removed": "Se eliminó «{{name}}».",
     "languageRemoved": "Se quitó {{locale}} de los idiomas del CV.",
     "variantDeleted": "Se eliminó la variante «{{name}}».",
-    "themeDeleted": "El tema «{{name}}» se envió a la papelera."
+    "themeDeleted": "El tema «{{name}}» se envió a la papelera.",
+    "batch_one": "Se guardó 1 archivo.",
+    "batch_other": "Se guardaron {{count}} archivos.",
+    "batchProblems": "Archivos guardados: {{count}}. Sin escribir: {{failed}}; con diferencias en la revisión: {{unverified}}. Míralos abajo."
   },
   "importError": {
     "tooLarge": "El archivo es demasiado grande.",
