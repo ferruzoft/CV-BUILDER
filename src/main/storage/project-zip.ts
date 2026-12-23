@@ -23,6 +23,7 @@ import { adoptIcon, loadUserIcons, MAX_ICON_FILE_BYTES } from '../icons/icon-lib
 import { MAX_STYLESHEET_BYTES } from '../themes/theme-registry';
 import { atomicWriteFile } from './atomic-write';
 import { MAX_IMPORT_BYTES, type ImportResult, type ProjectStore } from './project-store';
+import { describeError } from '../error-text';
 
 export const ZIP_MARKER = 'cv-builder-project.json';
 export const MAX_ZIP_BYTES = 30 * 1024 * 1024;
@@ -193,7 +194,7 @@ export async function importProjectZip(
     }
     bytes = await readFile(zipPath);
   } catch (error) {
-    return { status: 'error', reason: 'io', message: error instanceof Error ? error.message : String(error) };
+    return { status: 'error', reason: 'io', message: describeError(error) };
   }
 
   if ((zipEntryCount(bytes) ?? 0) > MAX_ENTRIES) {
@@ -247,7 +248,7 @@ export async function importProjectZip(
     return {
       status: 'error',
       reason: 'corrupt',
-      message: error instanceof Error ? error.message : String(error),
+      message: describeError(error),
     };
   }
 
@@ -325,7 +326,7 @@ export async function importProjectZip(
       return {
         status: 'error',
         reason: 'corrupt',
-        message: error instanceof Error ? error.message : String(error),
+        message: describeError(error),
       };
     }
   }

@@ -18,6 +18,7 @@ import {
   type FontFamily,
 } from '@core/themes/fonts';
 import { atomicWriteFile, toPrettyJson } from '../storage/atomic-write';
+import { describeError } from '../error-text';
 
 export const MAX_FONT_FILE_BYTES = 10 * 1024 * 1024;
 export const FONT_STYLES = ['regular', 'bold', 'italic', 'boldItalic'] as const;
@@ -118,7 +119,7 @@ export async function loadUserFonts(dir: string): Promise<{ fonts: FontFamily[];
     } catch (error) {
       errors.push({
         folder: join(dir, folder),
-        message: error instanceof Error ? error.message : String(error),
+        message: describeError(error),
       });
     }
   }
@@ -242,7 +243,7 @@ export async function addFontFamily(
     }
     return fail('io', 'No free folder name for the font.');
   } catch (error) {
-    return fail('io', error instanceof Error ? error.message : String(error));
+    return fail('io', describeError(error));
   } finally {
     if (staging !== null) await rm(staging, { recursive: true, force: true }).catch(() => undefined);
   }

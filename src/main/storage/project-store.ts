@@ -16,6 +16,7 @@ import { createEmptyDocument } from '@core/project/empty';
 import { MAX_DOCUMENT_BYTES, type CvDocument } from '@core/model/schema';
 import { parseDocument } from '@core/model/validate';
 import { atomicWriteFile, fileTimestamp, toPrettyJson } from './atomic-write';
+import { describeError } from '../error-text';
 
 /** Largest project file imported: the same as a document over IPC (SA-20261223-11). */
 export const MAX_IMPORT_BYTES = MAX_DOCUMENT_BYTES;
@@ -50,7 +51,7 @@ export type ImportResult =
   | { status: 'error'; reason: 'tooLarge' | 'corrupt' | 'invalid' | 'newerVersion' | 'io'; message: string };
 
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  return describeError(error);
 }
 
 async function exists(path: string): Promise<boolean> {

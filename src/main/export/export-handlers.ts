@@ -21,6 +21,7 @@ import { createUserTheme, isInside, updateUserTheme } from '../themes/theme-stor
 import { pickFile, pickFiles } from '../file-dialogs';
 import { ExportService } from './export-service';
 import { testHook } from '../test-hooks';
+import { describeError } from '../error-text';
 
 const FILTER_NAMES: Record<ExportFormat, string> = {
   pdf: 'PDF',
@@ -47,9 +48,10 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
         ...result,
         fonts: userFonts.fonts,
         icons: userIcons.icons,
+        // Shown on the Themes screen: the folder's own name, not where the profile lives (SA-20261223-09).
         errors: [
-          ...userFonts.errors,
-          ...result.errors,
+          ...userFonts.errors.map((e) => ({ folder: `fonts/${basename(e.folder)}`, message: e.message })),
+          ...result.errors.map((e) => ({ folder: `themes/${basename(e.folder)}`, message: e.message })),
           ...userIcons.errors.map((e) => ({ folder: `icons/${e.file}`, message: e.message })),
         ],
       };
@@ -105,7 +107,7 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
       registry = null;
       return { status: 'saved', themeId: manifest.id } as const;
     } catch (error) {
-      return { status: 'error', message: error instanceof Error ? error.message : String(error) } as const;
+      return { status: 'error', message: describeError(error) } as const;
     }
   });
 
@@ -163,7 +165,7 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
       lastDirectory = dirname(target);
       return { status: 'saved', fileName: basename(target) } as const;
     } catch (error) {
-      return { status: 'error', message: error instanceof Error ? error.message : String(error) } as const;
+      return { status: 'error', message: describeError(error) } as const;
     }
   });
 
@@ -189,7 +191,7 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
         return {
           status: 'error',
           reason: 'io',
-          message: error instanceof Error ? error.message : String(error),
+          message: describeError(error),
         } as const;
       }
     }
@@ -235,7 +237,7 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
       return {
         status: 'error',
         reason: 'io',
-        message: error instanceof Error ? error.message : String(error),
+        message: describeError(error),
       } as const;
     }
     const result = await addIcon(userIconsDir(), text, details);
@@ -249,7 +251,7 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
       registry = null;
       return result;
     } catch (error) {
-      return { status: 'error', message: error instanceof Error ? error.message : String(error) } as const;
+      return { status: 'error', message: describeError(error) } as const;
     }
   });
 
@@ -331,7 +333,7 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
         missingTranslations: built.cv.missingTranslations.length,
       } as const;
     } catch (error) {
-      return { status: 'error', message: error instanceof Error ? error.message : String(error) } as const;
+      return { status: 'error', message: describeError(error) } as const;
     }
   });
 
@@ -392,7 +394,7 @@ export function registerExportHandlers(handle: ReturnType<typeof createIpcRegist
             pageCount: null,
             verified: false,
             mismatches: [],
-            message: error instanceof Error ? error.message : String(error),
+            message: describeError(error),
           });
         }
         const last = results[results.length - 1];

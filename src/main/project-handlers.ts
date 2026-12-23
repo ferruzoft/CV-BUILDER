@@ -10,6 +10,7 @@ import { buildStarterKit } from './storage/starter-kit';
 import { ProjectStore } from './storage/project-store';
 import { exportProjectZip, importProjectZip } from './storage/project-zip';
 import { testHook } from './test-hooks';
+import { describeError } from './error-text';
 
 async function isFile(path: string): Promise<boolean> {
   try {
@@ -89,7 +90,7 @@ export function registerProjectHandlers(handle: ReturnType<typeof createIpcRegis
       );
       return { status: 'saved', fileName: basename(target), size, themes } as const;
     } catch (error) {
-      return { status: 'error', message: error instanceof Error ? error.message : String(error) } as const;
+      return { status: 'error', message: describeError(error) } as const;
     }
   });
 
@@ -136,7 +137,7 @@ export function registerProjectHandlers(handle: ReturnType<typeof createIpcRegis
       await atomicWriteFile(target, await buildStarterKit(starterKitDir(), language));
       return { status: 'saved', fileName: basename(target) } as const;
     } catch (error) {
-      return { status: 'error', message: error instanceof Error ? error.message : String(error) } as const;
+      return { status: 'error', message: describeError(error) } as const;
     }
   });
 

@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { findFont } from '@core/themes/fonts';
 import { themeManifestSchema, type Theme } from '@core/themes/manifest';
 import { firstStylesheetProblem } from '@core/themes/stylesheet-policy';
+import { describeError } from '../error-text';
 
 export const MAX_STYLESHEET_BYTES = 256 * 1024;
 
@@ -67,7 +68,7 @@ export async function loadThemes(builtinDir: string, userDir: string): Promise<T
         }
         themes.push(theme);
       } catch (error) {
-        errors.push({ folder, message: error instanceof Error ? error.message : String(error) });
+        errors.push({ folder, message: describeError(error) });
       }
     }
   }

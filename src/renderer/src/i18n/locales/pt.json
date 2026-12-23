@@ -60,6 +60,9 @@
     "newerVersion": "O projeto foi criado com uma versão mais recente do aplicativo.",
     "io": "Não foi possível ler o arquivo do projeto."
   },
+  "error": {
+    "unexpected": "Algo deu errado: {{message}}"
+  },
   "importError": {
     "tooLarge": "O arquivo é grande demais.",
     "corrupt": "O arquivo não é um JSON válido.",
@@ -504,7 +507,8 @@
     "pages": "Páginas",
     "fontsEmbedded": "Fontes incorporadas",
     "tooLarge": "O arquivo é grande demais para inspecionar (máx. 30 MB).",
-    "unsupported": "Não é um arquivo PDF nem DOCX."
+    "unsupported": "Não é um arquivo PDF nem DOCX.",
+    "unreadable": "Não foi possível ler o arquivo: ele está danificado ou não é de fato um PDF ou DOCX."
   },
   "parser": {
     "title": "O que o parser vê",

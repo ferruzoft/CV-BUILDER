@@ -26,6 +26,7 @@ import { themeManifestSchema, type Theme, type ThemeManifest } from '@core/theme
 import { firstStylesheetProblem } from '@core/themes/stylesheet-policy';
 import { atomicWriteFile, toPrettyJson } from '../storage/atomic-write';
 import { MAX_STYLESHEET_BYTES } from './theme-registry';
+import { describeError } from '../error-text';
 
 export const THEME_MARKER = 'cv-builder-theme.json';
 const MAX_ZIP_BYTES = 45 * 1024 * 1024; // up to four font files of 10 MB
@@ -224,7 +225,7 @@ async function readZip(path: string): Promise<ThemeFiles | ThemeImportError> {
     return { manifest, css, fonts, ...(icon !== undefined ? { icon } : {}) };
   } catch (e) {
     if (e instanceof TooLarge) return error('tooLarge', e.message);
-    return error('corrupt', e instanceof Error ? e.message : String(e));
+    return error('corrupt', describeError(e));
   }
 }
 
@@ -290,7 +291,7 @@ async function readFolder(manifestPath: string): Promise<ThemeFiles | ThemeImpor
     };
   } catch (e) {
     if (e instanceof TooLarge) return error('tooLarge', e.message);
-    return error('io', e instanceof Error ? e.message : String(e));
+    return error('io', describeError(e));
   }
 }
 
@@ -313,7 +314,7 @@ export async function importThemePackage(
   try {
     read = fileName === 'manifest.json' ? await readFolder(path) : await readZip(path);
   } catch (e) {
-    return error('io', e instanceof Error ? e.message : String(e));
+    return error('io', describeError(e));
   }
   if ('status' in read) return read;
   const cssProblem = firstStylesheetProblem(read.css);
@@ -409,7 +410,7 @@ async function install(
     }
     return error('invalid', `No free id for "${original}".`);
   } catch (e) {
-    return error('io', e instanceof Error ? e.message : String(e));
+    return error('io', describeError(e));
   } finally {
     if (staging !== null) await rm(staging, { recursive: true, force: true }).catch(() => undefined);
   }
