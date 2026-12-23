@@ -84,12 +84,12 @@ of its version and reaches `main` with the approved version.
 21. **v0.1.1 — voice-over** — #27 (branch `v0.1.1-voice-over`), last: it re-records every video once, with the
     flows of #26 included. ✅ Done 2026-12-22 (ADR 0033).
 
-Version 0.2.0 (requested 2026-12-23; branch `v0.2.0`), each package on its own feature branch:
+Version 0.1.2 (requested 2026-12-23; branch `v0.1.2`), each package on its own feature branch:
 
-22. **Security skills** — #30 (branch `v0.2.0-security-skills`), first: its audit feeds the next package.
-23. **Hardening** — #31 (branch `v0.2.0-hardening`): the audit's findings, fixed and tested.
-24. **Confirmations and notices** — #32 (branch `v0.2.0-confirmations`).
-25. **Loading screen** — #29 (branch `v0.2.0-splash`).
+22. **Security skills** — #30 (branch `v0.1.2-security-skills`), first: its audit feeds the next package.
+23. **Hardening** — #31 (branch `v0.1.2-hardening`): the audit's findings, fixed and tested.
+24. **Confirmations and notices** — #32 (branch `v0.1.2-confirmations`).
+25. **Loading screen** — #29 (branch `v0.1.2-splash`).
 26. **Documentation pass** — the READMEs, the manual (pictures and videos where flows changed), `CLAUDE.md`, and the
     owner's `/doctor prompt-audit` suggestions applied (item 4 of the request, in each package and once at the end).
 
@@ -98,7 +98,7 @@ Version 0.2.0 (requested 2026-12-23; branch `v0.2.0`), each package on its own f
 All recommendations below were accepted by the user on 2026-12-19 (D14 and D15, added later, the same day).
 D16–D21 were accepted by the user on 2026-12-20. Packages 10–12 wait until the user asks to start them.
 D22–D27 were accepted by the user on 2026-12-21, with the order of packages 13–16.
-D33–D36 (version 0.2.0) wait for the user. D28 was accepted by the user on 2026-12-22; D29 is on hold; D30–D32 were accepted on 2026-12-22, D31 narrowed by the
+D33–D36 (version 0.1.2) wait for the user. D28 was accepted by the user on 2026-12-22; D29 is on hold; D30–D32 were accepted on 2026-12-22, D31 narrowed by the
 user to free voices only: Piper, or the voices built into Windows (no paid or cloud service).
 
 | Id  | Question                                                                                                | Recommendation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
