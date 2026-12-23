@@ -56,6 +56,23 @@ export interface LaunchedApp {
   readProject(): CvJson;
 }
 
+/** The main window, once the loading screen that opens before it (ADR 0037) is gone. */
+export async function mainPage(app: ElectronApplication): Promise<Page> {
+  let main: Page | undefined;
+  await expect
+    .poll(
+      () => {
+        const pages = app.windows();
+        main = pages.find((w) => w.url().endsWith('/index.html'));
+        return main !== undefined && pages.length === 1;
+      },
+      { timeout: 30_000, intervals: [50] },
+    )
+    .toBe(true);
+  if (!main) throw new Error('the main window did not open');
+  return main;
+}
+
 /**
  * Launches the app with an isolated userData folder so tests never touch real data.
  * Uses the packaged executable when CV_BUILDER_E2E_EXECUTABLE is set.
@@ -83,7 +100,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
       ? await electron.launch({ executablePath, env, ...colorScheme })
       : await electron.launch({ args: [ROOT], env, ...colorScheme });
 
-  const window = await app.firstWindow();
+  const window = await mainPage(app);
   await window.waitForLoadState('domcontentloaded');
 
   let closed = false;

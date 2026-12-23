@@ -182,6 +182,16 @@ describe('the pull-request scan (ADR 0034)', () => {
       expect(byFile('.mcp.json')).toContain('claude-instructions');
       expect(byFile('src/renderer/CLAUDE.md')).toContain('claude-instructions');
       expect(byFile('vitest.config.mts')).toContain('build-config');
+      for (const path of [
+        'electron-builder.portable.yml',
+        'scripts/build-portable.mjs',
+        'build/portable.nsi',
+      ]) {
+        expect(
+          scanDiff(diffOf(path, ['x'])).flags.map((f) => f.rule),
+          path,
+        ).toContain('build-config');
+      }
     });
 
     it('flags a binary that is not a picture, video or font even in their folders, and a renamed guard', () => {

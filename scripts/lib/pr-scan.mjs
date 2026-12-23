@@ -114,7 +114,7 @@ const FILE_RULES = [
   {
     rule: 'build-config',
     severity: 'medium',
-    re: /^(electron-builder\.yml|electron\.vite\.config\.ts|build\/|vite\.config|(vitest|playwright)\.config|tsconfig.*\.json$)/,
+    re: /^(electron-builder(\.[\w-]+)?\.yml|scripts\/build-portable\.mjs|electron\.vite\.config\.ts|build\/|vite\.config|(vitest|playwright)\.config|tsconfig.*\.json$)/,
     why: 'Changes how the app is built or packaged (fuses, files shipped, installer scripts).',
   },
   {

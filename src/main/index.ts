@@ -22,6 +22,7 @@ import {
   openExternalSafely,
   secureWebPreferences,
 } from './security';
+import { openSplash, type Splash } from './splash-window';
 import { testHook } from './test-hooks';
 
 const devServerUrl = app.isPackaged ? undefined : process.env.ELECTRON_RENDERER_URL;
@@ -43,7 +44,10 @@ app.enableSandbox();
 registerAppSchemeAsPrivileged();
 hardenAllWebContents(devServerUrl);
 
-function createMainWindow(): BrowserWindow {
+/** The main window is shown by then even if its page never reports it is ready: a loading screen must end. */
+const SHOW_ANYWAY_MS = 20_000;
+
+function createMainWindow(onShown?: () => void): BrowserWindow {
   const window = new BrowserWindow({
     width: 1440,
     height: 900,
@@ -57,10 +61,25 @@ function createMainWindow(): BrowserWindow {
   });
   assignWindowRole(window.webContents, 'main');
 
-  window.once('ready-to-show', () => {
+  let shown = false;
+  const show = (): void => {
+    if (shown || window.isDestroyed()) return;
+    shown = true;
+    clearTimeout(fallback);
     // Open maximized; width/height above are the size it restores to.
     window.maximize();
     window.show();
+    onShown?.();
+  };
+  const fallback = setTimeout(show, SHOW_ANYWAY_MS);
+  // Tests can make the start slow, to see the loading screen (ADR 0037).
+  const slow = Number(testHook('CV_BUILDER_E2E_SLOW_START_MS') ?? 0);
+  window.once('ready-to-show', () => {
+    if (slow > 0) setTimeout(show, slow);
+    else show();
+  });
+  window.once('closed', () => {
+    clearTimeout(fallback);
   });
   guardCloseWithFlush(window);
 
@@ -141,8 +160,8 @@ let manualWindow: ManualWindowController | null = null;
 let previewWindow: PreviewWindowController | null = null;
 let exportHandlers: { dispose(): void } | null = null;
 
-function openMainWindow(): void {
-  const window = createMainWindow();
+function openMainWindow(splash?: Splash): void {
+  const window = createMainWindow(() => splash?.close());
   mainWindow = window;
   window.on('closed', () => {
     mainWindow = null;
@@ -238,6 +257,8 @@ if (!gotLock) {
     nativeTheme.on('updated', syncWindowBackground);
     applySessionSecurity(devServerUrl);
     handleAppScheme(join(__dirname, '../renderer'), fontsDir(), userFontsDir());
+    // On screen as early as possible: the rest of the start happens behind it (ADR 0037).
+    const splash = openSplash(interfaceLanguage(preferences.get()));
     applyMenu(interfaceLanguage(preferences.get()));
     registerIpcHandlers(preferences);
     // What can still fail on this computer (ADR 0028): told in the person's language, before any window.
@@ -249,16 +270,18 @@ if (!gotLock) {
       ...(Number.isFinite(minFree) && minFree > 0 ? { minFreeBytes: minFree } : {}),
     })
       .then((problems) => {
+        if (problems.length > 0) splash.hide();
         const chosen = preferences.get().language;
         const language = messageLanguage([chosen, ...app.getPreferredSystemLanguages(), app.getLocale()]);
         return reportStartupProblems(problems, language);
       })
       .catch(() => true);
     if (!proceed) {
+      splash.close();
       app.quit();
       return;
     }
-    openMainWindow();
+    openMainWindow(splash);
 
     app.on('activate', () => {
       if (mainWindow === null) openMainWindow();

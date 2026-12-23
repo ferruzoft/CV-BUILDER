@@ -58,7 +58,9 @@ only in the session scratchpad, and those files are deleted afterwards.
   `CV_BUILDER_E2E_SCALE` (fixed device scale factor for visual snapshots), `CV_BUILDER_E2E_SKIP_INTRO=1`
   (first-run setup and tour offer treated as seen; the E2E helper sets it unless `intro: true`),
   `CV_BUILDER_E2E_DIALOG_LOG` (startup problems written to that file as JSON lines instead of shown; ADR 0028),
-  `CV_BUILDER_E2E_MIN_FREE_BYTES` (free-space threshold of the startup check, to force its warning).
+  `CV_BUILDER_E2E_MIN_FREE_BYTES` (free-space threshold of the startup check, to force its warning),
+  `CV_BUILDER_E2E_SLOW_START_MS` (holds the main window back, to see the loading screen; ADR 0037).
+  Tests get the main window from `mainPage(app)`, not `app.firstWindow()`, which is the loading screen.
   Release builds (`npm run dist:*`, `--mode release`) ignore every `CV_BUILDER_E2E_*` and ship with the inspector
   fuse off; packaged E2E runs on a test build (`package-e2e.sh`), never published (ADR 0035).
 - The repository's address contains the owner's user name, which `check:privacy` treats as private: it never goes

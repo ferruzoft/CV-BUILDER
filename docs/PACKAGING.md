@@ -30,6 +30,12 @@ What goes into the app (ADR 0015):
   Windows `.ico`, the macOS `.icns` and the Linux sizes from it. To change it, edit the SVG and render it at
   1024 × 1024 with a transparent background (any SVG renderer; the PNG must keep its alpha channel).
 
+**The portable** (ADR 0037) unpacks itself to a temporary folder at every start, which takes a few seconds, and deletes
+that folder when the app closes. `dist:win` builds it last (`scripts/build-portable.mjs`): electron-builder's nsis
+target with our own script, `build/portable.nsi`, configured in `electron-builder.portable.yml`. The script shows a
+small window with a moving bar, in the language of Windows, until the app has a window of its own. zlib instead of
+lzma makes the file about 180 MB instead of 130, and it opens in less than half the time.
+
 ## How the Windows build is verified
 
 1. The whole E2E battery on a packaged **test build** (temporary data folders, the real data is never used):

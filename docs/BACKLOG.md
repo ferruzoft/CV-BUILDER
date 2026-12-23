@@ -92,7 +92,7 @@ Version 0.1.2 (requested 2026-12-23; branch `v0.1.2`), each package on its own f
 23. **Hardening** — #31 (branch `v0.1.2-hardening`): the audit's findings, fixed and tested. ✅ Done 2026-12-23
     (ADR 0035).
 24. **Confirmations and notices** — #32 (branch `v0.1.2-confirmations`). ✅ Done 2026-12-23 (ADR 0036).
-25. **Loading screen** — #29 (branch `v0.1.2-splash`).
+25. **Loading screen** — #29 (branch `v0.1.2-splash`). ✅ Done 2026-12-23 (ADR 0037).
 26. **Updating over an older version** — #33 (branch `v0.1.2-update-notice`), after the loading screen: both touch
     packaging and start-up.
 27. **Documentation pass** — the READMEs, the manual (pictures and videos where flows changed), `CLAUDE.md`, and the
@@ -990,6 +990,10 @@ this bug, made permanent). Pictures re-captured where the layout changed.
 **Impact.** Renderer CSS (and maybe a fold button), E2E. **M.**
 
 ## 29. A loading screen while the app starts
+
+**Status.** ✅ Done 2026-12-23 (ADR 0037). Measured: the app opens in 1.5–2 s, but the portable spent 16 s unpacking with
+nothing on screen. It now shows a window with a moving bar, in the language of Windows, in under a second, and opens
+in about 7 s. The app has its own loading screen, shown only when starting is slow.
 
 **Request** (2026-12-23). After installing, or when opening the portable version, the app takes a while to appear; a
 loading bar or animation should show that it is starting.

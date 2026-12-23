@@ -110,7 +110,7 @@ Windows: descarga el instalador desde [Releases](../../releases/latest). Los ins
 genéralos tú, consulta [Empaquetado](#empaquetado).
 
 - **Windows**: `CV-Builder-<version>-setup-x64.exe` (o `-arm64`) se instala para el usuario actual; o ejecuta
-  `CV-Builder-<version>-portable-x64.exe` sin instalar. No están firmados: SmartScreen pregunta una vez
+  `CV-Builder-<version>-portable-x64.exe` sin instalar (se descomprime cada vez: unos segundos, con una barra en movimiento). No están firmados: SmartScreen pregunta una vez
   (_Más información → Ejecutar de todas formas_).
 - **macOS** (todavía sin probar, ver arriba): abre el `.dmg` y arrastra la app a Aplicaciones. macOS bloquea las
   apps sin firmar la primera vez: permite abrirla en Configuración del Sistema → Privacidad y seguridad (en
