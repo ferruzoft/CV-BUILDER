@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HistoryButtons } from './editor/HistoryButtons';
+import { ConfirmDialog } from './feedback/ConfirmDialog';
+import { Notices } from './feedback/Notices';
 import { SaveIndicator } from './editor/SaveIndicator';
 import { EditorScreen } from './screens/EditorScreen';
 import { ExportScreen } from './screens/ExportScreen';
@@ -89,7 +91,22 @@ export function App() {
     if (phase === 'ready' && tutorialDone === false) useTour.getState().offerIfNeeded();
   }, [phase, tutorialDone]);
 
-  if (phase !== 'ready') return <WelcomeScreen />;
+  // The confirmation dialog and the notices serve every screen, the welcome screen included (ADR 0036).
+  const feedback = (
+    <>
+      <ConfirmDialog />
+      <Notices />
+    </>
+  );
+
+  if (phase !== 'ready') {
+    return (
+      <>
+        <WelcomeScreen />
+        {feedback}
+      </>
+    );
+  }
 
   return (
     <div className="app-shell">
@@ -139,6 +156,7 @@ export function App() {
       </main>
       <TourOffer />
       <TourOverlay />
+      {feedback}
     </div>
   );
 }
