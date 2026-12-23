@@ -88,6 +88,7 @@ test('a slow start shows a loading screen in the interface language, gone when t
       : await electron.launch({ args: [ROOT], env });
   try {
     const splash = await app.firstWindow();
+    await splash.locator('#splash-text').waitFor({ state: 'attached' });
     const seen = await splash.evaluate(() => ({
       url: location.href,
       lang: document.documentElement.lang,

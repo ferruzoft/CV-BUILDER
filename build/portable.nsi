@@ -30,9 +30,15 @@ LoadLanguageFile "${NSISDIR}\Contrib\Language files\PortugueseBR.nlf"
 LangString opening 1033 "Opening CV Builder. This takes a few seconds…"
 LangString opening 3082 "Abriendo CV Builder. Tarda unos segundos…"
 LangString opening 1046 "Abrindo o CV Builder. Leva alguns segundos…"
-LangString failed 1033 "CV Builder could not be unpacked. Check that this disk has at least 1 GB free, and try again."
-LangString failed 3082 "No se pudo descomprimir CV Builder. Revisa que este disco tenga al menos 1 GB libre e inténtalo de nuevo."
-LangString failed 1046 "Não foi possível descompactar o CV Builder. Verifique se este disco tem pelo menos 1 GB livre e tente de novo."
+LangString failed 1033 "CV Builder could not be unpacked. It needs about 500 MB free on the disk of the temporary folder:$\r$\n$TEMP"
+LangString failed 3082 "No se pudo descomprimir CV Builder. Necesita unos 500 MB libres en el disco de la carpeta temporal:$\r$\n$TEMP"
+LangString failed 1046 "Não foi possível descompactar o CV Builder. Ele precisa de cerca de 500 MB livres no disco da pasta temporária:$\r$\n$TEMP"
+LangString blocked 1033 "CV Builder could not be opened. An antivirus may have blocked it: allow it there, or use the installer instead."
+LangString blocked 3082 "No se pudo abrir CV Builder. Quizá lo bloqueó un antivirus: permítelo ahí o usa el instalador."
+LangString blocked 1046 "Não foi possível abrir o CV Builder. Talvez um antivírus o tenha bloqueado: permita-o ali ou use o instalador."
+
+; Bytes the unpacked app needs, with room to spare (the app checks the space for its own data).
+!define NEEDED_BYTES 500000000
 
 !define PBS_MARQUEE 0x08
 
@@ -88,52 +94,25 @@ Function showOpening
   System::Call 'user32::MoveWindow(p $HWNDPARENT, i r5, i r6, i r7, i r4, i 1)'
 FunctionEnd
 
-Section
-  SetDetailsPrint none
-  ; A folder of this run alone: opening the portable twice never touches the files of the one already open.
-  StrCpy $INSTDIR "$PLUGINSDIR\app"
-  SetOutPath $INSTDIR
-  ClearErrors
-  SetOverwrite try
-  File /r "${PROJECT_DIR}\release\${VERSION}\win-unpacked\*.*"
-  ${If} ${Errors}
-    HideWindow
-    MessageBox MB_OK|MB_ICONSTOP "$(failed)" /SD IDOK
-    SetErrorLevel 112 ; ERROR_DISK_FULL
-    SetOutPath $EXEDIR
-    RMDir /r $INSTDIR
-    Quit
-  ${EndIf}
-
-  System::Call 'Kernel32::SetEnvironmentVariable(t, t)i ("PORTABLE_EXECUTABLE_DIR", "$EXEDIR").r0'
-  System::Call 'Kernel32::SetEnvironmentVariable(t, t)i ("PORTABLE_EXECUTABLE_FILE", "$EXEPATH").r0'
-  System::Call 'Kernel32::SetEnvironmentVariable(t, t)i ("PORTABLE_EXECUTABLE_APP_FILENAME", "${APP_FILENAME}").r0'
-  ${StdUtils.GetAllParameters} $R0 0
-  ${StdUtils.ExecShellWaitEx} $R1 $R2 "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "open" "$R0"
-
-  ; Stay until the app shows a window (its loading screen or the main one), at most 15 seconds.
-  ${For} $R3 1 150
-    StrCpy $R4 0
+; $R4: a window the app shows (its loading screen, the main one, or the message of a startup problem), or 0.
+!macro findAppWindow CLASS
+  ${If} $R4 = 0
     ${Do}
-      FindWindow $R4 "Chrome_WidgetWin_1" "${PRODUCT_NAME}" 0 $R4
+      FindWindow $R4 "${CLASS}" "${PRODUCT_NAME}" 0 $R4
       ${If} $R4 = 0
         ${ExitDo}
       ${EndIf}
-      System::Call 'user32::IsWindowVisible(p R4) i .R5'
+      StrCpy $R5 0
+      ${If} $R4 <> $HWNDPARENT
+        System::Call 'user32::IsWindowVisible(p R4) i .R5'
+      ${EndIf}
     ${LoopUntil} $R5 <> 0
-    ${If} $R4 <> 0
-      ${ExitFor}
-    ${EndIf}
-    Sleep 100
-  ${Next}
-  HideWindow
-
-  ${If} $R1 == "ok"
-    ${StdUtils.WaitForProcEx} $R3 $R2
-    SetErrorLevel $R3
   ${EndIf}
-  ; Windows holds the app's files for a moment after it ends: try again until they are gone (10 seconds at most), or
-  ; every start would leave hundreds of MB behind.
+!macroend
+
+; Windows holds the app's files for a moment after it ends: try again until they are gone (10 seconds at most), or
+; every start would leave hundreds of MB behind.
+Function removeApp
   SetOutPath $EXEDIR
   ${For} $R3 1 40
     RMDir /r $INSTDIR
@@ -142,4 +121,66 @@ Section
     ${EndIf}
     Sleep 250
   ${Next}
+FunctionEnd
+
+!macro stopWith MESSAGE CODE
+  HideWindow
+  MessageBox MB_OK|MB_ICONSTOP "$(${MESSAGE})" /SD IDOK
+  Call removeApp
+  SetErrorLevel ${CODE}
+  Quit
+!macroend
+
+; NSIS itself asks to retry when a write fails halfway; giving up there ends here.
+Function .onInstFailed
+  !insertmacro stopWith failed 112
+FunctionEnd
+
+Section
+  SetDetailsPrint none
+  ; A folder of this run alone: opening the portable twice never touches the files of the one already open.
+  StrCpy $INSTDIR "$PLUGINSDIR\app"
+  System::Call 'kernel32::GetDiskFreeSpaceEx(t "$PLUGINSDIR", *l .r0, *l, *l) i .r1'
+  ${If} $1 <> 0
+    System::Int64Op $0 < ${NEEDED_BYTES}
+    Pop $2
+    ${If} $2 = 1
+      !insertmacro stopWith failed 112 ; ERROR_DISK_FULL
+    ${EndIf}
+  ${EndIf}
+  SetOutPath $INSTDIR
+  ClearErrors
+  SetOverwrite try
+  File /r "${PROJECT_DIR}\release\${VERSION}\win-unpacked\*.*"
+  ${If} ${Errors}
+    !insertmacro stopWith failed 112
+  ${EndIf}
+
+  System::Call 'Kernel32::SetEnvironmentVariable(t, t)i ("PORTABLE_EXECUTABLE_DIR", "$EXEDIR").r0'
+  System::Call 'Kernel32::SetEnvironmentVariable(t, t)i ("PORTABLE_EXECUTABLE_FILE", "$EXEPATH").r0'
+  System::Call 'Kernel32::SetEnvironmentVariable(t, t)i ("PORTABLE_EXECUTABLE_APP_FILENAME", "${APP_FILENAME}").r0'
+  ${StdUtils.GetAllParameters} $R0 0
+  ${StdUtils.ExecShellWaitEx} $R1 $R2 "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "open" "$R0"
+
+  ${If} $R1 != "ok"
+    !insertmacro stopWith blocked 5 ; ERROR_ACCESS_DENIED
+  ${EndIf}
+
+  ; Stay until the app shows a window or ends, at most 15 seconds.
+  ${For} $R3 1 150
+    StrCpy $R4 0
+    !insertmacro findAppWindow "Chrome_WidgetWin_1"
+    !insertmacro findAppWindow "#32770"
+    System::Call 'kernel32::WaitForSingleObject(p R2, i 0) i .R6'
+    ${If} $R4 <> 0
+    ${OrIf} $R6 = 0
+      ${ExitFor}
+    ${EndIf}
+    Sleep 100
+  ${Next}
+  HideWindow
+
+  ${StdUtils.WaitForProcEx} $R7 $R2
+  Call removeApp
+  SetErrorLevel $R7
 SectionEnd

@@ -49,7 +49,8 @@ export async function launch(lang, { project = true, video = null } = {}) {
   // Not the loading screen that opens before the main window (ADR 0037).
   const isMain = (w) => w.url().endsWith('/index.html');
   let page = app.windows().find(isMain);
-  while (!page) {
+  for (let tries = 0; !page; tries++) {
+    if (tries > 600) throw new Error('The main window did not open in 30 s.');
     await new Promise((done) => setTimeout(done, 50));
     page = app.windows().find(isMain);
   }

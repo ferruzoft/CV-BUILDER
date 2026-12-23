@@ -35,7 +35,7 @@ describe('the portable window while it unpacks (build/portable.nsi)', () => {
       'SpanishInternational',
       'PortugueseBR',
     ]);
-    for (const text of ['opening', 'failed']) {
+    for (const text of ['opening', 'failed', 'blocked']) {
       const ids = [...nsi.matchAll(new RegExp(`^LangString ${text} (\\d+) "(.+)"`, 'gm'))].map((m) => m[1]);
       expect(ids).toEqual(['1033', '3082', '1046']);
     }

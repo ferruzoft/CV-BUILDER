@@ -1,4 +1,4 @@
-import { BrowserWindow, nativeTheme } from 'electron';
+import { app, BrowserWindow, nativeTheme } from 'electron';
 import type { UiLanguage } from '@shared/preferences';
 import { putRenderDocument } from './app-protocol';
 import { secureWebPreferences } from './security';
@@ -51,15 +51,19 @@ export function openSplash(language: UiLanguage): Splash {
   void Promise.all([loaded, waited]).then(showIfWanted);
   // A loading screen that fails to load is not worth stopping the app for.
   void window.loadURL(page.url).catch(() => undefined);
+  const close = (): void => {
+    wanted = false;
+    page.release();
+    app.off('before-quit', close);
+    if (!window.isDestroyed()) window.destroy();
+  };
+  // A window that cannot be closed would cancel quitting the app.
+  app.on('before-quit', close);
   return {
     hide() {
       wanted = false;
       if (!window.isDestroyed()) window.hide();
     },
-    close() {
-      wanted = false;
-      page.release();
-      if (!window.isDestroyed()) window.destroy();
-    },
+    close,
   };
 }

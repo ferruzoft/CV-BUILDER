@@ -30,9 +30,10 @@ or animation. D33 proposed a splash window in the app, and the packager's pictur
   (`script` option, `electron-builder.portable.yml`). Its `portable` target cannot be customized. The script:
   - shows a small window with the app's icon, a sentence and a moving bar, in the language of Windows (Spanish,
     Portuguese, English otherwise);
-  - keeps it until the app has a visible window;
+  - keeps it until the app has a visible window (the message of a startup problem counts) or ends;
   - packs with zlib: 50 MB more to download once, half the wait at every start;
-  - says so when the disk is full, instead of failing silently;
+  - checks the free space first, and says so when the app cannot be unpacked or opened (an antivirus), instead of
+    failing silently;
   - unpacks to a folder of its own for each run, and retries deleting it. Windows holds the `.exe` for a moment after
     the app ends, and a single attempt often left about 250 MB in the temporary folder.
 - **The app has a loading screen** (`src/main/splash-window.ts`): frameless, 480 × 270, with the icon, the name and a
@@ -43,6 +44,17 @@ or animation. D33 proposed a splash window in the app, and the packager's pictur
   - It cannot be closed by hand (as the only window, that would quit the app), and it hides while a startup problem
     (ADR 0028) is shown.
   - The main window shows after 20 s even if its page never reports it is ready, so a loading screen always ends.
+
+## Found in review
+
+- The portable's window stayed 15 s when the app stopped on a startup problem or crashed, and a launch that failed
+  ended without a word. Both now end at once, the second with a message.
+- NSIS only reports a file it cannot open, not one it cannot finish writing, so the "disk full" message would not
+  have shown: the space is now checked before unpacking.
+- A window that cannot be closed cancels quitting the app: the loading screen goes away before quitting.
+
+Checked by hand with builds made to fail: not enough space, an app that does not start, a data folder that cannot be
+written, and the portable opened twice. Each shows its message or window, ends, and leaves nothing behind.
 
 ## Consequences
 
