@@ -37,6 +37,7 @@
     "notices": "node scripts/third-party-notices.mjs",
     "manual:shots": "node scripts/manual/capture.mjs",
     "manual:videos": "node scripts/manual/videos.mjs",
+    "security:scan": "node scripts/security-scan.mjs",
     "prepare": "node scripts/install-git-hooks.mjs",
     "dist:win": "npm run build && electron-builder --win --publish never",
     "dist:mac": "npm run build && electron-builder --mac --publish never",
