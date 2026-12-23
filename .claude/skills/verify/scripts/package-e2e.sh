@@ -41,6 +41,19 @@ fi
 
 echo "Resources:"; ls "$(dirname "$exe")/resources" 2>/dev/null || true
 status=0
-CV_BUILDER_E2E_EXECUTABLE="$exe" npx playwright test "$@" || status=$?
+export CV_BUILDER_E2E_EXECUTABLE="$exe"
+if [[ $# -gt 0 ]]; then
+  npx playwright test "$@" || status=$?
+else
+  # The whole suite in three parts at once: every test has its own app and profile. Each part's failures go to its log.
+  pids=()
+  for i in 1 2 3; do
+    npx playwright test --shard="$i/3" --reporter=list --output="$out/results-$i" >"$out/part-$i.log" 2>&1 &
+    pids+=($!)
+  done
+  for i in 1 2 3; do
+    if wait "${pids[$((i - 1))]}"; then tail -n 3 "$out/part-$i.log"; else status=1; cat "$out/part-$i.log"; fi
+  done
+fi
 rm -rf "$out"
 exit "$status"
