@@ -23,6 +23,7 @@ import { addFontFamily, MAX_FONT_FILE_BYTES } from '../fonts/font-library';
 import { adoptIcon, MAX_ICON_FILE_BYTES, removeIconFile } from '../icons/icon-library';
 import type { RatingIcon } from '@core/rating/icon';
 import { themeManifestSchema, type Theme, type ThemeManifest } from '@core/themes/manifest';
+import { firstStylesheetProblem } from '@core/themes/stylesheet-policy';
 import { atomicWriteFile, toPrettyJson } from '../storage/atomic-write';
 import { MAX_STYLESHEET_BYTES } from './theme-registry';
 
@@ -42,6 +43,7 @@ export const THEME_IMPORT_ERRORS = [
   'invalid',
   'notTheme',
   'remoteContent',
+  'hiddenText',
   'fontUnavailable',
   'io',
 ] as const;
@@ -88,12 +90,6 @@ export interface UserFontsTarget {
 }
 
 class TooLarge extends Error {}
-
-/**
- * A stylesheet that loads anything from elsewhere (`@import`, `url(` other than `data:` or `#fragment`):
- * refused, because exported HTML would fetch it when opened — a tracker hidden in a shared theme.
- */
-const REMOTE_CSS = /@import|url\(\s*(?![\s'"]*(?:data:|#))/i;
 
 /** Longest id the manifest schema accepts. */
 const MAX_ID = 80;
@@ -320,12 +316,8 @@ export async function importThemePackage(
     return error('io', e instanceof Error ? e.message : String(e));
   }
   if ('status' in read) return read;
-  if (REMOTE_CSS.test(read.css)) {
-    return error(
-      'remoteContent',
-      'The stylesheet loads files from elsewhere (@import or url()), which themes may not do.',
-    );
-  }
+  const cssProblem = firstStylesheetProblem(read.css);
+  if (cssProblem) return error(cssProblem.code, `The stylesheet may not use ${cssProblem.detail}.`);
   // The theme's font: available already (bundled or the user's), or brought by the theme and added now.
   const fontError = (detail: string) =>
     ({ ...error('fontUnavailable', `${read.manifest.font}: ${detail}`), font: read.manifest.font }) as const;

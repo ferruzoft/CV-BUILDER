@@ -65,9 +65,20 @@ themes):
 - **Never use `position:`** (absolute, relative, fixed, sticky). Positioned boxes are painted after the rest,
   so their text comes out of order in the PDF.
 - No text in images and no text the color of its background (the contrast check flags it as an error).
-- No resources from elsewhere: no `@import`, and `url(...)` only with `data:` or `#fragment`. The app's CSP
-  blocks them, exported HTML carries its own CSP, and _Import a theme…_ refuses such a stylesheet (it would let
-  a shared theme track who opens a CV). Fonts are the bundled ones.
+- No resources from elsewhere: no `@import`, no `@font-face`, no `image-set()`, `image()`, `cross-fade()`,
+  `element()` or `src()`, and `url(...)` only with `data:` or `#fragment`. The app's CSP blocks them, exported
+  HTML carries its own CSP, and the app refuses such a stylesheet (it would let a shared theme track who opens a
+  CV). Fonts come from the manifest.
+- No hidden or added text: no `content:` other than `none`/`""`, no `opacity`, `visibility: hidden`,
+  `transparent`, zero `font-size`/`line-height`, negative `text-indent`, `clip`/`mask`, `filter`,
+  `mix-blend-mode` or `scale(0)`. Text colors (`color:`) come only from the tokens (`var(--cv-…)`, `inherit`,
+  `currentColor`); no color functions (`rgb()`, `color-mix()`…) and no colors with transparency. Colors in the
+  manifest are `#rgb` or `#rrggbb`. Invisible text would still be in the PDF, where applicant tracking systems
+  read it.
+- No CSS escapes (`\`) and comments are ignored: a rule cannot be spelled another way.
+
+The app applies these rules to every theme it loads: imported on its own, inside a project zip, or copied into
+the themes folder by hand (a theme that breaks them is listed with the reason on the Themes screen). See ADR 0035.
 
 ## Word (`docx` block)
 

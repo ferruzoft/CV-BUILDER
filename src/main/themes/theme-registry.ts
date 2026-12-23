@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { findFont } from '@core/themes/fonts';
 import { themeManifestSchema, type Theme } from '@core/themes/manifest';
+import { firstStylesheetProblem } from '@core/themes/stylesheet-policy';
 
 export const MAX_STYLESHEET_BYTES = 256 * 1024;
 
@@ -33,7 +34,11 @@ async function loadThemeFolder(dir: string, source: Theme['source']): Promise<Th
   }
   const cssPath = join(dir, manifest.stylesheet);
   if ((await stat(cssPath)).size > MAX_STYLESHEET_BYTES) throw new Error('Stylesheet is too large.');
-  return { manifest, css: await readFile(cssPath, 'utf8'), source, dir };
+  const css = await readFile(cssPath, 'utf8');
+  // Also themes copied into the folder by hand, or by an older version of the app (ADR 0035).
+  const problem = firstStylesheetProblem(css);
+  if (problem) throw new Error(`The stylesheet may not use ${problem.detail}.`);
+  return { manifest, css, source, dir };
 }
 
 async function listFolders(dir: string): Promise<string[]> {

@@ -30,7 +30,8 @@ export const DISPLAY_MODES = [
 ] as const;
 export type DisplayMode = (typeof DISPLAY_MODES)[number];
 
-const color = z.string().regex(/^#[0-9a-fA-F]{3,8}$/, 'Use a hex color like #1f3a68');
+/** `#rgb` or `#rrggbb`: no transparency, which the contrast check could not see (SA-20261223-04). */
+const color = z.string().regex(/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, 'Use a hex color like #1f3a68');
 const mm = z.number().min(0).max(60);
 
 export const sectionStyleSchema = z.strictObject({

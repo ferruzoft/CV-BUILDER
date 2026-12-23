@@ -17,8 +17,10 @@ import { join } from 'node:path';
 import JSZip from 'jszip';
 import { sameFamily } from '@core/themes/fonts';
 import { themeManifestSchema } from '@core/themes/manifest';
+import { firstStylesheetProblem } from '@core/themes/stylesheet-policy';
 import { addFontFamily, loadUserFonts, MAX_FONT_FILE_BYTES } from '../fonts/font-library';
 import { adoptIcon, loadUserIcons, MAX_ICON_FILE_BYTES } from '../icons/icon-library';
+import { MAX_STYLESHEET_BYTES } from '../themes/theme-registry';
 import { atomicWriteFile } from './atomic-write';
 import { MAX_IMPORT_BYTES, type ImportResult, type ProjectStore } from './project-store';
 
@@ -263,11 +265,17 @@ export async function importProjectZip(
       continue;
     }
     try {
+      const cssText = await readEntry(css, budget, MAX_THEME_FILE);
+      // The same rules as a theme imported on its own, so the registry will load what is written (ADR 0035).
+      if (Buffer.byteLength(cssText) > MAX_STYLESHEET_BYTES || firstStylesheetProblem(cssText)) {
+        themesSkipped.push(id);
+        continue;
+      }
       toWrite.push({
         id,
         files: [
           ['manifest.json', await readEntry(manifestFile, budget, MAX_THEME_FILE)],
-          [parsed.data.stylesheet, await readEntry(css, budget, MAX_THEME_FILE)],
+          [parsed.data.stylesheet, cssText],
         ],
       });
     } catch (error) {

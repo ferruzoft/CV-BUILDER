@@ -375,6 +375,7 @@ export const ipcContract = {
           'invalid',
           'notTheme',
           'remoteContent',
+          'hiddenText',
           'fontUnavailable',
           'io',
         ]),

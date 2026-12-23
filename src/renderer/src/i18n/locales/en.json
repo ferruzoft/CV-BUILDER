@@ -397,6 +397,7 @@
       "invalid": "This is not a valid theme:",
       "notTheme": "That is not a theme: choose a theme .zip, or the manifest.json inside a theme folder.",
       "remoteContent": "The theme was refused: its stylesheet loads files from the internet (@import or url()), which could track who opens your CV.",
+      "hiddenText": "The theme was refused: its stylesheet could hide text or add text of its own (for example a transparent color or content:). Applicant tracking systems would read that text as part of your CV.",
       "io": "The theme could not be read or saved.",
       "fontUnavailable": "The theme needs a font that is not available and could not be added:"
     },

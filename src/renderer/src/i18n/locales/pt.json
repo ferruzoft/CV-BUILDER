@@ -397,6 +397,7 @@
       "invalid": "Não é um tema válido:",
       "notTheme": "Isso não é um tema: escolha o .zip de um tema, ou o manifest.json da pasta de um tema.",
       "remoteContent": "O tema foi recusado: a folha de estilos carrega arquivos da internet (@import ou url()), o que poderia rastrear quem abre seu currículo.",
+      "hiddenText": "O tema foi recusado: a folha de estilos poderia esconder texto ou acrescentar texto próprio (por exemplo, uma cor transparente ou content:). Os sistemas de recrutamento (ATS) leriam esse texto como parte do seu currículo.",
       "io": "Não foi possível ler ou salvar o tema.",
       "fontUnavailable": "O tema precisa de uma fonte que não está disponível e não pôde ser adicionada:"
     },
