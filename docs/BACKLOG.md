@@ -88,7 +88,8 @@ Version 0.1.2 (requested 2026-12-23; branch `v0.1.2`), each package on its own f
 
 22. **Security skills** — #30 (branch `v0.1.2-security-skills`), first: its audit feeds the next package. ✅ Done
     2026-12-23 (ADR 0034).
-23. **Hardening** — #31 (branch `v0.1.2-hardening`): the audit's findings, fixed and tested.
+23. **Hardening** — #31 (branch `v0.1.2-hardening`): the audit's findings, fixed and tested. ✅ Done 2026-12-23
+    (ADR 0035).
 24. **Confirmations and notices** — #32 (branch `v0.1.2-confirmations`).
 25. **Loading screen** — #29 (branch `v0.1.2-splash`).
 26. **Documentation pass** — the READMEs, the manual (pictures and videos where flows changed), `CLAUDE.md`, and the
@@ -1024,6 +1025,20 @@ for the audit reports and a short `SECURITY.md` (how to report a problem). Trigg
 **Impact.** Skills, docs. **M.**
 
 ## 31. Hardening from the first audit
+
+**Status.** ✅ Done 2026-12-23 (ADR 0035). The first audit ([docs/security/audit-2026-12-23.md](security/audit-2026-12-23.md))
+found 21 problems: 2 high, 4 medium, 10 low, 5 info, none critical. 19 are fixed, each with a test that failed first:
+
+- limits on imported documents (nesting, items, 5 MB, also over IPC) and linear JSON Resume import;
+- releases without the inspector fuse or test hooks, checked by `scripts/check-release.mjs`;
+- one stylesheet policy for every theme, refusing remote content and hidden or added text;
+- a bounded DOCX reader;
+- links that stay one link, with only plain `mailto:` addresses;
+- font routes that serve fonts only;
+- errors without paths, never silent.
+
+Two are accepted: a shared default name for JSON and JSON Resume, and an old match in the git history (the owner's
+call). Idea for later: compare the rendered page with the PDF's text layer to catch hidden text any CSS could produce.
 
 **Request** (2026-12-23). Same request as #30: what the first audit finds is fixed.
 

@@ -69,12 +69,19 @@ themes):
   `element()` or `src()`, and `url(...)` only with `data:` or `#fragment`. The app's CSP blocks them, exported
   HTML carries its own CSP, and the app refuses such a stylesheet (it would let a shared theme track who opens a
   CV). Fonts come from the manifest.
-- No hidden or added text: no `content:` other than `none`/`""`, no `opacity`, `visibility: hidden`,
-  `transparent`, zero `font-size`/`line-height`, negative `text-indent`, `clip`/`mask`, `filter`,
-  `mix-blend-mode` or `scale(0)`. Text colors (`color:`) come only from the tokens (`var(--cv-…)`, `inherit`,
-  `currentColor`); no color functions (`rgb()`, `color-mix()`…) and no colors with transparency. Colors in the
-  manifest are `#rgb` or `#rrggbb`. Invisible text would still be in the PDF, where applicant tracking systems
-  read it.
+- No hidden or added text:
+  - **Added text:** no `content:` other than `none`/`""`, no list markers with text, no `@counter-style`.
+  - **Visibility:** no `opacity`, `visibility: hidden`, `transparent`, `filter`, `mix-blend-mode`, `clip`/`mask`,
+    `transform`, `scale`, `zoom`, `overflow: hidden`, `line-clamp` or negative `text-indent`.
+  - **Size:** no font smaller than 0.5em, 50%, 6px or 5pt, no zero `line-height`, no zero size in the `font`
+    shorthand.
+  - **Colors:** text colors (`color:`) come only from the text tokens (`var(--cv-…)` except the `-bg` ones,
+    `inherit`, `currentColor`). Backgrounds come only from the `-bg` tokens, `none` or a `data:` image. No custom
+    properties of your own, so no token can be redefined. No color functions (`rgb()`, `color-mix()`…) and no colors
+    with transparency. Colors in the manifest are `#rgb` or `#rrggbb`.
+
+  Invisible text would still be in the PDF, where applicant tracking systems read it.
+
 - No CSS escapes (`\`) and comments are ignored: a rule cannot be spelled another way.
 
 The app applies these rules to every theme it loads: imported on its own, inside a project zip, or copied into
