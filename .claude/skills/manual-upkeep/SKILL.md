@@ -28,6 +28,8 @@ a picture is missing, orphaned or has no capture, when a chapter grows past 450 
    npm run build
    npm run manual:shots -- --only <id>[,<id>…]     # all three languages; add --lang es for one
    ```
+   Not sure which ones changed? Capture all to the scratchpad (`--out <dir>`, one process per `--lang`) and compare;
+   replace only those.
    **Look at every regenerated picture** with the Read tool: frames on the right element, numbers matching the text,
    nothing cut off. The script fails rather than frame something hidden.
 4. **Videos** (`VIDEOS` in `shots.mjs`; ADR 0030, 0032, 0033): a chapter shows a video where it has a paragraph that is

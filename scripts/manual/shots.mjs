@@ -209,6 +209,7 @@ export const SHOTS = [
       await page.getByTestId('export-run').click();
       await page.getByTestId('confirm-ok').click();
       const pdf = await exportedPdf(page, exportDir);
+      await page.getByTestId('action-notice-close').click(); // the export's own notice is not the subject
       await page.getByTestId('export-mode-inspect').click();
       await page.getByTestId('inspect-input').setInputFiles(pdf);
       await page.getByTestId('inspect-result').waitFor();

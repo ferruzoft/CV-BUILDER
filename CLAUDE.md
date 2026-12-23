@@ -14,8 +14,8 @@ Offline-first Electron app that keeps one person's CV as structured, multilingua
   languages, pictures included (`manual-upkeep` skill).
 - Work package by package (`phase-workflow` skill; packages and their order are in `docs/BACKLOG.md`) and stop
   after each one with a short summary — the user approves the next one.
-- Never work on `main` (`release-workflow` skill): every change goes on the version branch `vX.Y.Z` (from 2026-12-22:
-  `v0.1.1`), larger pieces on feature branches `vX.Y.Z-<slug>` merged into it first; the version branch reaches
+- Never work on `main` (`release-workflow` skill): every change goes on the open version branch `vX.Y.Z`
+  (`git branch --list 'v*'`), larger pieces on feature branches `vX.Y.Z-<slug>` merged into it first; the version branch reaches
   `main` only after the user approves, then it is tagged `vX.Y.Z` and released with notes in English, Spanish and
   Portuguese (`docs/releases/`). Inside a package, decide ambiguous points yourself and record them in an ADR;
   ask only when something blocks progress.
@@ -46,9 +46,12 @@ only in the session scratchpad, and those files are deleted afterwards.
 - `npm run manual:shots` / `npm run manual:videos` — regenerate the user manual's pictures / record its narrated
   videos (MP4 + captions in `docs/manual/videos/`, bundled with the app; needs ffmpeg, and Piper through
   `PIPER_PYTHON`/`PIPER_VOICES`) from the built app and the fixture (`manual-upkeep` skill).
+- `npm run check:update` — Windows, before a release: an update and an uninstall leave the person's data alone
+  (test installers under another name; ADR 0038).
 - After adding, removing or upgrading a dependency: `npm run notices` (regenerates `THIRD_PARTY_NOTICES.md`;
   `verify` fails while it is stale).
-- E2E tests run the built app in `out/`: `npm run build` before `npx playwright test`.
+- E2E tests run the built app in `out/`: `npm run build` before `npx playwright test`. The suite in a third of the
+  time: `--shard=1/3`, `2/3` and `3/3` at once, each with its own `--output`.
 
 ## Facts the code does not make obvious
 
@@ -68,6 +71,8 @@ only in the session scratchpad, and those files are deleted afterwards.
 - Interface language and appearance live in `<userData>/preferences.json`, owned by main and applied before
   the window opens (ADR 0018). Playwright emulates `prefers-color-scheme: light`: E2E that checks the
   appearance launches with `realColorScheme: true`.
+- The portable is not electron-builder's own: `build/portable.nsi` (ADR 0037). Rebuild and open it after upgrading
+  electron-builder. It shares `%APPDATA%\CV Builder` with the installed app.
 - Windows is the primary platform. Native Windows has no Claude Code sandbox, so the guards are the deny
   rules and hooks in `.claude/settings.json`.
 - TypeScript is held at 6.0.x on purpose (typescript-eslint's peer range), see ADR 0001.

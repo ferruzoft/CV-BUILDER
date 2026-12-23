@@ -68,7 +68,7 @@
         StrCpy $3 "CV Builder $2 ya está instalado en este equipo.$\r$\n$\r$\nSe reemplazará por la versión ${VERSION}. $5 Los encontrarás como los dejaste."
       ${EndIf}
     ${ElseIf} $1 = 0x16
-      StrCpy $5 "Seus currículos, temas, fontes, ícones e backups não são alterados: eles ficam na sua pasta de usuário."
+      StrCpy $5 "Seus currículos, temas, fontes, ícones e cópias de segurança não são alterados: eles ficam na sua pasta de usuário."
       StrCpy $7 "Ele está instalado para todos os usuários: escolha o mesmo no próximo passo para substituí-lo."
       ${If} $4 = 0
         StrCpy $3 "O CV Builder $2 já está instalado neste computador.$\r$\n$\r$\nA mesma versão será instalada de novo, o que repara os arquivos dela. $5"

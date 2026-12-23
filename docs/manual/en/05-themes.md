@@ -28,5 +28,6 @@ Its licence must allow embedding, and it must have the accents of Spanish and Po
 ## Share a theme
 
 **Import a theme…** adds a theme someone gave you (never over one you have); **Export this theme…** saves yours as
-a zip, with its font and icon. There is no theme catalogue outside the app yet: themes travel between CV Builder
+a zip, with its font and icon. A theme that would load something from the internet, or hide or add text in your CV, is
+refused with the reason. There is no theme catalogue outside the app yet: themes travel between CV Builder
 users as these zip files.

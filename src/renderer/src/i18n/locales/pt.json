@@ -132,9 +132,9 @@
     "batchProblems": "Arquivos salvos: {{count}}. Não gravados: {{failed}}; com diferenças na conferência: {{unverified}}. Veja abaixo."
   },
   "update": {
-    "updated": "O CV Builder foi atualizado para a versão {{to}}. Seus currículos, temas, fontes e backups estão como você os deixou.",
-    "updatedFrom": "O CV Builder foi atualizado da versão {{from}} para a {{to}}. Seus currículos, temas, fontes e backups estão como você os deixou.",
-    "older": "Esta é a versão {{to}} do CV Builder, anterior à que você usava ({{from}}). Seus currículos, temas, fontes e backups continuam aqui.",
+    "updated": "O CV Builder foi atualizado para a versão {{to}}. Seus currículos, temas, fontes e cópias de segurança estão como você os deixou.",
+    "updatedFrom": "O CV Builder foi atualizado da versão {{from}} para a {{to}}. Seus currículos, temas, fontes e cópias de segurança estão como você os deixou.",
+    "older": "Esta é a versão {{to}} do CV Builder, anterior à que você usava ({{from}}). Seus currículos, temas, fontes e cópias de segurança continuam aqui.",
     "portable": "A versão portátil e a instalada usam os mesmos dados."
   },
   "importError": {

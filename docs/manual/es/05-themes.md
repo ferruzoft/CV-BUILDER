@@ -28,5 +28,6 @@ gratuitas: [Google Fonts](https://fonts.google.com) (usa los archivos de la carp
 ## Compartir un tema
 
 **Importar un tema…** agrega un tema que alguien te dio (nunca encima de uno que ya tienes); **Exportar este
-tema…** guarda el tuyo como zip, con su fuente y su ícono. Todavía no hay un catálogo de temas fuera de la app:
+tema…** guarda el tuyo como zip, con su fuente y su ícono. Un tema que cargue algo de internet, o que oculte o agregue
+texto en tu CV, se rechaza con el motivo. Todavía no hay un catálogo de temas fuera de la app:
 los temas viajan entre personas que usan CV Builder como estos archivos zip.

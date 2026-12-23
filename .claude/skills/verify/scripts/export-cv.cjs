@@ -29,6 +29,16 @@ const page = opt('page', 'Letter');
 const seed = path.resolve(root, opt('seed', 'fixtures/cv-fixture.json'));
 const { _electron: electron } = require(path.join(root, 'node_modules', '@playwright', 'test'));
 
+/** The main window, not the loading screen that opens before it (ADR 0037). */
+async function mainWindow(app) {
+  for (let i = 0; i < 600; i++) {
+    const found = app.windows().find((p) => p.url().endsWith('/index.html'));
+    if (found) return found;
+    await new Promise((done) => setTimeout(done, 50));
+  }
+  throw new Error('The main window did not open in 30 s.');
+}
+
 (async () => {
   const out = path.resolve(outDir);
   fs.mkdirSync(out, { recursive: true });
@@ -46,7 +56,7 @@ const { _electron: electron } = require(path.join(root, 'node_modules', '@playwr
   });
   let failures = 0;
   try {
-    const w = await app.firstWindow();
+    const w = await mainWindow(app);
     await w.click('[data-testid="welcome-import-candidate"]');
     await w.click('[data-testid="nav-export"]');
     await w.selectOption('[data-testid="export-locale"]', locale);
@@ -58,7 +68,13 @@ const { _electron: electron } = require(path.join(root, 'node_modules', '@playwr
         await w.check(`[data-testid="export-format-${format}"]`);
         const name = await w.textContent('[data-testid="export-filename"]');
         await w.click('[data-testid="export-run"]');
-        await w.waitForSelector('[data-testid="export-result"]', { timeout: 30000 });
+        await w.click('[data-testid="confirm-ok"]'); // it asks first (ADR 0036)
+        // This file's result, not the one of the export before.
+        await w.waitForFunction(
+          (file) => document.querySelector('[data-testid="export-result"] code')?.textContent === file,
+          name,
+          { timeout: 30000 },
+        );
         const status = await w.getAttribute('[data-testid="export-result"]', 'data-status');
         const verified = await w.getAttribute('[data-testid="export-result"]', 'data-verified');
         if (status !== 'saved' || verified !== 'true') failures++;

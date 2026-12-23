@@ -21,6 +21,16 @@ const seed = path.resolve(root, opt('seed', 'fixtures/cv-fixture.json'));
 const theme = opt('theme', undefined);
 const { _electron: electron } = require(path.join(root, 'node_modules', '@playwright', 'test'));
 
+/** The main window, not the loading screen that opens before it (ADR 0037). */
+async function mainWindow(app) {
+  for (let i = 0; i < 600; i++) {
+    const found = app.windows().find((p) => p.url().endsWith('/index.html'));
+    if (found) return found;
+    await new Promise((done) => setTimeout(done, 50));
+  }
+  throw new Error('The main window did not open in 30 s.');
+}
+
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'cvb-shots-'));
@@ -35,7 +45,7 @@ const { _electron: electron } = require(path.join(root, 'node_modules', '@playwr
     },
   });
   try {
-    const w = await app.firstWindow();
+    const w = await mainWindow(app);
     await w.setViewportSize({ width: 1440, height: 900 });
     const ready = () =>
       w.waitForSelector('[data-testid="preview-status"][data-status="ready"]', { timeout: 30000 });

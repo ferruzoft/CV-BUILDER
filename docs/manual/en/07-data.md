@@ -9,12 +9,12 @@ Your CV lives on this computer, in readable files, with automatic copies.
    project (.zip)…** to move to another computer or keep a copy elsewhere; **Import project (.zip)…** replaces the
    current project (a backup is kept first).
 3. **Backups**: a copy every day you use the app (the last 20) and before imports and restores. **Back up now**
-   makes one; **Restore** brings one back.
+   makes one; **Restore** brings one back. Importing and restoring ask first.
 
 ## Where your data lives
 
 **Open data folder** shows it. On Windows it is `%APPDATA%\CV Builder\data\`, on macOS
-`~/Library/Application Support/CV Builder/data/` and on Linux `~/.config/CV Builder/data/`. Uninstalling the app
-does not delete it.
+`~/Library/Application Support/CV Builder/data/` and on Linux `~/.config/CV Builder/data/`. Updating or
+uninstalling the app does not touch it.
 
 > Backups stay on this computer: keep the project zip somewhere else too.

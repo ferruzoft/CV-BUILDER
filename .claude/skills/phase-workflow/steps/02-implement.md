@@ -25,7 +25,7 @@ Editing tips that avoid silent failures:
 - Accessibility is part of done: labels, focus order, `aria-*` on custom widgets, AA contrast in both
   color schemes.
 
-Security invariants (ADR 0005): the renderer never chooses file paths; every IPC payload and response is
+Security invariants (ADR 0005, 0035): the renderer never chooses file paths; every IPC payload and response is
 validated with Zod; no remote content; links only `https:`/`mailto:`.
 
 UI traps already hit: a panel hidden with `hidden` (inactive tab) measures 0 px wide — size canvases from a
