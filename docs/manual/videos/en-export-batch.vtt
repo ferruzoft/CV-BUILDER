@@ -1,17 +1,21 @@
 WEBVTT
 
 1
-00:00:00.300 --> 00:00:02.413
+00:00:00.300 --> 00:00:02.506
 Batch writes many files at once.
 
 2
-00:00:09.223 --> 00:00:12.381
+00:00:09.542 --> 00:00:12.781
 Tick the variants, languages and formats you need.
 
 3
-00:00:18.331 --> 00:00:21.338
+00:00:18.714 --> 00:00:21.721
 Before exporting shows what still needs attention.
 
 4
-00:00:24.447 --> 00:00:28.928
+00:00:24.829 --> 00:00:29.043
 Export files writes them into one folder, and checks every one.
+
+5
+00:00:32.183 --> 00:00:35.991
+It asks first, saying how many files it will write.
