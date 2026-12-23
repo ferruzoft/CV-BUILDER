@@ -72,6 +72,7 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
       'saveStarterKit',
       'saveTheme',
       'setPreferences',
+      'takeVersionChange',
       'updateIcon',
     ],
   });

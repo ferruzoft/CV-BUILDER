@@ -131,6 +131,12 @@
     "batch_other": "Se guardaron {{count}} archivos.",
     "batchProblems": "Archivos guardados: {{count}}. Sin escribir: {{failed}}; con diferencias en la revisión: {{unverified}}. Míralos abajo."
   },
+  "update": {
+    "updated": "CV Builder se actualizó a la versión {{to}}. Tus CV, temas, fuentes y copias de seguridad están como los dejaste.",
+    "updatedFrom": "CV Builder se actualizó de la versión {{from}} a la {{to}}. Tus CV, temas, fuentes y copias de seguridad están como los dejaste.",
+    "older": "Esta es la versión {{to}} de CV Builder, anterior a la que usabas ({{from}}). Tus CV, temas, fuentes y copias de seguridad siguen aquí.",
+    "portable": "La versión portable y la instalada usan los mismos datos."
+  },
   "importError": {
     "tooLarge": "El archivo es demasiado grande.",
     "corrupt": "El archivo no es un JSON válido.",

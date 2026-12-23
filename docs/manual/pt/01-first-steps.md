@@ -39,6 +39,7 @@ internet.
 - Cerca de 400 MB para o aplicativo e 100 MB livres para o seu currículo, os backups e as exportações.
 - A versão portátil se descompacta a cada abertura: uma pequena janela com uma barra em movimento mostra que ela está
   abrindo.
+- Para atualizar, execute o novo instalador ou abra a nova versão portátil: currículos, temas, fontes e backups ficam.
 
 > Se algo no computador atrapalhar — a pasta de dados não pode ser gravada, o disco está quase cheio, falta um
 > arquivo do aplicativo — o aplicativo avisa ao iniciar, no seu idioma, com o que fazer.

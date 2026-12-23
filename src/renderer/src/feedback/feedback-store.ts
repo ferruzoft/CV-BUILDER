@@ -27,6 +27,8 @@ export interface Notice {
   kind: 'success' | 'error';
   text: string;
   actions: NoticeAction[];
+  /** A success the person did not ask for (the app was updated): it stays until closed, like an error. */
+  stays?: boolean;
 }
 
 /** How long a success notice stays (an error stays until closed). Long enough to reach its Undo. */
@@ -68,9 +70,9 @@ export const useFeedback = create<FeedbackState>()((set, get) => ({
     pending?.resolve(ok);
   },
 
-  notify({ kind, text, actions = [] }) {
+  notify({ actions = [], ...notice }) {
     const id = nextId++;
-    set({ notice: { id, kind, text, actions } });
+    set({ notice: { ...notice, id, actions } });
     startTimer(get().notice, () => {
       if (get().notice?.id === id) set({ notice: null });
     });
@@ -98,10 +100,10 @@ function stopTimer(): void {
   timer = null;
 }
 
-/** Success notices close by themselves; errors stay until closed. */
+/** Success notices close by themselves, unless they ask to stay; errors stay until closed. */
 function startTimer(notice: Notice | null, close: () => void): void {
   stopTimer();
-  if (notice?.kind === 'success') timer = setTimeout(close, NOTICE_MS);
+  if (notice?.kind === 'success' && notice.stays !== true) timer = setTimeout(close, NOTICE_MS);
 }
 
 /** Shorthands for components and stores. */

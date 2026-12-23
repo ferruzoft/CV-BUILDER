@@ -62,6 +62,15 @@ describe('the notice', () => {
     expect(useFeedback.getState().notice).toBeNull();
   });
 
+  it('a success nobody asked for stays until closed, also after the pointer was on it', async () => {
+    const { useFeedback, NOTICE_MS } = await import('./feedback-store');
+    useFeedback.getState().notify({ kind: 'success', text: 'Updated.', stays: true });
+    useFeedback.getState().hold();
+    useFeedback.getState().release();
+    vi.advanceTimersByTime(NOTICE_MS * 5);
+    expect(useFeedback.getState().notice?.text).toBe('Updated.');
+  });
+
   it('a newer notice replaces the older, and the older timer does not close it', async () => {
     const { useFeedback, NOTICE_MS } = await import('./feedback-store');
     useFeedback.getState().notify({ kind: 'success', text: 'First.' });

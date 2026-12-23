@@ -22,6 +22,7 @@ import { TourOverlay } from './tour/TourOverlay';
 import { useTour } from './tour/tour-store';
 import { startPreviewWindowSync, usePreviewWindow } from './preview/preview-window';
 import { useFeedback } from './feedback/feedback-store';
+import { versionNotice } from './feedback/version-notice';
 
 export function App() {
   const { t } = useTranslation();
@@ -87,6 +88,20 @@ export function App() {
   useEffect(() => {
     if (phase === 'ready') adoptLegacyOutputSettings();
   }, [phase]);
+
+  // The first start of another version (ADR 0038): the CVs are still there. Said once, and until it is closed. Asked
+  // as soon as the start has an outcome, and said only when that is the person's CV: after one that cannot be opened,
+  // starting another CV must not end in "everything is as you left it".
+  useEffect(() => {
+    if (phase === 'loading') return;
+    void window.cvApi
+      .takeVersionChange()
+      .then((answer) => {
+        const text = phase === 'ready' ? versionNotice(answer, t) : null;
+        if (text !== null) useFeedback.getState().notify({ kind: 'success', text, stays: true });
+      })
+      .catch(() => undefined);
+  }, [phase, t]);
 
   // The first time a CV is open, offer the tour (once preferences are known).
   const tutorialDone = useTour((s) => s.tutorialDone);

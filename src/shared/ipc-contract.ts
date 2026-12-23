@@ -256,6 +256,20 @@ export const ipcContract = {
       notices: z.string().max(2_000_000).nullable(),
     }),
   },
+  [IpcChannel.AppTakeVersionChange]: {
+    request: z.undefined(),
+    response: z.strictObject({
+      change: z
+        .strictObject({
+          from: z.string().max(60).nullable(),
+          to: z.string().max(60),
+          kind: z.enum(['updated', 'older']),
+        })
+        .nullable(),
+      /** The portable: it shares its data with an installed CV Builder. */
+      portable: z.boolean(),
+    }),
+  },
   [IpcChannel.AppFlushDone]: {
     request: z.undefined(),
     response: z.object({ ok: z.literal(true) }),
