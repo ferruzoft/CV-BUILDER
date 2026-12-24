@@ -4,6 +4,16 @@ import { manualLink } from '@shared/manual-links';
 import { externalUrl, isAppUrl, isDevServerUrl } from '@shared/url-policy';
 
 /**
+ * Takes the network away from the whole app; call it before `ready`. Name lookups, connection hints, WebRTC and
+ * Chromium's own downloads (spelling dictionaries) do not pass through the session's request filter below
+ * (SA-20261223-22, -23). Every host fails to resolve, addresses such as 127.0.0.1 too, and no proxy is looked for.
+ */
+export function disconnectFromNetwork(): void {
+  app.commandLine.appendSwitch('host-resolver-rules', 'MAP * ~NOTFOUND');
+  app.commandLine.appendSwitch('no-proxy-server');
+}
+
+/**
  * Electron security baseline (https://www.electronjs.org/docs/latest/tutorial/security).
  * See docs/adr/0005-electron-security-baseline.md for the full checklist.
  */
@@ -85,6 +95,9 @@ function hardenWebContents(contents: WebContents, devServerUrl: string | undefin
   // `window.open` and target=_blank open nothing, not even the browser: an address can carry the CV out
   // (SA-20261223-13). The manual, the only window with links, adds its own handler (`openManualLinksInBrowser`).
   contents.setWindowOpenHandler(() => ({ action: 'deny' }));
+
+  // WebRTC sends UDP to an address without a name lookup: without a proxy, this policy leaves it none.
+  contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
 
   const blockForeignNavigation = (event: Electron.Event, url: string): void => {
     if (!isAppUrl(url, devServerUrl)) event.preventDefault();
