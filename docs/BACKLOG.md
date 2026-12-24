@@ -112,6 +112,7 @@ Version 0.1.3 (approved 2026-12-24; branch `v0.1.3`), each package on its own fe
 30. **What was not imported** — #36 (branch `v0.1.3-unused-keys`). ✅ Done 2026-12-24 (ADR 0042).
 31. **A current NSIS** — #34 (branch `v0.1.3-nsis`), last: every installer check is repeated. ✅ Done 2026-12-24 (ADR 0043).
 32. **No copy of the installer** — #38 (branch `v0.1.3-installer-copy`), added by the user on 2026-12-24. ✅ Done the same day.
+33. **Security audit before closing** (branch `v0.1.3-audit`) — `docs/security/audit-2026-12-24.md`. ✅ Done 2026-12-24.
 
 ## Decisions
 
