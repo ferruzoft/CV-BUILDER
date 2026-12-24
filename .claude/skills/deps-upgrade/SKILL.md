@@ -34,6 +34,8 @@ Constraints already decided (re-check them, do not silently undo them):
 - NSIS 3.12 comes from electron-builder with a hook, `scripts/nsis-compiler.mjs`, that goes with the first version after
   26.18.1 that launches the Windows compiler directly (ADR 0043). After any electron-builder upgrade: `npm run dist:win`
   and `npm run check:update`.
+- `docker/linux/Dockerfile` pins the images that build the Linux packages by digest: when the Node of the tooling changes,
+  and at each version, renew both (`docker buildx imagetools inspect <name>`), then `npm run check:linux`.
 - electron-builder's audit findings are dev-only; each one and its decision is in `docs/security/advisories.md`.
 
 Target: $ARGUMENTS

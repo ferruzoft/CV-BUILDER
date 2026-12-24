@@ -60,6 +60,8 @@ not exist, before any file of ours runs.
   ignores, so it is never mounted (the command `docs/PACKAGING.md` used to give did that), and `check:privacy`, which watches the
   versioned text files, runs first. The tests run without a network.
 - **`seccomp=unconfined` is for this check only**: our own code, a plain user, no network, nothing mounted.
+- **The two images that build the packages are pinned by digest** (SA-20261224-37); the clean systems that try them are
+  today's.
 - **`.deb` and `.rpm`, no AppImage.** A package manager is what "tell me what I lack" looks like on Linux: it installs
   the missing library, or refuses and names it. An AppImage can do neither, and would run without the sandbox (ADR 0005)
   on the most common distribution.

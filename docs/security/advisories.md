@@ -24,7 +24,8 @@ reaches them. (`@electron/universal`, macOS builds only, brings its own `minimat
 - **Not** `overrides`: forcing `tar` 8 under a build tool that pins 7 trades a theoretical risk
   for a real chance of broken installers.
 - **Wait**, and recheck at every release (`release-workflow` step 0): when an electron-builder version moves the
-  pins (26.18.1 still sits in the reported range), upgrade it with `deps-upgrade` and close these rows.
+  pins (26.18.1 still sits in the reported range), upgrade it with `deps-upgrade` and close these rows. Rechecked
+  2026-12-24 for 0.1.3: the same 8 packages, and no release that moves them.
 
 **2026-12-23 — NSIS.** `npm audit` does not see it: electron-builder 26.18 downloads its own copy of NSIS, 3.0.4.1, and that
 code runs inside every installer, uninstaller and portable we publish. Both holes let another account of the same computer swap a file in a temporary folder and gain the rights of the installer. The first needs an installer run as SYSTEM, as a company's

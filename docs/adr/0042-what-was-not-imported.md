@@ -53,4 +53,8 @@ fails when something is neither in the CV nor told, or when the schema has a key
 - A value of an item (`values`) in the app's own format can still have a key that no field of its section has. It is kept,
   because it may belong to a field that was deleted and can be restored, so it is not told either.
 - A day in a date (`2014-06-01`) is not told: the CV keeps months.
+- Whether a profile's user name is lost is known by looking for it in the link, both from the file: only its first 200
+  characters count, or a file made for it freezes the app for minutes (SA-20261224-34).
+- A file with hundreds of thousands of unknown keys takes about two seconds to import, five on a busy computer. Accepted
+  (SA-20261224-38): it grows only with the size, happens once, and no real file is like that.
 - `fromJsonResume` no longer returns the three sections it skipped, which nothing showed.
