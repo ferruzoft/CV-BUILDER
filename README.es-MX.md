@@ -50,11 +50,12 @@ Lee esto antes de confiar en la app para una postulación importante.
   empaquetada se prueba al final de cada paquete de trabajo, y antes de cada versión se prueba instalar, actualizar
   y desinstalar. Windows 11 y el instalador arm64 no se han ejecutado. **macOS nunca se ha compilado ni probado**: la
   configuración existe, pero nadie ha ejecutado la app en una Mac todavía — espera problemas y, por favor,
-  repórtalos. En **Linux** solo se compiló (AppImage) en WSL2; ahí no se han ejecutado las pruebas de la
-  interfaz.
+  repórtalos. **Linux es experimental**: las mismas pruebas (menos la comparación con los diseños aprobados) se
+  ejecutan en Ubuntu 24.04, y sus paquetes se instalan y se abren en un Ubuntu y un Fedora limpios, pero todo dentro
+  de Docker; nadie ha usado la app todavía en un escritorio Linux real.
 - **Instaladores sin firmar, sin actualizaciones automáticas.** Windows SmartScreen (y Gatekeeper en macOS)
-  muestran una advertencia la primera vez; las versiones nuevas se instalan a mano. Solo se publican los
-  instaladores de Windows (en Releases); los de macOS y Linux se generan localmente.
+  muestran una advertencia la primera vez; las versiones nuevas se instalan a mano. Se publican los
+  instaladores de Windows y los paquetes experimentales de Linux (en Releases); los de macOS se generan localmente.
 - **Los archivos de Word se revisaron solo en Microsoft Word 365 para Windows.** LibreOffice, Google Docs,
   Pages y versiones anteriores de Word no se probaron y pueden acomodar el CV de otra forma (columnas laterales,
   espaciado). El PDF es la referencia.
@@ -100,18 +101,21 @@ permisos de administrador.
   un enlace para [actualizar Windows](https://www.microsoft.com/software-download/windows11).
 - **macOS** 13 Ventura o posterior, Intel o Apple silicon (todavía sin probar). Un macOS anterior se niega a abrir
   la app: [cómo actualizar macOS](https://support.apple.com/en-us/108382).
-- **Linux** de 64 bits (x64; las compilaciones ARM64 se hacen en una máquina ARM64) en un Ubuntu, Fedora o Debian con soporte vigente. La AppImage necesita FUSE:
-  [cómo instalarlo](https://docs.appimage.org/user-guide/troubleshooting/fuse.html).
+- **Linux** de 64 bits (x64; los paquetes ARM64 se compilan en una máquina ARM64): un Ubuntu, Debian o Fedora con
+  soporte vigente. El paquete declara las pocas bibliotecas del sistema que usa la app, y al instalarlo se agrega
+  la que falte (eso sí necesita internet).
 - **Disco**: unos 400 MB para la app (el portable necesita unos 500 MB libres en la carpeta temporal cada vez
   que se abre) y unos 100 MB libres para tu CV, sus copias de seguridad y tus exportaciones. Al arrancar, la app
   revisa que pueda guardar en su carpeta de datos, que haya espacio libre y que sus archivos estén completos; si
   no, te dice qué hacer, en tu idioma.
 - **Para compilarla desde el código** (solo desarrolladores): Node.js 22.12 o posterior y npm 10 o posterior
-  ([descargar Node.js](https://nodejs.org/en/download)). `npm run dev` los revisa antes de arrancar y `npm ci` al terminar de instalar; los dos dicen qué falta.
+  ([descargar Node.js](https://nodejs.org/en/download); cómo instalarlo, en video:
+  [Windows, macOS y Linux, en inglés](https://www.youtube.com/watch?v=zgG1wG2APBY),
+  [Windows 11, en español](https://www.youtube.com/watch?v=9_coxUjgp5w)). `npm run dev` los revisa antes de arrancar y `npm ci` al terminar de instalar; los dos dicen qué falta.
 
 ## Instalación
 
-Windows: descarga el instalador desde [Releases](../../releases/latest). Los instaladores de macOS y Linux no se publican:
+Descarga el archivo de tu sistema desde [Releases](../../releases/latest). Los instaladores de macOS no se publican:
 genéralos tú, consulta [Empaquetado](#empaquetado).
 
 - **Windows**: `CV-Builder-<version>-setup-x64.exe` (o `-arm64`) se instala para el usuario actual; o ejecuta
@@ -122,7 +126,9 @@ genéralos tú, consulta [Empaquetado](#empaquetado).
 - **macOS** (todavía sin probar, ver arriba): abre el `.dmg` y arrastra la app a Aplicaciones. macOS bloquea las
   apps sin firmar la primera vez: permite abrirla en Configuración del Sistema → Privacidad y seguridad (en
   versiones anteriores, clic derecho → _Abrir_).
-- **Linux**: `chmod +x CV-Builder-<version>-<arch>.AppImage` y ejecútalo, o instala el `.deb`/`.rpm`.
+- **Linux** (experimental, ver arriba): en la carpeta del archivo, `sudo apt install ./CV-Builder-<version>-amd64.deb`
+  en Ubuntu y Debian, o `sudo dnf install ./CV-Builder-<version>-x86_64.rpm` en Fedora. Para actualizar, haz lo mismo con
+  el archivo nuevo; tus CV, temas, fuentes y copias de seguridad se conservan.
 
 Cómo usarla: el **[manual de usuario](docs/manual/es/README.md)**, con imágenes — también dentro de la app (Ayuda →
 Manual de usuario, F1).
@@ -178,11 +184,12 @@ aparece algún valor; `npm run check:privacy -- --history` hace lo mismo con tod
 | `npm run test:e2e`      | Pruebas E2E y visuales (Playwright + Electron) sobre `out/` (antes, `npm run build`)                              |
 | `npm run check:compat`  | Versiones de herramientas, soporte de Electron, `npm outdated`, `npm audit`, licencias de lo que se distribuye    |
 | `npm run check:update`  | Windows: instala, actualiza y desinstala una copia de prueba y revisa que los datos se conserven                  |
+| `npm run check:linux`   | Con Docker, en cualquier sistema: las pruebas en Ubuntu, y los paquetes en un Ubuntu y un Fedora limpios          |
 | `npm run security:scan` | Señales de alerta en la rama de otra persona, antes de ejecutar algo de ella                                      |
 | `npm run notices`       | Regenera `THIRD_PARTY_NOTICES.md` (`verify` falla si está desactualizado)                                         |
 | `npm run dist:win`      | Instaladores de Windows (NSIS x64 + arm64) y `.exe` portable                                                      |
 | `npm run dist:mac`      | `dmg` + `zip` de macOS, universal (en macOS)                                                                      |
-| `npm run dist:linux`    | AppImage, `.deb`, `.rpm` de Linux (en Linux, WSL2 o Docker)                                                       |
+| `npm run dist:linux`    | `.deb` y `.rpm` de Linux (en Linux o WSL2)                                                                        |
 
 Arquitectura:
 
@@ -200,11 +207,11 @@ Claude Code: `CLAUDE.md`, las skills de `.claude/skills/` y las protecciones de 
 
 ## Empaquetado
 
-| Script               | Genera                                                 | Compílalo desde                                   |
-| -------------------- | ------------------------------------------------------ | ------------------------------------------------- |
-| `npm run dist:win`   | Instaladores NSIS (x64, arm64) + `.exe` portable (x64) | Windows 10/11                                     |
-| `npm run dist:mac`   | `dmg` + `zip`, universal                               | Solo macOS                                        |
-| `npm run dist:linux` | AppImage, `.deb`, `.rpm`                               | Linux, WSL2 o Docker (`.rpm` necesita `rpmbuild`) |
+| Script               | Genera                                                 | Compílalo desde                                                                                               |
+| -------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `npm run dist:win`   | Instaladores NSIS (x64, arm64) + `.exe` portable (x64) | Windows 10/11                                                                                                 |
+| `npm run dist:mac`   | `dmg` + `zip`, universal                               | Solo macOS                                                                                                    |
+| `npm run dist:linux` | `.deb`, `.rpm`                                         | Linux o WSL2 (`.rpm` necesita `rpmbuild`); con Docker, cualquier sistema: `npm run check:linux -- --packages` |
 
 El resultado queda en `release/<version>/` (ignorado por git). Detalles, firma, notarización y cómo se probó la
 app instalada: [docs/PACKAGING.md](docs/PACKAGING.md).
@@ -212,16 +219,18 @@ app instalada: [docs/PACKAGING.md](docs/PACKAGING.md).
 ## Verificar en macOS y Linux (manual, sin CI)
 
 El código no depende de nada exclusivo de Windows (rutas, nombres de archivo y atajos se manejan según el
-sistema), pero solo Windows se verifica de principio a fin en cada cambio. En una Mac, una máquina con Linux o
-WSL2:
+sistema), pero solo Windows se verifica de principio a fin en cada cambio. Para Linux, `npm run check:linux` ejecuta
+las pruebas unitarias y de la interfaz y prueba los paquetes dentro de Docker, desde cualquier sistema. En una Mac,
+una máquina con Linux o WSL2:
 
 1. Instala Node.js ≥ 22.12 y git. En Linux/WSL2, también las bibliotecas que Electron necesita y una pantalla
    virtual; por ejemplo, en Ubuntu: `sudo apt install libnss3 libatk-bridge2.0-0 libgtk-3-0 libgbm1 libasound2t64 xvfb`
    (más `binutils` para el `.deb` y `rpm` para el `.rpm`).
 2. Clona el repositorio y ejecuta `npm ci`.
-3. Ejecuta `npm run verify` (en una sesión de Linux/WSL2 sin pantalla: `xvfb-run -a npm run verify`). Las
-   capturas de referencia visuales son de Windows y se omiten en otros sistemas; `CV_BUILDER_VISUAL=1` crea y
-   compara el conjunto propio de ese sistema en `tests/visual/<platform>/`.
+3. Ejecuta `npm run verify` (en una sesión de Linux/WSL2 sin pantalla: `xvfb-run -a npm run verify`). Ubuntu 24.04 y
+   posteriores restringen la caja de seguridad (_sandbox_) de Chromium: si la app no abre ahí, haz lo que su mensaje
+   indica con `chrome-sandbox`. Las capturas de referencia visuales son de Windows y se omiten en otros sistemas;
+   `CV_BUILDER_VISUAL=1` crea y compara el conjunto propio de ese sistema en `tests/visual/<platform>/`.
 4. Genera los instaladores (`npm run dist:mac` / `npm run dist:linux`) y ejecuta las pruebas E2E sobre la app
    empaquetada (ver docs/PACKAGING.md).
 

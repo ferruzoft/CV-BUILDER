@@ -9,7 +9,7 @@ allowed-tools: Bash("${CLAUDE_SKILL_DIR}/scripts/package-e2e.sh" *) Bash(node "$
 
 "It compiles" is not evidence. For every change: exercise the changed path, try one thing that should fail
 (an invalid input, a forbidden URL, a broken file), and show the output. Report failures with their output;
-say plainly what you did not verify (macOS/Linux packaging, for example).
+say plainly what you did not verify (macOS packaging, for example; Linux has `npm run check:linux`).
 
 ## Levels
 
