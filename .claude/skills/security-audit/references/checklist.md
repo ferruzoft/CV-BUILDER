@@ -60,13 +60,13 @@ renamed), a **huge** file, and a **hostile** one. Build the cases in the scratch
 
 ## E. Dependencies and supply chain
 
-| #   | Check                                                                                                              | How                                                                 |
-| --- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| E1  | `npm audit` (all and `--omit=dev`): every advisory triaged — ships or not, reachable or not, fixed version.        | `docs/security/advisories.md`                                       |
-| E2  | Every package resolves from `registry.npmjs.org` with an integrity hash; no git, URL or file dependencies.         | `package-lock.json`                                                 |
-| E3  | Packages with install scripts are known and needed (2026-12-23: `electron-winstaller`, `fsevents`, both dev-only). | `hasInstallScript` in `package-lock.json` (`npm query` misses them) |
-| E4  | Licences of shipped packages, fonts and voices are recorded.                                                       | `npm run notices` (fails when stale)                                |
-| E5  | Pinned versions and why.                                                                                           | `docs/COMPATIBILITY.md`                                             |
+| #   | Check                                                                                                                           | How                                                                 |
+| --- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| E1  | `npm audit`: every advisory triaged — ships (`shipped-packages.mjs`, not `--omit=dev`) or not, reachable or not, fixed version. | `docs/security/advisories.md`                                       |
+| E2  | Every package resolves from `registry.npmjs.org` with an integrity hash; no git, URL or file dependencies.                      | `package-lock.json`                                                 |
+| E3  | Packages with install scripts are known and needed (2026-12-23: `electron-winstaller`, `fsevents`, both dev-only).              | `hasInstallScript` in `package-lock.json` (`npm query` misses them) |
+| E4  | Licences of shipped packages, fonts and voices are recorded.                                                                    | `npm run notices` (fails when stale)                                |
+| E5  | Pinned versions and why.                                                                                                        | `docs/COMPATIBILITY.md`                                             |
 
 ## F. Build, release and repository
 

@@ -1,10 +1,10 @@
-# Template — end-of-phase summary (send in Spanish)
+# Template — end-of-package summary (send in Spanish)
 
 The user reads this to decide whether to continue. Lead with the outcome and the evidence, then what they
 can try, the decisions they may want to revisit, and open risks. Keep it skimmable; no internal jargon.
 
 ```markdown
-## Fase N terminada
+## Paquete terminado: <nombre> (#<ítems>, si tiene)
 
 <1–2 frases: qué puede hacer ahora el usuario que antes no podía. Estado de `npm run verify`
 (pruebas unitarias, cobertura, E2E) y de la app empaquetada. Número de commits; árbol limpio.>
@@ -20,13 +20,13 @@ can try, the decisions they may want to revisit, and open risks. Keep it skimmab
 
 - <decisión que el usuario podría querer cambiar, con el porqué>
 
-**Hallazgos durante la fase:** <bugs reales, problemas de privacidad o de ATS encontrados y cómo se resolvieron>
+**Hallazgos durante el paquete:** <bugs reales, problemas de privacidad o de ATS encontrados y cómo se resolvieron>
 
 **Riesgos pendientes:**
 
-- <riesgo y en qué fase se aborda>
+- <riesgo y en qué paquete o versión se aborda>
 
-La siguiente es la **Fase N+1**: <alcance en una línea>. ¿Sigo con ella?
+El siguiente es **<nombre>** (#<ítems>, si tiene): <alcance en una línea>. ¿Sigo con él?
 ```
 
 Rules: report failures plainly with their output; say what was not verified (e.g. macOS/Linux); never claim

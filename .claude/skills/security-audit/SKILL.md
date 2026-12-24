@@ -13,18 +13,19 @@ this one finds and documents.
 
 Two modes:
 
-| Mode                  | When                                                  | Read                                                                             |
-| --------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------- |
-| **Full audit**        | Periodically, before a release, after a large change  | [threat model](references/threat-model.md), [checklist](references/checklist.md) |
-| **Pull-request mode** | A branch or PR from someone else (the repo is public) | [pull-request review](references/pr-review.md)                                   |
+| Mode                  | When                                                                                                                                   | Read                                                                             |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Full audit**        | Periodically; before a release when imports, exports, IPC, packaging or dependencies changed since the last audit, its own fixes aside | [threat model](references/threat-model.md), [checklist](references/checklist.md) |
+| **Pull-request mode** | A branch or PR from someone else (the repo is public)                                                                                  | [pull-request review](references/pr-review.md)                                   |
 
 ## Full audit
 
 1. **Baseline**: the commit audited (`git rev-parse --short HEAD`), the Electron version, and the date. Work on the
    version branch, never on `main` (`release-workflow`).
 2. **Automatic evidence** (save outputs in the session scratchpad, never in the repository):
-   - `npm audit --json` and `npm audit --omit=dev --json` (the second is what ships); for each advisory, whether the
-     package ships (`scripts/lib/shipped-packages.mjs`) and whether the vulnerable code is reachable from the app.
+   - `npm audit --json`; for each advisory, whether the package ships (`scripts/lib/shipped-packages.mjs`;
+     `npm audit --omit=dev` reports nothing here because every library is a devDependency, ADR 0015) and whether the
+     vulnerable code is reachable from the app.
    - `npm run check:privacy -- --history` (the real CV must never be in git).
    - Fuses and test hooks of a release build: `npm run dist:win` (or `electron-vite build --mode release` plus
      `electron-builder --dir`), then `node scripts/check-release.mjs`, which prints every fuse problem.
