@@ -11,6 +11,8 @@ export const IpcChannel = {
   PreferencesSet: 'preferences:set',
   AppFlushDone: 'app:flush-done',
   ShellOpenExternal: 'shell:open-external',
+  /** Puts text on the clipboard; the app never reads it (ADR 0040). Main window only. */
+  ClipboardWriteText: 'clipboard:write-text',
   ProjectLoad: 'project:load',
   ProjectSave: 'project:save',
   ProjectImport: 'project:import',

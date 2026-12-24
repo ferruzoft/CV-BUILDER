@@ -356,6 +356,54 @@ input[aria-invalid='true'] {
   display: block;
 }
 
+.notice--error:has(> .button--icon) {
+  display: flex;
+}
+
+/* What to fix in a file that could not be imported (ADR 0040). */
+.import-problems {
+  margin-bottom: var(--space-3);
+  text-align: left;
+}
+
+.import-problems p {
+  margin: 0 0 var(--space-2);
+}
+
+.import-problems__title {
+  font-weight: 600;
+}
+
+.import-problems__list {
+  display: grid;
+  gap: var(--space-3);
+  max-height: 45vh;
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-6);
+  overflow: auto;
+}
+
+.import-problems__list li > * {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.import-problems__list .import-problems__place {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.import-problems__list code {
+  margin-top: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  background: var(--info-bg);
+  font-size: 12px;
+}
+
 /* ------------------------------------------------------------------ shell */
 
 .app-nav__footer {

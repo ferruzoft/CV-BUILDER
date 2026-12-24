@@ -7,7 +7,7 @@ import type { createIpcRegistrar } from './ipc';
 import { starterKitDir, userFontsDir, userIconsDir, userThemesDir } from './resources';
 import { atomicWriteFile } from './storage/atomic-write';
 import { buildStarterKit } from './storage/starter-kit';
-import { ProjectStore } from './storage/project-store';
+import { importFailure, ProjectStore } from './storage/project-store';
 import { exportProjectZip, importProjectZip } from './storage/project-zip';
 import { testHook } from './test-hooks';
 import { describeError } from './error-text';
@@ -105,7 +105,7 @@ export function registerProjectHandlers(handle: ReturnType<typeof createIpcRegis
     if (source === 'seedCandidate') {
       filePath = await findSeedCandidate();
       if (filePath === null) {
-        return { status: 'error', reason: 'noCandidate', message: 'No seed file found.' } as const;
+        return { ...importFailure('io', 'No seed file found.'), reason: 'noCandidate' } as const;
       }
     } else {
       filePath = await pickFile(event.sender, [{ name: 'JSON', extensions: ['json'] }]);

@@ -4,7 +4,8 @@
  * writes `docs/manual/images/<lang>/<id>.webp`. Targets are `data-testid`s (`testid:…`) or CSS selectors, so a
  * changed screen shows up here as a target that is no longer found.
  *
- * Annotations: `frame` draws a coloured box with a number (the steps in the text use the same numbers);
+ * Annotations: `frame` draws a coloured box with a number (the steps in the text use the same numbers), on its left
+ * corner or, with `from: 'right'`, on its right one;
  * `arrow` points at a control from the side given (`from`: left, right, above, below).
  */
 
@@ -34,6 +35,16 @@ async function openProperties(page) {
   if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
 }
 
+/** The fixture with mistakes people make by hand: a date the other way round and a rating written as a text. */
+function withMistakes(text) {
+  const damaged = text
+    .replace(/"start": "(\d{4})-(\d{2})"/, '"start": "$2/$1"')
+    .replace(/"rating": (\d(?:\.\d)?)/, '"rating": "$1"');
+  if (!/"start": "\d{2}\//.test(damaged) || !/"rating": "\d/.test(damaged))
+    throw new Error('The fixture no longer has the texts to damage.');
+  return damaged;
+}
+
 /** A title made of placeholders, the same in every language. */
 const TITLE_WITH_PLACEHOLDERS = '{nombre} · {titular}';
 
@@ -44,7 +55,7 @@ const OFFER = {
   pt: 'Engenheiro(a) de automação de QA. Procuramos experiência com Cypress, Playwright, testes de API (REST), CI/CD e SQL. Testes de acessibilidade e mentoria são um diferencial. Inglês C1.',
 };
 
-/** @type {{ id: string, chapter: string, project?: boolean, steps: (ctx: { page: import('@playwright/test').Page, lang: string }) => Promise<void>, annotate: { kind: 'frame' | 'arrow', target: string, from?: 'left' | 'right' | 'above' | 'below' }[] }[]} */
+/** @type {{ id: string, chapter: string, project?: boolean, mistakes?: (fixture: string) => string, steps: (ctx: { page: import('@playwright/test').Page, lang: string }) => Promise<void>, annotate: { kind: 'frame' | 'arrow', target: string, from?: 'left' | 'right' | 'above' | 'below' }[] }[]} */
 export const SHOTS = [
   {
     id: 'welcome',
@@ -255,6 +266,21 @@ export const SHOTS = [
       { kind: 'frame', target: 'testid:ui-language' },
       { kind: 'frame', target: 'testid:project-zip' },
       { kind: 'frame', target: 'testid:backups' },
+    ],
+  },
+  {
+    id: 'import-problems',
+    chapter: '07-data',
+    project: false,
+    mistakes: withMistakes,
+    steps: async ({ page }) => {
+      await page.getByTestId('welcome-import-file').click();
+      await page.getByTestId('import-problems').waitFor();
+    },
+    annotate: [
+      { kind: 'frame', target: '[data-testid="import-problem"] .import-problems__place', from: 'right' },
+      { kind: 'frame', target: '[data-testid="import-problem"] code', from: 'right' },
+      { kind: 'frame', target: 'testid:import-problems-copy' },
     ],
   },
   {

@@ -34,8 +34,9 @@ Sin cuentas, sin servidores, sin telemetría: todo se queda en tu computadora.
   suma cada uno y un botón que te lleva ahí) y un aviso breve al 50, 80 y 100 %. Los criterios y sus pesos están en
   el [manual](docs/manual/es/02-editor.md).
 - **Datos seguros**: JSON legible, copias de seguridad automáticas, el proyecto completo como zip. Los
-  archivos que importas se revisan: uno dañado, o hecho para causar daño, se rechaza con el motivo, y los
-  exportados no llevan scripts, macros ni enlaces peligrosos.
+  archivos que importas se revisan: uno dañado, o hecho para causar daño, se rechaza con el motivo (en un
+  archivo JSON, la línea que hay que corregir y cómo escribirla), y los exportados no llevan scripts, macros ni
+  enlaces peligrosos.
 - **Tu interfaz**: español, portugués o inglés (menús incluidos); apariencia clara, oscura o la del sistema;
   una pantalla de Inicio y un recorrido guiado corto, que puedes repetir desde Ayuda → Tutorial.
 - **Inicio fácil**: un kit de inicio (JSON de ejemplo, guía y un prompt de IA para convertir un CV en PDF o

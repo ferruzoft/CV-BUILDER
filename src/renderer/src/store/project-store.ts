@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { CvDocument } from '@core/model/schema';
+import type { ImportFailure } from '../import/problem-text';
 import { errorText } from './error-text';
 
 export const AUTOSAVE_DELAY_MS = 600;
@@ -29,13 +30,15 @@ export interface Notice {
   kind: 'info' | 'error';
   key: string;
   params?: Record<string, string | number>;
+  /** A file that could not be imported: the notice says why and lists what to fix (`key` is not used). */
+  failure?: ImportFailure;
 }
 
 interface ProjectState {
   phase: Phase;
   document: CvDocument | null;
   seedCandidate: string | null;
-  loadError: { reason: string; message: string } | null;
+  loadError: ImportFailure | null;
   notice: Notice | null;
   saveStatus: SaveStatus;
   saveError: string | null;
@@ -62,6 +65,8 @@ interface ProjectState {
   focusOn: (target: Omit<FocusTarget, 'nonce'>) => void;
   dismissNotice: () => void;
 }
+
+const NOTHING_TO_FIX = { problems: [], problemCount: 0 };
 
 let timer: ReturnType<typeof setTimeout> | null = null;
 let inFlight: Promise<void> | null = null;
@@ -139,7 +144,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       // A rejected call (a reply that cannot cross IPC, a crash in main) must not leave the app on "loading",
       // which looks like an empty project (SA-20261223-01, -09).
       const result = await window.cvApi.loadProject().catch((error: unknown) => {
-        set({ phase: 'error', loadError: { reason: 'io', message: errorText(error) } });
+        set({ phase: 'error', loadError: { ...NOTHING_TO_FIX, reason: 'io', message: errorText(error) } });
         return null;
       });
       if (result === null) return;
@@ -160,7 +165,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       } else {
         set({
           phase: 'error',
-          loadError: { reason: result.reason, message: result.message },
+          loadError: result,
           seedCandidate: result.seedCandidate?.fileName ?? null,
         });
       }
@@ -228,7 +233,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         set({ editLocale: result.document.locales.default });
       } else if (result.status === 'error') {
         set({
-          notice: { kind: 'error', key: `importError.${result.reason}`, params: { message: result.message } },
+          notice: { kind: 'error', key: `importError.${result.reason}`, failure: result },
         });
       }
     },

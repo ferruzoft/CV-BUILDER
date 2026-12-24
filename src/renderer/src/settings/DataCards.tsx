@@ -6,6 +6,15 @@ import { useProjectStore } from '../store/project-store';
 import { HelpTip } from '../help/HelpTip';
 import { errorText } from '../store/error-text';
 import { confirmAction } from '../feedback/feedback-store';
+import { ImportProblemList } from '../import/ImportProblemList';
+import { failureText, type ImportFailure } from '../import/problem-text';
+
+interface CardMessage {
+  kind: 'info' | 'error';
+  text: string;
+  /** A file that could not be read: what to fix in it is listed under the message. */
+  failure?: ImportFailure;
+}
 
 type Backup = Awaited<ReturnType<CvApi['listBackups']>>[number];
 
@@ -18,7 +27,7 @@ export function BackupsCard() {
   const { t, i18n } = useTranslation();
   const ids = useId();
   const [backups, setBackups] = useState<Backup[] | null>(null);
-  const [message, setMessage] = useState<{ kind: 'info' | 'error'; text: string } | null>(null);
+  const [message, setMessage] = useState<CardMessage | null>(null);
 
   // Bumped to reload the list after a backup or a restore.
   const [version, setVersion] = useState(0);
@@ -75,6 +84,7 @@ export function BackupsCard() {
           {message.text}
         </p>
       )}
+      {message?.failure && <ImportProblemList failure={message.failure} />}
       {backups?.length === 0 && <p className="muted">{t('backups.none')}</p>}
       {backups && backups.length > 0 && (
         <table className="meta-table backups-table" data-testid="backups-list">
@@ -118,10 +128,7 @@ export function BackupsCard() {
                           });
                           setMessage({ kind: 'info', text: t('backups.restored') });
                         } else if (result.status === 'error') {
-                          setMessage({
-                            kind: 'error',
-                            text: t(`importError.${result.reason}`, { message: result.message }),
-                          });
+                          setMessage({ kind: 'error', text: failureText(t, result), failure: result });
                         }
                         refresh();
                       })();
@@ -143,7 +150,7 @@ export function BackupsCard() {
 export function ProjectZipCard() {
   const { t } = useTranslation();
   const ids = useId();
-  const [message, setMessage] = useState<{ kind: 'info' | 'error'; text: string } | null>(null);
+  const [message, setMessage] = useState<CardMessage | null>(null);
   return (
     <section className="card" aria-labelledby={`${ids}-title`} data-testid="project-zip">
       <div className="label-with-help">
@@ -229,10 +236,7 @@ export function ProjectZipCard() {
                       : ''),
                 });
               } else if (result.status === 'error') {
-                setMessage({
-                  kind: 'error',
-                  text: t(`importError.${result.reason}`, { message: result.message }),
-                });
+                setMessage({ kind: 'error', text: failureText(t, result), failure: result });
               }
             })();
           }}
@@ -249,6 +253,7 @@ export function ProjectZipCard() {
           {message.text}
         </p>
       )}
+      {message?.failure && <ImportProblemList failure={message.failure} />}
     </section>
   );
 }

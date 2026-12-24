@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { EXPORT_FORMATS } from '@core/export/formats';
+import { PROBLEM_CODES } from '@core/import/problem-codes';
+import { MAX_PROBLEMS } from '@core/import/problems';
 import {
   cvDocumentPayloadSchema,
   idSchema,
@@ -40,6 +42,26 @@ const preferencesSchema = z.strictObject({
   readinessMilestone: z.union(READINESS_MILESTONE_VALUES.map((v) => z.literal(v))),
 });
 
+/** A problem of an imported file, as src/core/import/problems.ts describes it: words of the file, already clipped. */
+const importProblem = z.strictObject({
+  code: z.enum(PROBLEM_CODES),
+  params: z.record(z.string(), z.union([z.string().max(600), z.number()])),
+  where: z
+    .array(z.strictObject({ key: z.union([z.string(), z.number()]), name: z.string().optional() }))
+    .max(50),
+  line: z.number().optional(),
+  column: z.number().optional(),
+  excerpt: z.string().max(200).optional(),
+});
+
+/** Every response that says a file could not be read carries what to fix in it, when that is known (ADR 0040). */
+const importFailure = {
+  status: z.literal('error'),
+  message: z.string(),
+  problems: z.array(importProblem).max(MAX_PROBLEMS),
+  problemCount: z.number(),
+};
+
 const loadResponse = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('ready'),
@@ -53,9 +75,8 @@ const loadResponse = z.discriminatedUnion('status', [
     seedCandidate: z.object({ fileName: z.string() }).nullable(),
   }),
   z.object({
-    status: z.literal('error'),
-    reason: z.enum(['corrupt', 'invalid', 'newerVersion', 'io']),
-    message: z.string(),
+    ...importFailure,
+    reason: z.enum(['tooLarge', 'corrupt', 'invalid', 'newerVersion', 'io']),
     seedCandidate: z.object({ fileName: z.string() }).nullable(),
   }),
 ]);
@@ -70,9 +91,8 @@ const importResponse = z.discriminatedUnion('status', [
   }),
   z.object({ status: z.literal('cancelled') }),
   z.object({
-    status: z.literal('error'),
+    ...importFailure,
     reason: z.enum(['tooLarge', 'corrupt', 'invalid', 'newerVersion', 'io', 'noCandidate']),
-    message: z.string(),
   }),
 ]);
 
@@ -123,9 +143,8 @@ const zipImportResponse = z.discriminatedUnion('status', [
   }),
   z.object({ status: z.literal('cancelled') }),
   z.object({
-    status: z.literal('error'),
+    ...importFailure,
     reason: z.enum(['tooLarge', 'corrupt', 'invalid', 'newerVersion', 'io']),
-    message: z.string(),
   }),
 ]);
 
@@ -283,6 +302,10 @@ export const ipcContract = {
   [IpcChannel.ShellOpenExternal]: {
     request: z.strictObject({ url: z.string().min(1).max(2048) }),
     response: z.object({ opened: z.boolean() }),
+  },
+  [IpcChannel.ClipboardWriteText]: {
+    request: z.strictObject({ text: z.string().min(1).max(20_000) }),
+    response: z.object({ ok: z.boolean() }),
   },
   [IpcChannel.ProjectLoad]: {
     request: z.undefined(),

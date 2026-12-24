@@ -8,7 +8,13 @@
 import type { z } from 'zod';
 import { hasValue, itemValuesSchema } from './field-values';
 import { itemValue } from './item-value';
-import { cvDocumentSchema, TOO_LARGE_MESSAGE, withinDocumentSize, type CvDocument } from './schema';
+import {
+  cvDocumentSchema,
+  documentSize,
+  MAX_DOCUMENT_BYTES,
+  TOO_LARGE_MESSAGE,
+  type CvDocument,
+} from './schema';
 
 export type IssueSeverity = 'error' | 'warning';
 export type IssueCode = 'invalidValue' | 'required' | 'structure' | 'tooLarge';
@@ -33,17 +39,26 @@ function toPath(path: readonly PropertyKey[]): (string | number)[] {
   return path.map((p) => (typeof p === 'number' ? p : String(p)));
 }
 
-export type ParseResult = { ok: true; document: CvDocument } | { ok: false; issues: ValidationIssue[] };
+export type ParseResult =
+  | { ok: true; document: CvDocument }
+  | {
+      ok: false;
+      issues: ValidationIssue[];
+      /** The schema's own issues (their kind, not only their text), or the size of a document that is too large. */
+      found: { schemaIssues: readonly z.core.$ZodIssue[] } | { size: number };
+    };
 
 export function parseDocument(input: unknown): ParseResult {
   const result = cvDocumentSchema.safeParse(input);
   if (result.success) {
-    if (withinDocumentSize(result.data)) return { ok: true, document: result.data };
+    const size = documentSize(result.data);
+    if (size <= MAX_DOCUMENT_BYTES) return { ok: true, document: result.data };
     const issue = { severity: 'error', code: 'tooLarge', location: {}, path: [] } as const;
-    return { ok: false, issues: [{ ...issue, path: [], message: TOO_LARGE_MESSAGE }] };
+    return { ok: false, issues: [{ ...issue, path: [], message: TOO_LARGE_MESSAGE }], found: { size } };
   }
   return {
     ok: false,
+    found: { schemaIssues: result.error.issues },
     issues: result.error.issues.map((issue: z.core.$ZodIssue) => ({
       severity: 'error',
       code: 'structure',

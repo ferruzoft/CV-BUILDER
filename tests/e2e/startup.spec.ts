@@ -1,7 +1,10 @@
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { _electron as electron, expect, test } from '@playwright/test';
+import electronBinary from 'electron';
 import { FIXTURE_PATH, launchApp, mainPage, ROOT } from './helpers/launch';
 
 /** The startup check (ADR 0028): a computer where the app cannot save stops it with a message, in its language. */
@@ -19,12 +22,12 @@ test('a data folder that cannot be written stops the start with a message in the
     >;
     delete env.ELECTRON_RENDERER_URL;
     const executablePath = process.env.CV_BUILDER_E2E_EXECUTABLE;
+    // Not through Playwright: the app quits by itself at once, sometimes before Playwright has finished connecting.
     const app =
       executablePath !== undefined && executablePath !== ''
-        ? await electron.launch({ executablePath, env })
-        : await electron.launch({ args: [ROOT], env });
-    const closed = app.waitForEvent('close');
-    await closed; // it quits by itself: no window was opened
+        ? spawn(executablePath, { env })
+        : spawn(electronBinary as unknown as string, [ROOT], { env }); // in Node, the module is the path
+    expect(await once(app, 'exit')).toEqual([0, null]);
     const lines = readFileSync(log, 'utf8')
       .trim()
       .split('\n')

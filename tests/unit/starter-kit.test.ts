@@ -101,11 +101,13 @@ describe('starter kit zip', () => {
       const ui = UI[lang];
       expect(readme).toContain(`**${ui.welcome.importFile}**`);
       expect(readme.replace(/\s+/g, ' ')).toContain(ui.home.other);
-      // Without an AI (backlog item 20): the empty-CV button and the two import errors, as the app words them.
+      // Without an AI (backlog items 20 and 35): the empty-CV button and the two import errors, as the app words them.
       const flat = readme.replace(/\s+/g, ' ');
       expect(readme).toContain(`**${ui.welcome.startEmpty}**`);
       expect(flat).toContain(`**${ui.importError.corrupt}**`);
-      expect(flat).toContain(`**${ui.importError.invalid.split(':')[0] ?? ''}**`);
+      expect(flat).toContain(`**${ui.importError.invalid}**`);
+      expect(flat).toContain(`**${ui.importProblem.copy}**`);
+      expect(flat).toContain(`\`experience → ${ui.importProblem.item.replace('{{n}}', '1')} → start\``);
       const prompt = (await zip.file('AI-PROMPT.md')?.async('string')) ?? '';
       expect(prompt).toContain(`**${ui.welcome.importFile}**`);
       expect(prompt).toContain(`"defaultLocale"`);

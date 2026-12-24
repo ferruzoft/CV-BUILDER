@@ -9,6 +9,7 @@
 import { z } from 'zod';
 import { LOCALE_CODE_PATTERN } from '../i18n/locales';
 import { PARTIAL_DATE_PATTERN } from '../dates/partial-date';
+import { ruleProblem } from '../import/problem-codes';
 
 export const CURRENT_SCHEMA_VERSION = 3;
 
@@ -51,17 +52,15 @@ function withinDepth(value: unknown, levels: number): boolean {
 /** Any JSON value, at most {@link MAX_VALUE_DEPTH} levels deep (checked without deep recursion). */
 const freeValueSchema = z.unknown().refine((value) => withinDepth(value, MAX_VALUE_DEPTH), {
   error: `Nested more than ${MAX_VALUE_DEPTH} levels deep`,
+  params: ruleProblem('tooDeep', { max: MAX_VALUE_DEPTH }),
 });
 
-/** How many values the sections hold, counted without recursion and only until `limit` is passed. */
-function countValues(sections: readonly Section[], limit: number): number {
-  let count = 0;
+/** How many values a section holds, counted without recursion and only until `limit` is passed. */
+function countValues({ items, fields }: Section, limit: number): number {
+  let count = items.length * fields.length;
   const pending: unknown[] = [];
-  for (const { items, fields } of sections) {
-    count += items.length * fields.length;
-    for (const { defaultValue } of fields) pending.push(defaultValue);
-    for (const { values } of items) pending.push(values);
-  }
+  for (const { defaultValue } of fields) pending.push(defaultValue);
+  for (const { values } of items) pending.push(values);
   while (pending.length > 0 && count <= limit) {
     const value = pending.pop();
     if (value === null || typeof value !== 'object') continue;
@@ -77,13 +76,23 @@ function countValues(sections: readonly Section[], limit: number): number {
 export const localeCodeSchema = z.string().regex(LOCALE_CODE_PATTERN, 'Invalid locale code');
 
 const inFewLanguages = (value: Readonly<Record<string, unknown>>) => Object.keys(value).length <= MAX_LOCALES;
-const IN_FEW_LANGUAGES = { error: `A text in more than ${String(MAX_LOCALES)} languages` };
+const IN_FEW_LANGUAGES = {
+  error: `A text in more than ${String(MAX_LOCALES)} languages`,
+  params: ruleProblem('tooManyLanguages', { max: MAX_LOCALES }),
+};
+
+/** What the schema says of a value that is not a group of languages: an import error explains how to write it. */
+export const PER_LANGUAGE = 'Expected a text per language';
+export const LIST_PER_LANGUAGE = 'Expected a list per language';
+const orSay = (message: string) => ({
+  error: (issue: { code?: string }) => (issue.code === 'invalid_type' ? message : undefined),
+});
 
 export const localizedTextSchema = z
-  .record(localeCodeSchema, z.string())
+  .record(localeCodeSchema, z.string(), orSay(PER_LANGUAGE))
   .refine(inFewLanguages, IN_FEW_LANGUAGES);
 export const localizedListSchema = z
-  .record(localeCodeSchema, z.array(z.string()).max(MAX_SECTION_ITEMS))
+  .record(localeCodeSchema, z.array(z.string()).max(MAX_SECTION_ITEMS), orSay(LIST_PER_LANGUAGE))
   .refine(inFewLanguages, IN_FEW_LANGUAGES);
 export const partialDateSchema = z.string().regex(PARTIAL_DATE_PATTERN, 'Expected yyyy or yyyy-mm');
 export const dateRangeSchema = z.strictObject({
@@ -169,10 +178,16 @@ export const fieldDefinitionSchema = z
         code: 'custom',
         path: ['translatable'],
         message: `Type "${field.type}" cannot be translatable`,
+        params: ruleProblem('notTranslatable', { value: field.type }),
       });
     }
     if (field.type === 'select' && (field.options === undefined || field.options.length === 0)) {
-      ctx.addIssue({ code: 'custom', path: ['options'], message: 'Select fields need at least one option' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['options'],
+        message: 'Select fields need at least one option',
+        params: ruleProblem('noOptions'),
+      });
     }
   });
 export type FieldDefinition = z.infer<typeof fieldDefinitionSchema>;
@@ -224,22 +239,42 @@ export const sectionSchema = z
     const fieldIds = new Set<string>();
     section.fields.forEach((f, i) => {
       if (fieldIds.has(f.id)) {
-        ctx.addIssue({ code: 'custom', path: ['fields', i, 'id'], message: `Duplicate field id "${f.id}"` });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['fields', i, 'id'],
+          message: `Duplicate field id "${f.id}"`,
+          params: ruleProblem('duplicate', { value: f.id }),
+        });
       }
       fieldIds.add(f.id);
     });
     const itemIds = new Set<string>();
     section.items.forEach((item, i) => {
       if (itemIds.has(item.id)) {
-        ctx.addIssue({ code: 'custom', path: ['items', i, 'id'], message: `Duplicate item id "${item.id}"` });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['items', i, 'id'],
+          message: `Duplicate item id "${item.id}"`,
+          params: ruleProblem('duplicate', { value: item.id }),
+        });
       }
       itemIds.add(item.id);
     });
     if (section.type === 'ratedList' && !section.fields.some((f) => f.type === 'rating')) {
-      ctx.addIssue({ code: 'custom', path: ['fields'], message: 'A ratedList section needs a rating field' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['fields'],
+        message: 'A ratedList section needs a rating field',
+        params: ruleProblem('needsField', { value: 'rating' }),
+      });
     }
     if (section.type === 'links' && !section.fields.some((f) => f.type === 'url')) {
-      ctx.addIssue({ code: 'custom', path: ['fields'], message: 'A links section needs a url field' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['fields'],
+        message: 'A links section needs a url field',
+        params: ruleProblem('needsField', { value: 'url' }),
+      });
     }
   });
 export type Section = z.infer<typeof sectionSchema>;
@@ -378,13 +413,23 @@ export const cvDocumentSchema = z
     variants: z.array(variantSchema).min(1).max(MAX_VARIANTS),
   })
   .superRefine((doc, ctx) => {
-    const tooMany = (limit: number, what: string) => {
-      ctx.addIssue({ code: 'custom', path: ['sections'], message: `More than ${String(limit)} ${what}` });
+    const sum = (counts: readonly number[]) => counts.reduce((total, count) => total + count, 0);
+    /** Points at the section that has the most: the one to look at. */
+    const tooMany = (problem: 'tooManyItems' | 'tooManyValues', counts: readonly number[], max: number) => {
+      const here = counts.reduce((most, count) => Math.max(most, count), 0);
+      ctx.addIssue({
+        code: 'custom',
+        path: ['sections', counts.indexOf(here)],
+        message: `More than ${String(max)} ${problem === 'tooManyItems' ? 'items' : 'values'}`,
+        params: ruleProblem(problem, { count: sum(counts), max, here }),
+      });
     };
-    if (doc.sections.reduce((sum, s) => sum + s.items.length, 0) > MAX_DOCUMENT_ITEMS) {
-      tooMany(MAX_DOCUMENT_ITEMS, 'items');
-    } else if (countValues(doc.sections, MAX_DOCUMENT_VALUES) > MAX_DOCUMENT_VALUES) {
-      tooMany(MAX_DOCUMENT_VALUES, 'values');
+    const items = doc.sections.map((s) => s.items.length);
+    if (sum(items) > MAX_DOCUMENT_ITEMS) {
+      tooMany('tooManyItems', items, MAX_DOCUMENT_ITEMS);
+    } else {
+      const values = doc.sections.map((s) => countValues(s, MAX_DOCUMENT_VALUES));
+      if (sum(values) > MAX_DOCUMENT_VALUES) tooMany('tooManyValues', values, MAX_DOCUMENT_VALUES);
     }
     const variantIds = new Set<string>();
     doc.variants.forEach((v, i) => {
@@ -393,19 +438,27 @@ export const cvDocumentSchema = z
           code: 'custom',
           path: ['variants', i, 'id'],
           message: `Duplicate variant id "${v.id}"`,
+          params: ruleProblem('duplicate', { value: v.id }),
         });
       }
       variantIds.add(v.id);
     });
     const available = doc.locales.available;
     if (new Set(available).size !== available.length) {
-      ctx.addIssue({ code: 'custom', path: ['locales', 'available'], message: 'Duplicate locale' });
+      const twice = available.findIndex((locale, i) => available.indexOf(locale) !== i);
+      ctx.addIssue({
+        code: 'custom',
+        path: ['locales', 'available', twice],
+        message: 'Duplicate locale',
+        params: ruleProblem('duplicate', { value: available[twice] ?? '' }),
+      });
     }
     if (!available.includes(doc.locales.default)) {
       ctx.addIssue({
         code: 'custom',
         path: ['locales', 'default'],
         message: 'Default locale is not available',
+        params: ruleProblem('defaultLocale', { value: doc.locales.default }),
       });
     }
     const sectionIds = new Set<string>();
@@ -415,6 +468,7 @@ export const cvDocumentSchema = z
           code: 'custom',
           path: ['sections', i, 'id'],
           message: `Duplicate section id "${s.id}"`,
+          params: ruleProblem('duplicate', { value: s.id }),
         });
       }
       sectionIds.add(s.id);
@@ -425,12 +479,14 @@ export type CvDocument = z.infer<typeof cvDocumentSchema>;
 /** Largest document, serialized, that the app imports or accepts over IPC (5 MB: far more than any CV). */
 export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
 
-/**
- * True when `value`, written as the app writes its files (indented, with a line break at the end), is no larger than a
- * file it imports may be.
- */
+/** Bytes of `value` written as the app writes its files: indented, with a line break at the end. */
+export function documentSize(value: unknown): number {
+  return new TextEncoder().encode(JSON.stringify(value, null, 2)).length + 1;
+}
+
+/** True when `value`, saved, is no larger than a file the app imports may be. */
 export function withinDocumentSize(value: unknown): boolean {
-  return new TextEncoder().encode(JSON.stringify(value, null, 2)).length < MAX_DOCUMENT_BYTES;
+  return documentSize(value) <= MAX_DOCUMENT_BYTES;
 }
 
 export const TOO_LARGE_MESSAGE = `The document is larger than ${String(MAX_DOCUMENT_BYTES)} bytes`;

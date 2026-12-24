@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { app, BrowserWindow, Menu, nativeTheme } from 'electron';
+import { app, BrowserWindow, clipboard, Menu, nativeTheme } from 'electron';
 import { IpcChannel, IpcEvent } from '@shared/ipc-channels';
 import { APP_ORIGIN } from '@shared/url-policy';
 import { handleAppScheme, registerAppSchemeAsPrivileged } from './app-protocol';
@@ -222,6 +222,12 @@ function registerIpcHandlers(preferences: PreferencesStore): void {
     const files = legalFiles();
     const read = (path: string) => readFile(path, 'utf8').catch(() => null);
     return { license: await read(files.license), notices: await read(files.notices) };
+  });
+
+  // Pages have no clipboard permission: the few texts to copy go through here, and nothing is ever read.
+  handle(IpcChannel.ClipboardWriteText, async ({ text }) => {
+    await clipboard.writeText(text);
+    return { ok: true };
   });
 
   // Only the manual window opens links in the browser (ADR 0027), and only those of its pages (SA-20261223-13).
