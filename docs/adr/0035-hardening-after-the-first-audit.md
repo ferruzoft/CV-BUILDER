@@ -131,21 +131,40 @@ covered the case reported and not its neighbours. All were finished, each with a
   document now holds at most 100 sections of 100 fields, 10,000 items in all, 50,000 values (items × fields, plus every
   entry written inside a value), 500 variants and 2000 text overrides in each. The resolver looks overrides up in an
   index instead of searching them for every field.
-- **What multiplies** (-25, found in review). A text has at most 100 languages, and a label (field, option, rating
-  level) 500 characters, because it is drawn beside every value. A section named twice in a variant's order is drawn
-  once. A template for a document property and its result are cut at 10,000 characters, and each value put in it at 500.
-  With documents at each of these limits, no screen took more than 5 seconds.
+- **What multiplies** (-25, found in review). A label, a title or a file name's `{nombre}` is written once and drawn
+  many times. A text of the document has at most 100 languages (an item's own values are free-form, and count as
+  values). A section named twice in a variant's order is drawn once. Templates, the values put in them, file names and
+  the project type of a JSON Resume are cut at a length no real one reaches. See _Refuse or cut_ below.
 - **The size of what is saved, not of the file** (-26, after -01 and -11). A file under 5 MB could become a document over
   it once written again, which then never loaded. `parseDocument` now applies the limit to the text as it is saved, so
   nothing is accepted that could not be read back. A variant sent on its own and theme ids are bounded too (-32).
 - **Comments in the stylesheet policy** (-27, after -04, -05 and -07). Comment marks inside a string or a `url()` hid
   whole rules from the policy. It now reads strings and comments as a browser does and refuses a stylesheet where the
   two could be confused. Of the at-rules, only `@media`, `@page`, `@supports` and `@charset` pass. A declaration longer
-  than 2,000 characters is refused, `data:` files aside: some rules took seconds on an endless one.
+  than 20,000 characters is refused, `data:` files aside: some rules took seconds on an endless one.
 - **Every fuse** (-31, after -03 and -18). A macOS universal binary has one fuse wire per architecture and only the first
   was read. All are, and a fuse without a name here is printed.
 - **Theme zips count their entries first too** (-33, after -19).
 - **Messages** (-30, after -09): see ADR 0036.
+
+### Refuse or cut
+
+A second review tried those fixes and found that one refused documents the app makes itself: labels had a limit of 500
+characters in the schema, but the editor lets a person type more, and 0.1.1 saved them. The rule since then:
+
+- **The schema refuses only what no one can make by using the app**: counts far above any CV, the size of the file.
+- **What is too long only because it repeats is cut where it is drawn**, and the document keeps it whole. Labels are cut
+  to 500 characters once all those drawn add up to 2,000,000; a headline is split in at most 10 parts; an offer names at
+  most 20 hidden items per term. A rating icon is drawn once in the page and referred to by every star.
+- **A value of the wrong shape counts as empty.** The schema cannot check an item's values against its field without
+  refusing files that 0.1.1 accepted, so every place that reads one checks it (`fittingValue`, `asDateRange`,
+  `isFilled`). A name such as `constructor` is only ever looked up among the document's own names.
+- **A screen that fails says so.** An error while drawing left the window blank, at every start. It now stays inside
+  `ScreenBoundary`: the other screens work, and Settings has the backups.
+
+Measured on the built app with six documents at these limits: every screen opens in less than 3 seconds, most in less
+than one. A single action on such a document (a Word export with thousands of 500-character labels, the ranking of 500
+variants) can still take longer; it ends, and the project stays usable.
 
 ## Alternatives considered
 
