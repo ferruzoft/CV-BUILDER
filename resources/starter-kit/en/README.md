@@ -87,6 +87,9 @@ If the app says **The file is not valid JSON.** or **The file does not have the 
 fix: the line and column, the place (`experience → item 1 → start` is the start date of your first job) and what
 goes there. Fix it, save the file and import it again; your CV in the app stays as it was.
 
+If the file is imported but the app did not use something in it (a misspelt field name, a block pasted twice), the app
+lists that too. A note of your own is fine: give it a name that starts with `$` or `_`, such as `"_note"`.
+
 ## Using an AI assistant
 
 Open `AI-PROMPT.md`, copy the prompt into your assistant, attach your current CV and this `cv-example.json`,

@@ -32,7 +32,7 @@ No accounts, no servers, no telemetry: everything stays on your machine.
   listed in the [manual](docs/manual/en/02-editor.md).
 - **Safe data**: readable JSON, automatic backups, the whole project as a zip. Files you import are checked: a
   damaged one, or one made to do harm, is refused with the reason (in a JSON file, the line to fix and how to
-  write it), and exported files carry no scripts, macros or unsafe links.
+  write it), and an accepted one says what was left out of it. Exported files carry no scripts, macros or unsafe links.
 - **Your interface**: Spanish, Portuguese or English (menus included); light, dark or the system's
   appearance; a Home screen and a short guided tour, repeatable from Help → Tutorial.
 - **Easy start**: a starter kit (example JSON, guide and an AI prompt to convert a PDF or Word CV) and a "?"

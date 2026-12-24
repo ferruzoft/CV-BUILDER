@@ -88,6 +88,9 @@ Si la app dice **El archivo no es un JSON válido.** o **El archivo no tiene el 
 corregir: la línea y la columna, el lugar (`experience → elemento 1 → start` es la fecha de inicio de tu primer
 empleo) y qué va ahí. Corrígelo, guarda el archivo y vuelve a importarlo; tu CV en la app queda como estaba.
 
+Si el archivo se importa pero la app no usó algo de él (el nombre de un campo mal escrito, un bloque pegado dos veces), la
+app también lo lista. Puedes dejar notas tuyas: ponles un nombre que empiece con `$` o `_`, como `"_nota"`.
+
 ## Usar un asistente de IA
 
 Abre `AI-PROMPT.md`, copia el prompt en tu asistente, adjunta tu CV actual y este `cv-example.json`, y guarda

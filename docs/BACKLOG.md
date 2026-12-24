@@ -108,7 +108,7 @@ Version 0.1.2 (requested 2026-12-23; branch `v0.1.2`), each package on its own f
 Version 0.1.3 (approved 2026-12-24; branch `v0.1.3`), each package on its own feature branch:
 
 29. **Linux with Docker** — #37 (branch `v0.1.3-linux`), first: an evaluation. ✅ Done 2026-12-24 (ADR 0041).
-30. **What was not imported** — #36 (branch `v0.1.3-unused-keys`).
+30. **What was not imported** — #36 (branch `v0.1.3-unused-keys`). ✅ Done 2026-12-24 (ADR 0042).
 31. **A current NSIS** — #34 (branch `v0.1.3-nsis`), last: every installer check is repeated.
 
 ## Decisions
@@ -162,6 +162,7 @@ user to free voices only: Piper, or the voices built into Windows (no paid or cl
 | D38 | What does an import error say (#35)?                                                                    | **What to fix, where and how, in the person's language**: up to ten problems, each with its line and column, the way there with the file's own names, what is wrong and how to write it, and the line itself; a button copies the list for whoever made the file. JSON that does not parse gives its first error only. A file that is too large says its size, the limit and the part that takes the most. No repair on its own: the app would be guessing what a CV says.                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | D36 | Which actions ask first and which report success (#32)?                                                 | **One accessible dialog of the app** (not the browser's `confirm()`) before anything that deletes, replaces or writes files — export, batch export, deleting an item, section, field, language, variant, theme, font or icon, replacing the CV, restoring a backup — saying what will happen; and **one notice** after it worked (with _Open folder_ for exports and _Undo_ where the editor can undo). Cancelling changes nothing.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | D39 | How does Linux get tested and published (#37)?                                                          | **With Docker, from any system, and without an AppImage**: `npm run check:linux` runs the unit and E2E suites in Ubuntu, then installs the `.deb` on a clean Ubuntu and the `.rpm` on a clean Fedora, neither with Node.js, and opens the app. The package manager installs whatever library is missing; an AppImage can neither do that nor say what it lacks, and on Ubuntu 24.04 it would run without Chromium's sandbox. Published as **experimental** until someone uses it on a real desktop.                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| D40 | What does the app say when it leaves out part of an accepted file (#36)?                                | **It lists it under the notice, and still imports the file**: unknown keys with the similar name when there is one, what a JSON Resume has and the app cannot use, dates it cannot read and keys written twice. Notes (`$`, `_`, `//`) and empty values are not told. ADR 0042.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
 ---
 
@@ -1170,7 +1171,9 @@ three languages, the place found agrees with `JSON.parse`, and hostile files are
 
 ## 36. Say what an accepted file had that was not imported
 
-**Status.** Proposed 2026-12-23, found while checking item 35; approved by the user on 2026-12-24 for 0.1.3.
+**Status.** ✅ Done 2026-12-24 (ADR 0042). Proposed 2026-12-23, found while checking item 35; approved by the user on
+2026-12-24 for 0.1.3. Two more kinds of loss were found on the way, and are told too: what a JSON Resume has and the app
+cannot use, and a key written twice.
 
 **Today.** The seed format takes keys it does not know and leaves them out: with `experiencia` instead of `experience`,
 the file is accepted and the CV has no experience. Nothing says so. It has been like this since 0.1.0.
