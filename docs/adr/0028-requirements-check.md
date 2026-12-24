@@ -28,7 +28,8 @@ NSIS template only refuses versions before Windows 7. The help links in the mess
   `customInit`) stops on Windows older than 10 with a message in the system's UI language (`GetUserDefaultUILanguage`:
   Spanish, Portuguese, else English) and the link to update Windows; it installs and uninstalls normally on Windows
   10 (checked silently). The macOS app declares `minimumSystemVersion: '13.0'`, so macOS shows its own message.
-  Linux packages keep electron-builder's dependency lists; the guides explain FUSE for the AppImage.
+  Linux packages keep electron-builder's dependency lists; the guides explain FUSE for the AppImage. **Superseded by
+  ADR 0041 (2026-12-24):** the lists are ours, since electron-builder's leave out two libraries, and there is no AppImage.
 - **When the app starts**, before any window (`src/main/system/startup-check.ts`): the data folder can be written
   (a probe file), the app's own folders (themes, fonts, starter kit) are there, and — only if saving works — at
   least 100 MB are free. Fatal problems offer only _Quit_; the disk warning offers _Continue_; both offer the

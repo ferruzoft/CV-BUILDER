@@ -31,11 +31,11 @@ prontos, no layout e no idioma que você escolher. Tudo fica no seu computador.
 
 ## Requisitos do sistema
 
-O CV Builder não precisa que você instale mais nada: ele traz o próprio ambiente de execução e funciona sem
+O CV Builder não precisa que você instale mais nada (nem o Node.js): ele traz o próprio ambiente de execução e funciona sem
 internet.
 
 - Windows 10 ou 11 (64 bits), macOS 13 Ventura ou posterior, ou um Linux de 64 bits com suporte vigente
-  ([FUSE](https://docs.appimage.org/user-guide/troubleshooting/fuse.html) para a AppImage).
+  (experimental): ao instalar o pacote, entra a biblioteca do sistema que faltar.
 - Cerca de 400 MB para o aplicativo e 100 MB livres para o seu currículo, as cópias e as exportações.
 - A versão portátil se descompacta a cada abertura: uma pequena janela com uma barra em movimento mostra que ela está
   abrindo.

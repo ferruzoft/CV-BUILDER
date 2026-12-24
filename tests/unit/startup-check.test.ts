@@ -1,4 +1,5 @@
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -184,6 +185,41 @@ describe('the installers refuse what Electron 45 cannot run', () => {
       'needs a folder of its own',
     ])
       expect(nsh).toContain(text);
+  });
+
+  it('Linux: the packages declare every library the app loads (ADR 0041; npm run check:linux tries them)', () => {
+    const yml = readFileSync(resolve(ROOT, 'electron-builder.yml'), 'utf8');
+    const declared = (target: string) => {
+      const list = new RegExp(`^${target}:\\n  depends:\\n((?:    - .+\\n)+)`, 'm').exec(yml)?.[1] ?? '';
+      return [...list.matchAll(/^ {4}- (.+)$/gm)].map((m) => m[1]);
+    };
+    // Our lists replace electron-builder's: whatever an upgrade adds to its own must be added here too.
+    const { default: FpmTarget } = createRequire(import.meta.url)(
+      'app-builder-lib/out/targets/FpmTarget',
+    ) as { default: { prototype: { getDefaultDepends(target: string): string[] } } };
+    for (const target of ['deb', 'rpm']) {
+      const theirs = FpmTarget.prototype.getDefaultDepends(target);
+      expect(theirs.length).toBeGreaterThan(5);
+      expect(declared(target)).toEqual(expect.arrayContaining(theirs));
+    }
+    expect(declared('deb')).toEqual(expect.arrayContaining(['libasound2t64 | libasound2', 'libgbm1']));
+    expect(declared('rpm')).toEqual(
+      expect.arrayContaining(['(alsa-lib or libasound2)', '(mesa-libgbm or libgbm1)']),
+    );
+  });
+
+  it('Linux: the packages install in a folder without spaces (ADR 0041)', () => {
+    // With a space, Chromium's fallback sandbox does not start and the app does not open on some systems.
+    const commands = ['package.json', 'docker/linux/Dockerfile'].flatMap((file) =>
+      [
+        ...readFileSync(resolve(ROOT, file), 'utf8').matchAll(/electron-builder --linux (?!dir)[^&"\\]*/g),
+      ].map((m) => m[0]),
+    );
+    expect(commands).toHaveLength(3);
+    for (const command of commands) expect(command).toContain(' -c.productName=cv-builder ');
+    expect(readFileSync(resolve(ROOT, 'electron-builder.yml'), 'utf8')).toMatch(
+      /^linux:\n(?: .*\n)*? {2}desktop:\n {4}entry:\n {6}Name: CV Builder$/m,
+    );
   });
 
   it('macOS: the app declares macOS 13 Ventura as its minimum', () => {

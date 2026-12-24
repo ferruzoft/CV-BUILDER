@@ -6,7 +6,6 @@ import { externalUrl } from './url-policy';
  * (SA-20261223-13). `tests/unit/manual.test.ts` fails when a page and this list differ.
  */
 export const MANUAL_LINKS: readonly string[] = [
-  'https://docs.appimage.org/user-guide/troubleshooting/fuse.html',
   'https://fonts.google.com',
   'https://fonts.google.com/icons',
   'https://icons.getbootstrap.com',

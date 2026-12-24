@@ -74,12 +74,24 @@ export async function mainPage(app: ElectronApplication): Promise<Page> {
 }
 
 /**
+ * Opens the built app, or the packaged one when CV_BUILDER_E2E_EXECUTABLE is set. Always with Chromium's sandbox, as
+ * people run it: on Linux, Playwright turns it off unless told otherwise.
+ */
+export function openApp(
+  env: Record<string, string>,
+  options: { colorScheme?: null } = {},
+): Promise<ElectronApplication> {
+  const executablePath = process.env.CV_BUILDER_E2E_EXECUTABLE;
+  const what = executablePath !== undefined && executablePath !== '' ? { executablePath } : { args: [ROOT] };
+  return electron.launch({ ...what, env, chromiumSandbox: true, ...options });
+}
+
+/**
  * Launches the app with an isolated userData folder so tests never touch real data.
  * Uses the packaged executable when CV_BUILDER_E2E_EXECUTABLE is set.
  */
 export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedApp> {
   const userDataDir = options.userDataDir ?? mkdtempSync(join(tmpdir(), 'cv-builder-e2e-'));
-  const executablePath = process.env.CV_BUILDER_E2E_EXECUTABLE;
   const env = { ...process.env, CV_BUILDER_USER_DATA: userDataDir } as Record<string, string>;
   delete env.ELECTRON_RENDERER_URL; // load the built renderer, never a dev server
   delete env.CV_BUILDER_E2E_IMPORT;
@@ -94,11 +106,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   delete env.CV_BUILDER_E2E_SCALE;
   if (options.scale !== undefined) env.CV_BUILDER_E2E_SCALE = String(options.scale);
 
-  const colorScheme = options.realColorScheme === true ? { colorScheme: null } : {};
-  const app =
-    executablePath !== undefined && executablePath !== ''
-      ? await electron.launch({ executablePath, env, ...colorScheme })
-      : await electron.launch({ args: [ROOT], env, ...colorScheme });
+  const app = await openApp(env, options.realColorScheme === true ? { colorScheme: null } : {});
 
   const window = await mainPage(app);
   await window.waitForLoadState('domcontentloaded');

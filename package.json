@@ -10,6 +10,7 @@
     "name": "CV Builder maintainers"
   },
   "main": "./out/main/index.js",
+  "desktopName": "cv-builder.desktop",
   "engines": {
     "node": ">=22.12.0",
     "npm": ">=10.0.0"
@@ -32,6 +33,7 @@
     "test:e2e": "playwright test",
     "verify": "npm run check:privacy && npm run check:notices && npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e",
     "check:update": "node scripts/check-update.mjs",
+    "check:linux": "node scripts/check-linux.mjs",
     "check:compat": "node scripts/check-compat.mjs",
     "check:privacy": "node scripts/check-privacy.mjs",
     "check:notices": "node scripts/third-party-notices.mjs --check",
@@ -42,7 +44,7 @@
     "prepare": "node scripts/install-git-hooks.mjs",
     "dist:win": "electron-vite build --mode release && electron-builder --win --publish never && node scripts/build-portable.mjs && node scripts/check-release.mjs",
     "dist:mac": "electron-vite build --mode release && electron-builder --mac --publish never && node scripts/check-release.mjs",
-    "dist:linux": "electron-vite build --mode release && electron-builder --linux --publish never && node scripts/check-release.mjs"
+    "dist:linux": "electron-vite build --mode release && electron-builder --linux -c.productName=cv-builder --publish never && node scripts/check-release.mjs"
   },
   "devDependencies": {
     "@cantoo/pdf-lib": "2.11.1",

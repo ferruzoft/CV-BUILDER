@@ -46,6 +46,9 @@ only in the session scratchpad, and those files are deleted afterwards.
 - `npm run manual:shots` / `npm run manual:videos` — regenerate the user manual's pictures / record its narrated
   videos (MP4 + captions in `docs/manual/videos/`, bundled with the app; needs ffmpeg, and Piper through
   `PIPER_PYTHON`/`PIPER_VOICES`) from the built app and the fixture (`manual-upkeep` skill).
+- `npm run check:linux` — Docker, before a release or after a change only Linux sees: tests in Ubuntu, packages installed
+  and opened on a clean Ubuntu and Fedora (`-- --packages` keeps them; ADR 0041). Docker only ever gets the versioned
+  files: never mount this folder.
 - `npm run check:update` — Windows, before a release: an update and an uninstall leave the person's data alone
   (test installers under another name; ADR 0038).
 - After adding, removing or upgrading a dependency: `npm run notices` (regenerates `THIRD_PARTY_NOTICES.md`;

@@ -2,11 +2,11 @@
 
 There is no remote CI. Every installer is built locally.
 
-| Script               | Targets                                             | Build it from                                                                                                                          |
-| -------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dist:win`   | NSIS installer (x64, arm64) + portable `.exe` (x64) | **Windows 10/11** (primary)                                                                                                            |
-| `npm run dist:mac`   | `dmg` + `zip`, universal (Intel + Apple Silicon)    | **macOS only** (dmg tooling and universal merge require macOS)                                                                         |
-| `npm run dist:linux` | AppImage, `.deb`, `.rpm`                            | **Linux**, **WSL2** on Windows, or Docker (`electronuserland/builder` image). `.deb` needs `binutils` (`ar`), `.rpm` needs `rpmbuild`. |
+| Script               | Targets                                             | Build it from                                                                                                                                                            |
+| -------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run dist:win`   | NSIS installer (x64, arm64) + portable `.exe` (x64) | **Windows 10/11** (primary)                                                                                                                                              |
+| `npm run dist:mac`   | `dmg` + `zip`, universal (Intel + Apple Silicon)    | **macOS only** (dmg tooling and universal merge require macOS)                                                                                                           |
+| `npm run dist:linux` | `.deb`, `.rpm`                                      | **Linux** or **WSL2** on Windows: `.deb` needs `binutils` and `xz-utils`, `.rpm` needs `rpmbuild`. From **any system with Docker**: `npm run check:linux -- --packages`. |
 
 Output goes to `release/<version>/` (git-ignored).
 
@@ -58,13 +58,24 @@ uninstalling deletes that folder whole: a silent install into one with other fil
    Start-menu shortcuts and the uninstall registry entry (checked). The data folder is kept, as for any
    uninstall.
 
-## How the Linux build was checked (WSL2, Ubuntu)
+## How the Linux build is verified (ADR 0041)
 
-From a copy of the versioned files only (no seed, no `reference/`), with a temporary Node 24: `npm ci`,
-format, lint, typecheck, unit tests with coverage and `npm run build` pass; the **AppImage** builds. The `.deb`
-gets past electron-builder's metadata checks (`homepage` in `package.json`, `linux.maintainer` in
-`electron-builder.yml`, both on the reserved `.invalid` domain) and then needs the host's `ar` from `binutils`.
-The E2E suite was not run there (no display); use `xvfb-run -a` as in the README.
+`npm run check:linux`, from any system with Docker running (on Windows, Docker Desktop). It takes about ten minutes the
+first time and says how each part went; one that fails does not stop the others.
+
+1. Copies the **versioned files** to a temporary folder and sends only that to Docker. Never mount or send the project's
+   folder: it also holds private data that git ignores, and Windows' `node_modules`. New files count once `git add`ed.
+2. In Ubuntu 24.04, without a network: the unit tests, and the E2E suite against a packaged test build, in three parts.
+3. Installs the `.deb` on a clean Ubuntu 24.04 and the `.rpm` on a clean Fedora 43, neither with Node.js: no library may be
+   missing (`ldd`), the window must appear and Chromium's sandbox must be on.
+4. With `-- --packages`, and only if everything passed, writes both packages to `release/<version>/`, replacing those of the
+   same version: do not run it so on a version already published.
+
+The stages are in `docker/linux/Dockerfile`. The images are removed at the end; Docker's build cache stays (about 6 GB), so
+the next run is quicker. Have 15 GB free. To look inside a stage: `docker build --target e2e …` as the script does.
+
+What it cannot show, because a container uses the computer's own kernel and has no desktop: Ubuntu's AppArmor rules for the
+sandbox, the system's open and save dialogs, the dock, Wayland, ARM64.
 
 ## Quick smoke test without an installer
 
@@ -86,13 +97,6 @@ CV_BUILDER_E2E_EXECUTABLE="$PWD/release/<version>/win-unpacked/CV Builder.exe" n
 CV_BUILDER_E2E_EXECUTABLE="$PWD/release/<version>/mac-universal/CV Builder.app/Contents/MacOS/CV Builder" npx playwright test
 # Linux
 CV_BUILDER_E2E_EXECUTABLE="$PWD/release/<version>/linux-unpacked/cv-builder" npx playwright test
-```
-
-## Linux from Windows with Docker
-
-```bash
-docker run --rm -ti -v "${PWD}":/project -w /project electronuserland/builder:wine \
-  bash -c "npm ci && npm run dist:linux"
 ```
 
 ## Optional: code signing (Windows)
@@ -123,12 +127,13 @@ request filter. Must remain optional and disableable.
   language. Checked: the include is compiled into the installer (`builder-debug.yml`) and a silent install and
   uninstall still work on Windows 10. The portable `.exe` has no installer and no such check.
 - **macOS**: `mac.minimumSystemVersion: '13.0'` (Electron 45 supports Ventura and later). Not tried on a Mac.
-- **Linux**: electron-builder's default dependency lists for `.deb` and `.rpm`; the AppImage needs FUSE (the READMEs
-  link the AppImage documentation).
+- **Linux**: nothing to refuse, the app runs on any distribution still supported. The `.deb` and `.rpm` declare the
+  libraries it loads (`electron-builder.yml`: electron-builder's default lists plus two it leaves out), so `apt` and `dnf`
+  install what is missing or name it. There is no AppImage (ADR 0041).
 
 ## Before building a release: the manual's videos
 
 The manual's videos are MP4 files in `docs/manual/videos/`, bundled with the app and played inside the manual window
 (ADR 0030): nothing to upload or configure. If a recorded flow changed in this version, re-record it before building
-(`npm run build`, then `npm run manual:videos -- --only <id>`; needs ffmpeg). Attach the three installers and
-`SHA256SUMS.txt` to the release.
+(`npm run build`, then `npm run manual:videos -- --only <id>`; needs ffmpeg). Attach the three installers, the
+`.deb`, the `.rpm` and `SHA256SUMS.txt` to the release.

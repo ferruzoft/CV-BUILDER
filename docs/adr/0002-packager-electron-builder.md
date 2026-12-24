@@ -16,7 +16,8 @@ Use **electron-builder 26.18.0**, configured in `electron-builder.yml`:
 
 - Windows: `nsis` (x64 + arm64, per-user, directory selectable) and `portable` (x64).
 - macOS: `dmg` + `zip`, `universal` arch, hardened runtime, notarization off by default.
-- Linux: `AppImage`, `deb`, `rpm`.
+- Linux: `AppImage`, `deb`, `rpm`. **Superseded by ADR 0041 (2026-12-24):** no AppImage, and `npm run check:linux`
+  instead of the `electronuserland/builder` image.
 - Electron Fuses through `electronFuses` (see ADR 0005).
 
 ## Alternatives considered

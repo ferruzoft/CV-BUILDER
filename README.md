@@ -45,11 +45,12 @@ Read this before relying on the app for an important application.
 - **Tested on Windows 10 (x64) only.** Every change runs the unit and interface tests there; the packaged app is
   tested at the end of each work package, and installing, updating and uninstalling before each release. Windows 11
   and the arm64 installer have not been run. **macOS has never been built or tested**: the configuration is there, but nobody has run
-  the app on a Mac yet — expect problems, and please report them. **Linux** was only built (AppImage) in WSL2;
-  its interface tests have not been run there.
+  the app on a Mac yet — expect problems, and please report them. **Linux is experimental**: the same tests (all but
+  the comparison with the approved designs) run in Ubuntu 24.04, and its packages are installed and opened on a
+  clean Ubuntu and Fedora, but all inside Docker; nobody has used the app on a real Linux desktop yet.
 - **Unsigned installers, no automatic updates.** Windows SmartScreen (and macOS Gatekeeper) warn the first
-  time; a new version is installed by hand. Only the Windows installers are published (in Releases); macOS and
-  Linux ones are built locally.
+  time; a new version is installed by hand. The Windows installers and the experimental Linux packages are published
+  (in Releases); macOS ones are built locally.
 - **Word files were checked in Microsoft Word 365 on Windows only.** LibreOffice, Google Docs, Pages and older
   versions of Word were not tested and may lay out the CV differently (side columns, spacing). The PDF is the
   reference.
@@ -90,18 +91,20 @@ to set up), works without internet and, on Windows, installs for your user witho
   to [update Windows](https://www.microsoft.com/software-download/windows11).
 - **macOS** 13 Ventura or later, Intel or Apple silicon (not tested yet). An older macOS refuses to open the app:
   [how to update macOS](https://support.apple.com/en-us/108382).
-- **Linux** 64-bit (x64; ARM64 builds are made on an ARM64 machine) on a current Ubuntu, Fedora or Debian. The AppImage needs FUSE:
-  [how to install it](https://docs.appimage.org/user-guide/troubleshooting/fuse.html).
+- **Linux** 64-bit (x64; ARM64 packages are built on an ARM64 machine), a current Ubuntu, Debian or Fedora. The package names the few
+  system libraries the app uses, and installing it adds any that is missing (that needs internet).
 - **Disk**: about 400 MB for the app (the portable needs about 500 MB free in the temporary folder each time it
   opens), and about 100 MB free for your CV, its backups and exports. When it starts, the app checks that it can
   save in its data folder, that there is free space and that its own files are complete; if not, it says what to
   do, in your language.
 - **To build it from source** (developers only): Node.js 22.12 or later and npm 10 or later
-  ([download Node.js](https://nodejs.org/en/download)). `npm run dev` checks them before starting, and `npm ci` when it finishes installing; both say what is missing.
+  ([download Node.js](https://nodejs.org/en/download); how to install it, on video:
+  [Windows, macOS and Linux, in English](https://www.youtube.com/watch?v=zgG1wG2APBY),
+  [Windows 11, in Spanish](https://www.youtube.com/watch?v=9_coxUjgp5w)). `npm run dev` checks them before starting, and `npm ci` when it finishes installing; both say what is missing.
 
 ## Install
 
-Windows: download the installer from [Releases](../../releases/latest). macOS and Linux installers are not published: build
+Download the file for your system from [Releases](../../releases/latest). macOS installers are not published: build
 them yourself, see [Packaging](#packaging).
 
 - **Windows**: `CV-Builder-<version>-setup-x64.exe` (or `-arm64`) installs for the current user; or run
@@ -111,7 +114,9 @@ them yourself, see [Packaging](#packaging).
 - **macOS** (not tested yet, see above): open the `.dmg` and drag the app to Applications. macOS blocks unsigned
   apps the first time: allow it in System Settings → Privacy & Security → _Open Anyway_ (on older versions,
   right-click → _Open_).
-- **Linux**: `chmod +x CV-Builder-<version>-<arch>.AppImage` and run it, or install the `.deb`/`.rpm`.
+- **Linux** (experimental, see above): in the folder of the file, `sudo apt install ./CV-Builder-<version>-amd64.deb`
+  on Ubuntu and Debian, or `sudo dnf install ./CV-Builder-<version>-x86_64.rpm` on Fedora. To update, do the same with
+  the new file; your CVs, themes, fonts and backups stay.
 
 How to use it: the **[user manual](docs/manual/en/README.md)**, with pictures — also inside the app (Help → User
 Manual, F1).
@@ -166,11 +171,12 @@ and of a pre-commit hook) compares every versioned file with your real data and 
 | `npm run test:e2e`      | E2E and visual tests (Playwright + Electron) against `out/` (run `npm run build` first)            |
 | `npm run check:compat`  | Toolchain versions, Electron support window, `npm outdated`, `npm audit`, licences of what ships   |
 | `npm run check:update`  | Windows: installs, updates and uninstalls a test copy and checks that the data stays               |
+| `npm run check:linux`   | With Docker, on any system: the tests in Ubuntu, and the packages on a clean Ubuntu and Fedora     |
 | `npm run security:scan` | Red flags in someone else's branch, read before running anything of it                             |
 | `npm run notices`       | Regenerate `THIRD_PARTY_NOTICES.md` (`verify` fails when it is out of date)                        |
 | `npm run dist:win`      | Windows installers (NSIS x64 + arm64) and portable `.exe`                                          |
 | `npm run dist:mac`      | macOS `dmg` + `zip`, universal (run on macOS)                                                      |
-| `npm run dist:linux`    | Linux AppImage, `.deb`, `.rpm` (run on Linux, WSL2 or Docker)                                      |
+| `npm run dist:linux`    | Linux `.deb` and `.rpm` (run on Linux or WSL2)                                                     |
 
 Architecture:
 
@@ -186,11 +192,11 @@ Code: `CLAUDE.md`, the skills in `.claude/skills/` and the guards in `.claude/se
 
 ## Packaging
 
-| Script               | Targets                                              | Build it from                                   |
-| -------------------- | ---------------------------------------------------- | ----------------------------------------------- |
-| `npm run dist:win`   | NSIS installers (x64, arm64) + portable `.exe` (x64) | Windows 10/11                                   |
-| `npm run dist:mac`   | `dmg` + `zip`, universal                             | macOS only                                      |
-| `npm run dist:linux` | AppImage, `.deb`, `.rpm`                             | Linux, WSL2 or Docker (`.rpm` needs `rpmbuild`) |
+| Script               | Targets                                              | Build it from                                                                                         |
+| -------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `npm run dist:win`   | NSIS installers (x64, arm64) + portable `.exe` (x64) | Windows 10/11                                                                                         |
+| `npm run dist:mac`   | `dmg` + `zip`, universal                             | macOS only                                                                                            |
+| `npm run dist:linux` | `.deb`, `.rpm`                                       | Linux or WSL2 (`.rpm` needs `rpmbuild`); with Docker, any system: `npm run check:linux -- --packages` |
 
 Output goes to `release/<version>/` (git-ignored). Details, signing, notarization and how the installed app was
 tested: [docs/PACKAGING.md](docs/PACKAGING.md).
@@ -198,14 +204,16 @@ tested: [docs/PACKAGING.md](docs/PACKAGING.md).
 ## Verifying on macOS and Linux (manual, no CI)
 
 The code has no Windows-only dependencies (paths, file names and shortcuts are handled per platform), but only
-Windows is verified end to end on every change. On a Mac, a Linux machine or WSL2:
+Windows is verified end to end on every change. For Linux, `npm run check:linux` runs the unit and interface tests
+and tries the packages inside Docker, from any system. On a Mac, a Linux machine or WSL2:
 
 1. Install Node.js ≥ 22.12 and git. On Linux/WSL2 also Electron's runtime libraries and a virtual display,
    e.g. on Ubuntu: `sudo apt install libnss3 libatk-bridge2.0-0 libgtk-3-0 libgbm1 libasound2t64 xvfb` (plus `binutils` to
    build the `.deb` and `rpm` for the `.rpm`).
 2. Clone the repository and run `npm ci`.
-3. Run `npm run verify` (on a headless Linux/WSL2 session: `xvfb-run -a npm run verify`). The visual
-   snapshots are kept for Windows and skipped elsewhere; `CV_BUILDER_VISUAL=1` creates and compares that
+3. Run `npm run verify` (on a headless Linux/WSL2 session: `xvfb-run -a npm run verify`). Ubuntu 24.04 and later
+   restrict Chromium's sandbox: if the app does not open there, do what its message says with `chrome-sandbox`. The
+   visual snapshots are kept for Windows and skipped elsewhere; `CV_BUILDER_VISUAL=1` creates and compares that
    system's own set in `tests/visual/<platform>/`.
 4. Build the installers (`npm run dist:mac` / `npm run dist:linux`) and run the E2E suite against the
    packaged app (see docs/PACKAGING.md).
