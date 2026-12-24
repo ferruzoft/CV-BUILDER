@@ -37,6 +37,7 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
       'addFont',
       'addIcon',
       'cancelExportBatch',
+      'copyText',
       'createBackup',
       'createEmptyProject',
       'deleteFont',

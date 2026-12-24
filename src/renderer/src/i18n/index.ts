@@ -49,6 +49,11 @@ export async function initI18n(): Promise<void> {
     fallbackLng: 'es',
     interpolation: { escapeValue: false },
   });
+  // Numbers as in Mexico (10,900 and 5.1), like the texts: `es` alone writes them as in Spain.
+  i18next.services.formatter?.addCached('number', (language, options: Intl.NumberFormatOptions) => {
+    const numbers = new Intl.NumberFormat(language === 'es' ? 'es-MX' : language, options);
+    return (value: number) => numbers.format(value);
+  });
   document.documentElement.lang = lng;
 }
 

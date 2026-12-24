@@ -13,6 +13,8 @@ const api: CvApi = {
   getPreferences: () => ipcRenderer.invoke(IpcChannel.PreferencesGet),
   setPreferences: (patch) => ipcRenderer.invoke(IpcChannel.PreferencesSet, patch),
 
+  copyText: (text) => ipcRenderer.invoke(IpcChannel.ClipboardWriteText, { text }),
+
   loadProject: () => ipcRenderer.invoke(IpcChannel.ProjectLoad),
   saveProject: (document) => ipcRenderer.invoke(IpcChannel.ProjectSave, { document }),
   importProject: (source) => ipcRenderer.invoke(IpcChannel.ProjectImport, { source }),

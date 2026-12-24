@@ -23,6 +23,9 @@ export interface CvApi {
   getPreferences(): R<typeof IpcChannel.PreferencesGet>;
   setPreferences(patch: IpcRequest<typeof IpcChannel.PreferencesSet>): R<typeof IpcChannel.PreferencesSet>;
 
+  /** Puts text on the clipboard; there is no way to read it. */
+  copyText(text: string): R<typeof IpcChannel.ClipboardWriteText>;
+
   loadProject(): R<typeof IpcChannel.ProjectLoad>;
   saveProject(document: CvDocument): R<typeof IpcChannel.ProjectSave>;
   importProject(source: 'dialog' | 'seedCandidate'): R<typeof IpcChannel.ProjectImport>;

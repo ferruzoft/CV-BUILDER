@@ -12,7 +12,7 @@ import { join, resolve } from 'node:path';
 import JSZip from 'jszip';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { setProfileField } from '@core/model/operations';
-import { AUTO_BACKUPS_KEPT, ProjectStore } from '../../src/main/storage/project-store';
+import { AUTO_BACKUPS_KEPT, MAX_IMPORT_BYTES, ProjectStore } from '../../src/main/storage/project-store';
 import { addFontFamily } from '../../src/main/fonts/font-library';
 import { exportProjectZip, importProjectZip, ZIP_MARKER } from '../../src/main/storage/project-zip';
 import { loadTheme } from './core/helpers';
@@ -83,6 +83,14 @@ describe('backups', () => {
     expect(readFileSync(store.cvPath, 'utf8')).toBe(original);
     const before = (await store.listBackups()).find((b) => b.reason === 'before-restore');
     expect(readFileSync(join(store.backupDir, before?.name ?? ''), 'utf8')).toContain('Someone Else');
+  });
+
+  it('restores one whose file is larger than an imported one may be, when its project is not', async () => {
+    const [name = ''] = readdirSync(join(dir, 'data', 'backups'));
+    const file = join(dir, 'data', 'backups', name);
+    writeFileSync(file, readFileSync(file, 'utf8') + ' '.repeat(MAX_IMPORT_BYTES));
+    expect(await store.importFile(file)).toMatchObject({ status: 'error', reason: 'tooLarge' });
+    expect(await store.restoreBackup(name)).toMatchObject({ status: 'imported' });
   });
 
   it('refuses anything that is not a backup name', async () => {
