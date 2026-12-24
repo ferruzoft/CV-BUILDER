@@ -8,6 +8,7 @@
 import { themeContrastIssues } from '../themes/contrast';
 import type { ThemeManifest } from '../themes/manifest';
 import type { ResolvedCv } from '../resolver/types';
+import { placeIn } from '../util/text';
 
 export const ATS_RULES = [
   'readingOrder',
@@ -158,17 +159,17 @@ function readingOrder(input: AtsInput): AtsFinding {
   const haystack = normalizeForMatch(text);
   const name = normalizeForMatch(input.cv.profile.name);
   const titles = expectedHeadingOrder(input.cv, input.theme).map(normalizeForMatch);
-  const missing = titles.filter((t) => t !== '' && !haystack.includes(t));
-  if (name !== '' && !haystack.includes(name)) {
+  const missing = titles.filter((t) => placeIn(haystack, t) === -1);
+  if (placeIn(haystack, name) === -1) {
     return { rule: 'readingOrder', severity: 'error', key: 'nameMissing' };
   }
   if (missing.length > 0) {
     return { rule: 'readingOrder', severity: 'warning', key: 'headingsMissing', details: missing };
   }
-  let last = name === '' ? -1 : haystack.indexOf(name);
+  let last = placeIn(haystack, name);
   const outOfOrder: string[] = [];
   for (const t of titles) {
-    const at = haystack.indexOf(t, Math.max(0, last));
+    const at = placeIn(haystack, t, last);
     if (at < 0) outOfOrder.push(t);
     else last = at;
   }

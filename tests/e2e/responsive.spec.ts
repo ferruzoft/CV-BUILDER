@@ -7,7 +7,8 @@ import { launchApp, launchWithFixtureProject, type LaunchedApp } from './helpers
 /**
  * The layout adapts to the window (backlog item 28, ADR 0031): on every screen, from the smallest window the app
  * allows (1024×640) up, no control overlaps another, nothing scrolls sideways and the page is never wider than the
- * window. English at three sizes; Spanish and Portuguese, whose labels are longer, at the smallest.
+ * window. English at three sizes; Spanish and Portuguese, whose labels are longer, at the smallest — also with the
+ * widest letters a Linux desktop gives the interface.
  */
 
 test.describe.configure({ mode: 'serial' });
@@ -243,17 +244,37 @@ test('English at 1500×800, 1280×720 and 1024×640: nothing overlaps or scrolls
   expect(found).toEqual([]);
 });
 
-test('Spanish and Portuguese at the smallest window', async () => {
-  test.setTimeout(120_000);
-  expect(await resize(1024, 640)).toEqual([1024, 640]);
+async function walkTranslations(size: string): Promise<string[]> {
   const found: string[] = [];
   for (const language of ['es', 'pt'] as const) {
     await ctx.window.getByTestId('nav-home').click();
     await ctx.window.getByTestId('ui-language').selectOption(language);
     await expect(ctx.window.locator('html')).toHaveAttribute('lang', language);
-    found.push(...(await walk(`${language} 1024×640`)));
+    found.push(...(await walk(`${language} ${size}`)));
   }
-  expect(found).toEqual([]);
+  return found;
+}
+
+test('Spanish and Portuguese at the smallest window', async () => {
+  test.setTimeout(120_000);
+  expect(await resize(1024, 640)).toEqual([1024, 640]);
+  expect(await walkTranslations('1024×640')).toEqual([]);
+});
+
+test('Spanish and Portuguese with wider letters', async () => {
+  test.setTimeout(120_000);
+  expect(await resize(1024, 640)).toEqual([1024, 640]);
+  // DejaVu Sans is what a Linux without a font of its own shows; Verdana (Windows, macOS) is as wide.
+  const setFont = (font: string) =>
+    ctx.window.evaluate((value) => {
+      document.documentElement.style.setProperty('--font-ui', value);
+    }, font);
+  await setFont("'DejaVu Sans', Verdana, sans-serif");
+  try {
+    expect(await walkTranslations('1024×640, wide letters')).toEqual([]);
+  } finally {
+    await setFont('');
+  }
 });
 
 test('the fold keeps keyboard focus on its button and is remembered after a restart', async () => {

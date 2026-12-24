@@ -10,6 +10,7 @@
 import { copyFile, mkdir, readdir, readFile, rename, rm, stat } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { MAX_EXPLAINED_BYTES, NO_PROBLEMS, sizeProblem, type ImportProblems } from '@core/import/problems';
+import type { LeftOutList } from '@core/import/left-out';
 import { readProject } from '@core/import/read-project';
 import { createEmptyDocument } from '@core/project/empty';
 import { CURRENT_SCHEMA_VERSION, MAX_DOCUMENT_BYTES, type CvDocument } from '@core/model/schema';
@@ -53,6 +54,8 @@ export type ImportResult =
       fromVersion: number;
       format: 'cvBuilder' | 'jsonResume';
       backupFile: string | null;
+      /** What the file had that is not in the project (ADR 0042). */
+      leftOut: LeftOutList;
     }
   | ImportFailure;
 
@@ -204,10 +207,10 @@ export class ProjectStore {
   async importText(text: string, backupReason: string): Promise<ImportResult> {
     const read = readProject(text);
     if (!read.ok) return importFailure(read.reason, read.message, read);
-    const { document, fromVersion, format } = read;
+    const { document, fromVersion, format, leftOut } = read;
     const backupFile = await this.backupCurrent(backupReason);
     await this.save(document);
-    return { status: 'imported', document, fromVersion, format, backupFile };
+    return { status: 'imported', document, fromVersion, format, backupFile, leftOut };
   }
 
   /** Starts a blank project. An existing (possibly unreadable) cv.json is moved to backups/, never deleted. */

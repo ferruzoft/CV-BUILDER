@@ -2,12 +2,21 @@
  * From the text of a file to a project, or to what is wrong with it (ADR 0040). The same steps for a file being
  * imported, the one inside a project zip, a backup and the app's own file at start.
  */
-import { fromJsonResume, jsonResumeSchema, looksLikeJsonResume } from '../export/json-resume';
+import type { z } from 'zod';
+import {
+  fromJsonResume,
+  JSON_RESUME_ASIDE,
+  jsonResumeLeftOut,
+  jsonResumeSchema,
+  looksLikeJsonResume,
+} from '../export/json-resume';
 import { firstIssue, migrateToCurrent } from '../migrations';
+import { seedLeftOut, seedV1Schema } from '../migrations/v1-seed';
 import { CURRENT_SCHEMA_VERSION, type CvDocument } from '../model/schema';
 import { parseDocument } from '../model/validate';
 import { isRecord } from '../util/text';
 import type { JsonPath } from './json-source';
+import { leftOut, type LeftOutList } from './left-out';
 import {
   newerVersionProblem,
   notObjectProblem,
@@ -32,6 +41,8 @@ export type ReadProject =
       /** Source schemaVersion (0 for JSON Resume). */
       fromVersion: number;
       format: 'cvBuilder' | 'jsonResume';
+      /** What the file had that is not in the document (ADR 0042). */
+      leftOut: LeftOutList;
     }
   | ReadFailure;
 
@@ -49,7 +60,10 @@ export function readProject(source: string, { jsonResume = true } = {}): ReadPro
 
   const migrated = migrateToCurrent(json);
   if (migrated.ok) {
-    return { ok: true, document: migrated.document, fromVersion: migrated.fromVersion, format: 'cvBuilder' };
+    const { document, fromVersion } = migrated;
+    const seed = json as z.input<typeof seedV1Schema>;
+    const format = fromVersion === 1 ? { schema: seedV1Schema, rule: seedLeftOut(seed) } : undefined;
+    return { ok: true, document, fromVersion, format: 'cvBuilder', leftOut: leftOut(json, text, format) };
   }
   const { error, message, found } = migrated;
   switch (error) {
@@ -76,6 +90,8 @@ export function readProject(source: string, { jsonResume = true } = {}): ReadPro
   }
 }
 
+const JSON_RESUME = { schema: jsonResumeSchema, rule: jsonResumeLeftOut, aside: JSON_RESUME_ASIDE };
+
 function readJsonResume(json: unknown, text: string): ReadProject {
   const parsed = jsonResumeSchema.safeParse(json);
   if (!parsed.success) {
@@ -83,9 +99,17 @@ function readJsonResume(json: unknown, text: string): ReadProject {
     const problems = schemaProblems(issues, json, text);
     return { ok: false, reason: 'invalid', message: firstIssue(issues), ...problems };
   }
-  const { document } = fromJsonResume(parsed.data);
+  const document = fromJsonResume(parsed.data);
   const checked = parseDocument(document);
-  if (checked.ok) return { ok: true, document, fromVersion: 0, format: 'jsonResume' };
+  if (checked.ok) {
+    return {
+      ok: true,
+      document,
+      fromVersion: 0,
+      format: 'jsonResume',
+      leftOut: leftOut(json, text, JSON_RESUME),
+    };
+  }
   const message = checked.issues[0]?.message ?? 'Not a valid project.';
   return explain(message, checked.found, document, text, homeIn(json, document));
 }

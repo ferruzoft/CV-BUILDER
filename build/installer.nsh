@@ -4,6 +4,7 @@
 ;    instead of installing an app that cannot start (ADR 0028).
 ;  - When CV Builder is already installed, it says which version will be replaced and that the CVs stay (ADR 0038).
 ;  - The app always gets a folder of its own: updating and uninstalling delete that folder whole (SA-20261223-28).
+;  - No copy of the installer stays on the computer (backlog item 38).
 
 !include "WinVer.nsh"
 !include "WordFunc.nsh"
@@ -113,6 +114,30 @@
     Quit
     goOnInstalling:
   ${EndIf}
+!macroend
+
+; electron-builder's installer copies itself (142 MB) to the user's profile, so that an app that updates itself downloads
+; only what changed. This one does not, and there is no option to turn it off.
+!macro deleteInstallerCopy
+  ${If} $installMode == "all"
+    SetShellVarContext current ; it goes to the user's profile in an installation for everyone too
+  ${EndIf}
+  Delete "$LOCALAPPDATA\${APP_INSTALLER_STORE_FILE}"
+  ${StdUtils.GetParentPath} $R5 "$LOCALAPPDATA\${APP_INSTALLER_STORE_FILE}"
+  RMDir "$R5" ; only when it is empty
+  ${If} $installMode == "all"
+    SetShellVarContext all
+  ${EndIf}
+!macroend
+
+; The last step of the installation: the copy is already there.
+!macro customInstall
+  !insertmacro deleteInstallerCopy
+!macroend
+
+; For a copy that the installer could not delete, or that 0.1.2 or earlier left.
+!macro customUnInstall
+  !insertmacro deleteInstallerCopy
 !macroend
 
 ; Before the installation, once the folder is chosen. Only the installer has it, so the functions that

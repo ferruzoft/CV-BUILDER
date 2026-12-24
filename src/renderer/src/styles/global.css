@@ -1121,6 +1121,11 @@ input[aria-invalid='true'] {
   overflow-wrap: break-word;
 }
 
+/* The widest button of these tables: on two lines rather than wider than the panel. */
+.batch-preflight .meta-table .button {
+  white-space: normal;
+}
+
 .batch-preflight h3 {
   font-size: 1rem;
   margin: var(--space-4) 0 var(--space-1);
@@ -1272,6 +1277,8 @@ input[aria-invalid='true'] {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .theme-card__name {
@@ -1287,6 +1294,10 @@ input[aria-invalid='true'] {
   display: flex;
   gap: var(--space-1);
   flex-wrap: wrap;
+}
+
+.theme-card__tags .badge {
+  white-space: normal;
 }
 
 .themes__editor .card {
@@ -1739,9 +1750,19 @@ input[aria-invalid='true'] {
   margin-bottom: var(--space-1);
 }
 
+/* The button drops to its own line where the interface font is wide (Linux) or the panel narrow. */
+.field-add {
+  flex-wrap: wrap;
+}
+
 .field-add input {
-  flex: 1;
+  flex: 1 1 6em;
   min-width: 0;
+}
+
+.field-add select {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .impact {

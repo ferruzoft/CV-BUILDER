@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { EXPORT_FORMATS } from '@core/export/formats';
-import { PROBLEM_CODES } from '@core/import/problem-codes';
+import { LEFT_OUT_CODES, PROBLEM_CODES } from '@core/import/problem-codes';
 import { MAX_PROBLEMS } from '@core/import/problems';
 import {
   cvDocumentPayloadSchema,
@@ -42,9 +42,8 @@ const preferencesSchema = z.strictObject({
   readinessMilestone: z.union(READINESS_MILESTONE_VALUES.map((v) => z.literal(v))),
 });
 
-/** A problem of an imported file, as src/core/import/problems.ts describes it: words of the file, already clipped. */
-const importProblem = z.strictObject({
-  code: z.enum(PROBLEM_CODES),
+/** Something about an imported file, as src/core/import describes it: words of the file, already clipped. */
+const locatedInFile = {
   params: z.record(z.string(), z.union([z.string().max(600), z.number()])),
   where: z
     .array(z.strictObject({ key: z.union([z.string(), z.number()]), name: z.string().optional() }))
@@ -52,6 +51,13 @@ const importProblem = z.strictObject({
   line: z.number().optional(),
   column: z.number().optional(),
   excerpt: z.string().max(200).optional(),
+};
+const importProblem = z.strictObject({ code: z.enum(PROBLEM_CODES), ...locatedInFile });
+
+/** What an accepted file had that is not in the project (ADR 0042). */
+const leftOut = z.strictObject({
+  items: z.array(z.strictObject({ code: z.enum(LEFT_OUT_CODES), ...locatedInFile })).max(MAX_PROBLEMS),
+  count: z.number(),
 });
 
 /** Every response that says a file could not be read carries what to fix in it, when that is known (ADR 0040). */
@@ -88,6 +94,7 @@ const importResponse = z.discriminatedUnion('status', [
     fromVersion: z.number(),
     format: z.enum(['cvBuilder', 'jsonResume']),
     backupFile: z.string().nullable(),
+    leftOut,
   }),
   z.object({ status: z.literal('cancelled') }),
   z.object({
@@ -136,6 +143,7 @@ const zipImportResponse = z.discriminatedUnion('status', [
     fromVersion: z.number(),
     format: z.enum(['cvBuilder', 'jsonResume']),
     backupFile: z.string().nullable(),
+    leftOut,
     themesImported: z.array(z.string()),
     themesSkipped: z.array(z.string()),
     fontsImported: z.array(z.string()),

@@ -19,3 +19,4 @@ offline: it never connects to the internet, has no account and sends nothing any
 | ---------- | --------------- | ---------------------------------------------- |
 | 2026-12-23 | 0.1.2 (in work) | [audit-2026-12-23.md](audit-2026-12-23.md)     |
 | 2026-12-23 | 0.1.2 (in work) | [audit-2026-12-23-b.md](audit-2026-12-23-b.md) |
+| 2026-12-24 | 0.1.3 (in work) | [audit-2026-12-24.md](audit-2026-12-24.md)     |

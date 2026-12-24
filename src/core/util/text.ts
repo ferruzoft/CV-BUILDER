@@ -10,6 +10,17 @@ export function trimEndOf(text: string, edge: string): string {
   return text.slice(0, end);
 }
 
+/** Longer than any real name, title or user name. */
+const MAX_SOUGHT = 200;
+
+/**
+ * Where `sought`, or the start of a very long one, is in `text`; -1 when it is not. For two texts that come from a file:
+ * made for it, a long one is compared almost whole at every place of the other, which takes minutes (SA-20261224-34).
+ */
+export function placeIn(text: string, sought: string, from = 0): number {
+  return text.indexOf(clipText(sought, MAX_SOUGHT), from);
+}
+
 /** At most `max` characters of `text`, never half of a character that takes two (an emoji, say). */
 export function clipText(text: string, max: number): string {
   if (text.length <= max) return text;

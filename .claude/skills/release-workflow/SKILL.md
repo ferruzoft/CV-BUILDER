@@ -76,7 +76,8 @@ git branch -d vX.Y.Z-<slug>
 1. On the version branch: `npm run verify` and the packaged E2E (`verify` skill, full level), then
    `npm run dist:win` (it ends with `check-release`: inspector fuse and test hooks off — never publish a build that
    skipped it), a silent install, smoke test and uninstall of the x64 installer, the portable opened once
-   (`docs/PACKAGING.md`), and `npm run check:update` (an update keeps the person's data).
+   (`docs/PACKAGING.md`), `npm run check:update` (an update keeps the person's data) and, with Docker running,
+   `npm run check:linux`.
 2. Write the release notes (step 5) and commit them on the version branch.
 3. Send the user, in Spanish: what the version contains, the evidence, the notes file, and the question
    "¿Apruebas fusionar vX.Y.Z en main y publicarla?". **Wait for an explicit yes.**
@@ -93,9 +94,9 @@ git branch -d vX.Y.Z-<slug>
 5. Push (`git push origin main vX.Y.Z`, and `git push origin --delete vX.Y.Z` if the branch was pushed) only when
    the user asks; never `--force`. Before any push, run `npm run check:privacy -- --history` and tell the user
    what it reports — pushing publishes the whole history.
-6. Build from the tagged commit (`npm run dist:win`), write `SHA256SUMS.txt` next to the installers, and give the
-   user the list of files to attach (the three installers and `SHA256SUMS.txt`; the manual's videos ship inside the
-   app, ADR 0030) and the notes to paste.
+6. Build from the tagged commit (`npm run dist:win`, then `npm run check:linux -- --packages`), write `SHA256SUMS.txt`
+   next to the files, and give the user the list to attach (the three Windows installers, the `.deb`, the `.rpm` and
+   `SHA256SUMS.txt`; the manual's videos ship inside the app, ADR 0030) and the notes to paste.
 
 ## 5. Release notes in three languages
 

@@ -29,9 +29,10 @@ design and language you choose. Everything stays on your computer.
 
 ## System requirements
 
-CV Builder needs nothing else installed: it carries its own runtime and works without internet.
+CV Builder needs nothing else installed (not even Node.js): it carries its own runtime and works without internet.
 
-- Windows 10 or 11 (64-bit), macOS 13 Ventura or later, or a current 64-bit Linux ([FUSE](https://docs.appimage.org/user-guide/troubleshooting/fuse.html) for the AppImage).
+- Windows 10 or 11 (64-bit), macOS 13 Ventura or later, or a current 64-bit
+  Linux (experimental): installing its package adds any system library that is missing.
 - About 400 MB for the app and 100 MB free for your CV, backups and exports.
 - The portable version unpacks itself at every start: a small window with a moving bar shows it is opening.
 - To update, run the new installer or open the new portable: your CVs, themes, fonts and backups stay.

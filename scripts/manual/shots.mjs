@@ -45,6 +45,16 @@ function withMistakes(text) {
   return damaged;
 }
 
+/** The fixture with a part of the CV under a name that the format does not have, and one written in one entry. */
+function withOwnNames(text) {
+  const renamed = text
+    .replace('"certifications":', '"certificaciones":')
+    .replace(/("start": "\d{4}-\d{2}",)/, '$1\n      "salary": "1000",');
+  if (!renamed.includes('"certificaciones"') || !renamed.includes('"salary"'))
+    throw new Error('The fixture no longer has the texts to rename.');
+  return renamed;
+}
+
 /** A title made of placeholders, the same in every language. */
 const TITLE_WITH_PLACEHOLDERS = '{nombre} · {titular}';
 
@@ -281,6 +291,20 @@ export const SHOTS = [
       { kind: 'frame', target: '[data-testid="import-problem"] .import-problems__place', from: 'right' },
       { kind: 'frame', target: '[data-testid="import-problem"] code', from: 'right' },
       { kind: 'frame', target: 'testid:import-problems-copy' },
+    ],
+  },
+  {
+    id: 'left-out',
+    chapter: '07-data',
+    project: false,
+    mistakes: withOwnNames,
+    steps: async ({ page }) => {
+      await page.getByTestId('welcome-import-file').click();
+      await page.getByTestId('left-out').waitFor();
+    },
+    annotate: [
+      { kind: 'frame', target: 'testid:notice' },
+      { kind: 'frame', target: 'testid:left-out' },
     ],
   },
   {

@@ -1,7 +1,8 @@
 /**
  * Checks a release build before it is published (SA-20261223-03, -10; ADR 0035): the Electron fuses baked into the
- * binary match `electron-builder.yml` — with the Node inspector off, whatever the file says — and the app's main bundle
- * was built with the test hooks off. Pure functions; `scripts/check-release.mjs` reads the files.
+ * binary match `electron-builder.yml` — with the Node inspector off, whatever the file says — the app's main bundle
+ * was built with the test hooks off, and the Windows installers were built with a current NSIS (ADR 0043). Pure
+ * functions; `scripts/check-release.mjs` reads the files.
  */
 
 /** Marks the fuse wire inside an Electron binary (the same constant `@electron/fuses` uses). */
@@ -17,7 +18,15 @@ export const FUSE_NAMES = [
   'onlyLoadAppFromAsar',
   'loadBrowserProcessSpecificV8Snapshot',
   'grantFileProtocolExtraPrivileges',
+  'wasmTrapHandlers',
 ];
+
+/**
+ * Fuses that electron-builder cannot set yet, already looked at in the state Electron gives them. `wasmTrapHandlers`:
+ * how WebAssembly notices that it left its memory; the other way is as safe, and slower (SA-20261224-36).
+ * @type {Record<string, string>}
+ */
+const LOOKED_AT = { wasmTrapHandlers: 'on' };
 
 /** Fuses that must be off in anything we publish, whatever the configuration says. */
 export const ALWAYS_OFF = [
@@ -107,14 +116,49 @@ export function fuseProblems(wire, configured) {
 }
 
 /**
- * Fuses the configuration says nothing about (a newer Electron adds them), with their state, to look at.
+ * Fuses the configuration says nothing about (a newer Electron adds them), with their state, to look at. Not the ones
+ * that were looked at, unless their state is another.
  * @param {{ name: string, state: string }[]} wire
  * @param {Record<string, boolean>} configured
  * @returns {string[]}
  */
 export function unknownFuses(wire, configured) {
-  const unknown = wire.filter(({ name }) => configured[name] === undefined);
+  const unknown = wire.filter(
+    ({ name, state }) => configured[name] === undefined && LOOKED_AT[name] !== state,
+  );
   return [...new Set(unknown.map(({ name, state }) => `${name} is ${state}`))];
+}
+
+/** Installers of an older NSIS let another account of the same computer take their rights (ADR 0043). */
+export const OLDEST_NSIS = '3.12';
+
+/**
+ * The NSIS set of `electron-builder.yml` (`toolsets:` → `nsis:`).
+ * @param {string} yml
+ * @returns {string}
+ */
+export function configuredNsis(yml) {
+  const found = /^toolsets:\s*\n(?:[ \t]+.*\n)*?[ \t]+nsis:\s*['"]?([\d.]+)/m.exec(yml);
+  if (!found?.[1]) throw new Error('electron-builder.yml has no toolsets.nsis.');
+  return found[1];
+}
+
+/**
+ * Problems of a Windows installer or portable: NSIS writes its version in the manifest of each one.
+ * @param {Uint8Array} exe
+ * @returns {string[]}
+ */
+export function installerProblems(exe) {
+  const buffer = Buffer.from(exe.buffer, exe.byteOffset, exe.byteLength);
+  const mark = 'Nullsoft Install System v';
+  const at = buffer.indexOf(mark, 0, 'latin1');
+  const version = at === -1 ? '' : buffer.toString('latin1', at + mark.length, at + mark.length + 10);
+  const [, major, minor] = /^(\d+)\.(\d+)/.exec(version) ?? [];
+  if (major === undefined || minor === undefined) return ['No NSIS version found: is this an installer?'];
+  const [oldestMajor = 0, oldestMinor = 0] = OLDEST_NSIS.split('.').map(Number);
+  const isCurrent =
+    Number(major) > oldestMajor || (Number(major) === oldestMajor && Number(minor) >= oldestMinor);
+  return isCurrent ? [] : [`Built with NSIS ${major}.${minor}, older than ${OLDEST_NSIS}.`];
 }
 
 /**

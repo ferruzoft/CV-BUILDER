@@ -7,11 +7,12 @@
 import { z } from 'zod';
 import { isPartialDate } from '../dates/partial-date';
 import { idAllocator } from '../model/ids';
+import type { LeftOutRule } from '../import/left-out';
 import { sectionPresets } from '../model/presets';
 import { MAX_SECTION_ITEMS, type CvDocument, type Section, type SectionItem } from '../model/schema';
 import { createEmptyDocument } from '../project/empty';
 import type { ResolvedCv, ResolvedItem, ResolvedSection } from '../resolver/types';
-import { clipText } from '../util/text';
+import { clipText, placeIn } from '../util/text';
 
 export const JSON_RESUME_SCHEMA_URL =
   'https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json';
@@ -196,24 +197,68 @@ export function toPartialDate(value: string | undefined): string | null {
 }
 
 /** Only unambiguous level words map to a rating; anything else stays unrated (never invented). */
-const SKILL_LEVELS: Record<string, number> = {
-  master: 5,
-  expert: 5,
-  advanced: 4,
-  intermediate: 3,
-  beginner: 2,
-  basic: 2,
+const SKILL_LEVELS: ReadonlyMap<string, number> = new Map([
+  ['master', 5],
+  ['expert', 5],
+  ['advanced', 4],
+  ['intermediate', 3],
+  ['beginner', 2],
+  ['basic', 2],
+]);
+
+const skillLevel = (level: string | undefined) => SKILL_LEVELS.get((level ?? '').trim().toLowerCase());
+
+const isLanguage = (code: string) => /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(code);
+
+/** Keys with no place in the CV. */
+const NO_PLACE: ReadonlySet<string> = new Set([
+  'basics.location.address',
+  'skills.keywords',
+  'certificates.url',
+  'projects.url',
+]);
+
+/** About the file, not the CV: its version, its address, what wrote it. */
+export const JSON_RESUME_ASIDE: ReadonlySet<string> = new Set(['meta']);
+
+/** An end written in words: no end date, which is what the CV gets. */
+// prettier-ignore
+const TO_DATE: ReadonlySet<string> = new Set([
+  'present', 'current', 'currently', 'now', 'today', 'ongoing', 'to date', 'till date', 'until now',
+  'presente', 'actual', 'actualmente', 'actualidad', 'la actualidad', 'hoy', 'hasta hoy', 'en curso', 'a la fecha',
+  'hasta la fecha', 'atual', 'atualmente', 'hoje', 'até hoje', 'em andamento', 'até o momento',
+]);
+
+/** What `fromJsonResume` leaves out of what a JSON Resume may have (ADR 0042). A test compares the two. */
+export const jsonResumeLeftOut: LeftOutRule = (name, value, beside) => {
+  if (NO_PLACE.has(name)) return 'unused';
+  if (typeof value !== 'string') return null;
+  const text = value.trim();
+  const key = name.slice(name.lastIndexOf('.') + 1);
+  if (key === 'startDate' || key === 'endDate' || key === 'date') {
+    const read = toPartialDate(value);
+    if (read === null) return key === 'endDate' && TO_DATE.has(text.toLowerCase()) ? null : 'date';
+    return read.length > 4 || read === text ? null : 'year';
+  }
+  if (name === 'skills.level') return skillLevel(value) === undefined ? 'level' : null;
+  if (name === 'meta.language') return isLanguage(value) ? null : 'language';
+  if (name === 'basics.profiles.network' || name === 'basics.profiles.username') {
+    const has = (field: 'url' | 'network') =>
+      typeof beside[field] === 'string' && beside[field].trim() !== '';
+    // A profile is its link: without one there is nothing to show. Told once, at the first of the two.
+    if (!has('url')) return key === 'username' && has('network') ? null : 'noLink';
+    return key === 'username' && placeIn(String(beside.url), text) === -1 ? 'unused' : null;
+  }
+  return null;
 };
 
-export function fromJsonResume(json: JsonResume): { document: CvDocument; skipped: string[] } {
-  const locale = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(json.meta?.language ?? '')
-    ? (json.meta?.language ?? 'en')
-    : 'en';
+export function fromJsonResume(json: JsonResume): CvDocument {
+  const language = json.meta?.language ?? '';
+  const locale = isLanguage(language) ? language : 'en';
   const doc = createEmptyDocument([locale], locale);
   const L = (text: string | undefined) =>
     text && text.trim() !== '' ? { [locale]: text.trim() } : undefined;
   const b = json.basics ?? {};
-  const skipped: string[] = [];
 
   const loc = b.location;
   doc.profile = {
@@ -295,7 +340,7 @@ export function fromJsonResume(json: JsonResume): { document: CvDocument; skippe
     (json.skills ?? []).map((s) => ({
       id: skillId(s.name),
       visible: true,
-      values: compact({ name: L(s.name) ?? {}, rating: SKILL_LEVELS[(s.level ?? '').trim().toLowerCase()] }),
+      values: compact({ name: L(s.name) ?? {}, rating: skillLevel(s.level) }),
     })),
   );
 
@@ -380,10 +425,6 @@ export function fromJsonResume(json: JsonResume): { document: CvDocument; skippe
     })),
   );
 
-  for (const key of ['interests', 'references', 'publications']) {
-    const value = (json as Record<string, unknown>)[key];
-    if (Array.isArray(value) && value.length > 0) skipped.push(key);
-  }
   // Empty standard sections are kept (the user can fill or hide them).
-  return { document: doc, skipped };
+  return doc;
 }

@@ -3,9 +3,9 @@ import { once } from 'node:events';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { _electron as electron, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import electronBinary from 'electron';
-import { FIXTURE_PATH, launchApp, mainPage, ROOT } from './helpers/launch';
+import { FIXTURE_PATH, launchApp, mainPage, openApp, ROOT } from './helpers/launch';
 
 /** The startup check (ADR 0028): a computer where the app cannot save stops it with a message, in its language. */
 
@@ -53,11 +53,7 @@ test('a warning (little free space) is shown, and the app still opens after "Con
       CV_BUILDER_E2E_SKIP_INTRO: '1',
     } as Record<string, string>;
     delete env.ELECTRON_RENDERER_URL;
-    const executablePath = process.env.CV_BUILDER_E2E_EXECUTABLE;
-    const app =
-      executablePath !== undefined && executablePath !== ''
-        ? await electron.launch({ executablePath, env })
-        : await electron.launch({ args: [ROOT], env });
+    const app = await openApp(env);
     try {
       const window = await mainPage(app);
       await expect(window.getByTestId('welcome')).toBeVisible();
@@ -84,11 +80,7 @@ test('a slow start shows a loading screen in the interface language, gone when t
     CV_BUILDER_E2E_SLOW_START_MS: '2500',
   } as Record<string, string>;
   delete env.ELECTRON_RENDERER_URL;
-  const executablePath = process.env.CV_BUILDER_E2E_EXECUTABLE;
-  const app =
-    executablePath !== undefined && executablePath !== ''
-      ? await electron.launch({ executablePath, env })
-      : await electron.launch({ args: [ROOT], env });
+  const app = await openApp(env);
   try {
     const splash = await app.firstWindow();
     await splash.locator('#splash-text').waitFor({ state: 'attached' });

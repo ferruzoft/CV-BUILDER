@@ -48,6 +48,8 @@ Every item's definition of done includes its docs (README, the user manual in do
 | 34  | Build the installers with a current NSIS            | electron-builder's default NSIS (3.0.4.1) has two published holes    | Build config, installer and portable scripts   | S–M    |
 | 35  | An import error says which line to fix              | "Not the expected format" and one technical line in English          | Core (import), main, renderer, i18n, manual    | M      |
 | 36  | Say what an accepted file had that was not imported | A section whose name is misspelled is left out without a word        | Core (migrations), renderer, i18n, manual      | S–M    |
+| 37  | Linux, tested and packaged with Docker              | Only compiled in WSL2; its tests never ran and nothing is published  | Docker files, a script, packaging, CSS, docs   | M      |
+| 38  | Do not leave a copy of the installer behind         | 142 MB stay in the user's profile, also after uninstalling           | Installer script (NSIS), `check:update`        | S      |
 
 Suggested order (each is a work package with its own review and commits):
 
@@ -101,6 +103,16 @@ Version 0.1.2 (requested 2026-12-23; branch `v0.1.2`), each package on its own f
 27. **Documentation pass** (branch `v0.1.2-docs`) — the READMEs, the manual (pictures and videos where flows changed),
     `CLAUDE.md` and the skills. ✅ Done 2026-12-23, with the `/doctor prompt-audit` suggestions the user accepted (branch
     `v0.1.2-prompt-audit`: stale facts and conflicting rules in `CLAUDE.md` and the skills).
+28. **Import errors** — #35 (branch `v0.1.2-import-errors`), added by the user before closing the version. ✅ Done
+    2026-12-23 (ADR 0040).
+
+Version 0.1.3 (approved 2026-12-24; branch `v0.1.3`), each package on its own feature branch:
+
+29. **Linux with Docker** — #37 (branch `v0.1.3-linux`), first: an evaluation. ✅ Done 2026-12-24 (ADR 0041).
+30. **What was not imported** — #36 (branch `v0.1.3-unused-keys`). ✅ Done 2026-12-24 (ADR 0042).
+31. **A current NSIS** — #34 (branch `v0.1.3-nsis`), last: every installer check is repeated. ✅ Done 2026-12-24 (ADR 0043).
+32. **No copy of the installer** — #38 (branch `v0.1.3-installer-copy`), added by the user on 2026-12-24. ✅ Done the same day.
+33. **Security audit before closing** (branch `v0.1.3-audit`) — `docs/security/audit-2026-12-24.md`. ✅ Done 2026-12-24.
 
 ## Decisions
 
@@ -108,7 +120,8 @@ All recommendations below were accepted by the user on 2026-12-19 (D14 and D15, 
 D16–D21 were accepted by the user on 2026-12-20. Packages 10–12 wait until the user asks to start them.
 D22–D27 were accepted by the user on 2026-12-21, with the order of packages 13–16.
 D33–D36 (version 0.1.2) were accepted by the user on 2026-12-23; D37 (item 33, requested the same day) was accepted
-by the user on 2026-12-23 too. D38 (item 35) was asked for by the user the same day, for this version. D28 was accepted by the user on 2026-12-22; D29 is on hold; D30–D32 were accepted on 2026-12-22, D31 narrowed by the
+by the user on 2026-12-23 too. D38 (item 35) was asked for by the user the same day, for this version. D39 (item 37)
+follows the evaluation the user asked for on 2026-12-24. D28 was accepted by the user on 2026-12-22; D29 is on hold; D30–D32 were accepted on 2026-12-22, D31 narrowed by the
 user to free voices only: Piper, or the voices built into Windows (no paid or cloud service).
 
 | Id  | Question                                                                                                | Recommendation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -151,6 +164,9 @@ user to free voices only: Piper, or the voices built into Windows (no paid or cl
 | D37 | How does an update say that the CVs are kept (#33)?                                                     | **The installer asks before replacing**: when an installed CV Builder is found (the uninstall entry the installer itself writes, with its version), a message in the system's language — Spanish or Portuguese when Windows is in one of them, English otherwise, as in ADR 0028 — says which version is there and which comes, that it will be replaced, and that CVs, themes, fonts and backups stay (they live in the user's data folder, which installing and uninstalling never touch). Continue or cancel; a silent install (/S) continues. The same version says it will be repaired; an older installer over a newer version warns that the newer one goes and suggests cancelling. The **portable** installs nothing: when its data was last opened by another version, the app says once, at start, that the data was kept and is shared with the installed app (in the interface language, or the system's when none was chosen). |
 | D38 | What does an import error say (#35)?                                                                    | **What to fix, where and how, in the person's language**: up to ten problems, each with its line and column, the way there with the file's own names, what is wrong and how to write it, and the line itself; a button copies the list for whoever made the file. JSON that does not parse gives its first error only. A file that is too large says its size, the limit and the part that takes the most. No repair on its own: the app would be guessing what a CV says.                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | D36 | Which actions ask first and which report success (#32)?                                                 | **One accessible dialog of the app** (not the browser's `confirm()`) before anything that deletes, replaces or writes files — export, batch export, deleting an item, section, field, language, variant, theme, font or icon, replacing the CV, restoring a backup — saying what will happen; and **one notice** after it worked (with _Open folder_ for exports and _Undo_ where the editor can undo). Cancelling changes nothing.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| D39 | How does Linux get tested and published (#37)?                                                          | **With Docker, from any system, and without an AppImage**: `npm run check:linux` runs the unit and E2E suites in Ubuntu, then installs the `.deb` on a clean Ubuntu and the `.rpm` on a clean Fedora, neither with Node.js, and opens the app. The package manager installs whatever library is missing; an AppImage can neither do that nor say what it lacks, and on Ubuntu 24.04 it would run without Chromium's sandbox. Published as **experimental** until someone uses it on a real desktop.                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| D40 | What does the app say when it leaves out part of an accepted file (#36)?                                | **It lists it under the notice, and still imports the file**: unknown keys with the similar name when there is one, what a JSON Resume has and the app cannot use, dates it cannot read and keys written twice. Notes (`$`, `_`, `//`) and empty values are not told. ADR 0042.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| D41 | The newer NSIS does not build as electron-builder runs it (#34): wait, or work around it?               | **Work around it**: a hook calls the same compiler directly, as electron-builder's own fix will. What failed was building, not the installers. It goes with the next electron-builder. ADR 0043.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 ---
 
@@ -1127,7 +1143,9 @@ CVs or anything else they created. In the system's language; English when it is 
 
 ## 34. Build the installers with a current NSIS
 
-**Status.** Proposed 2026-12-23 by the second security audit (SA-20261223-29); waits for the user's approval.
+**Status.** ✅ Done 2026-12-24 (ADR 0043). Proposed 2026-12-23 by the second security audit (SA-20261223-29); approved by the
+user on 2026-12-24 for 0.1.3. The new set did not build as it is; a small hook, with an end date, calls its compiler
+directly.
 
 **Today.** electron-builder 26.18 builds the Windows installers and the portable with its own copy of NSIS 3.0.4.1.
 CVE-2025-43715 and CVE-2023-37378 were fixed in 3.11 and 3.09. They matter only to an installer or uninstaller run
@@ -1158,7 +1176,9 @@ three languages, the place found agrees with `JSON.parse`, and hostile files are
 
 ## 36. Say what an accepted file had that was not imported
 
-**Status.** Proposed 2026-12-23, found while checking item 35; waits for the user's approval.
+**Status.** ✅ Done 2026-12-24 (ADR 0042). Proposed 2026-12-23, found while checking item 35; approved by the user on
+2026-12-24 for 0.1.3. Two more kinds of loss were found on the way, and are told too: what a JSON Resume has and the app
+cannot use, and a key written twice.
 
 **Today.** The seed format takes keys it does not know and leaves them out: with `experiencia` instead of `experience`,
 the file is accepted and the CV has no experience. Nothing says so. It has been like this since 0.1.0.
@@ -1168,3 +1188,34 @@ a known name, that name ("Did you mean `experience`?"). The file is still accept
 it (`$comment`). The same for a JSON Resume.
 
 **Impact.** `src/core/migrations`, `src/core/import`, the notice, i18n, manual chapter 7. **S–M.**
+
+## 37. Linux, tested and packaged with Docker
+
+**Status.** ✅ Done 2026-12-24 (ADR 0041), as recommended in D39.
+
+**Request** (2026-12-24). Evaluate whether an Ubuntu image in Docker can run the app and its tests, and so build the Linux
+version. Include an image without Node.js, to check that a person learns what is missing before installing or opening the
+app; and link a recent video on installing Node.js on each system.
+
+**Today.** `docs/PACKAGING.md` says the app was compiled in WSL2, without its E2E tests; the READMEs say Linux is not
+published.
+
+**Proposal** (D39). One command that tests, packages, installs and opens the app in containers that only get the versioned
+files. People who install the app never need Node.js (the app brings its own), so the videos go where the READMEs explain
+how to build it from source; the manual says that nothing else is needed.
+
+**Impact.** `docker/linux`, `scripts/check-linux.mjs`, `electron-builder.yml` (dependencies, no AppImage), three CSS rules
+for wider letters, tests, READMEs, manual chapter 1, `docs/PACKAGING.md`. **M.**
+
+## 38. Do not leave a copy of the installer behind
+
+**Status.** ✅ Done 2026-12-24, as proposed. Found while checking item 34; approved by the user the same day for 0.1.3.
+
+**Today.** electron-builder's installer copies itself to `%LOCALAPPDATA%\cv-builder-updater\installer.exe`, so that an app
+that updates itself downloads only the difference. CV Builder does not update itself. The 142 MB stay there, also after
+uninstalling. It has been like this since 0.1.0, and electron-builder has no option for it.
+
+**Proposal.** `build/installer.nsh` deletes that copy at the end of the installation, and the uninstaller deletes the ones that
+earlier versions left. `npm run check:update` checks both.
+
+**Impact.** `build/installer.nsh`, `scripts/check-update.mjs`. **S.**
