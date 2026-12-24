@@ -137,15 +137,20 @@ function valueEnd(text: string, at: number): number {
   return text.length;
 }
 
-/** Offset of the value at `path` in valid JSON; of the deepest part of the path that exists when it does not. */
-export function offsetOf(text: string, path: JsonPath): number {
+/**
+ * Offset of the value at `path` in valid JSON, or of its key; of the deepest part of the path that exists when it does
+ * not.
+ */
+export function offsetOf(text: string, path: JsonPath, of: 'value' | 'key' = 'value'): number {
   let at = skipSpace(text, 0);
+  let entry = at;
   for (const step of path) {
     const next = childAt(text, at, step);
     if (next === null) return at;
-    at = next;
+    at = next.start;
+    entry = next.entry;
   }
-  return at;
+  return of === 'key' ? entry : at;
 }
 
 function keyIn(quoted: string): string {
@@ -154,6 +159,9 @@ function keyIn(quoted: string): string {
 
 interface Child {
   key: string | number;
+  /** Where it begins: at its key in an object, at the value in a list. */
+  entry: number;
+  /** Where its value begins, and where what follows it does. */
   start: number;
   end: number;
 }
@@ -164,6 +172,7 @@ function* children(text: string, at: number): Generator<Child> {
   if (!isObject && text[at] !== '[') return;
   let i = skipSpace(text, at + 1);
   for (let index = 0; text[i] !== '}' && text[i] !== ']'; index += 1) {
+    const entry = i;
     let [key, start]: [string | number, number] = [index, i];
     if (isObject) {
       const keyStop = closedStringEnd(text, i);
@@ -171,20 +180,123 @@ function* children(text: string, at: number): Generator<Child> {
       start = skipSpace(text, skipSpace(text, keyStop) + 1); // past the colon
     }
     const end = valueEnd(text, start);
-    yield { key, start, end };
+    yield { key, entry, start, end };
     i = text[end] === ',' ? skipSpace(text, end + 1) : end;
   }
 }
 
-function childAt(text: string, at: number, step: string | number): number | null {
-  let found: number | null = null;
-  for (const { key, start } of children(text, at)) {
-    if (key === step) {
-      found = start; // the last one counts, as in JSON.parse
-      if (typeof key === 'number') break;
+function childAt(text: string, at: number, step: string | number): Child | null {
+  let found: Child | null = null;
+  for (const child of children(text, at)) {
+    if (child.key === step) {
+      found = child; // the last one counts, as in JSON.parse
+      if (typeof step === 'number') break;
     }
   }
   return found;
+}
+
+/** Deeper than any place of the formats the app reads (`sections → 3 → items → 2 → values → bullets → 1 → en`). */
+const MAX_REPEATED_DEPTH = 10;
+/** Longer than any key of those formats: what is under such a key was not imported anyway. */
+const MAX_REPEATED_KEY = 100;
+const NO_VALUE = /^(?:null|"\s*"|\[\s*\]|\{\s*\})$/;
+
+export interface RepeatedKey {
+  path: (string | number)[];
+  /** The key of the first copy that is lost. */
+  offset: number;
+  /** How many copies are lost. */
+  count: number;
+}
+
+/**
+ * The keys written again in the same object of valid JSON, where only the last copy counts, in the order of the file.
+ * Not the copies that lose nothing (empty, or the same as the last one), nor what is inside a lost copy or under a key
+ * to `skip`.
+ */
+export function repeatedKeys(text: string, skip: (key: string) => boolean): RepeatedKey[] {
+  const found: RepeatedKey[] = [];
+  const lost: { start: number; end: number }[] = [];
+  interface Open {
+    /** Where the reading is: a key, or a position. */
+    step: string | number;
+    /** The keys of an object with their places; null in a list, and where repeated keys are not looked for. */
+    seen: Map<string, number> | null;
+    again: Map<string, number[]>;
+  }
+  const open: Open[] = [];
+  /** How many of the open containers are inside one where nothing is looked for. */
+  let quiet = 0;
+
+  const valueOf = (key: number) => {
+    const start = skipSpace(text, skipSpace(text, closedStringEnd(text, key)) + 1);
+    return { start, end: valueEnd(text, start) };
+  };
+  const close = ({ seen, again }: Open) => {
+    for (const [key, copies] of again) {
+      const last = valueOf(seen?.get(key) ?? 0);
+      const kept = text.slice(last.start, last.end).trimEnd();
+      const gone = copies.filter((copy) => {
+        const { start, end } = valueOf(copy);
+        const value = text.slice(start, end).trimEnd();
+        if (value === kept || NO_VALUE.test(value)) return false;
+        lost.push({ start, end });
+        return true;
+      });
+      const [offset] = gone;
+      if (offset === undefined) continue;
+      found.push({ path: [...open.map(({ step }) => step), key], offset, count: gone.length });
+    }
+  };
+
+  let at = 0;
+  while (at < text.length) {
+    const char = text[at];
+    const inside = open.at(-1);
+    if (char === '"') {
+      const end = closedStringEnd(text, at);
+      if (inside?.seen && text[skipSpace(text, end)] === ':') {
+        const key = keyIn(text.slice(at, end));
+        const before = inside.seen.get(key);
+        if (before !== undefined) {
+          const copies = inside.again.get(key);
+          if (copies) copies.push(before);
+          else inside.again.set(key, [before]);
+        }
+        inside.seen.set(key, at);
+        inside.step = key;
+      }
+      at = end;
+      continue;
+    }
+    if (char === '{' || char === '[') {
+      const under = inside?.step;
+      const silent =
+        quiet > 0 ||
+        open.length >= MAX_REPEATED_DEPTH ||
+        (typeof under === 'string' && (under.length > MAX_REPEATED_KEY || skip(under)));
+      if (silent) quiet += 1;
+      const isObject = char === '{';
+      open.push({ step: isObject ? '' : 0, seen: isObject && !silent ? new Map() : null, again: new Map() });
+    } else if (char === '}' || char === ']') {
+      const closed = open.pop();
+      if (quiet > 0) quiet -= 1;
+      else if (closed && closed.again.size > 0) close(closed);
+    } else if (char === ',' && typeof inside?.step === 'number') inside.step += 1;
+    at += 1;
+  }
+
+  found.sort((a, b) => a.offset - b.offset);
+  lost.sort((a, b) => a.start - b.start);
+  let next = 0;
+  let lostUntil = 0;
+  return found.filter(({ offset }) => {
+    for (let copy = lost[next]; copy !== undefined && copy.start <= offset; copy = lost[(next += 1)]) {
+      lostUntil = Math.max(lostUntil, copy.end);
+    }
+    return offset >= lostUntil;
+  });
 }
 
 /** How far into the file the heaviest part is looked for: enough for `sections → 3 → items → 2 → values → summary`. */

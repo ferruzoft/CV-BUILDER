@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { CvDocument } from '@core/model/schema';
-import type { ImportFailure } from '../import/problem-text';
+import type { ImportFailure, LeftOut } from '../import/problem-text';
 import { errorText } from './error-text';
 
 export const AUTOSAVE_DELAY_MS = 600;
@@ -32,6 +32,8 @@ export interface Notice {
   params?: Record<string, string | number>;
   /** A file that could not be imported: the notice says why and lists what to fix (`key` is not used). */
   failure?: ImportFailure;
+  /** What the imported file had that is not in the CV, listed under the notice (ADR 0042). */
+  leftOut?: LeftOut;
 }
 
 interface ProjectState {
@@ -229,6 +231,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
           kind: 'info',
           key: result.backupFile ? 'notice.importedWithBackup' : 'notice.imported',
           params: { file: result.backupFile ?? '' },
+          leftOut: result.leftOut,
         });
         set({ editLocale: result.document.locales.default });
       } else if (result.status === 'error') {

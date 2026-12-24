@@ -5,6 +5,7 @@
  */
 import { z } from 'zod';
 import type { LocalizedText } from '../i18n/locales';
+import type { LeftOutRule } from '../import/left-out';
 import { ruleProblem } from '../import/problem-codes';
 import { idAllocator } from '../model/ids';
 import { sectionPresets } from '../model/presets';
@@ -122,6 +123,15 @@ export const seedV1Schema = seedV1Shape.superRefine((seed, ctx) => {
 });
 export type SeedV1 = z.infer<typeof seedV1Schema>;
 
+/** The highest rating of the section: only the first skill's `max` counts. */
+const maxRating = (skills: z.input<typeof seedV1Schema>['skills'] = []) => skills[0]?.max ?? 5;
+
+/** What `migrateV1ToV2` leaves out of what a seed may have (ADR 0042). A test compares the two. */
+export const seedLeftOut =
+  ({ skills }: Pick<z.input<typeof seedV1Schema>, 'skills'>): LeftOutRule =>
+  (name, value) =>
+    name === 'skills.max' && value !== maxRating(skills) ? 'unused' : null;
+
 /** Ids from the seed are kept when valid, otherwise slugified and de-duplicated. */
 function itemIdFactory(): (raw: string) => string {
   return idAllocator();
@@ -176,7 +186,7 @@ export function migrateV1ToV2(seed: SeedV1): CvDocumentV2 {
 
   {
     const id = itemIdFactory();
-    const max = seed.skills[0]?.max ?? 5;
+    const max = maxRating(seed.skills);
     const skills = sectionPresets.skills();
     skills.fields = skills.fields.map((f) => (f.type === 'rating' ? { ...f, max } : f));
     if (seed.skillsExtra !== undefined) skills.footnote = seed.skillsExtra;

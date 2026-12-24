@@ -25,6 +25,16 @@ Quando um arquivo JSON não pode ser importado, o aplicativo diz o que corrigir,
 Corrija, salve o arquivo e importe de novo. Uma vírgula ou aspas fora do lugar escondem o resto, então esses erros
 aparecem um de cada vez. Se o arquivo for grande demais, o aplicativo diz qual parte ocupa mais.
 
+## Se algo não foi importado
+
+![O aviso depois de importar (1) e o que o arquivo tinha e não está no seu currículo (2)](../images/pt/left-out.webp)
+
+Um arquivo pode ser importado e mesmo assim ter algo que o aplicativo não usou: um nome escrito errado (`experiencia` em
+vez de `experience`), uma parte escrita duas vezes, uma data que ele não consegue ler. O aviso lista tudo, com a linha e,
+se houver um nome parecido, esse nome. Corrija o arquivo e importe de novo, ou adicione o que falta no editor.
+
+Suas próprias anotações não aparecem na lista: qualquer nome que comece com `$`, `_` ou `//`.
+
 ## Onde seus dados ficam
 
 **Abrir pasta de dados** mostra a pasta. No Windows é `%APPDATA%\CV Builder\data\`, no macOS

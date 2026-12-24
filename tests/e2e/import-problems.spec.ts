@@ -1,4 +1,7 @@
-/** A file that cannot be imported says which line to fix, what is wrong there, and lets the person copy it (ADR 0040). */
+/**
+ * A file that cannot be imported says which line to fix, what is wrong there, and lets the person copy it (ADR 0040);
+ * one that can says what it had that is not in the CV (ADR 0042).
+ */
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -22,14 +25,18 @@ test.afterEach(() => {
 const problems = (window: Page) => window.getByTestId('import-problem');
 
 /** The person's own clipboard is left alone: what would go there is kept in main instead. */
-async function copied(app: ElectronApplication, window: Page): Promise<string> {
+async function copied(
+  app: ElectronApplication,
+  window: Page,
+  button = 'import-problems-copy',
+): Promise<string> {
   await app.evaluate(({ clipboard }) => {
     clipboard.writeText = (text: string) => {
       (globalThis as { copiedText?: string }).copiedText = text;
       return Promise.resolve();
     };
   });
-  await window.getByTestId('import-problems-copy').click();
+  await window.getByTestId(button).click();
   await expect
     .poll(() => app.evaluate(() => (globalThis as { copiedText?: string }).copiedText))
     .toBeTruthy();
@@ -67,6 +74,7 @@ test('a file with a mistake: the line, what to change, and importing it once fix
     await window.getByTestId('welcome-import-candidate').click();
     await expect(window.getByTestId('nav-editor')).toBeVisible();
     await expect(window.getByTestId('import-problems')).toHaveCount(0);
+    await expect(window.getByTestId('left-out')).toHaveCount(0);
   } finally {
     await ctx.dispose();
   }
@@ -113,6 +121,38 @@ test("the app's own file, damaged by hand, says where when the app starts", asyn
     await expect(problems(ctx.window)).toHaveAttribute('data-code', 'extraComma');
     await expect(problems(ctx.window)).toContainText('3');
     await expect(ctx.window.getByTestId('welcome-empty')).toBeVisible();
+  } finally {
+    await ctx.dispose();
+  }
+});
+
+test('an accepted file with a misspelt key: imported, and what was left out is listed until it is dismissed', async () => {
+  const file = join(dir, 'mine.json');
+  writeFileSync(file, FIXTURE.replace('"experience":', '"experiencia":'));
+  const ctx = await launchApp({ seed: file });
+  try {
+    const { app, window } = ctx;
+    await window.getByTestId('welcome-import-candidate').click();
+    await expect(window.getByTestId('nav-editor')).toBeVisible();
+    const item = window.getByTestId('left-out-item');
+    await expect(item).toHaveCount(1);
+    await expect(item).toHaveAttribute('data-code', 'similar');
+    await expect(item).toContainText('"experiencia"');
+    await expect(item).toContainText('"experience"');
+    await expect(item).toContainText(
+      String(FIXTURE.slice(0, FIXTURE.indexOf('"experience":')).split('\n').length),
+    );
+    // The notice, which a screen reader announces, says that there is a list, and the list is read when wanted.
+    await expect(window.getByTestId('notice')).toHaveAttribute('role', 'status');
+    await expect(window.getByTestId('notice').locator('br')).toHaveCount(1);
+    await expect(window.getByTestId('notice')).not.toContainText('experiencia');
+    expect(await copied(app, window, 'left-out-copy')).toContain('experiencia');
+
+    // It stays while the person looks at what is missing, and goes with the notice.
+    await window.getByTestId('nav-editor').click();
+    await expect(item).toBeVisible();
+    await window.getByTestId('notice').getByRole('button').click();
+    await expect(window.getByTestId('left-out')).toHaveCount(0);
   } finally {
     await ctx.dispose();
   }

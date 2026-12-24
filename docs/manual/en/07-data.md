@@ -25,6 +25,16 @@ When a JSON file cannot be imported, the app says what to fix, and your CV stays
 Fix it, save the file and import it again. A comma or quotation mark out of place hides the rest, so those errors come
 one at a time. If the file is too large, the app says which part takes up the most.
 
+## If something was left out
+
+![The notice after importing (1) and what the file had that is not in your CV (2)](../images/en/left-out.webp)
+
+A file can be imported and still have something the app did not use: a misspelt name (`experiencia` instead of
+`experience`), a part written twice, a date it cannot read. The notice lists it, with its line and, when there is a
+similar name, that name. Fix the file and import it again, or add what is missing in the editor.
+
+Your own notes are not listed: any name that starts with `$`, `_` or `//`.
+
 ## Where your data lives
 
 **Open data folder** shows it. On Windows it is `%APPDATA%\CV Builder\data\`, on macOS

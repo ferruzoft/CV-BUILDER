@@ -50,6 +50,26 @@ export const PROBLEM_CODES = [
 ] as const;
 export type ProblemCode = (typeof PROBLEM_CODES)[number];
 
+/**
+ * A value of an accepted file that could not be read: a date, all of it or all but the year, the level of a skill, the
+ * language of a JSON Resume.
+ */
+export const UNREADABLE_CODES = ['date', 'year', 'level', 'language'] as const;
+/**
+ * Why something in an accepted file did not reach the CV (ADR 0042): a key the format does not have, one that looks like
+ * another it has, one the app has no place for, a profile without its link, one written again further on, or its value
+ * could not be read.
+ */
+export const LEFT_OUT_CODES = [
+  'unknown',
+  'similar',
+  'unused',
+  'noLink',
+  'repeated',
+  ...UNREADABLE_CODES,
+] as const;
+export type LeftOutCode = (typeof LEFT_OUT_CODES)[number];
+
 /** What a message can fill in: words of the file, numbers, or the name of a kind of value. */
 export type ProblemParams = Record<string, string | number>;
 

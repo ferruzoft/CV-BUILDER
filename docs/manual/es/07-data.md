@@ -25,6 +25,16 @@ Cuando un archivo JSON no se puede importar, la app dice qué corregir, y tu CV 
 Corrígelo, guarda el archivo y vuelve a importarlo. Una coma o una comilla fuera de lugar oculta lo demás, así que esos
 errores salen de uno en uno. Si el archivo es demasiado grande, la app dice qué parte ocupa más.
 
+## Si algo no se importó
+
+![El aviso después de importar (1) y lo que tenía el archivo y no está en tu CV (2)](../images/es/left-out.webp)
+
+Un archivo se puede importar y aun así tener algo que la app no usó: un nombre mal escrito (`experiencia` en lugar de
+`experience`), una parte escrita dos veces, una fecha que no puede leer. El aviso lo lista, con su línea y, si hay un
+nombre parecido, ese nombre. Corrige el archivo y vuelve a importarlo, o agrega lo que falta en el editor.
+
+Tus propias notas no aparecen en la lista: cualquier nombre que empiece con `$`, `_` o `//`.
+
 ## Dónde se guardan tus datos
 
 **Abrir carpeta de datos** la muestra. En Windows es `%APPDATA%\CV Builder\data\`, en macOS
