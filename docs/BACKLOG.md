@@ -49,6 +49,7 @@ Every item's definition of done includes its docs (README, the user manual in do
 | 35  | An import error says which line to fix              | "Not the expected format" and one technical line in English          | Core (import), main, renderer, i18n, manual    | M      |
 | 36  | Say what an accepted file had that was not imported | A section whose name is misspelled is left out without a word        | Core (migrations), renderer, i18n, manual      | S–M    |
 | 37  | Linux, tested and packaged with Docker              | Only compiled in WSL2; its tests never ran and nothing is published  | Docker files, a script, packaging, CSS, docs   | M      |
+| 38  | Do not leave a copy of the installer behind         | 142 MB stay in the user's profile, also after uninstalling           | Installer script (NSIS), `check:update`        | S      |
 
 Suggested order (each is a work package with its own review and commits):
 
@@ -109,7 +110,7 @@ Version 0.1.3 (approved 2026-12-24; branch `v0.1.3`), each package on its own fe
 
 29. **Linux with Docker** — #37 (branch `v0.1.3-linux`), first: an evaluation. ✅ Done 2026-12-24 (ADR 0041).
 30. **What was not imported** — #36 (branch `v0.1.3-unused-keys`). ✅ Done 2026-12-24 (ADR 0042).
-31. **A current NSIS** — #34 (branch `v0.1.3-nsis`), last: every installer check is repeated.
+31. **A current NSIS** — #34 (branch `v0.1.3-nsis`), last: every installer check is repeated. ✅ Done 2026-12-24 (ADR 0043).
 
 ## Decisions
 
@@ -163,6 +164,7 @@ user to free voices only: Piper, or the voices built into Windows (no paid or cl
 | D36 | Which actions ask first and which report success (#32)?                                                 | **One accessible dialog of the app** (not the browser's `confirm()`) before anything that deletes, replaces or writes files — export, batch export, deleting an item, section, field, language, variant, theme, font or icon, replacing the CV, restoring a backup — saying what will happen; and **one notice** after it worked (with _Open folder_ for exports and _Undo_ where the editor can undo). Cancelling changes nothing.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | D39 | How does Linux get tested and published (#37)?                                                          | **With Docker, from any system, and without an AppImage**: `npm run check:linux` runs the unit and E2E suites in Ubuntu, then installs the `.deb` on a clean Ubuntu and the `.rpm` on a clean Fedora, neither with Node.js, and opens the app. The package manager installs whatever library is missing; an AppImage can neither do that nor say what it lacks, and on Ubuntu 24.04 it would run without Chromium's sandbox. Published as **experimental** until someone uses it on a real desktop.                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | D40 | What does the app say when it leaves out part of an accepted file (#36)?                                | **It lists it under the notice, and still imports the file**: unknown keys with the similar name when there is one, what a JSON Resume has and the app cannot use, dates it cannot read and keys written twice. Notes (`$`, `_`, `//`) and empty values are not told. ADR 0042.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| D41 | The newer NSIS does not build as electron-builder runs it (#34): wait, or work around it?               | **Work around it**: a hook calls the same compiler directly, as electron-builder's own fix will. What failed was building, not the installers. It goes with the next electron-builder. ADR 0043.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 ---
 
@@ -1139,8 +1141,9 @@ CVs or anything else they created. In the system's language; English when it is 
 
 ## 34. Build the installers with a current NSIS
 
-**Status.** Proposed 2026-12-23 by the second security audit (SA-20261223-29); approved by the user on 2026-12-24 for
-0.1.3.
+**Status.** ✅ Done 2026-12-24 (ADR 0043). Proposed 2026-12-23 by the second security audit (SA-20261223-29); approved by the
+user on 2026-12-24 for 0.1.3. The new set did not build as it is; a small hook, with an end date, calls its compiler
+directly.
 
 **Today.** electron-builder 26.18 builds the Windows installers and the portable with its own copy of NSIS 3.0.4.1.
 CVE-2025-43715 and CVE-2023-37378 were fixed in 3.11 and 3.09. They matter only to an installer or uninstaller run
@@ -1201,3 +1204,16 @@ how to build it from source; the manual says that nothing else is needed.
 
 **Impact.** `docker/linux`, `scripts/check-linux.mjs`, `electron-builder.yml` (dependencies, no AppImage), three CSS rules
 for wider letters, tests, READMEs, manual chapter 1, `docs/PACKAGING.md`. **M.**
+
+## 38. Do not leave a copy of the installer behind
+
+**Status.** Proposed 2026-12-24, found while checking item 34. Waits for the user's decision.
+
+**Today.** electron-builder's installer copies itself to `%LOCALAPPDATA%\cv-builder-updater\installer.exe`, so that an app
+that updates itself downloads only the difference. CV Builder does not update itself. The 142 MB stay there, also after
+uninstalling. It has been like this since 0.1.0, and electron-builder has no option for it.
+
+**Proposal.** `build/installer.nsh` deletes that copy at the end of the installation, and the uninstaller deletes the ones that
+earlier versions left. `npm run check:update` checks both.
+
+**Impact.** `build/installer.nsh`, `scripts/check-update.mjs`. **S.**

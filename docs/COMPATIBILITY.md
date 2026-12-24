@@ -29,6 +29,7 @@ All versions are pinned **exactly** in `package.json` (`save-exact=true` in `.np
 | vitest / @vitest/coverage-v8         | 5.1.2                  | peer `vite ^6.4 \|\| ^7 \|\| ^8` ✔, `@types/node ^22 \|\| >=24` ✔                         |
 | @playwright/test                     | 1.66.1                 | `_electron.launch` verified against dev build **and** packaged `win-unpacked` app ✔       |
 | electron-builder                     | 26.18.0                | Fuses (`electronFuses`) supported; packaged app passes the E2E suite ✔                    |
+| NSIS (electron-builder downloads it) | 3.12 (`nsis@1.2.1`)    | Not its default 3.0.4.1, which has published holes; needs a hook up to 26.18.1 (ADR 0043) |
 | zod                                  | 4.6.7                  | Also used to build validators from field definitions at runtime (ADR 0006)                |
 | zustand                              | 5.1.0                  |                                                                                           |
 | i18next / react-i18next              | 27.2.15 / 18.0.3       | peer `i18next >= 27.0.1`, `typescript ^5 \|\| ^6 \|\| ^7` ✔                               |

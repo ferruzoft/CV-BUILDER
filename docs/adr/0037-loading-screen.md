@@ -48,7 +48,7 @@ or animation. D33 proposed a splash window in the app, and the packager's pictur
 ## Found in review
 
 - The portable's window stayed 15 s when the app stopped on a startup problem or crashed, and a launch that failed
-  ended without a word. Both now end at once, the second with a message.
+  ended without a word. Both now end at once, the second with a message. (The first only since 0.1.3: ADR 0043.)
 - NSIS only reports a file it cannot open, not one it cannot finish writing, so the "disk full" message would not
   have shown: the space is now checked before unpacking.
 - A window that cannot be closed cancels quitting the app: the loading screen goes away before quitting.
