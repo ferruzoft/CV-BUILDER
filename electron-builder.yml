@@ -82,9 +82,41 @@ mac:
 dmg:
   artifactName: CV-Builder-${version}-${arch}.${ext}
 
-# ---------- Linux (build on Linux, WSL2 or Docker) ----------
+# ---------- Linux (build on Linux, or anywhere with Docker: `npm run check:linux`) ----------
 linux:
-  target: [AppImage, deb, rpm]
+  # No AppImage: on Ubuntu 24.04 and later it would run without Chromium's sandbox (ADR 0041).
+  target: [deb, rpm]
   category: Office
+  # Names the .desktop file and the window alike (package.json's `desktopName`), so the dock shows our icon.
+  syncDesktopName: true
   maintainer: CV Builder maintainers <maintainers@cv-builder.invalid>
   artifactName: CV-Builder-${version}-${arch}.${ext}
+
+# What the package manager brings when the system does not have it. These lists replace electron-builder's: the first
+# lines are its own, the last two are libraries Electron loads and it leaves out (the app would not open, ADR 0041).
+deb:
+  depends:
+    - libgtk-3-0
+    - libnotify4
+    - libnss3
+    - libxss1
+    - libxtst6
+    - xdg-utils
+    - libatspi2.0-0
+    - libuuid1
+    - libsecret-1-0
+    - libasound2t64 | libasound2
+    - libgbm1
+
+rpm:
+  depends:
+    - gtk3
+    - libnotify
+    - nss
+    - libXScrnSaver
+    - (libXtst or libXtst6)
+    - xdg-utils
+    - at-spi2-core
+    - (libuuid or libuuid1)
+    - (alsa-lib or libasound2)
+    - (mesa-libgbm or libgbm1)
