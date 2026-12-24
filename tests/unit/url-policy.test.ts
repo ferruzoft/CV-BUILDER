@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { manualLink } from '@shared/manual-links';
 import { APP_ORIGIN, externalUrl, isAllowedExternalUrl, isAppUrl, isDevServerUrl } from '@shared/url-policy';
 
 describe('isAllowedExternalUrl', () => {
@@ -71,5 +72,28 @@ describe('isAppUrl', () => {
   it('rejects remote and file URLs', () => {
     expect(isAppUrl('https://example.com')).toBe(false);
     expect(isAppUrl('file:///etc/passwd')).toBe(false);
+  });
+});
+
+describe('manualLink', () => {
+  it('gives the address of a link of the manual, as the browser writes it', () => {
+    expect(manualLink('https://jsonresume.org')).toBe('https://jsonresume.org/');
+    expect(manualLink('https://jsonresume.org/')).toBe('https://jsonresume.org/');
+    expect(manualLink('https://tabler.io/icons')).toBe('https://tabler.io/icons');
+  });
+
+  it.each([
+    'https://example.com/',
+    'https://jsonresume.org/?data=1',
+    'https://jsonresume.org/#data',
+    'https://jsonresume.org/data',
+    'https://data.jsonresume.org/',
+    'https://jsonresume.org:8443/',
+    'https://data@jsonresume.org/',
+    'http://jsonresume.org/',
+    'mailto:someone@example.com',
+    '',
+  ])('refuses %s', (url) => {
+    expect(manualLink(url)).toBeNull();
   });
 });
