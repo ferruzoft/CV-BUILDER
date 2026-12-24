@@ -34,11 +34,11 @@ ENV CV_BUILDER_E2E_EXECUTABLE=/app/release/e2e-test/linux-unpacked/cv-builder
 
 # What people download, one package per stage so both compress at the same time. Same steps as `npm run dist:linux`.
 FROM app AS deb
-RUN npx electron-vite build --mode release && npx electron-builder --linux deb --publish never \
+RUN npx electron-vite build --mode release && npx electron-builder --linux deb -c.productName=cv-builder --publish never \
  && node scripts/check-release.mjs
 
 FROM app AS rpm
-RUN npx electron-vite build --mode release && npx electron-builder --linux rpm --publish never \
+RUN npx electron-vite build --mode release && npx electron-builder --linux rpm -c.productName=cv-builder --publish never \
  && node scripts/check-release.mjs
 
 FROM scratch AS packages

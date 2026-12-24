@@ -7,7 +7,8 @@ set -uo pipefail
 case "${1:-}" in
   libraries)
     if command -v node >/dev/null; then echo "Node.js is installed: this computer is not clean." >&2; exit 1; fi
-    cd "/opt/CV Builder" || exit 1
+    # No space in the folder: Chromium's fallback sandbox would not start (electron-builder.yml).
+    cd /opt/cv-builder || exit 1
     missing="$(for file in cv-builder chrome_crashpad_handler *.so*; do ldd "$file"; done 2>/dev/null | grep 'not found' | sort -u)"
     if [[ -n "$missing" ]]; then
       echo "The package does not bring (add it to electron-builder.yml, deb and rpm):" >&2

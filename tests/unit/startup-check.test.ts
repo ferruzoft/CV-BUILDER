@@ -208,6 +208,20 @@ describe('the installers refuse what Electron 45 cannot run', () => {
     );
   });
 
+  it('Linux: the packages install in a folder without spaces (ADR 0041)', () => {
+    // With a space, Chromium's fallback sandbox does not start and the app does not open on some systems.
+    const commands = ['package.json', 'docker/linux/Dockerfile'].flatMap((file) =>
+      [
+        ...readFileSync(resolve(ROOT, file), 'utf8').matchAll(/electron-builder --linux (?!dir)[^&"\\]*/g),
+      ].map((m) => m[0]),
+    );
+    expect(commands).toHaveLength(3);
+    for (const command of commands) expect(command).toContain(' -c.productName=cv-builder ');
+    expect(readFileSync(resolve(ROOT, 'electron-builder.yml'), 'utf8')).toMatch(
+      /^linux:\n(?: .*\n)*? {2}desktop:\n {4}entry:\n {6}Name: CV Builder$/m,
+    );
+  });
+
   it('macOS: the app declares macOS 13 Ventura as its minimum', () => {
     expect(readFileSync(resolve(ROOT, 'electron-builder.yml'), 'utf8')).toMatch(
       /minimumSystemVersion: '13\.0'/,

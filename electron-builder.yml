@@ -89,6 +89,12 @@ linux:
   category: Office
   # Names the .desktop file and the window alike (package.json's `desktopName`), so the dock shows our icon.
   syncDesktopName: true
+  # `npm run dist:linux` passes productName=cv-builder, which only names the folder in /opt. With a space in it, Chromium
+  # cannot start the sandbox it falls back to where the system forbids user namespaces, and the app does not open.
+  # The name people see is this one; the app's own (and its data folder) comes from package.json.
+  desktop:
+    entry:
+      Name: CV Builder
   maintainer: CV Builder maintainers <maintainers@cv-builder.invalid>
   artifactName: CV-Builder-${version}-${arch}.${ext}
 
