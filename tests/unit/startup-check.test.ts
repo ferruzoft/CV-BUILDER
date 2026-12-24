@@ -141,7 +141,7 @@ describe('the installers refuse what Electron 45 cannot run', () => {
     expect(nsh).toContain('Quit');
     // NSIS reads `/SD` only after the text; placed before it, the text is taken for a jump label and
     // the installer does not compile. A silent install must not wait for a click.
-    const boxes = nsh.split('\n').filter((line) => line.trim().startsWith('MessageBox MB_OK|'));
+    const boxes = nsh.split('\n').filter((line) => line.trim().startsWith('MessageBox MB_OK|MB_ICONSTOP'));
     expect(boxes).toHaveLength(3);
     for (const box of boxes)
       expect(box.trimEnd()).toMatch(/^\s*MessageBox MB_OK\|MB_ICONSTOP ".*" \/SD IDOK$/);
@@ -157,7 +157,8 @@ describe('the installers refuse what Electron 45 cannot run', () => {
       /\$\{IfNot\} \$\{UAC_IsInnerInstance\}\s+\$\{AndIfNot\} \$\{Silent\}\s+!insertmacro tellAboutInstalled/,
     );
     // Older, same and newer, in the three languages; each says that what the person made stays.
-    const said = (start: string) => nsh.split('\n').filter((line) => line.trim().startsWith(start));
+    const macro = nsh.slice(nsh.indexOf('!macro tellAboutInstalled'), nsh.indexOf('!macro customPage'));
+    const said = (start: string) => macro.split('\n').filter((line) => line.trim().startsWith(start));
     const texts = said('StrCpy $3 "').filter((line) => !line.includes('"$3$'));
     expect(texts).toHaveLength(9);
     for (const text of texts) expect(text).toContain('$5');
@@ -167,6 +168,16 @@ describe('the installers refuse what Electron 45 cannot run', () => {
     const asks = nsh.split('\n').filter((line) => line.trim().startsWith('MessageBox MB_OKCANCEL'));
     expect(asks.map((line) => line.includes('MB_DEFBUTTON2'))).toEqual([true, false]);
     for (const ask of asks) expect(ask.trimEnd()).toMatch(/"\$3" \/SD IDOK IDOK goOnInstalling$/);
+  });
+
+  it('Windows installer: the app gets a folder of its own (SA-20261223-28; npm run check:update tries it)', () => {
+    const nsh = readFileSync(resolve(ROOT, 'build/installer.nsh'), 'utf8');
+    expect(nsh).toMatch(
+      /\$\{If\} \$\{Silent\}\s+Call isOwnFolder\s+\$\{If\} \$0 = 0\s+SetErrorLevel 145\s+Quit/,
+    );
+    expect(nsh).toContain('Page custom useOwnFolder');
+    for (const text of ['en su propia carpeta', 'em uma pasta própria', 'in a folder of its own:'])
+      expect(nsh).toContain(text);
   });
 
   it('macOS: the app declares macOS 13 Ventura as its minimum', () => {

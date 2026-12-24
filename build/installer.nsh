@@ -3,6 +3,7 @@
 ;  - CV Builder (Electron 45) runs on Windows 10 and later, 64-bit: on an older Windows the installer stops here
 ;    instead of installing an app that cannot start (ADR 0028).
 ;  - When CV Builder is already installed, it says which version will be replaced and that the CVs stay (ADR 0038).
+;  - The app always gets a folder of its own: updating and uninstalling delete that folder whole (SA-20261223-28).
 
 !include "WinVer.nsh"
 !include "WordFunc.nsh"
@@ -22,6 +23,16 @@
     ; 1150 = ERROR_OLD_WIN_VERSION.
     SetErrorLevel 1150
     Quit
+  ${EndIf}
+
+  ; Nobody to ask in a silent install: a folder (/D=) with other files in it is refused, and a deployment script sees
+  ; why: 145 = ERROR_DIR_NOT_EMPTY.
+  ${If} ${Silent}
+    Call isOwnFolder
+    ${If} $0 = 0
+      SetErrorLevel 145
+      Quit
+    ${EndIf}
   ${EndIf}
 
   ; Once: the elevated copy of an installation for all users has already been told. A silent install just goes on.
@@ -102,4 +113,83 @@
     Quit
     goOnInstalling:
   ${EndIf}
+!macroend
+
+; Between the page that asks for the folder and the installation. Only the installer has it, so the functions that
+; look at the folder are here too (one the uninstaller never calls would be a warning, and warnings stop the build).
+!macro customPageAfterChangeDir
+  ; $0 = 1 when $INSTDIR is CV Builder's already, or can be: it does not exist or is empty, and is not where the app
+  ; keeps the CVs. Changes $1 to $4.
+  Function isOwnFolder
+    StrCpy $0 1
+    ${If} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+    ${OrIf} ${FileExists} "$INSTDIR\${UNINSTALL_FILENAME}"
+      Return
+    ${EndIf}
+    Call isDataFolder
+    ${If} $0 = 1
+      StrCpy $0 0
+      Return
+    ${EndIf}
+    StrCpy $0 1
+    FindFirst $1 $2 "$INSTDIR\*.*"
+    ${DoWhile} $2 != ""
+      ${If} $2 != "."
+      ${AndIf} $2 != ".."
+        StrCpy $0 0
+        ${ExitDo}
+      ${EndIf}
+      FindNext $1 $2
+    ${Loop}
+    FindClose $1
+  FunctionEnd
+
+  ; $0 = 1 when $INSTDIR is the data folder or is inside it. %APPDATA% and not $APPDATA, which is another folder in an
+  ; installation for everyone.
+  Function isDataFolder
+    ReadEnvStr $1 APPDATA
+    StrCpy $1 "$1\${APP_FILENAME}\"
+    StrLen $2 $1
+    StrCpy $3 $INSTDIR
+    System::Call 'kernel32::GetFullPathName(t r3, i ${NSIS_MAX_STRLEN}, t .r4, p 0)' ; "/", ".." and the like
+    StrCpy $4 "$4\" $2
+    StrCpy $0 0
+    ${If} $4 == $1
+      StrCpy $0 1
+    ${EndIf}
+  FunctionEnd
+
+  Page custom useOwnFolder
+
+  ; Not a page: when the chosen folder has something in it, the app goes into its own folder inside, and says so.
+  Function useOwnFolder
+    ${StrContains} $0 "${APP_FILENAME}" $INSTDIR ; what electron-builder does right after this
+    ${If} $0 == ""
+      StrCpy $INSTDIR "$INSTDIR\${APP_FILENAME}"
+    ${EndIf}
+    StrCpy $5 $INSTDIR
+    Call isOwnFolder
+    ${If} $0 = 0
+      ${Do}
+        StrCpy $INSTDIR "$INSTDIR\${APP_FILENAME}"
+        Call isDataFolder
+        ${If} $0 = 1 ; a folder of its own is safe there: the app writes nothing in one with its name
+        ${AndIfNot} ${FileExists} "$INSTDIR\*.*"
+          ${ExitDo}
+        ${EndIf}
+        Call isOwnFolder
+      ${LoopUntil} $0 = 1
+      System::Call 'kernel32::GetUserDefaultUILanguage() i .r0'
+      IntOp $1 $0 & 0x3FF ; primary language: 0x0A Spanish, 0x16 Portuguese
+      ${If} $1 = 0x0A
+        StrCpy $3 "La carpeta $5 ya tiene otros archivos.$\r$\n$\r$\nPara no mezclarlos con los de la app, CV Builder se instalará en su propia carpeta:$\r$\n$INSTDIR"
+      ${ElseIf} $1 = 0x16
+        StrCpy $3 "A pasta $5 já tem outros arquivos.$\r$\n$\r$\nPara não misturá-los com os do aplicativo, o CV Builder será instalado em uma pasta própria:$\r$\n$INSTDIR"
+      ${Else}
+        StrCpy $3 "The folder $5 already has other files in it.$\r$\n$\r$\nTo keep them apart from the app's, CV Builder will be installed in a folder of its own:$\r$\n$INSTDIR"
+      ${EndIf}
+      MessageBox MB_OK|MB_ICONINFORMATION "$3" /SD IDOK
+    ${EndIf}
+    Abort ; nothing to show: on to the installation
+  FunctionEnd
 !macroend

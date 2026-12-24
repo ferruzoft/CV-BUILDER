@@ -1,12 +1,13 @@
 /**
  * Proves that updating and uninstalling leave the person's data alone (ADR 0038): `npm run check:update`, Windows
  * only, about 20 seconds. It installs an "older" CV Builder, puts data in its folder, installs this version over it
- * silently, uninstalls, and compares the data after each step.
+ * silently, uninstalls, and compares the data after each step. It also asks for a folder that holds someone's files and
+ * for the data folder itself, both of which the installer must refuse (SA-20261223-28).
  *
  * Everything uses the name "CV Builder Test", with its own data folder and registry entries, so the CV Builder
  * installed on this computer and its data are never touched; and a stand-in for the app, so it needs no build.
  */
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFile, execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   copyFileSync,
@@ -21,6 +22,7 @@ import {
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+import { promisify } from 'node:util';
 
 const NAME = 'CV Builder Test';
 const OLD = '0.0.1';
@@ -39,9 +41,6 @@ if (existsSync(data)) {
 
 const work = mkdtempSync(join(tmpdir(), 'cv-builder-update-'));
 const target = join(work, 'installed');
-const app = join(work, 'app');
-mkdirSync(join(app, 'resources'), { recursive: true });
-copyFileSync(join(process.env.SystemRoot ?? 'C:/Windows', 'System32/whoami.exe'), join(app, `${NAME}.exe`));
 
 /** The real configuration and installer script, under the test name. */
 const config = join(work, 'electron-builder.test.json');
@@ -56,13 +55,17 @@ writeFileSync(
   }),
 );
 
-function installer(version) {
+async function installer(version) {
+  const app = join(work, `app-${version}`);
+  mkdirSync(join(app, 'resources'), { recursive: true });
+  copyFileSync(join(process.env.SystemRoot ?? 'C:/Windows', 'System32/whoami.exe'), join(app, `${NAME}.exe`));
   const cli = createRequire(import.meta.url).resolve('electron-builder/cli.js');
   const out = join(work, version);
   const args = ['--win', 'nsis', '--x64', '--config', config, '--prepackaged', app, '--publish', 'never'];
   args.push(`-c.extraMetadata.version=${version}`, `-c.directories.output=${out}`);
-  const { status, stdout, stderr } = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
-  if (status !== 0) throw new Error(`building the ${version} installer failed:\n${stdout}${stderr}`);
+  await promisify(execFile)(process.execPath, [cli, ...args]).catch((error) => {
+    throw new Error(`building the ${version} installer failed:\n${error.stdout}${error.stderr}`);
+  });
   return join(out, `CV-Builder-${version}-setup-x64.exe`);
 }
 
@@ -90,9 +93,14 @@ function installed() {
   return { version: value('DisplayVersion'), uninstall: value('QuietUninstallString') };
 }
 
-function install(exe) {
+/** Installs silently in `folder` and returns the exit code. */
+function installIn(exe, folder) {
   // `/D=` last and without quotes: NSIS reads everything after it as the folder.
-  const { status } = spawnSync(exe, ['/S', `/D=${target}`], { windowsVerbatimArguments: true });
+  return spawnSync(exe, ['/S', `/D=${folder}`], { windowsVerbatimArguments: true }).status;
+}
+
+function install(exe) {
+  const status = installIn(exe, target);
   if (status !== 0) throw new Error(`${exe} ended with ${String(status)}`);
 }
 
@@ -123,7 +131,7 @@ function check(what, ok) {
 }
 
 try {
-  const [older, current] = [installer(OLD), installer(NEW)];
+  const [older, current] = await Promise.all([installer(OLD), installer(NEW)]);
   for (const file of [
     'data/cv.json',
     'data/backups/copy.json',
@@ -143,6 +151,19 @@ try {
   await uninstall();
   check('the app is gone after uninstalling', !existsSync(join(target, `${NAME}.exe`)));
   check('the data is the same after uninstalling', snapshot(data) === before);
+
+  // Uninstalling deletes the app's folder whole, so the app never goes into one that holds anything else.
+  const ERROR_DIR_NOT_EMPTY = 145;
+  const shared = join(work, `${NAME} documents`);
+  mkdirSync(shared);
+  writeFileSync(join(shared, 'letter.txt'), 'mine');
+  const mine = snapshot(shared);
+  check("a folder with someone's files is refused", installIn(current, shared) === ERROR_DIR_NOT_EMPTY);
+  check('the data folder is refused', installIn(current, data) === ERROR_DIR_NOT_EMPTY);
+  check('a folder inside it too', installIn(current, join(data, 'new')) === ERROR_DIR_NOT_EMPTY);
+  check('nothing was installed', installed() === null);
+  await uninstall();
+  check('those files are the same', snapshot(shared) === mine && snapshot(data) === before);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   failed = true;
