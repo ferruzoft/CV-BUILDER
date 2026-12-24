@@ -21,6 +21,23 @@ export const MAX_VALUE_DEPTH = 32;
 /** Most items one section (or one imported list) may hold: far more than any CV, few enough to stay fast. */
 export const MAX_SECTION_ITEMS = 1000;
 
+/**
+ * Most of each thing a document may hold: far more than any CV, few enough that no screen or export has to do work
+ * that multiplies them (SA-20261223-25). A file within the size limit could otherwise freeze the app at every start.
+ */
+export const MAX_SECTIONS = 100;
+export const MAX_SECTION_FIELDS = 100;
+export const MAX_SELECT_OPTIONS = 500;
+export const MAX_RATING_LEVELS = 50;
+export const MAX_LOCALES = 100;
+export const MAX_VARIANTS = 500;
+/** Text overrides of one variant. */
+export const MAX_TEXT_OVERRIDES = 2000;
+/** Items of all the sections together: each one is a row on screen and in every export. */
+export const MAX_DOCUMENT_ITEMS = 10_000;
+/** Items × fields plus every entry written inside the values: what the editor validates and an export resolves. */
+export const MAX_DOCUMENT_VALUES = 50_000;
+
 function withinDepth(value: unknown, levels: number): boolean {
   if (value === null || typeof value !== 'object') return true;
   if (levels === 0) return false;
@@ -35,11 +52,30 @@ const freeValueSchema = z.unknown().refine((value) => withinDepth(value, MAX_VAL
   error: `Nested more than ${MAX_VALUE_DEPTH} levels deep`,
 });
 
+/** How many values the sections hold, counted without recursion and only until `limit` is passed. */
+function countValues(sections: readonly Section[], limit: number): number {
+  let count = 0;
+  const pending: unknown[] = [];
+  for (const { items, fields } of sections) {
+    count += items.length * fields.length;
+    for (const { defaultValue } of fields) pending.push(defaultValue);
+    for (const { values } of items) pending.push(values);
+  }
+  while (pending.length > 0 && count <= limit) {
+    const value = pending.pop();
+    if (value === null || typeof value !== 'object') continue;
+    const children: unknown[] = Array.isArray(value) ? value : Object.values(value);
+    count += children.length;
+    if (count <= limit) for (const child of children) pending.push(child);
+  }
+  return count;
+}
+
 // ---------------------------------------------------------------- primitives
 
 export const localeCodeSchema = z.string().regex(LOCALE_CODE_PATTERN, 'Invalid locale code');
 export const localizedTextSchema = z.record(localeCodeSchema, z.string());
-export const localizedListSchema = z.record(localeCodeSchema, z.array(z.string()));
+export const localizedListSchema = z.record(localeCodeSchema, z.array(z.string()).max(MAX_SECTION_ITEMS));
 export const partialDateSchema = z.string().regex(PARTIAL_DATE_PATTERN, 'Expected yyyy or yyyy-mm');
 export const dateRangeSchema = z.strictObject({
   start: partialDateSchema.nullable(),
@@ -114,7 +150,7 @@ export const fieldDefinitionSchema = z
     /** Value given to new items. Validated against the field type at runtime. */
     defaultValue: freeValueSchema.optional(),
     /** `select` only. */
-    options: z.array(selectOptionSchema).optional(),
+    options: z.array(selectOptionSchema).max(MAX_SELECT_OPTIONS).optional(),
     /** `rating` only (default 5). */
     max: z.number().int().min(1).max(10).optional(),
   })
@@ -170,7 +206,7 @@ export const sectionSchema = z
     visible: z.boolean(),
     /** `auto`: by end date desc, then start date desc. `manual`: array order. */
     sortMode: z.enum(['auto', 'manual']),
-    fields: z.array(fieldDefinitionSchema).min(1),
+    fields: z.array(fieldDefinitionSchema).min(1).max(MAX_SECTION_FIELDS),
     items: z.array(sectionItemSchema).max(MAX_SECTION_ITEMS),
     /** Optional closing line, e.g. "Also: WebdriverIO, Cucumber…". */
     footnote: localizedTextSchema.optional(),
@@ -213,7 +249,7 @@ export const profileSchema = z.strictObject({
   location: localizedTextSchema,
   phone: z.string(),
   email: z.string(),
-  links: z.array(profileLinkSchema),
+  links: z.array(profileLinkSchema).max(MAX_SECTION_ITEMS),
 });
 export type Profile = z.infer<typeof profileSchema>;
 
@@ -237,7 +273,7 @@ export const documentMetadataSchema = z.strictObject({
   author: z.string(),
   keywords: localizedListSchema,
   description: localizedTextSchema,
-  customProperties: z.array(customPropertySchema),
+  customProperties: z.array(customPropertySchema).max(MAX_SECTION_ITEMS),
 });
 
 export const ratingLevelSchema = z.strictObject({
@@ -273,6 +309,7 @@ export const textOverrideSchema = z.strictObject({
   fieldId: z.string(),
   value: localizedTextSchema,
 });
+export type TextOverride = z.infer<typeof textOverrideSchema>;
 
 /**
  * Document properties of a variant, per language. Each value replaces the automatic proposal and may
@@ -287,7 +324,7 @@ export const variantMetadataSchema = z.strictObject({
   description: localizedTextSchema.optional(),
   category: localizedTextSchema.optional(),
   /** Replaces the document's custom properties in this variant when present. */
-  customProperties: z.array(customPropertySchema).optional(),
+  customProperties: z.array(customPropertySchema).max(MAX_SECTION_ITEMS).optional(),
   /** Privacy: do not write the generator's name (PDF Creator/Producer/XMP tool, DOCX Application). */
   omitGenerator: z.boolean().optional(),
 });
@@ -304,9 +341,9 @@ export const variantSchema = z.strictObject({
   /** Icon id for the `icon` rating style (ADR 0024); without it the theme's icon is used. */
   ratingIcon: idSchema.optional(),
   /** Section ids in display order; sections not listed keep their document order after these. */
-  sectionOrder: z.array(z.string()).optional(),
+  sectionOrder: z.array(z.string()).max(1000).optional(),
   sections: z.record(z.string(), sectionOverrideSchema).optional(),
-  textOverrides: z.array(textOverrideSchema).optional(),
+  textOverrides: z.array(textOverrideSchema).max(MAX_TEXT_OVERRIDES).optional(),
   filenameTemplate: z.string().max(200).optional(),
   /** Target position for this application ({puesto_objetivo} in metadata templates). */
   targetRole: localizedTextSchema.optional(),
@@ -320,18 +357,26 @@ export const cvDocumentSchema = z
   .strictObject({
     schemaVersion: z.literal(CURRENT_SCHEMA_VERSION),
     locales: z.strictObject({
-      available: z.array(localeCodeSchema).min(1),
+      available: z.array(localeCodeSchema).min(1).max(MAX_LOCALES),
       default: localeCodeSchema,
     }),
     profile: profileSchema,
     metadata: documentMetadataSchema,
     /** Text labels for the "text" rating style (editable, translatable thresholds). */
-    ratingLevels: z.array(ratingLevelSchema).min(1),
-    sections: z.array(sectionSchema),
+    ratingLevels: z.array(ratingLevelSchema).min(1).max(MAX_RATING_LEVELS),
+    sections: z.array(sectionSchema).max(MAX_SECTIONS),
     /** Application profiles built from the same data (at least one). */
-    variants: z.array(variantSchema).min(1),
+    variants: z.array(variantSchema).min(1).max(MAX_VARIANTS),
   })
   .superRefine((doc, ctx) => {
+    const tooMany = (limit: number, what: string) => {
+      ctx.addIssue({ code: 'custom', path: ['sections'], message: `More than ${String(limit)} ${what}` });
+    };
+    if (doc.sections.reduce((sum, s) => sum + s.items.length, 0) > MAX_DOCUMENT_ITEMS) {
+      tooMany(MAX_DOCUMENT_ITEMS, 'items');
+    } else if (countValues(doc.sections, MAX_DOCUMENT_VALUES) > MAX_DOCUMENT_VALUES) {
+      tooMany(MAX_DOCUMENT_VALUES, 'values');
+    }
     const variantIds = new Set<string>();
     doc.variants.forEach((v, i) => {
       if (variantIds.has(v.id)) {
@@ -371,11 +416,20 @@ export type CvDocument = z.infer<typeof cvDocumentSchema>;
 /** Largest document, serialized, that the app imports or accepts over IPC (5 MB: far more than any CV). */
 export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
 
+/** True when `value`, serialized, is no larger than a document may be. */
+export function withinDocumentSize(value: unknown): boolean {
+  return new TextEncoder().encode(JSON.stringify(value)).length <= MAX_DOCUMENT_BYTES;
+}
+
+export const TOO_LARGE_MESSAGE = `The document is larger than ${String(MAX_DOCUMENT_BYTES)} bytes`;
+
 /**
  * A document as it crosses IPC: the schema plus a size limit, so a page cannot make main hold and write any amount
- * (SA-20261223-11). The same limit as an imported file, so whatever is saved can be imported again.
+ * (SA-20261223-11). `parseDocument` applies the same limit, so whatever is saved can be loaded again (SA-20261223-26).
  */
-export const cvDocumentPayloadSchema = cvDocumentSchema.refine(
-  (doc) => new TextEncoder().encode(JSON.stringify(doc)).length <= MAX_DOCUMENT_BYTES,
-  { error: `The document is larger than ${String(MAX_DOCUMENT_BYTES)} bytes` },
-);
+export const cvDocumentPayloadSchema = cvDocumentSchema.refine(withinDocumentSize, {
+  error: TOO_LARGE_MESSAGE,
+});
+
+/** A variant as it crosses IPC on its own, with the same size limit (SA-20261223-32). */
+export const variantPayloadSchema = variantSchema.refine(withinDocumentSize, { error: TOO_LARGE_MESSAGE });

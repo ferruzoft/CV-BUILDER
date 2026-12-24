@@ -13,7 +13,14 @@ import {
 import { isFilled, type LocaleCode, type LocalizedList, type LocalizedText } from '../i18n/locales';
 import { variantMetadata } from '../metadata/propose';
 import { presetTitleForRole } from '../model/presets';
-import type { CvDocument, FieldDefinition, FieldRole, Section, SectionItem } from '../model/schema';
+import type {
+  CvDocument,
+  FieldDefinition,
+  FieldRole,
+  Section,
+  SectionItem,
+  TextOverride,
+} from '../model/schema';
 import { DEFAULT_RATING_MAX, normalizeRating, ratingLevel } from '../rating/rating';
 import { orderedItems } from '../sorting/entries';
 import type { RatingStyle, Variant } from '../variants/schema';
@@ -125,12 +132,31 @@ function endYear(item: SectionItem, fields: readonly FieldDefinition[]): number 
   return null;
 }
 
+type OverrideIndex = Map<string, Map<string, Map<string, LocalizedText>>>;
+
+/**
+ * The overrides written for `locale`, by section, item and field; the first one for a field counts. Read once per
+ * item, so the work does not multiply items, fields and overrides (SA-20261223-25).
+ */
+function overridesFor(list: readonly TextOverride[], locale: LocaleCode): OverrideIndex {
+  const index: OverrideIndex = new Map();
+  for (const { sectionId, itemId, fieldId, value } of list) {
+    if (!isFilled(value[locale] ?? '')) continue;
+    const items = index.get(sectionId) ?? new Map<string, Map<string, LocalizedText>>();
+    const fields = items.get(itemId) ?? new Map<string, LocalizedText>();
+    if (!fields.has(fieldId)) fields.set(fieldId, value);
+    items.set(itemId, fields);
+    index.set(sectionId, items);
+  }
+  return index;
+}
+
 export function resolveCv(doc: CvDocument, variant: Variant, options: ResolveOptions = {}): ResolvedCv {
   const locale = variant.locale;
   const tr = new TextResolver(locale, doc.locales.default);
   const present = presentLabel(locale);
   const overrides = variant.sections ?? {};
-  const textOverrides = variant.textOverrides ?? [];
+  const textOverrides = overridesFor(variant.textOverrides ?? [], locale);
 
   // ------------------------------------------------------------ profile
   const headline = tr.text(doc.profile.headline, 'profile › headline');
@@ -152,14 +178,8 @@ export function resolveCv(doc: CvDocument, variant: Variant, options: ResolveOpt
     const where = `${section.id} › ${item.id} › ${field.id}`;
     // A variant's text replaces the field only in the languages it was written for; other languages
     // keep the base text (falling back to the override's language would mix languages).
-    const override = textOverrides.find(
-      (o) =>
-        o.sectionId === section.id &&
-        o.itemId === item.id &&
-        o.fieldId === field.id &&
-        isFilled(o.value[locale] ?? ''),
-    );
-    const raw = override ? override.value : item.values[field.id];
+    const override = textOverrides.get(section.id)?.get(item.id)?.get(field.id);
+    const raw = override ?? item.values[field.id];
     const label = tr.text(field.label, `${section.id} › field ${field.id}`);
     const base = { id: field.id, type: field.type, role: field.role, label };
     if (raw === undefined || raw === null) return null;

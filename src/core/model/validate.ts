@@ -1,16 +1,16 @@
 /**
  * Two levels of validation:
- *  - STRUCTURE (`parseDocument`): the document must match the schema to be loaded or saved.
+ *  - STRUCTURE (`parseDocument`): the document must match the schema, and not be too large, to be loaded or saved.
  *  - CONTENT (`validateContent`): values checked against their field definitions (Zod built at
  *    runtime) plus "required" rules. Reported as issues in the editor; never blocks autosave,
  *    because a CV is often half-written.
  */
 import type { z } from 'zod';
 import { hasValue, itemValuesSchema } from './field-values';
-import { cvDocumentSchema, type CvDocument } from './schema';
+import { cvDocumentSchema, TOO_LARGE_MESSAGE, withinDocumentSize, type CvDocument } from './schema';
 
 export type IssueSeverity = 'error' | 'warning';
-export type IssueCode = 'invalidValue' | 'required' | 'structure';
+export type IssueCode = 'invalidValue' | 'required' | 'structure' | 'tooLarge';
 
 export interface IssueLocation {
   sectionId?: string;
@@ -36,7 +36,11 @@ export type ParseResult = { ok: true; document: CvDocument } | { ok: false; issu
 
 export function parseDocument(input: unknown): ParseResult {
   const result = cvDocumentSchema.safeParse(input);
-  if (result.success) return { ok: true, document: result.data };
+  if (result.success) {
+    if (withinDocumentSize(result.data)) return { ok: true, document: result.data };
+    const issue = { severity: 'error', code: 'tooLarge', location: {}, path: [] } as const;
+    return { ok: false, issues: [{ ...issue, path: [], message: TOO_LARGE_MESSAGE }] };
+  }
   return {
     ok: false,
     issues: result.error.issues.map((issue: z.core.$ZodIssue) => ({

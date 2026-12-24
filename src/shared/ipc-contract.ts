@@ -1,9 +1,15 @@
 import { z } from 'zod';
 import { EXPORT_FORMATS } from '@core/export/formats';
-import { cvDocumentPayloadSchema, idSchema, localeCodeSchema, localizedTextSchema } from '@core/model/schema';
+import {
+  cvDocumentPayloadSchema,
+  idSchema,
+  localeCodeSchema,
+  localizedTextSchema,
+  variantPayloadSchema,
+} from '@core/model/schema';
 import { MAX_ICON_NAME, MAX_ICON_UNIT, ratingIconSchema } from '@core/rating/icon';
 import { LAYOUTS, themeManifestSchema, themePatchSchema } from '@core/themes/manifest';
-import { RATING_STYLES, variantSchema } from '@core/variants/schema';
+import { RATING_STYLES } from '@core/variants/schema';
 import { IpcChannel } from './ipc-channels';
 import { APPEARANCES, READINESS_MILESTONE_VALUES, UI_LANGUAGES } from './preferences';
 
@@ -89,7 +95,7 @@ export const previewWindowContentSchema = z.strictObject({
       z.strictObject({
         title: z.string().max(200),
         document: cvDocumentPayloadSchema,
-        variant: variantSchema,
+        variant: variantPayloadSchema,
         themePatch: themePatchSchema.optional(),
       }),
     )
@@ -351,7 +357,7 @@ export const ipcContract = {
   },
   [IpcChannel.ThemesSave]: {
     request: z.strictObject({
-      themeId: z.string(),
+      themeId: idSchema,
       patch: themePatchSchema,
       /** `update` only for user themes; built-in themes are saved as a new copy. */
       mode: z.enum(['update', 'new']),
@@ -363,7 +369,7 @@ export const ipcContract = {
     ]),
   },
   [IpcChannel.ThemesDelete]: {
-    request: z.strictObject({ themeId: z.string() }),
+    request: z.strictObject({ themeId: idSchema }),
     response: z.object({ ok: z.boolean() }),
   },
   [IpcChannel.ThemesImport]: {
@@ -520,7 +526,7 @@ export const ipcContract = {
   [IpcChannel.PreviewRender]: {
     request: z.strictObject({
       document: cvDocumentPayloadSchema,
-      variant: variantSchema,
+      variant: variantPayloadSchema,
       /** Unsaved theme-editor changes applied on top of the variant's theme. */
       themePatch: themePatchSchema.optional(),
     }),
@@ -533,7 +539,7 @@ export const ipcContract = {
   [IpcChannel.ExportRun]: {
     request: z.strictObject({
       document: cvDocumentPayloadSchema,
-      variant: variantSchema,
+      variant: variantPayloadSchema,
       format: z.enum(EXPORT_FORMATS),
       themePatch: themePatchSchema.optional(),
       /** A bare file name proposed by the renderer; main never accepts a directory from it. */
@@ -548,7 +554,7 @@ export const ipcContract = {
       jobs: z
         .array(
           z.strictObject({
-            variant: variantSchema,
+            variant: variantPayloadSchema,
             format: z.enum(EXPORT_FORMATS),
             fileName: z.string().min(1).max(255),
           }),
@@ -556,7 +562,7 @@ export const ipcContract = {
         .min(1)
         .max(200),
       /** Unsaved theme-editor changes, applied to the jobs that use that theme. */
-      themeDraft: z.strictObject({ themeId: z.string(), patch: themePatchSchema }).optional(),
+      themeDraft: z.strictObject({ themeId: idSchema, patch: themePatchSchema }).optional(),
     }),
     response: z.discriminatedUnion('status', [
       z.object({

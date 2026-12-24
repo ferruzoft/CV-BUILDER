@@ -215,6 +215,12 @@ export class ProjectStore {
         return { status: 'error', reason: 'invalid', message: z.prettifyError(parsed.error) };
       }
       const { document } = fromJsonResume(parsed.data);
+      const checked = parseDocument(document);
+      if (!checked.ok) {
+        const [issue] = checked.issues;
+        const reason = issue?.code === 'tooLarge' ? 'tooLarge' : 'invalid';
+        return { status: 'error', reason, message: issue?.message ?? 'Not a valid project.' };
+      }
       const backupFile = await this.backupCurrent(backupReason);
       await this.save(document);
       return { status: 'imported', document, fromVersion: 0, format: 'jsonResume', backupFile };
@@ -222,11 +228,9 @@ export class ProjectStore {
 
     const migrated = migrateToCurrent(json);
     if (!migrated.ok) {
-      return {
-        status: 'error',
-        reason: migrated.error === 'newerVersion' ? 'newerVersion' : 'invalid',
-        message: migrated.message,
-      };
+      const { error, message } = migrated;
+      const reason = error === 'newerVersion' || error === 'tooLarge' ? error : 'invalid';
+      return { status: 'error', reason, message };
     }
     const backupFile = await this.backupCurrent(backupReason);
     await this.save(migrated.document);
