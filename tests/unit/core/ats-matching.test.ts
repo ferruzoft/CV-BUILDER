@@ -82,6 +82,28 @@ describe('ATS rules', () => {
     ).toMatchObject({ severity: 'error', key: 'nameMissing' });
   });
 
+  it(
+    'takes no more than a moment with a name and a title made to be slow (SA-20261224-35)',
+    { timeout: 30_000 },
+    () => {
+      const long = `${'a'.repeat(50_000)}b${'a'.repeat(50_000)}`;
+      const { cv, manifest } = check('minimal-ats', (c) => {
+        c.profile.name = long;
+        for (const section of c.sections) section.title = long;
+      });
+      // As the parser reads it: in lines, so the whole name is nowhere, and the start of it is at the start.
+      const text = `${long.replace(/.{300}/g, '$&\n')}\n${'a'.repeat(400_000)}`;
+      const started = performance.now();
+      const findings = runAtsChecks({
+        cv,
+        theme: manifest,
+        pdf: { pageCount: 9, fontsEmbedded: true, text },
+      });
+      expect(performance.now() - started).toBeLessThan(3000);
+      expect(rule(findings, 'readingOrder')).toMatchObject({ severity: 'ok' });
+    },
+  );
+
   it('expects the sidebar first in sidebar-left themes and reports columns and rating pictures', () => {
     const { cv, manifest } = check('teal-sidebar');
     const order = expectedHeadingOrder(cv, manifest);
@@ -156,6 +178,13 @@ Requirements: CI/CD pipelines, API testing, SQL, COBOL migration projects, Kuber
 Nice to have: Kubernetes operators, accessibility testing, ISTQB.`;
 
 describe('job offer matching', () => {
+  it('takes an offer with a picture pasted as text: nothing that long is a word (SA-20261224-39)', () => {
+    const terms = extractOfferTerms(`SQL and Python. ${'iVBORw0KGgo'.repeat(5000)} SQL, Docker`, [
+      'a'.repeat(5000),
+    ]);
+    expect(terms.map((t) => t.term)).toEqual(['sql', 'python', 'docker']);
+  });
+
   it('extracts technical terms and known vocabulary, without stopwords', () => {
     const terms = extractOfferTerms(OFFER, cvVocabulary(fixtureDocument()));
     const list = terms.map((t) => t.term);

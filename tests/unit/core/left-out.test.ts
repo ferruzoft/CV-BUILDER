@@ -169,7 +169,14 @@ describe('what a seed had that was not imported', () => {
     const many = (n: number, make: (i: number) => string) =>
       Array.from({ length: n }, (_, i) => make(i)).join();
     const long = 'k'.repeat(200_000);
+    // Looked for in the link, it fails at the middle in every place (SA-20261224-34).
+    const profile = {
+      network: 'X',
+      username: `${'a'.repeat(100_000)}b${'a'.repeat(100_000)}`,
+      url: `https://example.com/${'a'.repeat(500_000)}`,
+    };
     const slow = {
+      username: JSON.stringify(resume({ basics: { name: 'Ana', profiles: [profile] } })),
       keys: whole.replace('{', `{${many(50_000, (i) => `"k${String(i)}":1`)},`),
       deep: whole.replace('{', `{"x":${'{"a":1,"a":'.repeat(4000)}1${'}'.repeat(4000)},`),
       copies: whole.replace('"person":{', `$&${many(50_000, () => '"phone":"1"')},`),
