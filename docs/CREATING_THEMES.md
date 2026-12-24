@@ -82,7 +82,11 @@ themes):
 
   Invisible text would still be in the PDF, where applicant tracking systems read it.
 
-- No CSS escapes (`\`) and comments are ignored: a rule cannot be spelled another way.
+- **At-rules:** only `@media`, `@page`, `@supports` and `@charset`. No `@layer`, `@container`, `@property`,
+  `@keyframes`…
+- **Spelling:** no CSS escapes (`\`), and no comment marks (`/*`, `*/`) inside a string or a `url(...)`. Every
+  `url(` needs its `)`, also one written in a comment. Comments themselves are ignored.
+- **Length:** no declaration longer than 2,000 characters, not counting `data:` files.
 
 The app applies these rules to every theme it loads: imported on its own, inside a project zip, or copied into
 the themes folder by hand (a theme that breaks them is listed with the reason on the Themes screen). See ADR 0035.

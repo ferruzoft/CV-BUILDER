@@ -247,3 +247,29 @@ describe('every way in applies the policy', () => {
     expect(readFileSync(join(userThemes, 'copied', manifest.stylesheet), 'utf8')).toBe(css);
   });
 });
+
+describe('what a stylesheet may cost, and what it may hold (found in review)', () => {
+  const MAX = 256 * 1024;
+
+  it.each(['font:', 'list-style:', 'font:{', "list-style: x'", 'color:', 'url(', '/*', '"', '@', 'content:'])(
+    'reads a stylesheet full of "%s" quickly',
+    (piece) => {
+      const css = piece.repeat(Math.floor(MAX / piece.length));
+      const started = performance.now();
+      stylesheetProblems(css);
+      expect(performance.now() - started).toBeLessThan(1000);
+    },
+  );
+
+  it('refuses a declaration that never ends, and still takes a large data: image', () => {
+    expect(stylesheetProblems(`.a { font: ${'x '.repeat(1500)}; }`)).toMatchObject([{ code: 'hiddenText' }]);
+    const image = `url("data:image/png;base64,${'A'.repeat(100_000)}")`;
+    expect(stylesheetProblems(`.cv-header { background: ${image}; }`)).toEqual([]);
+    // What follows the image is still read.
+    expect(stylesheetProblems(`.cv-header { background: ${image}; opacity: 0; }`)).toHaveLength(1);
+  });
+
+  it('accepts the @charset line that editors write on their own', () => {
+    expect(stylesheetProblems('@charset "utf-8";\n.a { font-weight: 700; }')).toEqual([]);
+  });
+});

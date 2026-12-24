@@ -5,7 +5,8 @@
  *
  * The rules are deliberately narrow — the built-in themes need none of what they refuse — and they read the
  * stylesheet after removing comments as a browser would and refusing CSS escapes, so a forbidden word cannot be
- * spelled another way.
+ * spelled another way. What is not a stylesheet a person would write (one endless declaration) is refused before the
+ * rules run, so reading one always takes milliseconds.
  * They cannot catch every way CSS could make text hard to see; the contrast check of the manifest's colors and the
  * user's own look at the preview remain part of the defence.
  */
@@ -41,8 +42,8 @@ const RULES: readonly Rule[] = [
   {
     // `@property` could give a token another value, `@layer` or `@container` another order: themes need none of them.
     code: 'hiddenText',
-    pattern: /@(?!(?:media|page|supports|import|font-face|counter-style)\b)[-\w]*/i,
-    detail: 'an at-rule other than @media, @page and @supports',
+    pattern: /@(?!(?:media|page|supports|charset|import|font-face|counter-style)\b)[-\w]*/i,
+    detail: 'an at-rule other than @media, @page, @supports and @charset',
   },
   // Text added by the stylesheet, or hidden by it.
   {
@@ -131,11 +132,12 @@ export function upgradeLegacyStylesheet(css: string): string {
 }
 
 /**
- * One step of a stylesheet, as a browser reads it: a comment (an unclosed one hides the rest), a string (it ends at its
- * quote or at the end of the line) or any other character. Escapes need no care: a stylesheet with one is refused.
+ * One step of a stylesheet, as a browser reads it: a comment (an unclosed one hides the rest), an embedded `data:` file,
+ * a string (it ends at its quote or at the end of the line) or any other character. Escapes need no care: a stylesheet
+ * with one is refused.
  */
 const CSS_STEP =
-  /(\/\*[\s\S]*?(?:\*\/|$))|"[^"\n\r\f]*(?:"|(?=[\n\r\f])|$)|'[^'\n\r\f]*(?:'|(?=[\n\r\f])|$)|[\s\S]/g;
+  /(\/\*[\s\S]*?(?:\*\/|$))|((?<![-\w\\\u0080-\uffff])url\([ \t]*(?:"data:[^"\\\n\r\f]*"|'data:[^'\\\n\r\f]*'|data:[^"'()\\\s]*)[ \t]*\))|"[^"\n\r\f]*(?:"|(?=[\n\r\f])|$)|'[^'\n\r\f]*(?:'|(?=[\n\r\f])|$)|[\s\S]/g;
 
 /**
  * True when some `url(…)` could change where the strings and comments after it start: a comment mark, another `url(`
@@ -156,16 +158,25 @@ function hasAmbiguousUrl(css: string): boolean {
 }
 
 /**
- * The stylesheet without its comments, and whether a comment mark sits where a browser sees none: no theme needs that,
- * and it is how a rule could hide from the ones below (SA-20261223-27).
+ * Longest text between one `;` or `}` and the next, embedded files aside: far longer than any real declaration. Some
+ * rules read to the end of a declaration from every place it could start in, which in an endless one takes seconds.
+ */
+const MAX_DECLARATION_LENGTH = 2000;
+
+/**
+ * The stylesheet without its comments and without what its `data:` files hold, and whether a comment mark sits where
+ * a browser sees none: no theme needs that, and it is how a rule could hide from the ones below (SA-20261223-27).
  */
 function readComments(css: string): { text: string; falseMark: boolean } {
   let falseMark = hasAmbiguousUrl(css);
-  const text = css.replace(CSS_STEP, (step: string, comment: string | undefined) => {
-    if (comment !== undefined) return ' ';
-    if (step.length > 1 && /\/\*|\*\//.test(step)) falseMark = true;
-    return step;
-  });
+  const text = css.replace(
+    CSS_STEP,
+    (step: string, comment: string | undefined, file: string | undefined) => {
+      if (comment !== undefined) return ' ';
+      if (step.length > 1 && /\/\*|\*\//.test(step)) falseMark = true;
+      return file === undefined ? step : 'url(data:)';
+    },
+  );
   return { text, falseMark };
 }
 
@@ -176,6 +187,10 @@ export function stylesheetProblems(css: string): StylesheetProblem[] {
   if (falseMark) problems.push({ code: 'hiddenText', detail: 'a comment mark inside a string or url()' });
   // Escapes (`\75rl(`, `@\69mport`) would let any rule below be spelled differently: themes never need them.
   if (text.includes('\\')) problems.push({ code: 'remoteContent', detail: 'a CSS escape (\\)' });
+  if (text.split(/[;}]/).some((piece) => piece.length > MAX_DECLARATION_LENGTH)) {
+    const detail = `a declaration longer than ${String(MAX_DECLARATION_LENGTH)} characters`;
+    return [...problems, { code: 'hiddenText', detail }];
+  }
   for (const rule of RULES) {
     if (rule.pattern.test(text)) problems.push({ code: rule.code, detail: rule.detail });
   }
