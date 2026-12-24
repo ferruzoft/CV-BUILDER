@@ -17,12 +17,7 @@ import { checkStartup } from './system/startup-check';
 import { reportStartupProblems } from './system/startup-dialogs';
 import { noteVersion, type VersionChange } from './system/version-marker';
 import { messageLanguage } from '@shared/startup-messages';
-import {
-  applySessionSecurity,
-  hardenAllWebContents,
-  openExternalSafely,
-  secureWebPreferences,
-} from './security';
+import { applySessionSecurity, hardenAllWebContents, openManualLink, secureWebPreferences } from './security';
 import { openSplash, type Splash } from './splash-window';
 import { testHook } from './test-hooks';
 
@@ -220,8 +215,8 @@ function registerIpcHandlers(preferences: PreferencesStore): void {
     return { license: await read(files.license), notices: await read(files.notices) };
   });
 
-  // Only the manual window opens links in the browser (ADR 0027); the main window has no use for it (SA-20261223-13).
-  handle(IpcChannel.ShellOpenExternal, async ({ url }) => ({ opened: await openExternalSafely(url) }), [
+  // Only the manual window opens links in the browser (ADR 0027), and only those of its pages (SA-20261223-13).
+  handle(IpcChannel.ShellOpenExternal, async ({ url }) => ({ opened: await openManualLink(url) }), [
     'manual',
   ]);
 

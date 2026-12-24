@@ -158,3 +158,19 @@ export async function openMetadata(window: Page): Promise<void> {
   const toggle = window.getByTestId('meta-toggle');
   if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
 }
+
+/**
+ * Records the addresses the app hands to the computer's browser instead of opening them; call it before the action
+ * and read them with the function it returns.
+ */
+export async function recordExternalLinks(app: ElectronApplication): Promise<() => Promise<string[]>> {
+  await app.evaluate(({ shell }) => {
+    const store = globalThis as unknown as { openedLinks: string[] };
+    store.openedLinks = [];
+    shell.openExternal = (url) => {
+      store.openedLinks.push(url);
+      return Promise.resolve();
+    };
+  });
+  return () => app.evaluate(() => (globalThis as unknown as { openedLinks: string[] }).openedLinks);
+}

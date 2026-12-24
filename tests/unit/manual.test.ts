@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { MANUAL_LINKS } from '@shared/manual-links';
 import { parseMarkdown, type Block, type Inline } from '@shared/markdown';
 import en from '../../src/renderer/src/i18n/locales/en.json';
 import es from '../../src/renderer/src/i18n/locales/es.json';
@@ -131,6 +132,16 @@ describe('the user manual', () => {
           expect(files.has(href) || href.startsWith('https://'), `${lang}/${file} → ${href}`).toBe(true);
         }
       }
+    }
+  });
+
+  it('has exactly the web addresses that its window may open (src/shared/manual-links.ts)', () => {
+    for (const lang of LANGS) {
+      const web = chapterFiles(lang)
+        .flatMap((file) => blocks(lang, file).flatMap(inlines))
+        .flatMap((i) => links([i]))
+        .filter((href) => href.startsWith('https://'));
+      expect([...new Set(web)].sort(), lang).toEqual([...MANUAL_LINKS].sort());
     }
   });
 

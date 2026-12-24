@@ -21,7 +21,8 @@ a picture is missing, orphaned or has no capture, when a chapter grows past 450 
    - **Bold is only for the app's labels**, copied from `src/renderer/src/i18n/locales/<lang>.json` or the native
      menu (`MENU_LABELS` in `src/main/menu.ts`), menus as `**Help → Tutorial**`. Emphasis is `_italic_`.
    - Keep it short: what the reader gets, then 3–6 numbered steps that match the numbers in the picture.
-   - Links: only to other chapters (`04-variants.md`) or `https://` pages.
+   - Links: only to other chapters (`04-variants.md`) or `https://` pages;
+     add a new address to `src/shared/manual-links.ts` too (the window opens no other).
 3. **Pictures.** Edit or add the entry in `scripts/manual/shots.mjs` (how to reach the screen, what to frame or
    point at, by `data-testid`; frames are numbered in the order listed, so list them top to bottom). Then:
    ```bash

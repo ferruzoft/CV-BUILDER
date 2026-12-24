@@ -507,6 +507,7 @@ export const ipcContract = {
     request: z.strictObject({
       chapter: z
         .string()
+        .max(40)
         .regex(/^\d{2}-[a-z0-9-]+$/)
         .optional(),
     }),

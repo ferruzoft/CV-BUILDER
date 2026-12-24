@@ -1,7 +1,7 @@
 /**
  * The user manual in its own window (backlog item 18, ADR 0027): one window, reused, opened from Home, the
  * welcome screen or Help → User manual (F1). The pages and pictures ship inside the app, so it works offline;
- * the window asks main only which language and chapter to show, and to open https links in the browser.
+ * the window asks main only which language and chapter to show, and to open the manual's own links in the browser.
  * Same security baseline as the other windows; size and place remembered in `<userData>/manual-window.json`.
  */
 import { readFile } from 'node:fs/promises';
@@ -11,7 +11,7 @@ import { IpcEvent } from '@shared/ipc-channels';
 import type { UiLanguage } from '@shared/preferences';
 import { APP_ORIGIN } from '@shared/url-policy';
 import { assignWindowRole } from './ipc';
-import { secureWebPreferences } from './security';
+import { openManualLinksInBrowser, secureWebPreferences } from './security';
 import { atomicWriteFile, toPrettyJson } from './storage/atomic-write';
 
 const BOUNDS_FILE = 'manual-window.json';
@@ -82,6 +82,7 @@ export class ManualWindowController {
     // No application menu here: its accelerators (Ctrl+Z…) act on the CV in the main window (found in review).
     window.removeMenu();
     assignWindowRole(window.webContents, 'manual');
+    openManualLinksInBrowser(window.webContents);
     window.once('ready-to-show', () => {
       window.show();
     });

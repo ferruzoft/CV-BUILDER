@@ -1,5 +1,6 @@
 import { app, session, shell, type WebContents } from 'electron';
 import { developmentCsp } from '@shared/csp';
+import { manualLink } from '@shared/manual-links';
 import { externalUrl, isAppUrl, isDevServerUrl } from '@shared/url-policy';
 
 /**
@@ -66,12 +67,24 @@ export async function openExternalSafely(url: string): Promise<boolean> {
   return true;
 }
 
-function hardenWebContents(contents: WebContents, devServerUrl: string | undefined): void {
-  // Block `window.open` / target=_blank; allowed links go to the OS browser instead.
+/** Opens one of the addresses written in the manual; any other could carry data out (SA-20261223-13). */
+export async function openManualLink(url: string): Promise<boolean> {
+  const href = manualLink(url);
+  return href !== null && (await openExternalSafely(href));
+}
+
+/** For the manual window: a middle click on a link asks for a new window, and the browser opens it instead. */
+export function openManualLinksInBrowser(contents: WebContents): void {
   contents.setWindowOpenHandler(({ url }) => {
-    void openExternalSafely(url);
+    void openManualLink(url).catch(() => false);
     return { action: 'deny' };
   });
+}
+
+function hardenWebContents(contents: WebContents, devServerUrl: string | undefined): void {
+  // `window.open` and target=_blank open nothing, not even the browser: an address can carry the CV out
+  // (SA-20261223-13). The manual, the only window with links, adds its own handler (`openManualLinksInBrowser`).
+  contents.setWindowOpenHandler(() => ({ action: 'deny' }));
 
   const blockForeignNavigation = (event: Electron.Event, url: string): void => {
     if (!isAppUrl(url, devServerUrl)) event.preventDefault();
