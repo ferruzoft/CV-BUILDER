@@ -4,7 +4,8 @@
  * would end up in the PDF's text layer that applicant tracking systems read (SA-20261223-04).
  *
  * The rules are deliberately narrow — the built-in themes need none of what they refuse — and they read the
- * stylesheet after removing comments and refusing CSS escapes, so a forbidden word cannot be spelled another way.
+ * stylesheet after removing comments as a browser would and refusing CSS escapes, so a forbidden word cannot be
+ * spelled another way.
  * They cannot catch every way CSS could make text hard to see; the contrast check of the manifest's colors and the
  * user's own look at the preview remain part of the defence.
  */
@@ -36,6 +37,12 @@ const RULES: readonly Rule[] = [
     code: 'remoteContent',
     pattern: /\burl\s*\((?!\s*['"]?\s*(?:data:|#))/i,
     detail: 'url() other than data: or #',
+  },
+  {
+    // `@property` could give a token another value, `@layer` or `@container` another order: themes need none of them.
+    code: 'hiddenText',
+    pattern: /@(?!(?:media|page|supports|import|font-face|counter-style)\b)[-\w]*/i,
+    detail: 'an at-rule other than @media, @page and @supports',
   },
   // Text added by the stylesheet, or hidden by it.
   {
@@ -123,15 +130,50 @@ export function upgradeLegacyStylesheet(css: string): string {
   );
 }
 
-/** Removes `/* … *\/` comments (an unclosed one hides the rest, as in a browser). */
-function withoutComments(css: string): string {
-  return css.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, ' ');
+/**
+ * One step of a stylesheet, as a browser reads it: a comment (an unclosed one hides the rest), a string (it ends at its
+ * quote or at the end of the line) or any other character. Escapes need no care: a stylesheet with one is refused.
+ */
+const CSS_STEP =
+  /(\/\*[\s\S]*?(?:\*\/|$))|"[^"\n\r\f]*(?:"|(?=[\n\r\f])|$)|'[^'\n\r\f]*(?:'|(?=[\n\r\f])|$)|[\s\S]/g;
+
+/**
+ * True when some `url(…)` could change where the strings and comments after it start: a comment mark, another `url(`
+ * or a stray quote inside, or no end. In an unquoted `url(…)` a browser sees neither strings nor comments, and what
+ * counts as one depends on the characters before it; refusing these keeps that question out of the policy.
+ */
+function hasAmbiguousUrl(css: string): boolean {
+  const start = /url\(/gi;
+  while (start.exec(css) !== null) {
+    const end = css.indexOf(')', start.lastIndex);
+    if (end === -1) return true;
+    const inside = css.slice(start.lastIndex, end);
+    if (/\/\*|\*\/|url\(/i.test(inside)) return true;
+    if (/["']/.test(inside) && !/^[ \t\n\r\f]*["']/.test(inside)) return true;
+    start.lastIndex = end;
+  }
+  return false;
+}
+
+/**
+ * The stylesheet without its comments, and whether a comment mark sits where a browser sees none: no theme needs that,
+ * and it is how a rule could hide from the ones below (SA-20261223-27).
+ */
+function readComments(css: string): { text: string; falseMark: boolean } {
+  let falseMark = hasAmbiguousUrl(css);
+  const text = css.replace(CSS_STEP, (step: string, comment: string | undefined) => {
+    if (comment !== undefined) return ' ';
+    if (step.length > 1 && /\/\*|\*\//.test(step)) falseMark = true;
+    return step;
+  });
+  return { text, falseMark };
 }
 
 /** Every problem found, in rule order; empty when the stylesheet may be used. */
 export function stylesheetProblems(css: string): StylesheetProblem[] {
-  const text = withoutComments(css);
+  const { text, falseMark } = readComments(css);
   const problems: StylesheetProblem[] = [];
+  if (falseMark) problems.push({ code: 'hiddenText', detail: 'a comment mark inside a string or url()' });
   // Escapes (`\75rl(`, `@\69mport`) would let any rule below be spelled differently: themes never need them.
   if (text.includes('\\')) problems.push({ code: 'remoteContent', detail: 'a CSS escape (\\)' });
   for (const rule of RULES) {

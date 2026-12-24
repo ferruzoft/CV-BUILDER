@@ -64,7 +64,43 @@ const HIDDEN = [
   ['line-clamp', '.x { -webkit-line-clamp: 1; }'],
 ] as const;
 
+/** Comment marks where a browser sees no comment: what lies between them would be read by it and not by the policy. */
+const FALSE_COMMENTS = [
+  ['in strings', '.a { font-family: "/*"; } EVIL .b { font-family: "*/"; }'],
+  ['in single quotes', ".a { font-family: '/*'; } EVIL .b { font-family: '*/'; }"],
+  ['in an unquoted url', '.a { background: url(data:,/*); } EVIL .b { background: url(data:,*/); }'],
+  ['in a url with spaces', '.a { background: URL( data:,/*); } EVIL /* */'],
+  ['in a broken url', '.a { background: url(data:"/*); } EVIL /* */'],
+  ['after an unfinished string', '.a { font-family: "\n; } /* " */ EVIL /* " */'],
+  ['after a quote in an unquoted url', '.a { background: url(data:a"); b: "/*"; } EVIL .b { c: "*/"; }'],
+  ['after a separator before url', '.a { b:\u2028url(data:,/*); } EVIL /* */'],
+  ['after a null before url', '.a { b:\0url(/*)/*/ } EVIL /* */'],
+  ['in a url with a no-break space', '.a { b: url(\u00a0"/*); } EVIL /* " */'],
+  ['after a name that ends in url', '.a { b: xurl(/*)/*/ } EVIL /* */'],
+  ['after a hash that ends in url', '.a { b: #url(/*)/*/ } EVIL /* */'],
+] as const;
+
 describe('stylesheet policy', () => {
+  it.each(FALSE_COMMENTS)(
+    'a comment mark %s hides nothing from the policy (SA-20261223-27)',
+    (_name, css) => {
+      const evil = '.cv-name::after { content: "Kubernetes expert"; }';
+      expect(stylesheetProblems(css.replace('EVIL', evil))).not.toEqual([]);
+    },
+  );
+
+  it('still ignores real comments, with quotes in them too', () => {
+    expect(stylesheetProblems('/* the theme\'s "opacity: 0" */ .cv-name { font-weight: 700; }')).toEqual([]);
+  });
+
+  it.each([
+    ['@property', '@property --cv-text { syntax: "<color>"; inherits: false; initial-value: white; }'],
+    ['@keyframes', '@keyframes x { from { font-weight: 1; } }'],
+    ['@layer', '@layer a { .cv-name { font-weight: 700; } }'],
+  ])('refuses %s: only @media, @page and @supports', (_name, css) => {
+    expect(stylesheetProblems(css)).not.toEqual([]);
+  });
+
   it.each(builtinThemeIds())('built-in theme %s passes', (id) => {
     expect(stylesheetProblems(loadTheme(id).css)).toEqual([]);
   });
