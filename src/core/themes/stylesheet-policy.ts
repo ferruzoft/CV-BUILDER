@@ -25,6 +25,14 @@ interface Rule {
   detail: string;
 }
 
+/** What a property may not hold: `property` finds each declaration, up to its end, and `value` is looked for in it. */
+interface ValueRule {
+  code: StylesheetProblemCode;
+  property: RegExp;
+  value: RegExp;
+  detail: string;
+}
+
 const RULES: readonly Rule[] = [
   // Anything that could fetch a resource.
   { code: 'remoteContent', pattern: /@import\b/i, detail: '@import' },
@@ -36,7 +44,7 @@ const RULES: readonly Rule[] = [
   },
   {
     code: 'remoteContent',
-    pattern: /\burl\s*\((?!\s*['"]?\s*(?:data:|#))/i,
+    pattern: /\burl\s*\((?!\s*(?:['"]\s*)?(?:data:|#))/i,
     detail: 'url() other than data: or #',
   },
   {
@@ -56,7 +64,7 @@ const RULES: readonly Rule[] = [
   { code: 'hiddenText', pattern: /\btransparent\b/i, detail: 'a transparent color' },
   {
     code: 'hiddenText',
-    pattern: /\b(?:font-size|line-height)\s*:\s*0*\.?0+(?:[a-z%]+)?\s*[;}!]/i,
+    pattern: /\b(?:font-size|line-height)\s*:\s*(?:0+(?:\.0*)?|\.0+)(?:[a-z%]+)?\s*[;}!]/i,
     detail: 'a zero font size or line height',
   },
   {
@@ -76,7 +84,7 @@ const RULES: readonly Rule[] = [
     // Backgrounds come from the background tokens: text in a background painted with a text token disappears.
     code: 'hiddenText',
     pattern:
-      /(?<![-\w])background(?:-color)?\s*:(?!\s*(?:var\(\s*--cv-[a-z-]*-bg\s*\)|none|url\(\s*['"]?\s*data:[^)]*\))\s*(?:!important\s*)?[;}])/i,
+      /(?<![-\w])background(?:-color)?\s*:(?!\s*(?:var\(\s*--cv-[a-z-]*-bg\s*\)|none|url\(data:\))\s*(?:!important\s*)?[;}])/i,
     detail: 'a background that is not one of the background tokens',
   },
   {
@@ -85,13 +93,7 @@ const RULES: readonly Rule[] = [
     pattern: /(?:^|[{;\s])--[\w-]+\s*:/,
     detail: 'a custom property (tokens come from the manifest)',
   },
-  { code: 'hiddenText', pattern: /\blist-style(?:-type)?\s*:[^;}]*["']/i, detail: 'list markers with text' },
   { code: 'hiddenText', pattern: /@counter-style\b/i, detail: '@counter-style' },
-  {
-    code: 'hiddenText',
-    pattern: /\bfont\s*:[^;}]*(?<![\w.#-])0+(?:\.0+)?(?:[a-z%]+)?(?=\s*\/|\s|;|})/i,
-    detail: 'a zero size in the font shorthand',
-  },
   { code: 'hiddenText', pattern: /\b(?:transform|scale|zoom)\s*:/i, detail: 'transform, scale or zoom' },
   { code: 'hiddenText', pattern: /\boverflow(?:-[xy])?\s*:\s*(?:hidden|clip)/i, detail: 'overflow: hidden' },
   { code: 'hiddenText', pattern: /\bline-clamp\s*:/i, detail: 'line-clamp' },
@@ -101,6 +103,22 @@ const RULES: readonly Rule[] = [
   { code: 'hiddenText', pattern: /\bmix-blend-mode\s*:/i, detail: 'mix-blend-mode' },
 ];
 
+/** Apart from the rules above because the value is read once, and not from every place it could start in. */
+const VALUE_RULES: readonly ValueRule[] = [
+  {
+    code: 'hiddenText',
+    property: /\blist-style(?:-type)?\s*:([^;}]*)/gi,
+    value: /["']/,
+    detail: 'list markers with text',
+  },
+  {
+    code: 'hiddenText',
+    property: /\bfont\s*:([^;}]*)/gi,
+    value: /(?<![\w.#-])(?:0+(?:\.0*)?|\.0+)(?:[a-z%]+)?(?=[\s/]|$)/i,
+    detail: 'a zero size in the font shorthand',
+  },
+];
+
 /** Smallest readable font size per unit; below it the text is there for parsers, not for people. */
 const MIN_FONT_SIZE: Record<string, number> = { em: 0.5, rem: 0.5, '%': 50, px: 6, pt: 5, '': 0.0001 };
 
@@ -108,12 +126,21 @@ const MIN_FONT_SIZE: Record<string, number> = { em: 0.5, rem: 0.5, '%': 50, px: 
 function tinyFontSize(text: string): boolean {
   for (const m of text.matchAll(/\bfont-size\s*:\s*([^;}]*)/gi)) {
     const size = (m[1] ?? '').replace(/!\s*important/i, '').trim();
-    const number = /^(\d*\.?\d+)(em|rem|%|px|pt)?$/i.exec(size);
+    const number = /^(\d+(?:\.\d+)?|\.\d+)(em|rem|%|px|pt)?$/i.exec(size);
     if (number) {
       const min = MIN_FONT_SIZE[(number[2] ?? '').toLowerCase()];
       if (min !== undefined && Number(number[1]) < min) return true;
     } else if (/\d|\(/.test(size) && !/^var\(\s*--cv-size\s*\)$/i.test(size)) {
       return true;
+    }
+  }
+  // The same in the `font` shorthand, where a number without a unit is a weight or a line height.
+  for (const m of text.matchAll(/\bfont\s*:([^;}]*)/gi)) {
+    const value = (m[1] ?? '').replace(/"[^"]*"|'[^']*'/g, '');
+    if (/\b(?:calc|min|max|clamp)\(/i.test(value)) return true;
+    for (const size of value.matchAll(/(?<![\w.#-])(\d+(?:\.\d+)?|\.\d+)([a-z%]+)/gi)) {
+      const min = MIN_FONT_SIZE[(size[2] ?? '').toLowerCase()];
+      if (min === undefined || Number(size[1]) < min) return true;
     }
   }
   return false;
@@ -137,7 +164,7 @@ export function upgradeLegacyStylesheet(css: string): string {
  * with one is refused.
  */
 const CSS_STEP =
-  /(\/\*[\s\S]*?(?:\*\/|$))|((?<![-\w\\\u0080-\uffff])url\([ \t]*(?:"data:[^"\\\n\r\f]*"|'data:[^'\\\n\r\f]*'|data:[^"'()\\\s]*)[ \t]*\))|"[^"\n\r\f]*(?:"|(?=[\n\r\f])|$)|'[^'\n\r\f]*(?:'|(?=[\n\r\f])|$)|[\s\S]/g;
+  /(\/\*[\s\S]*?(?:\*\/|$))|((?<![-\w\\\u0080-\uffff])[uU][rR][lL]\([ \t\n\r\f]*(?:"data:[^"\\\n\r\f]*"|'data:[^'\\\n\r\f]*'|data:[^"'()\\\s]*)[ \t\n\r\f]*\))|"[^"\n\r\f]*(?:"|(?=[\n\r\f])|$)|'[^'\n\r\f]*(?:'|(?=[\n\r\f])|$)|[\s\S]/g;
 
 /**
  * True when some `url(…)` could change where the strings and comments after it start: a comment mark, another `url(`
@@ -158,10 +185,11 @@ function hasAmbiguousUrl(css: string): boolean {
 }
 
 /**
- * Longest text between one `;` or `}` and the next, embedded files aside: far longer than any real declaration. Some
- * rules read to the end of a declaration from every place it could start in, which in an endless one takes seconds.
+ * Longest text between one `;` or `}` and the next, embedded files aside: far longer than any real declaration or list
+ * of selectors. The rules read a stylesheet in a time that grows with its size; this keeps one that did not from
+ * reading an endless declaration from every place it could start in.
  */
-const MAX_DECLARATION_LENGTH = 2000;
+const MAX_DECLARATION_LENGTH = 20_000;
 
 /**
  * The stylesheet without its comments and without what its `data:` files hold, and whether a comment mark sits where
@@ -193,6 +221,9 @@ export function stylesheetProblems(css: string): StylesheetProblem[] {
   }
   for (const rule of RULES) {
     if (rule.pattern.test(text)) problems.push({ code: rule.code, detail: rule.detail });
+  }
+  for (const { code, property, value, detail } of VALUE_RULES) {
+    if ([...text.matchAll(property)].some((m) => value.test(m[1] ?? ''))) problems.push({ code, detail });
   }
   if (tinyFontSize(text)) problems.push({ code: 'hiddenText', detail: 'a font size too small to read' });
   return problems;

@@ -51,6 +51,10 @@ const HIDDEN = [
   ['@counter-style', '@counter-style kw { system: cyclic; symbols: "Kubernetes"; }'],
   ['the font shorthand at zero', '.x { font: 0/0 a; }'],
   ['the font shorthand at zero px', '.x { font: bold 0px Arial; }'],
+  ['the font shorthand at a point zero', '.x { font: .0px Arial; }'],
+  ['a tiny size in the font shorthand', '.x { font: 0.5px Arial; }'],
+  ['a tiny size in the font shorthand, in another unit', '.x { font: bold .01cm/1.2 Arial; }'],
+  ['a calculated size in the font shorthand', '.x { font: calc(1em - 0.99em) Arial; }'],
   ['a tiny font size', '.x { font-size: 0.01em; }'],
   ['a tiny font size in px', '.x { font-size: 1px; }'],
   ['a tiny font size in another unit', '.x { font-size: 0.01cm; }'],
@@ -262,9 +266,12 @@ describe('what a stylesheet may cost, and what it may hold (found in review)', (
   );
 
   it('refuses a declaration that never ends, and still takes a large data: image', () => {
-    expect(stylesheetProblems(`.a { font: ${'x '.repeat(1500)}; }`)).toMatchObject([{ code: 'hiddenText' }]);
+    expect(stylesheetProblems(`.a { font: ${'x '.repeat(10_001)}; }`)).toMatchObject([
+      { code: 'hiddenText' },
+    ]);
     const image = `url("data:image/png;base64,${'A'.repeat(100_000)}")`;
     expect(stylesheetProblems(`.cv-header { background: ${image}; }`)).toEqual([]);
+    expect(stylesheetProblems(`.cv-header { background: URL(\n ${image.slice(4)}; }`)).toEqual([]);
     // What follows the image is still read.
     expect(stylesheetProblems(`.cv-header { background: ${image}; opacity: 0; }`)).toHaveLength(1);
   });
