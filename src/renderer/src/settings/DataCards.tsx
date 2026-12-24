@@ -125,6 +125,7 @@ export function BackupsCard() {
                             kind: 'info',
                             key: 'notice.restored',
                             params: { file: result.backupFile ?? '' },
+                            leftOut: result.leftOut,
                           });
                           setMessage({ kind: 'info', text: t('backups.restored') });
                         } else if (result.status === 'error') {
@@ -220,6 +221,7 @@ export function ProjectZipCard() {
                   kind: 'info',
                   key: 'notice.importedWithBackup',
                   params: { file: result.backupFile ?? '' },
+                  leftOut: result.leftOut,
                 });
                 setMessage({
                   kind: 'info',

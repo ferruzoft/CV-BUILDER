@@ -218,6 +218,25 @@
       "other": "This is not as expected: {{value}}"
     }
   },
+  "leftOut": {
+    "notice": "Part of the file was left out: it is listed below.",
+    "title": "In the file, but not in your CV",
+    "hint": "The rest was imported. Fix the file and import it again, or add what is missing in the editor.",
+    "times": "It is in {{count}} places; this is the first.",
+    "more_one": "And 1 more.",
+    "more_other": "And {{count}} more.",
+    "code": {
+      "unknown": "The app does not know \"{{value}}\" here, so it was left out.",
+      "similar": "The app does not know \"{{value}}\" here, so it was left out. Did you mean \"{{similar}}\"?",
+      "unused": "The app has no place for \"{{value}}\" here, so it was left out.",
+      "noLink": "A profile is shown as a link, and this one has no \"url\", so it was left out.",
+      "repeated": "\"{{value}}\" is written again further on in the same group, and only the last one counts: what this one has was left out.",
+      "date": "The app could not read the date \"{{value}}\", so it was left out. Write it as 2024 or 2024-03.",
+      "year": "From \"{{value}}\" the app read only the year. Write the date as 2024-03.",
+      "level": "The app could not turn \"{{value}}\" into a rating, so the skill has none. You can rate it in the editor.",
+      "language": "The app does not know the language \"{{value}}\", so the CV was imported as English. Write its code, for example \"en\" or \"es\"."
+    }
+  },
   "notice": {
     "migrated": "Your project was upgraded from format v{{from}}. Copy of the original: backups/{{file}}",
     "imported": "Data imported.",

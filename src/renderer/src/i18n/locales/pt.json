@@ -218,6 +218,25 @@
       "other": "Isto não está como se esperava: {{value}}"
     }
   },
+  "leftOut": {
+    "notice": "Uma parte do arquivo não foi importada: está na lista abaixo.",
+    "title": "No arquivo, mas não no seu currículo",
+    "hint": "O resto foi importado. Corrija o arquivo e importe de novo, ou adicione o que falta no editor.",
+    "times": "Está em {{count}} lugares; este é o primeiro.",
+    "more_one": "E mais 1.",
+    "more_other": "E mais {{count}}.",
+    "code": {
+      "unknown": "O aplicativo não conhece \"{{value}}\" aqui, então isso não foi importado.",
+      "similar": "O aplicativo não conhece \"{{value}}\" aqui, então isso não foi importado. Você quis escrever \"{{similar}}\"?",
+      "unused": "O aplicativo não tem onde colocar \"{{value}}\" aqui, então isso não foi importado.",
+      "noLink": "Um perfil aparece como link, e este não tem \"url\", então não foi importado.",
+      "repeated": "\"{{value}}\" está escrito outra vez mais adiante no mesmo grupo, e só o último conta: o que este tem não foi importado.",
+      "date": "O aplicativo não conseguiu ler a data \"{{value}}\", então ela não foi importada. Escreva como 2024 ou 2024-03.",
+      "year": "De \"{{value}}\" o aplicativo leu só o ano. Escreva a data como 2024-03.",
+      "level": "O aplicativo não conseguiu transformar \"{{value}}\" em uma avaliação, então a habilidade ficou sem ela. Você pode avaliá-la no editor.",
+      "language": "O aplicativo não conhece o idioma \"{{value}}\", então o currículo foi importado como inglês. Escreva o código, por exemplo \"en\" ou \"pt\"."
+    }
+  },
   "notice": {
     "migrated": "Seu projeto foi atualizado do formato v{{from}}. Cópia do original: backups/{{file}}",
     "imported": "Dados importados.",
