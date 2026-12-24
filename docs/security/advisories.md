@@ -14,7 +14,7 @@ taken (`security-fix` skill). "Ships" means the package is inside the installed 
 **2026-12-23 — the electron-builder chain.** `npm audit` lists 10 packages (`@electron/osx-sign`, `@electron/universal`,
 `app-builder-lib`, `dmg-builder`, `electron-builder`, `electron-builder-squirrel-windows`, `minimatch`, `plist`,
 `semver`, `tar`). All 10 trace back to the four rows above, pinned exactly by `app-builder-lib` 26.18.0. None ships:
-`npm audit --omit=dev` reports nothing. They run only while we build installers, on our own files and on tools
+none is in the shipped set (`scripts/lib/shipped-packages.mjs`). They run only while we build installers, on our own files and on tools
 electron-builder downloads over https from its own releases. No archive, plist or version range from a stranger
 reaches them. (`@electron/universal`, macOS builds only, brings its own `minimatch` 9.0.9, in the same situation.)
 

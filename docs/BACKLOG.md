@@ -96,8 +96,8 @@ Version 0.1.2 (requested 2026-12-23; branch `v0.1.2`), each package on its own f
 26. **Updating over an older version** — #33 (branch `v0.1.2-update-notice`), after the loading screen: both touch
     packaging and start-up. ✅ Done 2026-12-23 (ADR 0038).
 27. **Documentation pass** (branch `v0.1.2-docs`) — the READMEs, the manual (pictures and videos where flows changed),
-    `CLAUDE.md` and the skills. ✅ Done 2026-12-23. Waiting: the owner's `/doctor prompt-audit` suggestions, a command
-    only they can run.
+    `CLAUDE.md` and the skills. ✅ Done 2026-12-23, with the `/doctor prompt-audit` suggestions the user accepted (branch
+    `v0.1.2-prompt-audit`: stale facts and conflicting rules in `CLAUDE.md` and the skills).
 
 ## Decisions
 

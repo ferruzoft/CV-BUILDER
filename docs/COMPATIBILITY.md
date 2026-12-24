@@ -100,21 +100,8 @@ dependency change; `verify` fails while it is stale.
 
 ## Accepted audit findings
 
-What ships in the app (the packages `src/` imports and their dependencies, as `check:compat` computes them):
-**0 vulnerabilities** (2026-12-19).
-
-`npm audit` (all, 2026-12-18): 12 moderate + 1 high, **0 critical**. All of them are transitive dependencies of
-**electron-builder** (`app-builder-lib`, `@electron/asar`, `@electron/universal`, `dmg-builder`,
-`electron-winstaller`, `glob`, `minimatch`, `semver`, `rimraf`, `temp`, `tar`), used only on the developer's machine
-while packaging. None is shipped in the app.
-
-- **tar (high)**: archive-extraction issues. electron-builder only extracts archives it downloads itself (Electron
-  zips with checksum verification) or produces itself. We have no native modules, so `@electron/rebuild`/`node-gyp`
-  extract nothing. Risk accepted.
-- **glob / minimatch / semver (moderate)**: ReDoS / pattern-matching issues triggered by attacker-controlled patterns.
-  Patterns come from our own `electron-builder.yml`. Risk accepted.
-- `npm audit fix` (without `--force`) cannot resolve them; the "fix" npm proposes is a **downgrade** of
-  electron-builder to 26.0.20, which is worse. Forcing transitive `overrides` could break packaging and is not done.
+Every advisory and the decision about it is in [security/advisories.md](security/advisories.md). The current ones are
+transitive dependencies of **electron-builder**, used only while packaging; none ships in the app.
 
 `npm run check:compat` fails on: any **critical** finding, any **high** in a package that ships in the app, or an Electron
 major outside the support window.
