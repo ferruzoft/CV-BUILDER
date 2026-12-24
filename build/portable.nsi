@@ -166,12 +166,16 @@ Section
     !insertmacro stopWith blocked 5 ; ERROR_ACCESS_DENIED
   ${EndIf}
 
+  ; The process as a number for Windows: StdUtils gives it as "hProc:000005A4".
+  StrCpy $R8 $R2 "" 6
+  IntOp $R8 "0x$R8" + 0
+
   ; Stay until the app shows a window or ends, at most 15 seconds.
   ${For} $R3 1 150
     StrCpy $R4 0
     !insertmacro findAppWindow "Chrome_WidgetWin_1"
     !insertmacro findAppWindow "#32770"
-    System::Call 'kernel32::WaitForSingleObject(p R2, i 0) i .R6'
+    System::Call 'kernel32::WaitForSingleObject(p R8, i 0) i .R6'
     ${If} $R4 <> 0
     ${OrIf} $R6 = 0
       ${ExitFor}
