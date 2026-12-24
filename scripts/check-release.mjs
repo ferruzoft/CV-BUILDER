@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Last step of `npm run dist:*`: fails when a release build could ship the Node inspector or the test hooks
- * (SA-20261223-03, -10; ADR 0035). Reads every unpacked app under release/<version>/.
+ * (SA-20261223-03, -10; ADR 0035), or installers of an old NSIS (ADR 0043). Reads every unpacked app and every .exe
+ * under release/<version>/.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,6 +10,7 @@ import {
   bundleProblems,
   configuredFuses,
   fuseProblems,
+  installerProblems,
   readFuseWire,
   unknownFuses,
 } from './lib/release-check.mjs';
@@ -46,6 +48,12 @@ if (unpacked.length === 0) {
 }
 
 let failed = false;
+for (const name of readdirSync(releaseDir).filter((file) => file.endsWith('.exe'))) {
+  const problems = installerProblems(readFileSync(join(releaseDir, name)));
+  if (problems.length === 0) console.log(`check-release: ${name} — built with a current NSIS.`);
+  failed ||= problems.length > 0;
+  for (const problem of problems) console.error(`check-release: ${name} — ${problem}`);
+}
 for (const dir of unpacked) {
   const { binary, asar } = appFiles(dir);
   const wire = readFuseWire(readFileSync(binary));

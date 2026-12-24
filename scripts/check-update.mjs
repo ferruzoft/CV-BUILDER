@@ -1,8 +1,9 @@
 /**
  * Proves that updating and uninstalling leave the person's data alone (ADR 0038): `npm run check:update`, Windows
  * only, about 20 seconds. It installs an "older" CV Builder, puts data in its folder, installs this version over it
- * silently, uninstalls, and compares the data after each step. It also asks for a folder that holds someone's files and
- * for the data folder itself, both of which the installer must refuse (SA-20261223-28).
+ * silently, uninstalls, and compares the data after each step. The older one is built with the old NSIS, as 0.1.2 and
+ * earlier were: it is their uninstaller that runs in an update (ADR 0043). It also asks for a folder that holds
+ * someone's files and for the data folder itself, both of which the installer must refuse (SA-20261223-28).
  *
  * Everything uses the name "CV Builder Test", with its own data folder and registry entries, so the CV Builder
  * installed on this computer and its data are never touched; and a stand-in for the app, so it needs no build.
@@ -23,6 +24,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
+import { installerProblems } from './lib/release-check.mjs';
 
 const NAME = 'CV Builder Test';
 const OLD = '0.0.1';
@@ -43,17 +45,22 @@ const work = mkdtempSync(join(tmpdir(), 'cv-builder-update-'));
 const target = join(work, 'installed');
 
 /** The real configuration and installer script, under the test name. */
-const config = join(work, 'electron-builder.test.json');
-writeFileSync(
-  config,
-  JSON.stringify({
-    extends: resolve('electron-builder.yml'),
-    appId: 'local.cvbuilder.test',
-    productName: NAME,
-    extraMetadata: { name: 'cv-builder-test', productName: NAME },
-    nsis: { createDesktopShortcut: false, createStartMenuShortcut: false, differentialPackage: false },
-  }),
-);
+function configuration(version) {
+  const config = join(work, `electron-builder.${version}.json`);
+  const oldNsis = { toolsets: { nsis: '0.0.0' }, artifactBuildStarted: null };
+  writeFileSync(
+    config,
+    JSON.stringify({
+      extends: resolve('electron-builder.yml'),
+      appId: 'local.cvbuilder.test',
+      productName: NAME,
+      extraMetadata: { name: 'cv-builder-test', productName: NAME },
+      nsis: { createDesktopShortcut: false, createStartMenuShortcut: false, differentialPackage: false },
+      ...(version === OLD ? oldNsis : {}),
+    }),
+  );
+  return config;
+}
 
 async function installer(version) {
   const app = join(work, `app-${version}`);
@@ -61,7 +68,17 @@ async function installer(version) {
   copyFileSync(join(process.env.SystemRoot ?? 'C:/Windows', 'System32/whoami.exe'), join(app, `${NAME}.exe`));
   const cli = createRequire(import.meta.url).resolve('electron-builder/cli.js');
   const out = join(work, version);
-  const args = ['--win', 'nsis', '--x64', '--config', config, '--prepackaged', app, '--publish', 'never'];
+  const args = [
+    '--win',
+    'nsis',
+    '--x64',
+    '--config',
+    configuration(version),
+    '--prepackaged',
+    app,
+    '--publish',
+    'never',
+  ];
   args.push(`-c.extraMetadata.version=${version}`, `-c.directories.output=${out}`);
   await promisify(execFile)(process.execPath, [cli, ...args]).catch((error) => {
     throw new Error(`building the ${version} installer failed:\n${error.stdout}${error.stderr}`);
@@ -132,6 +149,8 @@ function check(what, ok) {
 
 try {
   const [older, current] = await Promise.all([installer(OLD), installer(NEW)]);
+  check('the older one was built with the old NSIS', installerProblems(readFileSync(older)).length > 0);
+  check('this one with a current NSIS', installerProblems(readFileSync(current)).length === 0);
   for (const file of [
     'data/cv.json',
     'data/backups/copy.json',
@@ -170,6 +189,11 @@ try {
 } finally {
   await uninstall().catch((error) => console.error(String(error)));
   rmSync(data, { recursive: true, force: true });
+  // electron-builder's installer leaves a copy of itself there (backlog item 38).
+  rmSync(join(process.env.LOCALAPPDATA ?? tmpdir(), 'cv-builder-test-updater'), {
+    recursive: true,
+    force: true,
+  });
   rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
 }
 process.exit(failed ? 1 : 0);
