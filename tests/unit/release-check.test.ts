@@ -70,9 +70,11 @@ describe('release check', () => {
 
   it('names the fuses it does not know, so that a new one is looked at', () => {
     expect(unknownFuses(readFuseWire(binaryWith('0100110001')), configuredFuses(yml))).toEqual([
-      'fuse8 is off',
+      'wasmTrapHandlers is off',
       'fuse9 is on',
     ]);
+    // Already looked at, in the state Electron gives it.
+    expect(unknownFuses(readFuseWire(binaryWith('010011001')), configuredFuses(yml))).toEqual([]);
   });
 
   it('refuses a configuration that turns the inspector back on', () => {
