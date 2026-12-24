@@ -46,7 +46,7 @@ The failure is known (electron-builder issue 10689). It is fixed in its code, bu
 
 ## Checked on Windows 10, with the real files
 
-- `npm run check:update`: 12 of 12.
+- `npm run check:update`: 12 of 12 (14 of 14 with the two checks that item 38 added).
 - The wizard, with its windows: 0.1.2 updated to 0.1.3 in the same folder; _Cancel_ changes nothing; the messages for the
   same version and for a newer one, with their default button; a folder with someone's files; "run now" unticked; the installed
   app opens; the uninstaller leaves no files, shortcuts or registry entry.
@@ -62,4 +62,5 @@ ARM64 computer; Windows 11.
   the process as `hProc:000005A4`, and the script passed that text to Windows as if it were the number. Measured with a
   program that ends at once: 17 s before, 0.9 s after. It was the same with the old NSIS.
 - Every installation leaves a copy of the installer (142 MB) in the user's profile, for updates that the app does not make
-  by itself. It is not new and not NSIS: backlog item 38.
+  by itself. It is not new and not NSIS. `build/installer.nsh` now deletes it, at the end of an installation and when
+  uninstalling (backlog item 38).

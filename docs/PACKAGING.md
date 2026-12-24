@@ -43,7 +43,8 @@ notes say that the Windows compiler is launched directly (issue 10689): then rem
 **Updating** (ADR 0038): the installer says which version it replaces and that the CVs stay; the app says it once, on the
 first start of another version (`<userData>/versions.json`). `npm run check:update` proves that updating and
 uninstalling leave the data alone, with test installers under another name. The app always gets a folder of its own, because
-uninstalling deletes that folder whole: a silent install into one with other files ends with code 145.
+uninstalling deletes that folder whole: a silent install into one with other files ends with code 145. electron-builder's
+installer also copies itself to `%LOCALAPPDATA%\cv-builder-updater`, for apps that update themselves; ours deletes that copy.
 
 ## How the Windows build is verified
 
