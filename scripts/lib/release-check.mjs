@@ -18,7 +18,15 @@ export const FUSE_NAMES = [
   'onlyLoadAppFromAsar',
   'loadBrowserProcessSpecificV8Snapshot',
   'grantFileProtocolExtraPrivileges',
+  'wasmTrapHandlers',
 ];
+
+/**
+ * Fuses that electron-builder cannot set yet, already looked at in the state Electron gives them. `wasmTrapHandlers`:
+ * how WebAssembly notices that it left its memory; the other way is as safe, and slower (SA-20261224-36).
+ * @type {Record<string, string>}
+ */
+const LOOKED_AT = { wasmTrapHandlers: 'on' };
 
 /** Fuses that must be off in anything we publish, whatever the configuration says. */
 export const ALWAYS_OFF = [
@@ -108,13 +116,16 @@ export function fuseProblems(wire, configured) {
 }
 
 /**
- * Fuses the configuration says nothing about (a newer Electron adds them), with their state, to look at.
+ * Fuses the configuration says nothing about (a newer Electron adds them), with their state, to look at. Not the ones
+ * that were looked at, unless their state is another.
  * @param {{ name: string, state: string }[]} wire
  * @param {Record<string, boolean>} configured
  * @returns {string[]}
  */
 export function unknownFuses(wire, configured) {
-  const unknown = wire.filter(({ name }) => configured[name] === undefined);
+  const unknown = wire.filter(
+    ({ name, state }) => configured[name] === undefined && LOOKED_AT[name] !== state,
+  );
   return [...new Set(unknown.map(({ name, state }) => `${name} is ${state}`))];
 }
 

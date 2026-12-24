@@ -12,7 +12,7 @@ import { sectionPresets } from '../model/presets';
 import { MAX_SECTION_ITEMS, type CvDocument, type Section, type SectionItem } from '../model/schema';
 import { createEmptyDocument } from '../project/empty';
 import type { ResolvedCv, ResolvedItem, ResolvedSection } from '../resolver/types';
-import { clipText } from '../util/text';
+import { clipText, placeIn } from '../util/text';
 
 export const JSON_RESUME_SCHEMA_URL =
   'https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json';
@@ -247,7 +247,7 @@ export const jsonResumeLeftOut: LeftOutRule = (name, value, beside) => {
       typeof beside[field] === 'string' && beside[field].trim() !== '';
     // A profile is its link: without one there is nothing to show. Told once, at the first of the two.
     if (!has('url')) return key === 'username' && has('network') ? null : 'noLink';
-    return key === 'username' && !String(beside.url).includes(text) ? 'unused' : null;
+    return key === 'username' && placeIn(String(beside.url), text) === -1 ? 'unused' : null;
   }
   return null;
 };

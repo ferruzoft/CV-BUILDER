@@ -1,10 +1,12 @@
 # Linux without leaving this computer (ADR 0041). `npm run check:linux` builds these stages and runs them; the
 # context it sends holds the versioned files only, never this folder as it is.
 
-FROM node:24.14.0-bookworm-slim AS node
+# What people download is made in these two, so each is one exact image and not whatever its name brings that day
+# (SA-20261224-37). For a newer one: `docker buildx imagetools inspect <name>` gives its digest.
+FROM node:24.14.0-bookworm-slim@sha256:d8e448a56fc63242f70026718378bd4b00f8c82e78d20eefb199224a4d8e33d8 AS node
 
 # Ubuntu with Node, a screen that exists only in memory, a window manager, the system's trash and its font.
-FROM ubuntu:24.04 AS deps
+FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 AS deps
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \

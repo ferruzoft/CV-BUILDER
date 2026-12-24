@@ -51,8 +51,13 @@ function technical(token: string): boolean {
   return /[\d+#./]/.test(token);
 }
 
+/** No word or title is longer. A picture pasted as text is one word, too long to look for (SA-20261224-39). */
+const MAX_TERM = 100;
+
+const fits = (term: string) => term.length >= 2 && term.length <= MAX_TERM && !STOPWORDS.has(term);
+
 function useful(token: string): boolean {
-  return token.length >= 2 && !STOPWORDS.has(token) && !/^\d+$/.test(token);
+  return fits(token) && !/^\d+$/.test(token);
 }
 
 export interface OfferTerm {
@@ -94,7 +99,7 @@ export function extractOfferTerms(offer: string, vocabulary: readonly string[] =
   // 1. Known vocabulary from the CV (skills, tags, titles) that appears in the offer.
   for (const raw of vocabulary) {
     const term = tokens(raw).join(' ');
-    if (term.length < 2 || STOPWORDS.has(term)) continue;
+    if (!fits(term)) continue;
     const at = normalizedOffer.indexOf(` ${term} `);
     if (at >= 0) add(term, 5, at);
   }
