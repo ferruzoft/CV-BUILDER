@@ -10,9 +10,10 @@ Full record: `docs/adr/0003-pdf-library.md` and `docs/adr/0008-pdf-pipeline.md`.
 
 - `@page { size; margin }` drives page size (A4 595×842 pt, Letter 612×792 pt) with `preferCSSPageSize`.
 - Fonts come from `app://cv-builder/fonts/…` (bundled TTFs); Chromium embeds subsets.
-- Info written: Title (shown in title bar), Author, Subject, Keywords, Creator/Producer = "CV Builder"
-  (no version), dates, catalog `/Lang`, custom properties as extra Info keys; XMP mirrors them, custom ones
-  as `cvb:properties` name/value pairs (keys may contain spaces or accents).
+- Info written: Title (shown in title bar), Author, Subject, Keywords, Creator/Producer from `meta.generator`
+  ("CV Builder", no version; left out when the variant omits it, ADR 0013), dates, catalog `/Lang`, custom
+  properties as extra Info keys; XMP mirrors them, custom ones as `cvb:properties` name/value pairs (keys may
+  contain spaces or accents).
 - The preview uses the same printed PDF (raw) rendered with pdf.js in the renderer, so page breaks match.
 - Page-break rules: keep an entry's heading lines with the next line, never split a bullet; entries may
   continue across pages between bullets (matches the references).

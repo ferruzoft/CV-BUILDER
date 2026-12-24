@@ -1,7 +1,7 @@
 ---
 name: verify
-description: Prove a CV Builder change works before calling it done or committing — run the right check level (quick, full with the packaged app, visual with screenshots and exported PDFs) and show the evidence. Use this whenever you finish a change, before any commit, at the end of a phase, or when the user asks "¿funciona?", "verifica", "prueba", "compara con la referencia", "verifica que todo sigue funcionando antes de commitear", even if they did not ask for tests.
-when_to_use: After edits to src/, themes/, tests/ or build config; before commits; when output (PDF/HTML/UI) changed.
+description: Prove a CV Builder change works before calling it done or committing — run the right check level (quick, full with the packaged app, visual with screenshots and exported PDFs) and show the evidence. Use this whenever you finish a change, before its commits, at the end of a phase, or when the user asks "¿funciona?", "verifica", "prueba", "compara con la referencia", "verifica que todo sigue funcionando antes de commitear", even if they did not ask for tests.
+when_to_use: After edits to src/, themes/, tests/ or build config; before the commits of a change; when output (PDF/HTML/UI) changed.
 allowed-tools: Bash("${CLAUDE_SKILL_DIR}/scripts/package-e2e.sh" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/*" *)
 ---
 
@@ -13,7 +13,7 @@ say plainly what you did not verify (macOS/Linux packaging, for example).
 
 ## Levels
 
-**Quick — after each chunk of work and before every commit**
+**Quick — when a change is complete, before its commits** (one run covers the small commits it is split into)
 
 ```bash
 npm run verify        # check:privacy, format:check, lint, typecheck, unit + coverage, build, E2E (~6 min)

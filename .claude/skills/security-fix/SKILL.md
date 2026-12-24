@@ -40,8 +40,9 @@ reopens it silently. Work inside a work package (`phase-workflow`) on a feature 
 2. **Record** it in `docs/security/advisories.md` (one row per advisory: date, package, severity, ships?, reachable?,
    decision, version that fixes it).
 3. **Decide**:
-   - Ships and reachable → upgrade in this version, following `deps-upgrade` (research the fixed version and its peer
-     ranges, `npm run notices`, `check:compat`, full verify).
+   - Ships and reachable → upgrade in this version, following `.claude/skills/deps-upgrade/SKILL.md` (open the file:
+     only the user can invoke that skill): research the fixed version and its peer ranges, `npm run notices`,
+     `check:compat`, full verify.
    - Dev-only or unreachable → upgrade when convenient (`deps-upgrade`), or accept with the reason in the table.
    - No fix exists → mitigate in our code (avoid the vulnerable call, add a limit) and record it.
 4. `npm audit fix --force` is never run: it changes majors without the compatibility research `deps-upgrade` requires.

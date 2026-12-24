@@ -1,6 +1,6 @@
 ---
 name: release-workflow
-description: Versions and branches of CV Builder — every change lives on a version branch named vX.Y.Z (never on main), features on their own vX.Y.Z-<slug> branches merged into it first, the version branch merged into main only after the user approves, then the tag, the Windows build and the GitHub release with notes in English, Spanish and Portuguese. Use this before the first edit of any work (to be on the right branch), when the user talks about a version, "versión", "release", "rama", "branch", "merge", "subir a main", "publicar", "etiqueta", "tag", "notas de la versión", or asks to prepare, finish or publish vX.Y.Z.
+description: Versions and branches of CV Builder — every change goes on a version branch vX.Y.Z (never on main), larger pieces on vX.Y.Z-<slug> branches merged into it first; the version branch reaches main only after the user approves, then the tag, the Windows build and the GitHub release with notes in three languages. Use this before the first edit of any work, to be on the right branch, and whenever the user talks about a version, a branch, a merge or publishing ("versión", "rama", "subir a main", "etiqueta", "notas", "publicar").
 when_to_use: Starting any change (pick or create the branch); finishing a feature branch; closing a version; writing release notes; building and publishing a release.
 ---
 
@@ -43,9 +43,9 @@ git status --short            # clean, or only this work's changes
 
 ```bash
 git switch main && git pull --ff-only        # only if the user works with the remote; otherwise skip the pull
-git switch -c v0.1.1
-npm version 0.1.1 --no-git-tag-version       # package.json + package-lock.json, no tag yet
-git commit -am "build: start version 0.1.1"
+git switch -c vX.Y.Z
+npm version X.Y.Z --no-git-tag-version       # package.json + package-lock.json, no tag yet
+git commit -am "build: start version X.Y.Z"
 ```
 
 Never write the repository's address in a versioned file (notes, docs, code): it contains the owner's user name,
@@ -54,24 +54,25 @@ which `check:privacy` treats as private data. Links to the repository's pages ar
 ## 3. A feature branch
 
 ```bash
-git switch v0.1.1 && git switch -c v0.1.1-mp4-videos
+git switch vX.Y.Z && git switch -c vX.Y.Z-<slug>
 # … the work package, per phase-workflow: commits, verify, review …
 npm run verify                                      # green before merging back
-git switch v0.1.1
-git merge --no-ff v0.1.1-mp4-videos -m "merge: mp4 videos into v0.1.1"
-git branch -d v0.1.1-mp4-videos
+git switch vX.Y.Z
+git merge --no-ff vX.Y.Z-<slug> -m "merge: <feature> into vX.Y.Z"
+git branch -d vX.Y.Z-<slug>
 ```
 
 - Finish it before merging: verified, reviewed, documented, `git status` clean, the user's summary sent. A feature
   the user did not approve stays unmerged (or is deleted with their OK) — it never blocks the rest of the version.
 - `--no-ff` keeps each feature visible as one merge in the history of the version.
-- Two features touching the same files: merge the first, then `git merge v0.1.1` into the second before finishing
+- Two features touching the same files: merge the first, then `git merge vX.Y.Z` into the second before finishing
   it, so conflicts are solved on the feature branch, not on the version branch.
 
 ## 4. Close the version (needs the user's approval)
 
-0. Security: `npm run security:scan -- <last tag>...vX.Y.Z` and explain every flag (`security-audit` skill); a full
-   audit when the version touched imports, exports, IPC, packaging or dependencies.
+0. Security: `npm run security:scan -- <last tag>...vX.Y.Z` and explain every flag (`security-audit` skill); compare
+   `npm audit` with `docs/security/advisories.md` (new advisories, fixes that now exist); a full audit when imports,
+   exports, IPC, packaging or dependencies changed since the last one in `docs/security/`, its own fixes aside.
 1. On the version branch: `npm run verify` and the packaged E2E (`verify` skill, full level), then
    `npm run dist:win` (it ends with `check-release`: inspector fuse and test hooks off — never publish a build that
    skipped it), a silent install, smoke test and uninstall of the x64 installer, the portable opened once
@@ -83,18 +84,18 @@ git branch -d v0.1.1-mp4-videos
 
    ```bash
    git switch main
-   git merge --no-ff v0.1.1 -m "release: v0.1.1"
+   git merge --no-ff vX.Y.Z -m "release: vX.Y.Z"
    npm run verify                       # main must be green after the merge
-   git branch -d v0.1.1                 # before the tag: a branch and a tag must not share a name
-   git tag -a v0.1.1 -m "CV Builder 0.1.1"
+   git branch -d vX.Y.Z                 # before the tag: a branch and a tag must not share a name
+   git tag -a vX.Y.Z -m "CV Builder X.Y.Z"
    ```
 
-5. Push (`git push origin main v0.1.1`, and `git push origin --delete v0.1.1` if the branch was pushed) only when
+5. Push (`git push origin main vX.Y.Z`, and `git push origin --delete vX.Y.Z` if the branch was pushed) only when
    the user asks; never `--force`. Before any push, run `npm run check:privacy -- --history` and tell the user
    what it reports — pushing publishes the whole history.
 6. Build from the tagged commit (`npm run dist:win`), write `SHA256SUMS.txt` next to the installers, and give the
-   user the list of files to attach (the three installers and `SHA256SUMS.txt`; the manual's videos are inside the
-   app since v0.1.1, ADR 0030) and the notes to paste.
+   user the list of files to attach (the three installers and `SHA256SUMS.txt`; the manual's videos ship inside the
+   app, ADR 0030) and the notes to paste.
 
 ## 5. Release notes in three languages
 

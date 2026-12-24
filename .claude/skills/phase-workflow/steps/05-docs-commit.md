@@ -18,7 +18,7 @@
 
 0. Commits go on the version branch `vX.Y.Z` or on a feature branch `vX.Y.Z-<slug>` — never on `main`. Which one,
    and how a finished feature branch is merged back, is in the `release-workflow` skill.
-1. Run the `verify` skill first (full level at the end of a phase).
+1. Run the `verify` skill first (full level at the end of a phase); one run covers the commits below.
 2. Commit in small, layer-sized commits: `build:`, `feat(core):`, `feat(main):`, `feat(renderer):`,
    `test:`/`test(e2e):`, `docs:`. Subject in imperative mood; body explains the why when it is not obvious.
 3. End every commit message with the attribution trailer the harness provides for this session.
