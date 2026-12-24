@@ -393,6 +393,7 @@
     "metaWarnings": "{{count}} para revisar"
   },
   "themes": {
+    "notDeleted": "Não foi possível excluir o tema “{{name}}”.",
     "loading": "Carregando temas…",
     "available": "Temas disponíveis",
     "source": {

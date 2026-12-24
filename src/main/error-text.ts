@@ -4,27 +4,24 @@
  * name and folders. Pure (no Electron) so it can be unit-tested.
  */
 
-/** The last name of a path, whichever separator it uses (`C:\Users\x\cv.json` → `cv.json`). */
-function lastName(path: string): string {
-  const parts = path.split(/[\\/]+/).filter((part) => part !== '');
-  return parts[parts.length - 1] ?? path;
-}
-
-/** A quoted absolute path: `'C:\…'`, `"\\server\…"`, `'/home/…'`. */
-const QUOTED_PATH = /(['"`])((?:[A-Za-z]:[\\/]|\\\\|\/)[^'"`\n]*)\1/g;
 /**
- * An unquoted Windows or UNC path, up to the end of the line or a quote: folder names may hold spaces, so what follows
- * the path's last separator is kept and everything before it goes (`C:\Users\Jo Ann\cv.json now` → `cv.json now`).
+ * From where a Windows, UNC or quoted POSIX path starts up to its last separator. Greedy on purpose: folder names may
+ * hold spaces and quotes (`C:\Users\Jo O'Example\cv.json`, SA-20261223-30), so everything before the last name goes,
+ * even if the message had words between two paths.
  */
-const BARE_WINDOWS_PATH = /(?:\b[A-Za-z]:[\\/]|\\\\)[^'"`<>|\n]*/g;
+const WINDOWS_FOLDERS = /(?:\b[A-Za-z]:[\\/]|\\\\)(?:.*[\\/])?/g;
+const QUOTED_POSIX_FOLDERS = /(['"`])\/(?:.*\/)?/g;
 /** An unquoted POSIX path of two or more levels, after a space or at the start. */
-const BARE_POSIX_PATH = /(^|[\s(])\/(?:[^\s/'"`]+\/)+[^\s/'"`)]*/g;
+const BARE_POSIX_PATH = /(^|[\s(])\/(?:[^\s/'"`]+\/)+/g;
 
 export function withoutPaths(message: string): string {
+  // `rename 'a' -> 'b'`: each side has its own path.
   return message
-    .replace(QUOTED_PATH, (_match, quote: string, path: string) => `${quote}${lastName(path)}${quote}`)
-    .replace(BARE_WINDOWS_PATH, (path) => lastName(path))
-    .replace(BARE_POSIX_PATH, (path, before: string) => `${before}${lastName(path)}`);
+    .split(/( -> |\n)/)
+    .map((part) =>
+      part.replace(WINDOWS_FOLDERS, '').replace(QUOTED_POSIX_FOLDERS, '$1').replace(BARE_POSIX_PATH, '$1'),
+    )
+    .join('');
 }
 
 /** What to show of a caught error: its message, without absolute paths. */

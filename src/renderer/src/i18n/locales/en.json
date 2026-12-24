@@ -393,6 +393,7 @@
     "metaWarnings": "{{count}} to review"
   },
   "themes": {
+    "notDeleted": "The theme “{{name}}” could not be deleted.",
     "loading": "Loading themes…",
     "available": "Available themes",
     "source": {

@@ -201,3 +201,22 @@ test('the notice stays while the pointer is on it', async () => {
   await window.getByTestId('notice-undo').click();
   await expect(notice).toHaveCount(0);
 });
+
+test('a call that fails says so, also where the screen does not expect it (SA-20261223-30)', async () => {
+  const { app, window } = ctx;
+  await window.getByTestId('nav-settings').click();
+  await window.getByTestId('backup-now').click();
+  await expect(window.getByTestId('backup-row').first()).toBeVisible();
+  await app.evaluate(({ ipcMain }) => {
+    ipcMain.removeHandler('backups:restore');
+    ipcMain.handle('backups:restore', () => {
+      throw new Error("EPERM: operation not permitted, rename 'cv.json'");
+    });
+  });
+  await window.getByTestId('backup-restore').first().click();
+  await confirmDialog(window);
+  const notice = window.getByTestId('action-notice');
+  await expect(notice).toHaveAttribute('data-kind', 'error');
+  await expect(notice).toContainText("EPERM: operation not permitted, rename 'cv.json'");
+  await expect(notice).not.toContainText('Error invoking remote method');
+});

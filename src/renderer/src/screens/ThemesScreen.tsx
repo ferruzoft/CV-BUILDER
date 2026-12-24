@@ -498,7 +498,11 @@ export function ThemesScreen() {
                     confirmLabel: t('confirm.delete'),
                     tone: 'danger',
                   });
-                  if (!ok || !(await settings.deleteTheme(deleted))) return;
+                  if (!ok) return;
+                  if (!(await settings.deleteTheme(deleted))) {
+                    setError(t('themes.notDeleted', { name: shown }));
+                    return;
+                  }
                   useProjectStore.getState().apply((d) => replaceVariantTheme(d, deleted, DEFAULT_THEME_ID));
                   notifySuccess(t('done.themeDeleted', { name: shown }));
                 })();

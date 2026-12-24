@@ -66,7 +66,13 @@ export function createIpcRegistrar(devServerUrl: string | undefined) {
         // Only the message crosses to the window, which may show it: without absolute paths (SA-20261223-09).
         throw new Error(describeError(error), { cause: error });
       }
-      return responseSchema.parse(result) as IpcResponse<C>;
+      const reply = responseSchema.safeParse(result);
+      if (!reply.success) {
+        // The window may show this: the validator's own output is for the log (SA-20261223-30).
+        console.error(`Invalid reply for IPC "${channel}"`, reply.error.issues.slice(0, 5));
+        throw new Error(`Invalid reply for IPC "${channel}"`);
+      }
+      return reply.data as IpcResponse<C>;
     });
   };
 }

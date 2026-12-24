@@ -21,6 +21,15 @@ describe('withoutPaths', () => {
       'Cannot write C:\\Users\\Jo Ann Example\\AppData\\Roaming\\CV Builder\\data\\cv.json now',
       'Cannot write cv.json now',
     ],
+    // SA-20261223-30: a quote in a folder name does not end the path.
+    [
+      "EPERM: operation not permitted, rename 'C:\\Users\\Jo O'Example\\data\\cv.tmp' -> 'C:\\Users\\Jo O' Example\\data\\cv.json'",
+      "EPERM: operation not permitted, rename 'cv.tmp' -> 'cv.json'",
+    ],
+    [
+      "EACCES: permission denied, open '/home/jo o'example/data/cv.json'",
+      "EACCES: permission denied, open 'cv.json'",
+    ],
     ['Nested more than 32 levels deep', 'Nested more than 32 levels deep'],
     ['Use a hex color like #1f3a68 (and/or a token)', 'Use a hex color like #1f3a68 (and/or a token)'],
   ])('%s', (message, expected) => {

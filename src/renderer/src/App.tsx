@@ -21,6 +21,7 @@ import { TourOffer } from './tour/TourOffer';
 import { TourOverlay } from './tour/TourOverlay';
 import { useTour } from './tour/tour-store';
 import { startPreviewWindowSync, usePreviewWindow } from './preview/preview-window';
+import { failedCallMessage } from './feedback/failed-call';
 import { useFeedback } from './feedback/feedback-store';
 import { versionNotice } from './feedback/version-notice';
 
@@ -84,6 +85,19 @@ export function App() {
       stopFlush();
     };
   }, []);
+
+  // A call to main that failed and that its screen did not handle is still said (ADR 0036, SA-20261223-30).
+  useEffect(() => {
+    const onRejection = (e: PromiseRejectionEvent) => {
+      const message = failedCallMessage(e.reason);
+      if (message === null) return;
+      useFeedback.getState().notify({ kind: 'error', text: t('error.unexpected', { message }) });
+    };
+    window.addEventListener('unhandledrejection', onRejection);
+    return () => {
+      window.removeEventListener('unhandledrejection', onRejection);
+    };
+  }, [t]);
 
   useEffect(() => {
     if (phase === 'ready') adoptLegacyOutputSettings();
