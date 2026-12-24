@@ -17,6 +17,13 @@ export const JSON_RESUME_SCHEMA_URL =
 
 // ---------------------------------------------------------------- export
 
+/** `ana` in `https://example.com/ana/`: the user name JSON Resume asks for beside a profile's link. */
+function lastPathSegment(url: string): string {
+  let end = url.length;
+  while (url[end - 1] === '/') end--;
+  return url.slice(url.lastIndexOf('/', end - 1) + 1, end);
+}
+
 function dates(item: ResolvedItem): { startDate?: string; endDate?: string } {
   if (item.period) {
     return {
@@ -71,7 +78,7 @@ export function toJsonResume(cv: ResolvedCv): Record<string, unknown> {
       profiles: p.links.map((l) => ({
         network: l.label,
         url: l.url,
-        username: l.url.replace(/\/+$/, '').split('/').pop() ?? '',
+        username: lastPathSegment(l.url),
       })),
     },
     work,

@@ -3,6 +3,7 @@
  * Safe on Windows, macOS and Linux: no reserved characters, no reserved device names
  * (CON, NUL, COM1…), no trailing dots/spaces, bounded length.
  */
+import { clipText } from '../util/text';
 
 export interface FilenameContext {
   name: string;
@@ -33,6 +34,9 @@ const PLACEHOLDERS: Record<string, keyof FilenameContext | 'date'> = {
   date: 'date',
   ext: 'ext',
 };
+
+/** More of a value than any file name keeps; without a limit, cleaning a very long one takes seconds. */
+const MAX_VALUE_LENGTH = 500;
 
 const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/i;
 
@@ -79,7 +83,7 @@ export function renderFilename(
     if (mapped === undefined) return '';
     if (mapped === 'date') return isoDate(ctx.date ?? new Date());
     if (mapped === 'ext') return ext;
-    return sanitizeSegment(ctx[mapped], ascii);
+    return sanitizeSegment(clipText(ctx[mapped], MAX_VALUE_LENGTH), ascii);
   });
   name = sanitizeSegment(name, ascii).replace(/[{}]/g, '');
 

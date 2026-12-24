@@ -17,6 +17,9 @@ import {
   MAX_SECTIONS,
   MAX_TEXT_OVERRIDES,
 } from '@core/model/schema';
+import { renderFilename } from '@core/export/filename';
+import { toJsonResume } from '@core/export/json-resume';
+import { variantMetadata } from '@core/metadata/propose';
 import { resolveCv } from '@core/resolver/resolve';
 import { defaultVariant } from '@core/variants/schema';
 import { ipcContract } from '@shared/ipc-contract';
@@ -285,6 +288,78 @@ describe('SA-20261223-25: work that grows with items × fields × overrides', ()
   });
 });
 
+describe('SA-20261223-25: small files that multiply (found in review)', () => {
+  const languages = (n: number) =>
+    Object.fromEntries(
+      Array.from({ length: n }, (_, i) => [`aa-${i.toString(36).padStart(4, '0')}`, '']),
+    ) as Record<string, string>;
+
+  it.each([
+    [
+      'a field label',
+      (doc: ReturnType<typeof fixtureDocument>, text: Record<string, string>) => {
+        doc.sections[0]!.fields[0]!.label = text;
+      },
+    ],
+    [
+      'a rating level',
+      (doc: ReturnType<typeof fixtureDocument>, text: Record<string, string>) => {
+        doc.ratingLevels[0]!.label = text;
+      },
+    ],
+    [
+      'the headline',
+      (doc: ReturnType<typeof fixtureDocument>, text: Record<string, string>) => {
+        doc.profile.headline = text;
+      },
+    ],
+  ])('refuses %s in more languages than a CV can have', (_where, put) => {
+    const doc = fixtureDocument();
+    put(doc, languages(100));
+    expect(parseDocument(doc).ok).toBe(true);
+    put(doc, languages(101));
+    expect(parseDocument(doc).ok).toBe(false);
+  });
+
+  it('refuses a label too long to repeat beside every value', () => {
+    const doc = fixtureDocument();
+    doc.sections[0]!.fields[0]!.label = { en: 'x'.repeat(500) };
+    expect(parseDocument(doc).ok).toBe(true);
+    doc.sections[0]!.fields[0]!.label = { en: 'x'.repeat(501) };
+    expect(parseDocument(doc).ok).toBe(false);
+  });
+
+  it('draws a section once, however many times the order names it', () => {
+    const doc = fixtureDocument();
+    const variant = doc.variants[0]!;
+    const once = resolveCv(doc, { ...variant, sectionOrder: ['skills'] }).sections.map((s) => s.id);
+    const many = resolveCv(doc, { ...variant, sectionOrder: Array.from({ length: 1000 }, () => 'skills') });
+    expect(once[0]).toBe('skills');
+    expect(many.sections.map((s) => s.id)).toEqual(once);
+  });
+
+  it('keeps file properties short, whatever their placeholders add up to', () => {
+    const doc = fixtureDocument();
+    const { locale } = doc.variants[0]!;
+    doc.profile.name = 'x'.repeat(1_000_000);
+    doc.metadata.title = { [locale]: '{nombre}'.repeat(100_000) };
+    doc.metadata.keywords = { [locale]: Array.from({ length: 1000 }, () => '{nombre}') };
+    const { title, keywords } = variantMetadata(doc, doc.variants[0]!, locale);
+    expect(title.length).toBeLessThanOrEqual(10_000);
+    expect(keywords.join('').length).toBeLessThan(1_000_000);
+  });
+
+  it.each(['-', '.', '/', ' '])('names files and links in linear time with a long run of "%s"', (char) => {
+    const run = `a${char.repeat(300_000)}b`;
+    const started = performance.now();
+    renderFilename('CV_{nombre}', { name: run, variant: 'v', locale: 'en', theme: 't', ext: 'pdf' });
+    const doc = fixtureDocument();
+    doc.profile.links = [{ id: 'l', label: 'x', url: `https://example.com/${run}` }];
+    toJsonResume(resolveCv(doc, doc.variants[0]!));
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+});
+
 describe('SA-20261223-26: a file under the limit whose project is over it', () => {
   const FEW = '["__MANY__"]';
 
@@ -317,6 +392,18 @@ describe('SA-20261223-26: a file under the limit whose project is over it', () =
     const result = await store.importFile(file);
     expect(result).toMatchObject({ status: 'error', reason: 'tooLarge' });
     expect(await store.load()).toEqual({ status: 'empty' });
+  });
+
+  it('measures the project as it is written, so its own file can be imported again (found in review)', async () => {
+    // Few characters each, but one line of the file per bullet.
+    const doc = fixtureDocument();
+    doc.sections[0]!.items[0]!.values.x = { en: Array.from({ length: 40_000 }, () => '') };
+    doc.profile.name = 'x'.repeat(MAX_DOCUMENT_BYTES - 300_000);
+    expect(JSON.stringify(doc).length).toBeLessThan(MAX_DOCUMENT_BYTES);
+    expect(parseDocument(doc).ok).toBe(false);
+    doc.profile.name = 'x'.repeat(MAX_DOCUMENT_BYTES - 1_500_000);
+    await store.save(doc);
+    expect(await store.importFile(store.cvPath)).toMatchObject({ status: 'imported' });
   });
 
   it('never saves what could not be loaded again', async () => {

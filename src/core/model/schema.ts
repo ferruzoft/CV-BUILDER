@@ -29,7 +29,10 @@ export const MAX_SECTIONS = 100;
 export const MAX_SECTION_FIELDS = 100;
 export const MAX_SELECT_OPTIONS = 500;
 export const MAX_RATING_LEVELS = 50;
+/** Languages of a CV, and so of any text in it. */
 export const MAX_LOCALES = 100;
+/** Characters of a label that is repeated beside every value it names: a field, an option, a rating level. */
+export const MAX_LABEL_LENGTH = 500;
 export const MAX_VARIANTS = 500;
 /** Text overrides of one variant. */
 export const MAX_TEXT_OVERRIDES = 2000;
@@ -74,8 +77,20 @@ function countValues(sections: readonly Section[], limit: number): number {
 // ---------------------------------------------------------------- primitives
 
 export const localeCodeSchema = z.string().regex(LOCALE_CODE_PATTERN, 'Invalid locale code');
-export const localizedTextSchema = z.record(localeCodeSchema, z.string());
-export const localizedListSchema = z.record(localeCodeSchema, z.array(z.string()).max(MAX_SECTION_ITEMS));
+
+const inFewLanguages = (value: Readonly<Record<string, unknown>>) => Object.keys(value).length <= MAX_LOCALES;
+const IN_FEW_LANGUAGES = { error: `A text in more than ${String(MAX_LOCALES)} languages` };
+
+export const localizedTextSchema = z
+  .record(localeCodeSchema, z.string())
+  .refine(inFewLanguages, IN_FEW_LANGUAGES);
+export const localizedListSchema = z
+  .record(localeCodeSchema, z.array(z.string()).max(MAX_SECTION_ITEMS))
+  .refine(inFewLanguages, IN_FEW_LANGUAGES);
+/** Text drawn once per value it names: see {@link MAX_LABEL_LENGTH}. */
+export const labelSchema = z
+  .record(localeCodeSchema, z.string().max(MAX_LABEL_LENGTH))
+  .refine(inFewLanguages, IN_FEW_LANGUAGES);
 export const partialDateSchema = z.string().regex(PARTIAL_DATE_PATTERN, 'Expected yyyy or yyyy-mm');
 export const dateRangeSchema = z.strictObject({
   start: partialDateSchema.nullable(),
@@ -134,13 +149,13 @@ export type FieldRole = (typeof FIELD_ROLES)[number];
 
 export const selectOptionSchema = z.strictObject({
   id: idSchema,
-  label: localizedTextSchema,
+  label: labelSchema,
 });
 
 export const fieldDefinitionSchema = z
   .strictObject({
     id: idSchema,
-    label: localizedTextSchema,
+    label: labelSchema,
     type: z.enum(FIELD_TYPES),
     translatable: z.boolean(),
     required: z.boolean(),
@@ -279,7 +294,7 @@ export const documentMetadataSchema = z.strictObject({
 export const ratingLevelSchema = z.strictObject({
   id: idSchema,
   min: z.number().min(0).max(5),
-  label: localizedTextSchema,
+  label: labelSchema,
 });
 
 // ---------------------------------------------------------------- variants
@@ -416,9 +431,9 @@ export type CvDocument = z.infer<typeof cvDocumentSchema>;
 /** Largest document, serialized, that the app imports or accepts over IPC (5 MB: far more than any CV). */
 export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
 
-/** True when `value`, serialized, is no larger than a document may be. */
+/** True when `value`, written as the app writes its files (indented), is no larger than a file it imports may be. */
 export function withinDocumentSize(value: unknown): boolean {
-  return new TextEncoder().encode(JSON.stringify(value)).length <= MAX_DOCUMENT_BYTES;
+  return new TextEncoder().encode(JSON.stringify(value, null, 2)).length <= MAX_DOCUMENT_BYTES;
 }
 
 export const TOO_LARGE_MESSAGE = `The document is larger than ${String(MAX_DOCUMENT_BYTES)} bytes`;

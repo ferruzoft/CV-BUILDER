@@ -295,7 +295,8 @@ export function resolveCv(doc: CvDocument, variant: Variant, options: ResolveOpt
   }
 
   // ------------------------------------------------------------ sections
-  const order = variant.sectionOrder ?? [];
+  // Each section once, however many times a file's order names it (SA-20261223-25).
+  const order = [...new Set(variant.sectionOrder ?? [])];
   const sections = [
     ...order.map((id) => doc.sections.find((s) => s.id === id)).filter((s): s is Section => s !== undefined),
     ...doc.sections.filter((s) => !order.includes(s.id)),
