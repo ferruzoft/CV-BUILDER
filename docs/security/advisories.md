@@ -10,7 +10,7 @@ taken (`security-fix` skill). "Ships" means the package is inside the installed 
 | 2026-12-23 | `plist` 3.1.0       | GHSA-rwwr-mcmf-whxp — recursion in the binary plist parser                                                                                       | high     | no                | no                             | not affected | range corrected to 5.0.0 the same day |
 | 2026-12-23 | `minimatch` 10.2.6  | GHSA-g3hv-75wg-m249 (ReDoS), GHSA-c859-jr93-m5j4 (`escape()`)                                                                                    | moderate | no                | no                             | wait         |                                       |
 | 2026-12-23 | `semver` 7.7.4      | GHSA-rfgr-cjwv-66j6 — ReDoS in range parsing                                                                                                     | moderate | no                | no                             | wait         |                                       |
-| 2026-12-23 | NSIS 3.0.4.1 (tool) | CVE-2025-43715 (fixed in 3.11), CVE-2023-37378 (fixed in 3.09) — temporary and uninstaller folders open to other local accounts                  | high     | in the installers | only when run with more rights | wait         |                                       |
+| 2026-12-23 | NSIS 3.0.4.1 (tool) | CVE-2025-43715 (fixed in 3.11), CVE-2023-37378 (fixed in 3.09) — temporary and uninstaller folders open to other local accounts                  | high     | in the installers | only when run with more rights | fixed        | 0.1.3 (NSIS 3.12, ADR 0043)           |
 
 **2026-12-23 — the electron-builder chain.** `npm audit` listed 10 packages in the morning and lists 8 since the `plist`
 advisory was corrected to 5.0.0 only (`@electron/universal`, `app-builder-lib`, `dmg-builder`, `electron-builder`,
@@ -34,3 +34,6 @@ without extra rights, unless the person chooses "for all users".
 - **Not now**: the newer set (`toolsets.nsis`, NSIS 3.12) is marked beta in electron-builder, and a change of the tool that
   builds the installer needs the installer, the update, the uninstaller and the portable tried again on a clean computer.
 - **Next version**: try it first thing with `deps-upgrade` (backlog item 34), or when electron-builder makes it the default.
+- **Done 2026-12-24, for 0.1.3** (ADR 0043): the installers, the uninstaller and the portable are built with NSIS 3.12, which also
+  closes a third hole (3.12's own, about elevated installers). `check-release` refuses an older one. The installers of 0.1.2
+  and earlier stay as they were published.

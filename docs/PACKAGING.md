@@ -13,8 +13,8 @@ Output goes to `release/<version>/` (git-ignored).
 **Release builds and test builds differ (ADR 0035).** `dist:*` builds with `electron-vite build --mode release` and the
 fuses in `electron-builder.yml`: the Node inspector is off and the `CV_BUILDER_E2E_*` variables are ignored. Its last
 step, `node scripts/check-release.mjs`, reads every unpacked app under `release/<version>/` and fails if a binary's
-fuses differ from the file (or the inspector, Node options or run-as-node are on) or if the bundle was built with the
-test hooks. Playwright cannot attach to such a build. The packaged E2E therefore runs on a **test build** that is never
+fuses differ from the file (or the inspector, Node options or run-as-node are on), if the bundle was built with the
+test hooks, or if an installer or the portable was built with an NSIS older than 3.12 (ADR 0043). Playwright cannot attach to such a build. The packaged E2E therefore runs on a **test build** that is never
 published: `npm run build` plus
 `npx electron-builder --dir -c.electronFuses.enableNodeCliInspectArguments=true`, which the `verify` skill's
 `package-e2e.sh` does and then deletes.
@@ -36,6 +36,10 @@ target with our own script, `build/portable.nsi`, configured in `electron-builde
 small window with a moving bar, in the language of Windows, until the app has a window of its own. zlib instead of
 lzma makes the file about 180 MB instead of 130, and it opens in less than half the time.
 
+**NSIS** (ADR 0043): `toolsets.nsis` in `electron-builder.yml` chooses 3.12 instead of electron-builder's old default, and the
+hook `scripts/nsis-compiler.mjs` lets it run on Windows. When electron-builder is upgraded past 26.18.1, look whether its
+notes say that the Windows compiler is launched directly (issue 10689): then remove the hook and its line.
+
 **Updating** (ADR 0038): the installer says which version it replaces and that the CVs stay; the app says it once, on the
 first start of another version (`<userData>/versions.json`). `npm run check:update` proves that updating and
 uninstalling leave the data alone, with test installers under another name. The app always gets a folder of its own, because
@@ -46,7 +50,7 @@ uninstalling deletes that folder whole: a silent install into one with other fil
 1. The whole E2E battery on a packaged **test build** (temporary data folders, the real data is never used):
    `bash .claude/skills/verify/scripts/package-e2e.sh`.
 2. `npm run dist:win` → `CV-Builder-<v>-setup-x64.exe`, `-setup-arm64.exe`, `-portable-x64.exe`; it ends with
-   `check-release` (fuses, test hooks off).
+   `check-release` (fuses, test hooks off, a current NSIS).
 3. Silent install into a throw-away folder (per user, no admin rights):
    `CV-Builder-<v>-setup-x64.exe /S /D=C:\path\to\temp\install` (the `/D=` path last, without quotes).
 4. Smoke test of the installed app and of the portable `.exe` with `CV_BUILDER_USER_DATA` pointing to a temp folder

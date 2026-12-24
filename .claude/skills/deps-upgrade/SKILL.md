@@ -31,6 +31,9 @@ Constraints already decided (re-check them, do not silently undo them):
 - `@types/node` matches the Node bundled in Electron (24.x for Electron 45).
 - `@cantoo/pdf-lib` instead of the unmaintained `pdf-lib` (ADR 0003).
 - `pdfjs-dist` is a devDependency (renderer bundle + tests; avoids packaging a native canvas).
+- NSIS 3.12 comes from electron-builder with a hook, `scripts/nsis-compiler.mjs`, that goes with the first version after
+  26.18.1 that launches the Windows compiler directly (ADR 0043). After any electron-builder upgrade: `npm run dist:win`
+  and `npm run check:update`.
 - electron-builder's audit findings are dev-only; each one and its decision is in `docs/security/advisories.md`.
 
 Target: $ARGUMENTS

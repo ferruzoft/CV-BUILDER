@@ -31,6 +31,12 @@ extraResources:
 asar: true
 publish: null
 
+# NSIS 3.12 instead of electron-builder's default 3.0.4.1, whose installers another account of the same computer could
+# use to gain rights (ADR 0043).
+toolsets:
+  nsis: 1.2.1
+artifactBuildStarted: ./scripts/nsis-compiler.mjs
+
 # Electron Fuses: compile-time switches baked into the binary.
 electronFuses:
   runAsNode: false
@@ -59,6 +65,8 @@ nsis:
   perMachine: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
+  # Would add elevate.exe, which raises rights for apps that update themselves. This one does not.
+  packElevateHelper: false
   artifactName: CV-Builder-${version}-setup-${arch}.${ext}
   # Refuses Windows older than 10 with a message in the system's language (ADR 0028).
   include: build/installer.nsh

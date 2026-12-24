@@ -12,4 +12,7 @@ export function readFuseWire(binary: Uint8Array): Fuse[];
 export function configuredFuses(yml: string): Record<string, boolean>;
 export function fuseProblems(wire: Fuse[], configured: Record<string, boolean>): string[];
 export function bundleProblems(asar: Uint8Array): string[];
+export const OLDEST_NSIS: string;
+export function configuredNsis(yml: string): string;
+export function installerProblems(exe: Uint8Array): string[];
 export function unknownFuses(wire: Fuse[], configured: Record<string, boolean>): string[];
