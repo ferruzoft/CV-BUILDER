@@ -117,7 +117,7 @@ describe('SA-20261223-02: JSON Resume import time', () => {
       work: Array.from({ length: 20_000 }, () => ({ name: 'a', position: 'a' })),
     } as Parameters<typeof fromJsonResume>[0];
     const started = performance.now();
-    const { document } = fromJsonResume(json);
+    const document = fromJsonResume(json);
     expect(performance.now() - started).toBeLessThan(1000);
     const ids = document.sections.flatMap((s) => s.items.map((i) => `${s.id}/${i.id}`));
     expect(new Set(ids).size).toBe(ids.length);

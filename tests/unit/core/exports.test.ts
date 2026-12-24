@@ -167,7 +167,7 @@ describe('JSON Resume', () => {
       interests: [{ name: 'Xadrez' }],
       meta: { language: 'pt' },
     });
-    const { document, skipped } = fromJsonResume(input);
+    const document = fromJsonResume(input);
     expect(parseDocument(document).ok).toBe(true);
     expect(document.locales).toEqual({ available: ['pt'], default: 'pt' });
     expect(document.profile.location).toEqual({ pt: 'Porto, PT' });
@@ -176,7 +176,6 @@ describe('JSON Resume', () => {
     const skills = document.sections.find((s) => s.id === 'skills')?.items;
     expect(skills?.map((s) => s.values.rating)).toEqual([4, undefined]);
     expect(document.sections.some((s) => s.id === 'volunteer')).toBe(true);
-    expect(skipped).toEqual(['interests']);
   });
 
   it('normalizes dates', () => {

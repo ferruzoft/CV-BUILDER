@@ -28,8 +28,8 @@ export interface ProblemStep {
   name?: string;
 }
 
-export interface ImportProblem {
-  code: ProblemCode;
+/** Something to tell about a file, with its place in it. */
+export interface Located {
   params: ProblemParams;
   where: ProblemStep[];
   /** The place in the file: both from 1, as text editors count. Absent when the problem is not in the file's text. */
@@ -37,6 +37,10 @@ export interface ImportProblem {
   column?: number;
   /** The line itself, or the part of it near the place. */
   excerpt?: string;
+}
+
+export interface ImportProblem extends Located {
+  code: ProblemCode;
 }
 
 export interface ImportProblems {
@@ -274,7 +278,7 @@ function kindExpected(expected: string): ValueKind {
 }
 
 /** A value of the file inside a message: one line, and not all of a long one. Never what a list or a group holds. */
-function word(value: unknown): string {
+export function word(value: unknown): string {
   const text =
     typeof value === 'string'
       ? clipText(value, MAX_WORD * 4)
@@ -310,7 +314,7 @@ function nameOf(value: unknown): string | undefined {
   return undefined;
 }
 
-function steps(json: unknown, path: JsonPath): ProblemStep[] {
+export function steps(json: unknown, path: JsonPath): ProblemStep[] {
   return path.map((step, i) => {
     if (typeof step === 'string') return { key: word(step) };
     const name = nameOf(valueAt(json, path.slice(0, i + 1)));
@@ -319,7 +323,7 @@ function steps(json: unknown, path: JsonPath): ProblemStep[] {
 }
 
 /** The place, without the line when it only has brackets: they say nothing. */
-function placeOf(text: string, offset: number): Pick<ImportProblem, 'line' | 'column' | 'excerpt'> {
+export function placeOf(text: string, offset: number): Pick<Located, 'line' | 'column' | 'excerpt'> {
   const { line, column, excerpt } = placeAt(text, offset);
   return { line, column, ...(/[^\s{}[\],]/.test(excerpt) ? { excerpt } : {}) };
 }
