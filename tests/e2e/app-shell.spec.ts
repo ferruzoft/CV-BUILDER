@@ -104,6 +104,8 @@ test('web preferences are hardened', async () => {
     webSecurity: true,
     webviewTag: false,
   });
+  // What the preferences ask for is worth nothing when the whole app was started without a sandbox.
+  expect(await ctx.app.evaluate(({ app }) => app.commandLine.hasSwitch('no-sandbox'))).toBe(false);
 });
 
 test('a strict CSP is enforced (inline scripts are blocked)', async () => {
