@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { HistoryButtons } from './editor/HistoryButtons';
 import { ConfirmDialog } from './feedback/ConfirmDialog';
 import { Notices } from './feedback/Notices';
+import { ScreenBoundary } from './feedback/ScreenBoundary';
 import { SaveIndicator } from './editor/SaveIndicator';
 import { EditorScreen } from './screens/EditorScreen';
 import { ExportScreen } from './screens/ExportScreen';
@@ -21,6 +22,7 @@ import { TourOffer } from './tour/TourOffer';
 import { TourOverlay } from './tour/TourOverlay';
 import { useTour } from './tour/tour-store';
 import { startPreviewWindowSync, usePreviewWindow } from './preview/preview-window';
+import { failedCallMessage } from './feedback/failed-call';
 import { useFeedback } from './feedback/feedback-store';
 import { versionNotice } from './feedback/version-notice';
 
@@ -84,6 +86,19 @@ export function App() {
       stopFlush();
     };
   }, []);
+
+  // A call to main that failed and that its screen did not handle is still said (ADR 0036, SA-20261223-30).
+  useEffect(() => {
+    const onRejection = (e: PromiseRejectionEvent) => {
+      const message = failedCallMessage(e.reason);
+      if (message === null) return;
+      useFeedback.getState().notify({ kind: 'error', text: t('error.unexpected', { message }) });
+    };
+    window.addEventListener('unhandledrejection', onRejection);
+    return () => {
+      window.removeEventListener('unhandledrejection', onRejection);
+    };
+  }, [t]);
 
   useEffect(() => {
     if (phase === 'ready') adoptLegacyOutputSettings();
@@ -158,19 +173,21 @@ export function App() {
       <main className="app-main" id="main" tabIndex={-1}>
         <h1 className="app-main__title">{t(`nav.${active}`)}</h1>
         <NoticeBanner />
-        {active === 'home' ? (
-          <HomeScreen />
-        ) : active === 'editor' ? (
-          <EditorScreen />
-        ) : active === 'export' ? (
-          <ExportScreen />
-        ) : active === 'themes' ? (
-          <ThemesScreen />
-        ) : active === 'settings' ? (
-          <SettingsScreen />
-        ) : (
-          <VariantsScreen />
-        )}
+        <ScreenBoundary key={active}>
+          {active === 'home' ? (
+            <HomeScreen />
+          ) : active === 'editor' ? (
+            <EditorScreen />
+          ) : active === 'export' ? (
+            <ExportScreen />
+          ) : active === 'themes' ? (
+            <ThemesScreen />
+          ) : active === 'settings' ? (
+            <SettingsScreen />
+          ) : (
+            <VariantsScreen />
+          )}
+        </ScreenBoundary>
       </main>
       <TourOffer />
       <TourOverlay />

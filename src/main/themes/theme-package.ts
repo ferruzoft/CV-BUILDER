@@ -25,6 +25,7 @@ import type { RatingIcon } from '@core/rating/icon';
 import { themeManifestSchema, type Theme, type ThemeManifest } from '@core/themes/manifest';
 import { firstStylesheetProblem, upgradeLegacyStylesheet } from '@core/themes/stylesheet-policy';
 import { atomicWriteFile, toPrettyJson } from '../storage/atomic-write';
+import { zipEntryCount } from '../storage/zip-entries';
 import { MAX_STYLESHEET_BYTES } from './theme-registry';
 import { describeError } from '../error-text';
 
@@ -176,9 +177,12 @@ function readEntryBytes(file: JSZip.JSZipObject, maxBytes: number): Promise<Buff
 
 async function readZip(path: string): Promise<ThemeFiles | ThemeImportError> {
   if ((await stat(path)).size > MAX_ZIP_BYTES) return error('tooLarge', 'The theme file is too large.');
+  const bytes = await readFile(path);
+  // Folders count as entries too, so this is only a first, generous limit (SA-20261223-33).
+  if ((zipEntryCount(bytes) ?? 0) > MAX_ENTRIES * 3) return error('invalid', 'Too many files for a theme.');
   let zip: JSZip;
   try {
-    zip = await JSZip.loadAsync(await readFile(path));
+    zip = await JSZip.loadAsync(bytes);
   } catch {
     return error('corrupt', 'Not a zip file.');
   }

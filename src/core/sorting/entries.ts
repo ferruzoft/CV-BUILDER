@@ -3,7 +3,8 @@
  * date descending. Entries without dates keep their relative order after dated ones.
  * Sections with `sortMode: 'manual'` keep the array order instead.
  */
-import { dateSortKey, type DateRange } from '../dates/partial-date';
+import { asDateRange, dateSortKey } from '../dates/partial-date';
+import { itemValue } from '../model/item-value';
 import type { FieldDefinition, Section, SectionItem } from '../model/schema';
 
 const CURRENT = Number.POSITIVE_INFINITY;
@@ -13,26 +14,22 @@ interface Keys {
   start: number;
 }
 
-function isRange(value: unknown): value is DateRange {
-  return typeof value === 'object' && value !== null && 'start' in value && 'end' in value;
-}
-
 /**
  * Sort keys from the first dateRange field (a range `end: null` = current → sorts first),
  * otherwise from the first date field (a single date counts as both start and end).
  */
 function keysFor(item: SectionItem, fields: readonly FieldDefinition[]): Keys | null {
   for (const field of fields) {
-    const value = item.values[field.id];
-    if (field.type === 'dateRange' && isRange(value)) {
+    const range = field.type === 'dateRange' ? asDateRange(itemValue(item, field.id)) : null;
+    if (range) {
       return {
-        end: value.end === null ? CURRENT : dateSortKey(value.end, 'end'),
-        start: value.start === null ? Number.NEGATIVE_INFINITY : dateSortKey(value.start, 'start'),
+        end: range.end === null ? CURRENT : dateSortKey(range.end, 'end'),
+        start: range.start === null ? Number.NEGATIVE_INFINITY : dateSortKey(range.start, 'start'),
       };
     }
   }
   for (const field of fields) {
-    const value = item.values[field.id];
+    const value = itemValue(item, field.id);
     if (field.type === 'date' && typeof value === 'string') {
       const key = dateSortKey(value, 'end');
       if (!Number.isNaN(key)) return { end: key, start: dateSortKey(value, 'start') };

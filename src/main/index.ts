@@ -17,7 +17,13 @@ import { checkStartup } from './system/startup-check';
 import { reportStartupProblems } from './system/startup-dialogs';
 import { noteVersion, type VersionChange } from './system/version-marker';
 import { messageLanguage } from '@shared/startup-messages';
-import { applySessionSecurity, hardenAllWebContents, openManualLink, secureWebPreferences } from './security';
+import {
+  applySessionSecurity,
+  disconnectFromNetwork,
+  hardenAllWebContents,
+  openManualLink,
+  secureWebPreferences,
+} from './security';
 import { openSplash, type Splash } from './splash-window';
 import { testHook } from './test-hooks';
 
@@ -34,6 +40,9 @@ const forcedScale = testHook('CV_BUILDER_E2E_SCALE');
 if (forcedScale !== undefined && /^\d+(\.\d+)?$/.test(forcedScale)) {
   app.commandLine.appendSwitch('force-device-scale-factor', forcedScale);
 }
+
+// Offline by construction; the dev server is the only host the app ever needs.
+if (devServerUrl === undefined) disconnectFromNetwork();
 
 // Every renderer is sandboxed, regardless of per-window options.
 app.enableSandbox();

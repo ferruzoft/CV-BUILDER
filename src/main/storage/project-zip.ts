@@ -22,6 +22,7 @@ import { addFontFamily, loadUserFonts, MAX_FONT_FILE_BYTES } from '../fonts/font
 import { adoptIcon, loadUserIcons, MAX_ICON_FILE_BYTES } from '../icons/icon-library';
 import { MAX_STYLESHEET_BYTES } from '../themes/theme-registry';
 import { atomicWriteFile } from './atomic-write';
+import { zipEntryCount } from './zip-entries';
 import { MAX_IMPORT_BYTES, type ImportResult, type ProjectStore } from './project-store';
 import { describeError } from '../error-text';
 
@@ -34,23 +35,6 @@ const MAX_THEME_FILE = 1024 * 1024;
 const THEME_FILE = /^themes\/([a-z0-9][a-z0-9-]*)\/([\w.-]+)$/;
 const FONT_FILE = /^fonts\/([a-z0-9][a-z0-9-]*)\/([\w.-]+\.ttf)$/i;
 const ICON_ENTRY = /^icons\/([a-z0-9][a-z0-9-]*)\.json$/;
-
-/**
- * Number of entries an archive declares in its end-of-central-directory record, read from its last bytes (65535
- * for Zip64, which a project zip never needs); null when there is no such record. Lets an archive of 100 000 empty entries be refused before
- * the zip library parses its whole directory (SA-20261223-19).
- */
-export function zipEntryCount(bytes: Uint8Array): number | null {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const lowest = Math.max(0, bytes.length - 22 - 0xffff);
-  for (let at = bytes.length - 22; at >= lowest; at--) {
-    if (view.getUint32(at, true) === 0x06054b50) {
-      // 0xffff also marks Zip64; either way more than a project zip may hold (found in review).
-      return view.getUint16(at + 10, true);
-    }
-  }
-  return null;
-}
 
 export async function exportProjectZip(
   store: ProjectStore,

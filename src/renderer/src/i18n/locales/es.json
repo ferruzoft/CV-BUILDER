@@ -61,7 +61,13 @@
     "io": "No se pudo leer el archivo del proyecto."
   },
   "error": {
-    "unexpected": "Algo salió mal: {{message}}"
+    "unexpected": "Algo salió mal: {{message}}",
+    "screen": {
+      "title": "Esta pantalla no se pudo mostrar.",
+      "body": "Algo en el CV lo impidió. No se cambió nada. Puedes deshacer el último cambio, o restaurar una copia de seguridad o importar un proyecto en Ajustes.",
+      "retry": "Intentar de nuevo",
+      "settings": "Abrir Ajustes"
+    }
   },
   "confirm": {
     "cancel": "Cancelar",
@@ -393,6 +399,7 @@
     "metaWarnings": "{{count}} por revisar"
   },
   "themes": {
+    "notDeleted": "No se pudo eliminar el tema «{{name}}».",
     "loading": "Cargando temas…",
     "available": "Temas disponibles",
     "source": {

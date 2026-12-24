@@ -61,7 +61,13 @@
     "io": "Não foi possível ler o arquivo do projeto."
   },
   "error": {
-    "unexpected": "Algo deu errado: {{message}}"
+    "unexpected": "Algo deu errado: {{message}}",
+    "screen": {
+      "title": "Não foi possível mostrar esta tela.",
+      "body": "Algo no currículo impediu. Nada foi alterado. Você pode desfazer a última alteração, ou restaurar uma cópia de segurança ou importar um projeto nas Configurações.",
+      "retry": "Tentar de novo",
+      "settings": "Abrir Configurações"
+    }
   },
   "confirm": {
     "cancel": "Cancelar",
@@ -393,6 +399,7 @@
     "metaWarnings": "{{count}} para revisar"
   },
   "themes": {
+    "notDeleted": "Não foi possível excluir o tema “{{name}}”.",
     "loading": "Carregando temas…",
     "available": "Temas disponíveis",
     "source": {

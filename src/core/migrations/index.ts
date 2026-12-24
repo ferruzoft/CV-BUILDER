@@ -16,7 +16,7 @@ export type MigrationResult =
   | { ok: true; document: CvDocument; fromVersion: number; migrated: boolean }
   | {
       ok: false;
-      error: 'notAnObject' | 'unknownVersion' | 'newerVersion' | 'invalid';
+      error: 'notAnObject' | 'unknownVersion' | 'newerVersion' | 'tooLarge' | 'invalid';
       message: string;
       issues?: ValidationIssue[];
     };
@@ -61,6 +61,8 @@ export function migrateToCurrent(input: unknown): MigrationResult {
 
   const parsed = parseDocument(current);
   if (!parsed.ok) {
+    const tooLarge = parsed.issues.find((issue) => issue.code === 'tooLarge');
+    if (tooLarge) return { ok: false, error: 'tooLarge', message: tooLarge.message };
     return {
       ok: false,
       error: 'invalid',

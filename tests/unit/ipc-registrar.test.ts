@@ -52,6 +52,13 @@ describe('IPC gate by window (ADR 0025)', () => {
     handle(IpcChannel.PreviewWindowCurrent, () => null, ['preview']);
   });
 
+  it("a reply that does not match its contract is a short message, not the validator's output (SA-20261223-30)", async () => {
+    createIpcRegistrar(undefined)(IpcChannel.PreviewWindowOpen, () => ({ ok: 'no' }) as never);
+    await expect(call(IpcChannel.PreviewWindowOpen, main)).rejects.toThrow(
+      /^Invalid reply for IPC "[\w:-]+"$/,
+    );
+  });
+
   it('serves each window only the channels it may use (by default the main window alone)', async () => {
     await expect(call(IpcChannel.PreviewWindowOpen, main)).resolves.toEqual({ ok: true });
     await expect(

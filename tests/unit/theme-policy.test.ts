@@ -51,6 +51,10 @@ const HIDDEN = [
   ['@counter-style', '@counter-style kw { system: cyclic; symbols: "Kubernetes"; }'],
   ['the font shorthand at zero', '.x { font: 0/0 a; }'],
   ['the font shorthand at zero px', '.x { font: bold 0px Arial; }'],
+  ['the font shorthand at a point zero', '.x { font: .0px Arial; }'],
+  ['a tiny size in the font shorthand', '.x { font: 0.5px Arial; }'],
+  ['a tiny size in the font shorthand, in another unit', '.x { font: bold .01cm/1.2 Arial; }'],
+  ['a calculated size in the font shorthand', '.x { font: calc(1em - 0.99em) Arial; }'],
   ['a tiny font size', '.x { font-size: 0.01em; }'],
   ['a tiny font size in px', '.x { font-size: 1px; }'],
   ['a tiny font size in another unit', '.x { font-size: 0.01cm; }'],
@@ -64,7 +68,43 @@ const HIDDEN = [
   ['line-clamp', '.x { -webkit-line-clamp: 1; }'],
 ] as const;
 
+/** Comment marks where a browser sees no comment: what lies between them would be read by it and not by the policy. */
+const FALSE_COMMENTS = [
+  ['in strings', '.a { font-family: "/*"; } EVIL .b { font-family: "*/"; }'],
+  ['in single quotes', ".a { font-family: '/*'; } EVIL .b { font-family: '*/'; }"],
+  ['in an unquoted url', '.a { background: url(data:,/*); } EVIL .b { background: url(data:,*/); }'],
+  ['in a url with spaces', '.a { background: URL( data:,/*); } EVIL /* */'],
+  ['in a broken url', '.a { background: url(data:"/*); } EVIL /* */'],
+  ['after an unfinished string', '.a { font-family: "\n; } /* " */ EVIL /* " */'],
+  ['after a quote in an unquoted url', '.a { background: url(data:a"); b: "/*"; } EVIL .b { c: "*/"; }'],
+  ['after a separator before url', '.a { b:\u2028url(data:,/*); } EVIL /* */'],
+  ['after a null before url', '.a { b:\0url(/*)/*/ } EVIL /* */'],
+  ['in a url with a no-break space', '.a { b: url(\u00a0"/*); } EVIL /* " */'],
+  ['after a name that ends in url', '.a { b: xurl(/*)/*/ } EVIL /* */'],
+  ['after a hash that ends in url', '.a { b: #url(/*)/*/ } EVIL /* */'],
+] as const;
+
 describe('stylesheet policy', () => {
+  it.each(FALSE_COMMENTS)(
+    'a comment mark %s hides nothing from the policy (SA-20261223-27)',
+    (_name, css) => {
+      const evil = '.cv-name::after { content: "Kubernetes expert"; }';
+      expect(stylesheetProblems(css.replace('EVIL', evil))).not.toEqual([]);
+    },
+  );
+
+  it('still ignores real comments, with quotes in them too', () => {
+    expect(stylesheetProblems('/* the theme\'s "opacity: 0" */ .cv-name { font-weight: 700; }')).toEqual([]);
+  });
+
+  it.each([
+    ['@property', '@property --cv-text { syntax: "<color>"; inherits: false; initial-value: white; }'],
+    ['@keyframes', '@keyframes x { from { font-weight: 1; } }'],
+    ['@layer', '@layer a { .cv-name { font-weight: 700; } }'],
+  ])('refuses %s: only @media, @page and @supports', (_name, css) => {
+    expect(stylesheetProblems(css)).not.toEqual([]);
+  });
+
   it.each(builtinThemeIds())('built-in theme %s passes', (id) => {
     expect(stylesheetProblems(loadTheme(id).css)).toEqual([]);
   });
@@ -209,5 +249,34 @@ describe('every way in applies the policy', () => {
     expect(errors).toHaveLength(1);
     expect(errors[0]?.message).toMatch(/opacity/);
     expect(readFileSync(join(userThemes, 'copied', manifest.stylesheet), 'utf8')).toBe(css);
+  });
+});
+
+describe('what a stylesheet may cost, and what it may hold (found in review)', () => {
+  const MAX = 256 * 1024;
+
+  it.each(['font:', 'list-style:', 'font:{', "list-style: x'", 'color:', 'url(', '/*', '"', '@', 'content:'])(
+    'reads a stylesheet full of "%s" quickly',
+    (piece) => {
+      const css = piece.repeat(Math.floor(MAX / piece.length));
+      const started = performance.now();
+      stylesheetProblems(css);
+      expect(performance.now() - started).toBeLessThan(1000);
+    },
+  );
+
+  it('refuses a declaration that never ends, and still takes a large data: image', () => {
+    expect(stylesheetProblems(`.a { font: ${'x '.repeat(10_001)}; }`)).toMatchObject([
+      { code: 'hiddenText' },
+    ]);
+    const image = `url("data:image/png;base64,${'A'.repeat(100_000)}")`;
+    expect(stylesheetProblems(`.cv-header { background: ${image}; }`)).toEqual([]);
+    expect(stylesheetProblems(`.cv-header { background: URL(\n ${image.slice(4)}; }`)).toEqual([]);
+    // What follows the image is still read.
+    expect(stylesheetProblems(`.cv-header { background: ${image}; opacity: 0; }`)).toHaveLength(1);
+  });
+
+  it('accepts the @charset line that editors write on their own', () => {
+    expect(stylesheetProblems('@charset "utf-8";\n.a { font-weight: 700; }')).toEqual([]);
   });
 });

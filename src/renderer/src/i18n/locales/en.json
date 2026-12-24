@@ -61,7 +61,13 @@
     "io": "The project file could not be read."
   },
   "error": {
-    "unexpected": "Something went wrong: {{message}}"
+    "unexpected": "Something went wrong: {{message}}",
+    "screen": {
+      "title": "This screen could not be shown.",
+      "body": "Something in the CV stopped it. Nothing was changed. You can undo the last change, or restore a backup or import a project in Settings.",
+      "retry": "Try again",
+      "settings": "Open Settings"
+    }
   },
   "confirm": {
     "cancel": "Cancel",
@@ -393,6 +399,7 @@
     "metaWarnings": "{{count}} to review"
   },
   "themes": {
+    "notDeleted": "The theme “{{name}}” could not be deleted.",
     "loading": "Loading themes…",
     "available": "Available themes",
     "source": {

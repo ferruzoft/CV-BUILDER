@@ -1,6 +1,8 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { textWithFallback } from '@core/i18n/locales';
+import { textWithFallback, type LocalizedText } from '@core/i18n/locales';
+import { isRecord } from '@core/util/text';
+import { itemValue } from '@core/model/item-value';
 import type { CvDocument, RatingStyle, Variant } from '@core/model/schema';
 import {
   addVariant,
@@ -527,11 +529,7 @@ function VariantContent({ doc, variant, locale }: { doc: CvDocument; variant: Va
                           o.fieldId === summaryField.id,
                       )?.value[locale] ?? ''
                     }
-                    placeholder={textWithFallback(
-                      summaryItem.values[summaryField.id] as Record<string, string> | undefined,
-                      locale,
-                      fallback,
-                    )}
+                    placeholder={summaryText(itemValue(summaryItem, summaryField.id), locale, fallback)}
                     onChange={(e) => {
                       const value = e.target.value;
                       apply((d) =>
@@ -554,6 +552,12 @@ function VariantContent({ doc, variant, locale }: { doc: CvDocument; variant: Va
       </ol>
     </section>
   );
+}
+
+/** The summary as the document has it: one text, or one per language. */
+function summaryText(value: unknown, locale: string, fallback: string): string {
+  if (typeof value === 'string') return value;
+  return isRecord(value) ? textWithFallback(value as LocalizedText, locale, fallback) : '';
 }
 
 function VariantCompare({ doc, variant, locale }: { doc: CvDocument; variant: Variant; locale: string }) {

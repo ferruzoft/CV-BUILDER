@@ -110,7 +110,7 @@ export function setVariantSectionLimit(
 /** Section ids in the order this variant shows them. */
 export function variantSectionOrder(doc: CvDocument, v: Variant): string[] {
   const ids = doc.sections.map((s) => s.id);
-  const listed = (v.sectionOrder ?? []).filter((s) => ids.includes(s));
+  const listed = [...new Set(v.sectionOrder ?? [])].filter((s) => ids.includes(s));
   return [...listed, ...ids.filter((s) => !listed.includes(s))];
 }
 

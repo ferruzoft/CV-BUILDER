@@ -37,11 +37,22 @@ export function ratingAltText(
   return `${ratingAccessibleText(rating, locale)}${unit ? ` ${unit}` : ''}`;
 }
 
-/** Hidden <svg> with shared gradients; include once per document. */
-export const RATING_DEFS =
-  '<svg class="cv-defs" width="0" height="0" aria-hidden="true" focusable="false">' +
-  '<defs><linearGradient id="cv-half"><stop offset="50%" style="stop-color:var(--cv-star)"/>' +
-  '<stop offset="50%" style="stop-color:var(--cv-star-empty)"/></linearGradient></defs></svg>';
+/**
+ * Hidden <svg> with what the graphics share: the gradient of a half unit and the shapes of the CV's icon, without a
+ * colour of their own. Include it once per document.
+ */
+export function ratingDefs(icon?: ResolvedRatingIcon): string {
+  // The path data passed the icon schema (only M/L/C/Z and numbers).
+  const shapes = (icon?.shapes ?? []).map(
+    (s) => `<path d="${esc(s.d)}"${s.evenOdd ? ' fill-rule="evenodd"' : ''}/>`,
+  );
+  return (
+    '<svg class="cv-defs" width="0" height="0" aria-hidden="true" focusable="false">' +
+    '<defs><linearGradient id="cv-half"><stop offset="50%" style="stop-color:var(--cv-star)"/>' +
+    '<stop offset="50%" style="stop-color:var(--cv-star-empty)"/></linearGradient>' +
+    `${icon ? `<g id="cv-icon">${shapes.join('')}</g>` : ''}</defs></svg>`
+  );
+}
 
 function stars(rating: ResolvedRating): string {
   const parts = starParts(rating.value, rating.max);
@@ -77,25 +88,18 @@ function dots(rating: ResolvedRating): string {
 }
 
 /**
- * The user's icon (ADR 0024), one per unit, each in a nested <svg> viewport that clips it to its box (no ids,
- * so no clashes between graphics). A half unit is the icon in the empty colour with its left half drawn again
- * in the full colour, clipped by a viewport half as wide.
- * The path data passed the icon schema (only M/L/C/Z and numbers).
+ * The user's icon (ADR 0024), one per unit, each in a nested <svg> viewport that clips it to its box. A half unit is
+ * the icon in the empty colour with its left half drawn again in the full colour, clipped by a viewport half as wide.
+ * Its shapes are in the document once (`ratingDefs`): a CV may have hundreds of units.
  */
 function icons(rating: ResolvedRating, icon: ResolvedRatingIcon): string {
   const parts = starParts(rating.value, rating.max);
   const step = icon.width + 4;
-  const shapes = (color: string) =>
-    icon.shapes
-      .map(
-        (s) => `<path d="${esc(s.d)}"${s.evenOdd ? ' fill-rule="evenodd"' : ''} style="fill:var(${color})"/>`,
-      )
-      .join('');
   // Each unit is clipped to its own box, as in the Word picture: shapes reaching past the icon's viewBox
   // would otherwise paint over the gap and the next unit (found in review).
   const unit = (x: number, w: number, color: string) =>
     `<svg x="${String(x)}" y="0" width="${String(w)}" height="24" viewBox="0 0 ${String(w)} 24" overflow="hidden">` +
-    `${shapes(color)}</svg>`;
+    `<use href="#cv-icon" style="fill:var(${color})"/></svg>`;
   const out: string[] = [];
   for (let i = 0; i < rating.max; i++) {
     const x = i * step;

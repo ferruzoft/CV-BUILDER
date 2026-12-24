@@ -10,7 +10,7 @@ import type { ResolvedCv, ResolvedItem, ResolvedLink, ResolvedSection } from '..
 import { defaultDisplay, type DisplayMode, type Theme } from '../themes/manifest';
 import { BASE_CSS, PAGE_DIMENSIONS_MM, pageCss, tokenCss } from './base-css';
 import { cssIdent, esc } from './escape';
-import { RATING_DEFS, ratingMarkup } from './rating-graphics';
+import { ratingDefs, ratingMarkup } from './rating-graphics';
 
 export interface HtmlRenderOptions {
   /** @font-face CSS for the theme font (URLs differ for printing vs standalone HTML). */
@@ -283,6 +283,6 @@ export function renderHtml(cv: ResolvedCv, theme: Theme, options: HtmlRenderOpti
     // Everything inside <style> goes through safeCss: none of it may close the element.
     `<style>${safeCss(options.fontFaces)}\n${safeCss(tokenCss(m))}\n${pageCss(m, cv.pageSize)}\n${BASE_CSS}\n` +
     `@media screen{.cv-sheet{width:${width}mm}}\n${safeCss(theme.css)}\n${safeCss(options.extraCss ?? '')}</style>` +
-    `</head><body class="${classes.join(' ')}">${RATING_DEFS}<div class="cv-sheet">${body}</div></body></html>`
+    `</head><body class="${classes.join(' ')}">${ratingDefs(cv.ratingIcon)}<div class="cv-sheet">${body}</div></body></html>`
   );
 }

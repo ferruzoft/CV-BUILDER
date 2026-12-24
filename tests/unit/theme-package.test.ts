@@ -10,7 +10,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import JSZip from 'jszip';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { exportThemePackage, importThemePackage, THEME_MARKER } from '../../src/main/themes/theme-package';
 import { loadThemes } from '../../src/main/themes/theme-registry';
 import { registerUserFonts } from '@core/themes/fonts';
@@ -42,6 +42,15 @@ function minimalManifest(overrides: Record<string, unknown> = {}) {
 }
 
 describe('theme packages (ADR 0021)', () => {
+  it('counts the entries before reading the archive (SA-20261223-33)', async () => {
+    const load = vi.spyOn(JSZip, 'loadAsync');
+    const many = await zipOf(Object.fromEntries(Array.from({ length: 700 }, (_, i) => [`e${i}`, ''])));
+    load.mockClear();
+    expect(await importThemePackage(many, userDir, [])).toMatchObject({ status: 'error', reason: 'invalid' });
+    expect(load).not.toHaveBeenCalled();
+    load.mockRestore();
+  });
+
   it('exports a theme and imports it back; a taken id gets a new one and the name a suffix', async () => {
     const target = join(work, 'navy.zip');
     await exportThemePackage(loadTheme('navy-executive'), target);

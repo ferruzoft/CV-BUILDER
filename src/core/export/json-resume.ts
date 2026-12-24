@@ -11,11 +11,22 @@ import { sectionPresets } from '../model/presets';
 import { MAX_SECTION_ITEMS, type CvDocument, type Section, type SectionItem } from '../model/schema';
 import { createEmptyDocument } from '../project/empty';
 import type { ResolvedCv, ResolvedItem, ResolvedSection } from '../resolver/types';
+import { clipText } from '../util/text';
 
 export const JSON_RESUME_SCHEMA_URL =
   'https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json';
 
 // ---------------------------------------------------------------- export
+
+/** Longest kind of project: the title of its section, which is written again in every project. */
+const MAX_PROJECT_TYPE_LENGTH = 500;
+
+/** `ana` in `https://example.com/ana/`: the user name JSON Resume asks for beside a profile's link. */
+function lastPathSegment(url: string): string {
+  let end = url.length;
+  while (url[end - 1] === '/') end--;
+  return url.slice(url.lastIndexOf('/', end - 1) + 1, end);
+}
 
 function dates(item: ResolvedItem): { startDate?: string; endDate?: string } {
   if (item.period) {
@@ -71,7 +82,7 @@ export function toJsonResume(cv: ResolvedCv): Record<string, unknown> {
       profiles: p.links.map((l) => ({
         network: l.label,
         url: l.url,
-        username: l.url.replace(/\/+$/, '').split('/').pop() ?? '',
+        username: lastPathSegment(l.url),
       })),
     },
     work,
@@ -102,7 +113,7 @@ export function toJsonResume(cv: ResolvedCv): Record<string, unknown> {
           ...(i.url ? { url: i.url.url } : {}),
           ...dates(i),
           keywords: i.tags.flatMap((t) => t.values),
-          type: s.title,
+          type: clipText(s.title, MAX_PROJECT_TYPE_LENGTH),
         })),
       ),
     meta: { language: cv.locale, ...(cv.metadata.generator ? { generator: cv.metadata.generator } : {}) },

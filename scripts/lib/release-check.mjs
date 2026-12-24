@@ -31,14 +31,27 @@ export const RELEASE_MARKER = 'createTestHooks(false, process.env)';
 export const TEST_MARKER = 'createTestHooks(true, process.env)';
 
 /**
- * Reads the fuse wire of an Electron binary (or framework, on macOS).
+ * Reads every fuse wire of an Electron binary (or framework, on macOS): a universal one holds a wire per processor
+ * (SA-20261223-31).
  * @param {Uint8Array} binary
- * @returns {{ name: string, state: 'on' | 'off' | 'removed' | 'unknown' }[]} one entry per fuse in the wire
+ * @returns {{ name: string, state: 'on' | 'off' | 'removed' | 'unknown' }[]} one entry per fuse in each wire
  */
 export function readFuseWire(binary) {
   const buffer = Buffer.from(binary.buffer, binary.byteOffset, binary.byteLength);
-  const at = buffer.indexOf(FUSE_SENTINEL, 0, 'latin1');
+  const wires = [];
+  let at = buffer.indexOf(FUSE_SENTINEL, 0, 'latin1');
   if (at === -1) throw new Error('No fuse wire found: is this an Electron binary?');
+  for (; at !== -1; at = buffer.indexOf(FUSE_SENTINEL, at + 1, 'latin1')) wires.push(...wireAt(buffer, at));
+  return wires;
+}
+
+/**
+ * The fuse wire whose sentinel starts at `at`.
+ * @param {Buffer} buffer
+ * @param {number} at
+ * @returns {{ name: string, state: 'on' | 'off' | 'removed' | 'unknown' }[]}
+ */
+function wireAt(buffer, at) {
   const start = at + FUSE_SENTINEL.length;
   const version = buffer[start];
   if (version !== 1) throw new Error(`Unknown fuse wire version ${String(version)}.`);
@@ -61,7 +74,7 @@ export function configuredFuses(yml) {
   if (!block) throw new Error('electron-builder.yml has no electronFuses block.');
   /** @type {Record<string, boolean>} */
   const fuses = {};
-  for (const match of (block[1] ?? '').matchAll(/^[ \t]+([A-Za-z]+):\s*(true|false)\s*$/gm)) {
+  for (const match of (block[1] ?? '').matchAll(/^[ \t]+([A-Za-z0-9]+):\s*(true|false)\s*$/gm)) {
     fuses[match[1] ?? ''] = match[2] === 'true';
   }
   return fuses;
@@ -80,7 +93,7 @@ export function fuseProblems(wire, configured) {
   }
   for (const { name, state } of wire) {
     const wanted = configured[name];
-    if (wanted === undefined) continue; // a fuse newer than this list: electron-builder leaves its default
+    if (wanted === undefined) continue; // newer than the configuration: `unknownFuses` names it
     if (state === 'removed') continue;
     if ((state === 'on') !== wanted) {
       problems.push(`Fuse ${name} is ${state}, electron-builder.yml says ${wanted ? 'on' : 'off'}.`);
@@ -91,6 +104,17 @@ export function fuseProblems(wire, configured) {
       problems.push(`Fuse ${name} is not in this Electron's fuse wire.`);
   }
   return problems;
+}
+
+/**
+ * Fuses the configuration says nothing about (a newer Electron adds them), with their state, to look at.
+ * @param {{ name: string, state: string }[]} wire
+ * @param {Record<string, boolean>} configured
+ * @returns {string[]}
+ */
+export function unknownFuses(wire, configured) {
+  const unknown = wire.filter(({ name }) => configured[name] === undefined);
+  return [...new Set(unknown.map(({ name, state }) => `${name} is ${state}`))];
 }
 
 /**
