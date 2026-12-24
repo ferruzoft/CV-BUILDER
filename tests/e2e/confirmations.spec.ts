@@ -202,6 +202,23 @@ test('the notice stays while the pointer is on it', async () => {
   await expect(notice).toHaveCount(0);
 });
 
+test('a theme that could not be deleted says so (SA-20261223-30)', async () => {
+  const { app, window } = ctx;
+  await window.getByTestId('nav-themes').click();
+  await window.getByTestId('theme-save-as').click();
+  await window.getByTestId('theme-new-name').fill('Mine');
+  await window.getByTestId('theme-save-new').click();
+  await expect(window.getByTestId('theme-delete')).toBeVisible();
+  await app.evaluate(({ ipcMain }) => {
+    ipcMain.removeHandler('themes:delete');
+    ipcMain.handle('themes:delete', () => ({ ok: false }));
+  });
+  await window.getByTestId('theme-delete').click();
+  await confirmDialog(window);
+  await expect(window.getByTestId('theme-editor').getByRole('alert')).toContainText('Mine');
+  await expect(window.getByTestId('theme-delete')).toBeVisible();
+});
+
 test('a call that fails says so, also where the screen does not expect it (SA-20261223-30)', async () => {
   const { app, window } = ctx;
   await window.getByTestId('nav-settings').click();

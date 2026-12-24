@@ -500,6 +500,7 @@ export function ThemesScreen() {
                   });
                   if (!ok) return;
                   if (!(await settings.deleteTheme(deleted))) {
+                    setStatus(null);
                     setError(t('themes.notDeleted', { name: shown }));
                     return;
                   }
