@@ -68,9 +68,10 @@ Updating and uninstalling delete the installation folder whole: that is how elec
 protects the person by adding `CV Builder` to the chosen path, but not when the path already contains that name, and never
 in a silent install. Someone who chose their own `CV Builder documents` lost what was in it at the next update
 (SA-20261223-28). So `build/installer.nsh` looks at the folder first. It is the app's own when it does not exist, is empty, or already holds CV Builder. The
-data folder never is, even before it exists.
+data folder never is, even before it exists, and neither is a whole drive.
 
-- **With windows**, the app goes into a `CV Builder` folder inside the chosen one, and a message says so.
+- **With windows**, the app goes into a `CV Builder` folder inside the chosen one, and a message says so. It is said
+  after the click on **Install**, not on a page of its own: with one in between, that button said "Next".
 - **In a silent install** (`/S`, with or without `/D=`), there is nobody to tell: it stops with code 145
   (`ERROR_DIR_NOT_EMPTY`) and changes nothing.
 

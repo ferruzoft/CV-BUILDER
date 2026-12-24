@@ -129,14 +129,19 @@ covered the case reported and not its neighbours. All were finished, each with a
 
 - **Counts, not only sizes** (-25, after -02). A 3 MB project could still freeze the app at every start. A
   document now holds at most 100 sections of 100 fields, 10,000 items in all, 50,000 values (items × fields, plus every
-  entry written inside a value), 500 variants and 2000 text overrides in each. The largest accepted document opens in
-  about two seconds. The resolver looks overrides up in an index instead of searching them for every field.
+  entry written inside a value), 500 variants and 2000 text overrides in each. The resolver looks overrides up in an
+  index instead of searching them for every field.
+- **What multiplies** (-25, found in review). A text has at most 100 languages, and a label (field, option, rating
+  level) 500 characters, because it is drawn beside every value. A section named twice in a variant's order is drawn
+  once. A template for a document property and its result are cut at 10,000 characters, and each value put in it at 500.
+  With documents at each of these limits, no screen took more than 5 seconds.
 - **The size of what is saved, not of the file** (-26, after -01 and -11). A file under 5 MB could become a document over
-  it once written again, which then never loaded. `parseDocument` now applies the limit, so nothing is accepted that
-  could not be read back. A variant sent on its own and theme ids are bounded too (-32).
+  it once written again, which then never loaded. `parseDocument` now applies the limit to the text as it is saved, so
+  nothing is accepted that could not be read back. A variant sent on its own and theme ids are bounded too (-32).
 - **Comments in the stylesheet policy** (-27, after -04, -05 and -07). Comment marks inside a string or a `url()` hid
   whole rules from the policy. It now reads strings and comments as a browser does and refuses a stylesheet where the
-  two could be confused. Of the at-rules, only `@media`, `@page` and `@supports` pass.
+  two could be confused. Of the at-rules, only `@media`, `@page`, `@supports` and `@charset` pass. A declaration longer
+  than 2,000 characters is refused, `data:` files aside: some rules took seconds on an endless one.
 - **Every fuse** (-31, after -03 and -18). A macOS universal binary has one fuse wire per architecture and only the first
   was read. All are, and a fuse without a name here is printed.
 - **Theme zips count their entries first too** (-33, after -19).
