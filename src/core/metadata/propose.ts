@@ -16,6 +16,7 @@ import {
   type Variant,
 } from '../model/schema';
 import type { ResolvedMetadata } from '../resolver/types';
+import { clipText } from '../util/text';
 
 /** Creator/Producer (PDF) and Application (DOCX) unless the variant omits it. */
 export const GENERATOR_NAME = 'CV Builder';
@@ -103,31 +104,38 @@ export interface PlaceholderContext {
   date: string;
 }
 
-const PLACEHOLDERS: Record<string, keyof PlaceholderContext> = {
-  nombre: 'name',
-  name: 'name',
-  titular: 'headline',
-  headline: 'headline',
-  puesto_objetivo: 'targetRole',
-  target_role: 'targetRole',
-  idioma: 'locale',
-  language: 'locale',
-  fecha: 'date',
-  date: 'date',
-};
+/** A map and not an object, where `{constructor}` would find something too (SA-20261223-25). */
+const PLACEHOLDERS = new Map<string, keyof PlaceholderContext>([
+  ['nombre', 'name'],
+  ['name', 'name'],
+  ['titular', 'headline'],
+  ['headline', 'headline'],
+  ['puesto_objetivo', 'targetRole'],
+  ['target_role', 'targetRole'],
+  ['idioma', 'locale'],
+  ['language', 'locale'],
+  ['fecha', 'date'],
+  ['date', 'date'],
+]);
 
 /** Placeholder names users can type (Spanish names first, as in the UI help). */
 export const METADATA_PLACEHOLDERS = ['nombre', 'titular', 'puesto_objetivo', 'idioma', 'fecha'] as const;
 
+/** Longest template, and longest result: a placeholder repeated many times multiplies its value (SA-20261223-25). */
+const MAX_PROPERTY_LENGTH = 10_000;
+/** Longest value put in place of a placeholder. */
+const MAX_PLACEHOLDER_LENGTH = 500;
+
 /** Replaces {placeholders}; unknown ones stay as typed so the user sees them in the preview. */
 export function expandPlaceholders(text: string, ctx: PlaceholderContext): string {
-  return text
+  const expanded = clipText(text, MAX_PROPERTY_LENGTH)
     .replace(/\{([a-z_]+)\}/gi, (whole, key: string) => {
-      const mapped = PLACEHOLDERS[key.toLowerCase()];
-      return mapped === undefined ? whole : ctx[mapped];
+      const mapped = PLACEHOLDERS.get(key.toLowerCase());
+      return mapped === undefined ? whole : clipText(ctx[mapped], MAX_PLACEHOLDER_LENGTH);
     })
     .replace(/[ \t]{2,}/g, ' ')
     .trim();
+  return clipText(expanded, MAX_PROPERTY_LENGTH);
 }
 
 function localDate(now: Date): string {

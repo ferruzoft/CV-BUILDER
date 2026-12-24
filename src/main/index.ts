@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { app, BrowserWindow, Menu, nativeTheme } from 'electron';
+import { app, BrowserWindow, clipboard, Menu, nativeTheme } from 'electron';
 import { IpcChannel, IpcEvent } from '@shared/ipc-channels';
 import { APP_ORIGIN } from '@shared/url-policy';
 import { handleAppScheme, registerAppSchemeAsPrivileged } from './app-protocol';
@@ -15,13 +15,17 @@ import { PreferencesStore } from './preferences';
 import { builtinThemesDir, fontsDir, legalFiles, starterKitDir, userFontsDir } from './resources';
 import { checkStartup } from './system/startup-check';
 import { reportStartupProblems } from './system/startup-dialogs';
+import { noteVersion, type VersionChange } from './system/version-marker';
 import { messageLanguage } from '@shared/startup-messages';
 import {
   applySessionSecurity,
+  disconnectFromNetwork,
   hardenAllWebContents,
-  openExternalSafely,
+  openManualLink,
   secureWebPreferences,
 } from './security';
+import { openSplash, type Splash } from './splash-window';
+import { testHook } from './test-hooks';
 
 const devServerUrl = app.isPackaged ? undefined : process.env.ELECTRON_RENDERER_URL;
 
@@ -32,17 +36,23 @@ if (userDataOverride !== undefined && userDataOverride !== '') {
 }
 
 // Visual regression tests render at a fixed scale so their snapshots do not depend on display settings.
-const forcedScale = process.env.CV_BUILDER_E2E_SCALE;
+const forcedScale = testHook('CV_BUILDER_E2E_SCALE');
 if (forcedScale !== undefined && /^\d+(\.\d+)?$/.test(forcedScale)) {
   app.commandLine.appendSwitch('force-device-scale-factor', forcedScale);
 }
+
+// Offline by construction; the dev server is the only host the app ever needs.
+if (devServerUrl === undefined) disconnectFromNetwork();
 
 // Every renderer is sandboxed, regardless of per-window options.
 app.enableSandbox();
 registerAppSchemeAsPrivileged();
 hardenAllWebContents(devServerUrl);
 
-function createMainWindow(): BrowserWindow {
+/** The main window is shown by then even if its page never reports it is ready: a loading screen must end. */
+const SHOW_ANYWAY_MS = 20_000;
+
+function createMainWindow(onShown?: () => void): BrowserWindow {
   const window = new BrowserWindow({
     width: 1440,
     height: 900,
@@ -56,10 +66,25 @@ function createMainWindow(): BrowserWindow {
   });
   assignWindowRole(window.webContents, 'main');
 
-  window.once('ready-to-show', () => {
+  let shown = false;
+  const show = (): void => {
+    if (shown || window.isDestroyed()) return;
+    shown = true;
+    clearTimeout(fallback);
     // Open maximized; width/height above are the size it restores to.
     window.maximize();
     window.show();
+    onShown?.();
+  };
+  const fallback = setTimeout(show, SHOW_ANYWAY_MS);
+  // Tests can make the start slow, to see the loading screen (ADR 0037).
+  const slow = Number(testHook('CV_BUILDER_E2E_SLOW_START_MS') ?? 0);
+  window.once('ready-to-show', () => {
+    if (slow > 0) setTimeout(show, slow);
+    else show();
+  });
+  window.once('closed', () => {
+    clearTimeout(fallback);
   });
   guardCloseWithFlush(window);
 
@@ -100,6 +125,9 @@ function guardCloseWithFlush(window: BrowserWindow): void {
 
 let mainWindow: BrowserWindow | null = null;
 
+/** Another version opened this data before (ADR 0038): kept until the main window asks for it. */
+let versionChange: VersionChange | null = null;
+
 /** The interface language: the chosen one, else the system's (same rule as the renderer), else Spanish. */
 function interfaceLanguage(preferences: Preferences): UiLanguage {
   if (preferences.language !== null) return preferences.language;
@@ -122,7 +150,7 @@ function applyMenu(language: UiLanguage): void {
  * E2E tests start every app with a fresh profile; CV_BUILDER_E2E_SKIP_INTRO=1 makes the first-run setup and
  * the tour offer behave as already seen, without writing it (ADR 0019).
  */
-const skipIntro = process.env.CV_BUILDER_E2E_SKIP_INTRO === '1';
+const skipIntro = testHook('CV_BUILDER_E2E_SKIP_INTRO') === '1';
 const forRenderer = (preferences: Preferences): Preferences =>
   skipIntro ? { ...preferences, tutorialDone: true } : preferences;
 
@@ -140,8 +168,8 @@ let manualWindow: ManualWindowController | null = null;
 let previewWindow: PreviewWindowController | null = null;
 let exportHandlers: { dispose(): void } | null = null;
 
-function openMainWindow(): void {
-  const window = createMainWindow();
+function openMainWindow(splash?: Splash): void {
+  const window = createMainWindow(() => splash?.close());
   mainWindow = window;
   window.on('closed', () => {
     mainWindow = null;
@@ -174,6 +202,12 @@ function registerIpcHandlers(preferences: PreferencesStore): void {
     isPackaged: app.isPackaged,
   }));
 
+  handle(IpcChannel.AppTakeVersionChange, () => {
+    const change = versionChange;
+    versionChange = null;
+    return { change, portable: process.env.PORTABLE_EXECUTABLE_FILE !== undefined };
+  });
+
   handle(IpcChannel.PreferencesGet, () => forRenderer(preferences.get()));
   handle(IpcChannel.PreferencesSet, async (patch) => {
     const saved = await preferences.update(patch);
@@ -190,9 +224,14 @@ function registerIpcHandlers(preferences: PreferencesStore): void {
     return { license: await read(files.license), notices: await read(files.notices) };
   });
 
-  // The manual window opens its https links in the browser too (ADR 0027).
-  handle(IpcChannel.ShellOpenExternal, async ({ url }) => ({ opened: await openExternalSafely(url) }), [
-    'main',
+  // Pages have no clipboard permission: the few texts to copy go through here, and nothing is ever read.
+  handle(IpcChannel.ClipboardWriteText, async ({ text }) => {
+    await clipboard.writeText(text);
+    return { ok: true };
+  });
+
+  // Only the manual window opens links in the browser (ADR 0027), and only those of its pages (SA-20261223-13).
+  handle(IpcChannel.ShellOpenExternal, async ({ url }) => ({ opened: await openManualLink(url) }), [
     'manual',
   ]);
 
@@ -238,27 +277,32 @@ if (!gotLock) {
     nativeTheme.on('updated', syncWindowBackground);
     applySessionSecurity(devServerUrl);
     handleAppScheme(join(__dirname, '../renderer'), fontsDir(), userFontsDir());
+    // On screen as early as possible: the rest of the start happens behind it (ADR 0037).
+    const splash = openSplash(interfaceLanguage(preferences.get()));
     applyMenu(interfaceLanguage(preferences.get()));
     registerIpcHandlers(preferences);
     // What can still fail on this computer (ADR 0028): told in the person's language, before any window.
     // A failure of the check itself must not keep the app from starting: it opens as before.
-    const minFree = Number(process.env.CV_BUILDER_E2E_MIN_FREE_BYTES);
+    const minFree = Number(testHook('CV_BUILDER_E2E_MIN_FREE_BYTES'));
     const proceed = await checkStartup({
       dataDir: join(app.getPath('userData'), 'data'),
       resourceDirs: [builtinThemesDir(), fontsDir(), starterKitDir()],
       ...(Number.isFinite(minFree) && minFree > 0 ? { minFreeBytes: minFree } : {}),
     })
       .then((problems) => {
+        if (problems.length > 0) splash.hide();
         const chosen = preferences.get().language;
         const language = messageLanguage([chosen, ...app.getPreferredSystemLanguages(), app.getLocale()]);
         return reportStartupProblems(problems, language);
       })
       .catch(() => true);
     if (!proceed) {
+      splash.close();
       app.quit();
       return;
     }
-    openMainWindow();
+    versionChange = await noteVersion(app.getPath('userData'), app.getVersion()).catch(() => null);
+    openMainWindow(splash);
 
     app.on('activate', () => {
       if (mainWindow === null) openMainWindow();

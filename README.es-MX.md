@@ -15,14 +15,16 @@ Sin cuentas, sin servidores, sin telemetría: todo se queda en tu computadora.
 - **Un CV, muchos idiomas**: cada texto por idioma (es / pt / en para empezar, puedes agregar otros), con un
   panel de traducciones pendientes.
 - **Tu propia estructura**: las secciones y los campos son datos — créalos, cámbiales el tipo, reordénalos u
-  ocúltalos desde el editor; cambiar un tipo nunca pierde valores; deshacer y rehacer para todo.
+  ocúltalos desde el editor; cambiar un tipo nunca pierde valores; deshacer y rehacer para todo. Eliminar o exportar
+  pregunta antes, y un aviso dice cuando terminó (con Deshacer).
 - **Vista previa en vivo** del PDF real con zoom y lupa, también en una ventana propia (otra pantalla) que sigue
   tus cambios y se ajusta a su ancho.
 - **Variantes**: versiones del CV para cada tipo de postulación (secciones, elementos, límites, otro resumen,
   idioma, tema, nombre de archivo), comparadas lado a lado.
 - **Tres diseños** (Navy Executive, Teal Sidebar, Minimal ATS) y un editor de temas; los temas nuevos son
   carpetas. Tus propias fuentes, y tu propio ícono de calificación (una muela para un dentista…) en lugar de
-  estrellas.
+  estrellas. Un tema compartido que cargue algo de internet, o que use los trucos habituales para ocultar o
+  agregar texto, se rechaza.
 - **Exportaciones**: PDF etiquetado, Word nativo (fuentes incluidas, calificaciones como imágenes con texto
   alternativo), HTML autocontenido, Markdown, texto plano para ATS, JSON y JSON Resume — uno por uno o por
   lotes.
@@ -31,7 +33,10 @@ Sin cuentas, sin servidores, sin telemetría: todo se queda en tu computadora.
 - **Preparación del CV**: una cifra de 0 a 100 % en Inicio y en el editor, con los siguientes pasos primero (cuánto
   suma cada uno y un botón que te lleva ahí) y un aviso breve al 50, 80 y 100 %. Los criterios y sus pesos están en
   el [manual](docs/manual/es/02-editor.md).
-- **Datos seguros**: JSON legible, copias de seguridad automáticas, el proyecto completo como zip.
+- **Datos seguros**: JSON legible, copias de seguridad automáticas, el proyecto completo como zip. Los
+  archivos que importas se revisan: uno dañado, o hecho para causar daño, se rechaza con el motivo (en un
+  archivo JSON, la línea que hay que corregir y cómo escribirla), y los exportados no llevan scripts, macros ni
+  enlaces peligrosos.
 - **Tu interfaz**: español, portugués o inglés (menús incluidos); apariencia clara, oscura o la del sistema;
   una pantalla de Inicio y un recorrido guiado corto, que puedes repetir desde Ayuda → Tutorial.
 - **Inicio fácil**: un kit de inicio (JSON de ejemplo, guía y un prompt de IA para convertir un CV en PDF o
@@ -42,8 +47,8 @@ Sin cuentas, sin servidores, sin telemetría: todo se queda en tu computadora.
 Lee esto antes de confiar en la app para una postulación importante.
 
 - **Probada solo en Windows 10 (x64).** Cada cambio pasa ahí las pruebas unitarias y las de la interfaz; la app
-  empaquetada se prueba al final de cada paquete de trabajo, y el instalador se ejecutó una vez. Windows 11 y el
-  instalador arm64 no se han ejecutado. **macOS nunca se ha compilado ni probado**: la
+  empaquetada se prueba al final de cada paquete de trabajo, y antes de cada versión se prueba instalar, actualizar
+  y desinstalar. Windows 11 y el instalador arm64 no se han ejecutado. **macOS nunca se ha compilado ni probado**: la
   configuración existe, pero nadie ha ejecutado la app en una Mac todavía — espera problemas y, por favor,
   repórtalos. En **Linux** solo se compiló (AppImage) en WSL2; ahí no se han ejecutado las pruebas de la
   interfaz.
@@ -97,9 +102,10 @@ permisos de administrador.
   la app: [cómo actualizar macOS](https://support.apple.com/en-us/108382).
 - **Linux** de 64 bits (x64; las compilaciones ARM64 se hacen en una máquina ARM64) en un Ubuntu, Fedora o Debian con soporte vigente. La AppImage necesita FUSE:
   [cómo instalarlo](https://docs.appimage.org/user-guide/troubleshooting/fuse.html).
-- **Disco**: unos 400 MB para la app y unos 100 MB libres para tu CV, sus copias de seguridad y tus exportaciones.
-  Al arrancar, la app revisa que pueda guardar en su carpeta de datos, que haya espacio libre y que sus archivos
-  estén completos; si no, te dice qué hacer, en tu idioma.
+- **Disco**: unos 400 MB para la app (el portable necesita unos 500 MB libres en la carpeta temporal cada vez
+  que se abre) y unos 100 MB libres para tu CV, sus copias de seguridad y tus exportaciones. Al arrancar, la app
+  revisa que pueda guardar en su carpeta de datos, que haya espacio libre y que sus archivos estén completos; si
+  no, te dice qué hacer, en tu idioma.
 - **Para compilarla desde el código** (solo desarrolladores): Node.js 22.12 o posterior y npm 10 o posterior
   ([descargar Node.js](https://nodejs.org/en/download)). `npm run dev` los revisa antes de arrancar y `npm ci` al terminar de instalar; los dos dicen qué falta.
 
@@ -109,8 +115,10 @@ Windows: descarga el instalador desde [Releases](../../releases/latest). Los ins
 genéralos tú, consulta [Empaquetado](#empaquetado).
 
 - **Windows**: `CV-Builder-<version>-setup-x64.exe` (o `-arm64`) se instala para el usuario actual; o ejecuta
-  `CV-Builder-<version>-portable-x64.exe` sin instalar. No están firmados: SmartScreen pregunta una vez
-  (_Más información → Ejecutar de todas formas_).
+  `CV-Builder-<version>-portable-x64.exe` sin instalar (se descomprime cada vez: unos segundos, con una barra en
+  movimiento). No están firmados: SmartScreen pregunta una vez (_Más información → Ejecutar de todas formas_).
+  Para actualizar, ejecuta el instalador nuevo: dice qué versión reemplaza, y tus CV, temas, fuentes y copias de
+  seguridad se conservan.
 - **macOS** (todavía sin probar, ver arriba): abre el `.dmg` y arrastra la app a Aplicaciones. macOS bloquea las
   apps sin firmar la primera vez: permite abrirla en Configuración del Sistema → Privacidad y seguridad (en
   versiones anteriores, clic derecho → _Abrir_).
@@ -133,14 +141,15 @@ Ajustes → _Abrir carpeta de datos_ abre la carpeta de datos. Desinstalar la ap
 
 ## Documentación
 
-| Documento                                                 | Para                                                                     |
-| --------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [Manual de usuario](docs/manual/es/README.md)             | Usar la app, paso a paso y con imágenes                                  |
-| [Crear un tema](docs/CREATING_THEMES.md)                  | Diseños nuevos sin código                                                |
-| [Extender el esquema](docs/EXTENDING_THE_SCHEMA.md)       | Secciones y campos nuevos (interfaz), tipos de campo nuevos, migraciones |
-| [Empaquetado](docs/PACKAGING.md)                          | Instaladores por sistema, firma, pruebas de la app instalada             |
-| [Compatibilidad](docs/COMPATIBILITY.md)                   | Versiones fijadas y por qué                                              |
-| [Backlog](docs/BACKLOG.md) · [Decisiones (ADR)](docs/adr) | Mejoras previstas y las razones del diseño                               |
+| Documento                                                            | Para                                                                     |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [Manual de usuario](docs/manual/es/README.md)                        | Usar la app, paso a paso y con imágenes                                  |
+| [Crear un tema](docs/CREATING_THEMES.md)                             | Diseños nuevos sin código                                                |
+| [Extender el esquema](docs/EXTENDING_THE_SCHEMA.md)                  | Secciones y campos nuevos (interfaz), tipos de campo nuevos, migraciones |
+| [Empaquetado](docs/PACKAGING.md)                                     | Instaladores por sistema, firma, pruebas de la app instalada             |
+| [Compatibilidad](docs/COMPATIBILITY.md)                              | Versiones fijadas y por qué                                              |
+| [Seguridad](SECURITY.md) · [Cómo se revisa](docs/security/README.md) | Reportar un problema en privado; auditorías y revisión de pull requests  |
+| [Backlog](docs/BACKLOG.md) · [Decisiones (ADR)](docs/adr)            | Mejoras previstas y las razones del diseño                               |
 
 Estos documentos están en inglés, salvo este README y el manual de usuario.
 
@@ -159,19 +168,21 @@ de la app. Las pruebas y los ejemplos usan `fixtures/cv-fixture.json` (datos fic
 (parte de `verify` y de un hook de pre-commit) compara cada archivo versionado con tus datos reales y falla si
 aparece algún valor; `npm run check:privacy -- --history` hace lo mismo con todo el historial de git.
 
-| Script                 | Qué hace                                                                                                          |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`          | Ejecuta la app en modo desarrollo                                                                                 |
-| `npm run build`        | Compilación de producción en `out/`                                                                               |
-| `npm start`            | Ejecuta la compilación de producción                                                                              |
-| `npm run verify`       | **Revisión local completa**: privacidad, formato, lint, tipos, pruebas unitarias + cobertura, build, E2E + visual |
-| `npm test`             | Pruebas unitarias (Vitest) con cobertura                                                                          |
-| `npm run test:e2e`     | Pruebas E2E y visuales (Playwright + Electron) sobre `out/` (antes, `npm run build`)                              |
-| `npm run check:compat` | Versiones de herramientas, soporte de Electron, `npm outdated`, `npm audit`, licencias de lo que se distribuye    |
-| `npm run notices`      | Regenera `THIRD_PARTY_NOTICES.md` (`verify` falla si está desactualizado)                                         |
-| `npm run dist:win`     | Instaladores de Windows (NSIS x64 + arm64) y `.exe` portable                                                      |
-| `npm run dist:mac`     | `dmg` + `zip` de macOS, universal (en macOS)                                                                      |
-| `npm run dist:linux`   | AppImage, `.deb`, `.rpm` de Linux (en Linux, WSL2 o Docker)                                                       |
+| Script                  | Qué hace                                                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`           | Ejecuta la app en modo desarrollo                                                                                 |
+| `npm run build`         | Compilación de producción en `out/`                                                                               |
+| `npm start`             | Ejecuta la compilación de producción                                                                              |
+| `npm run verify`        | **Revisión local completa**: privacidad, formato, lint, tipos, pruebas unitarias + cobertura, build, E2E + visual |
+| `npm test`              | Pruebas unitarias (Vitest) con cobertura                                                                          |
+| `npm run test:e2e`      | Pruebas E2E y visuales (Playwright + Electron) sobre `out/` (antes, `npm run build`)                              |
+| `npm run check:compat`  | Versiones de herramientas, soporte de Electron, `npm outdated`, `npm audit`, licencias de lo que se distribuye    |
+| `npm run check:update`  | Windows: instala, actualiza y desinstala una copia de prueba y revisa que los datos se conserven                  |
+| `npm run security:scan` | Señales de alerta en la rama de otra persona, antes de ejecutar algo de ella                                      |
+| `npm run notices`       | Regenera `THIRD_PARTY_NOTICES.md` (`verify` falla si está desactualizado)                                         |
+| `npm run dist:win`      | Instaladores de Windows (NSIS x64 + arm64) y `.exe` portable                                                      |
+| `npm run dist:mac`      | `dmg` + `zip` de macOS, universal (en macOS)                                                                      |
+| `npm run dist:linux`    | AppImage, `.deb`, `.rpm` de Linux (en Linux, WSL2 o Docker)                                                       |
 
 Arquitectura:
 

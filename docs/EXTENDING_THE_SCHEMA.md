@@ -24,6 +24,10 @@ Roles matter for user-made sections: an `entries` section whose fields have the 
 Source of truth: `src/core/model/schema.ts` (Zod schemas, `CURRENT_SCHEMA_VERSION`). Everything below lives
 in `src/core` and is unit-tested with the fictitious fixture (`fixtures/cv-fixture.json`).
 
+A new rule in the schema (`refine`, `ctx.addIssue`) also says what to fix when someone imports a file that breaks it: give
+it `params: ruleProblem('<code>', { … })`, add the code to `PROBLEM_CODES` (`import/problem-codes.ts`) and its text to
+`importProblem.code` in the three locales (ADR 0040).
+
 ### A new field type
 
 1. `FIELD_TYPES` (and `TRANSLATABLE_FIELD_TYPES` if it can differ per language) in `schema.ts`.

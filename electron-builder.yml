@@ -36,9 +36,9 @@ electronFuses:
   runAsNode: false
   enableCookieEncryption: true
   enableNodeOptionsEnvironmentVariable: false
-  # Kept enabled ON PURPOSE: Playwright drives the packaged app through the inspector
-  # (E2E acceptance criterion). Trade-off documented in docs/adr/0005-electron-security-baseline.md.
-  enableNodeCliInspectArguments: true
+  # Off in what we ship (SA-20261223-03, ADR 0035). Packaged E2E builds its own copy with it on
+  # (.claude/skills/verify/scripts/package-e2e.sh); `scripts/check-release.mjs` fails a release that has it on.
+  enableNodeCliInspectArguments: false
   enableEmbeddedAsarIntegrityValidation: true
   onlyLoadAppFromAsar: true
   loadBrowserProcessSpecificV8Snapshot: false
@@ -49,8 +49,6 @@ win:
   target:
     - target: nsis
       arch: [x64, arm64]
-    - target: portable
-      arch: [x64]
   # Code signing is optional: set CSC_LINK / CSC_KEY_PASSWORD (see docs/PACKAGING.md).
   signAndEditExecutable: true
 
@@ -65,8 +63,7 @@ nsis:
   # Refuses Windows older than 10 with a message in the system's language (ADR 0028).
   include: build/installer.nsh
 
-portable:
-  artifactName: CV-Builder-${version}-portable-${arch}.${ext}
+# The portable .exe is built apart, with its own script: electron-builder.portable.yml (ADR 0037).
 
 # ---------- macOS (must be built on macOS) ----------
 mac:

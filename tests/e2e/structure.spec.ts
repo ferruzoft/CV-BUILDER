@@ -5,7 +5,13 @@ import { pathToFileURL } from 'node:url';
 import JSZip from 'jszip';
 import type * as PdfJs from 'pdfjs-dist';
 import { expect, test, type Page } from '@playwright/test';
-import { launchWithFixtureProject, ROOT, waitForSaved, type LaunchedApp } from './helpers/launch';
+import {
+  confirmDialog,
+  launchWithFixtureProject,
+  ROOT,
+  waitForSaved,
+  type LaunchedApp,
+} from './helpers/launch';
 
 let ctx: LaunchedApp;
 let exportDir: string;
@@ -52,6 +58,7 @@ async function exportFile(window: Page, variantId: string, format: 'pdf' | 'docx
   await window.getByTestId(`export-format-${format}`).check();
   const name = (await window.getByTestId('export-filename').textContent()) ?? '';
   await window.getByTestId('export-run').click();
+  await confirmDialog(window);
   await expect(window.getByTestId('export-result')).toHaveAttribute('data-verified', 'true', {
     timeout: 30_000,
   });
@@ -222,7 +229,7 @@ test('makes a backup and restores it', async () => {
   await window.getByTestId('nav-settings').click();
   const manual = window.locator('[data-testid="backup-row"][data-reason="manual"]');
   await manual.getByTestId('backup-restore').click();
-  await manual.getByTestId('backup-restore-confirm').click();
+  await confirmDialog(window);
   await expect(window.locator('[data-testid="backup-row"][data-reason="before-restore"]')).toHaveCount(1);
   await waitForSaved(window);
   expect(ctx.readProject().profile.name).toBe(original);
@@ -252,7 +259,7 @@ test('exports the whole project as a zip and imports it into another profile', a
   try {
     await other.window.getByTestId('nav-settings').click();
     await other.window.getByTestId('zip-import').click();
-    await other.window.getByTestId('zip-import-confirm').click();
+    await confirmDialog(other.window);
     await expect(other.window.getByTestId('zip-message')).toBeVisible();
     await other.window.getByTestId('nav-editor').click();
     await expect(other.window.getByTestId(`tree-${SECTION}`)).toBeVisible();

@@ -20,7 +20,7 @@ import {
   type Segment,
 } from '@core/rating/svg-path';
 import { renderHtml } from '@core/render/html';
-import { ratingAltText, ratingMarkup } from '@core/render/rating-graphics';
+import { ratingAltText, ratingDefs, ratingMarkup } from '@core/render/rating-graphics';
 import { ratingImage } from '@core/render/rating-raster';
 import { resolveCv } from '@core/resolver/resolve';
 import type { ResolvedRating } from '@core/resolver/types';
@@ -251,7 +251,7 @@ describe('icon ratings in every output', () => {
   const r = (value: number, max = 5): ResolvedRating => ({ value, max, levelId: '', levelLabel: '' });
   const tooth = resolveIcon(icon(undefined, { es: 'muelas', en: 'teeth' }), 'es');
 
-  it('draws one icon per unit in HTML, the half clipped by a nested viewport (no ids)', () => {
+  it('draws one icon per unit in HTML, the half clipped by a nested viewport, with its shapes written once', () => {
     const html = ratingMarkup(r(2.5), 'icon', 'es', tooth);
     expect(html).toContain('class="cv-rating cv-rating--icon"');
     expect(html).toContain('aria-label="2,5 de 5"');
@@ -261,8 +261,10 @@ describe('icon ratings in every output', () => {
     ).toHaveLength(5);
     expect(html.match(/var\(--cv-star\)/g)).toHaveLength(3); // two full and the left half
     expect(html).toContain('<svg x="56" y="0" width="12" height="24" viewBox="0 0 12 24" overflow="hidden">');
-    expect(html).toContain('fill-rule="evenodd"');
-    expect(html).not.toContain(' id=');
+    expect(html.match(/<use href="#cv-icon"/g)).toHaveLength(6);
+    expect(html).not.toMatch(/<path| id=/);
+    expect(ratingDefs(tooth)).toMatch(/<g id="cv-icon"><path d="M[^"]+" fill-rule="evenodd"\/><\/g>/);
+    expect(ratingDefs()).not.toContain('cv-icon');
     // Without an icon the style draws stars (the resolver never leaves it so).
     expect(ratingMarkup(r(3), 'icon', 'en')).toContain('cv-stars');
   });

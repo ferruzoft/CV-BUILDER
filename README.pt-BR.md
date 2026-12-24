@@ -15,13 +15,16 @@ Sem contas, sem servidores, sem telemetria: tudo fica no seu computador.
 - **Um currículo, vários idiomas**: cada texto por idioma (es / pt / en para começar, você pode adicionar
   outros), com um painel de traduções pendentes.
 - **Sua própria estrutura**: seções e campos são dados — crie, mude o tipo, reordene ou oculte direto no
-  editor; mudar um tipo nunca perde valores; desfazer e refazer para tudo.
+  editor; mudar um tipo nunca perde valores; desfazer e refazer para tudo. Excluir ou exportar pergunta antes, e um
+  aviso diz quando terminou (com Desfazer).
 - **Pré-visualização ao vivo** do PDF real com zoom e lupa, também em uma janela própria (outra tela) que
   acompanha suas alterações e se ajusta à largura dela.
 - **Variantes**: versões do currículo para cada tipo de candidatura (seções, itens, limites, outro resumo,
   idioma, tema, nome do arquivo), comparadas lado a lado.
 - **Três layouts** (Navy Executive, Teal Sidebar, Minimal ATS) e um editor de temas; temas novos são pastas.
-  Suas próprias fontes e seu próprio ícone de avaliação (um dente para um dentista…) no lugar de estrelas.
+  Suas próprias fontes e seu próprio ícone de avaliação (um dente para um dentista…) no lugar de estrelas. Um
+  tema compartilhado que carregue algo da internet, ou que use os truques habituais para esconder ou
+  acrescentar texto, é recusado.
 - **Exportações**: PDF com tags, Word nativo (fontes incorporadas, avaliações como imagens com texto
   alternativo), HTML autocontido, Markdown, texto simples para ATS, JSON e JSON Resume — um de cada vez ou em
   lote.
@@ -30,7 +33,10 @@ Sem contas, sem servidores, sem telemetria: tudo fica no seu computador.
 - **Preparo do currículo**: um número de 0 a 100 % no Início e no editor, com os próximos passos primeiro (quanto
   cada um soma e um botão que leva até lá) e um aviso curto em 50, 80 e 100 %. Os critérios e seus pesos estão no
   [manual](docs/manual/pt/02-editor.md).
-- **Dados seguros**: JSON legível, backups automáticos, o projeto inteiro em um zip.
+- **Dados seguros**: JSON legível, cópias de segurança automáticas, o projeto inteiro em um zip. Os arquivos
+  que você importa são verificados: um arquivo danificado, ou feito para causar dano, é recusado com o motivo
+  (em um arquivo JSON, a linha a corrigir e como escrevê-la), e os exportados não levam scripts, macros nem links
+  perigosos.
 - **Sua interface**: espanhol, português ou inglês (menus incluídos); aparência clara, escura ou a do sistema;
   uma tela Início e um tour guiado curto, que pode ser repetido em Ajuda → Tutorial.
 - **Começo fácil**: um kit inicial (JSON de exemplo, guia e um prompt de IA para converter um currículo em PDF
@@ -41,8 +47,8 @@ Sem contas, sem servidores, sem telemetria: tudo fica no seu computador.
 Leia isto antes de contar com o aplicativo para uma candidatura importante.
 
 - **Testado só no Windows 10 (x64).** Cada mudança passa lá pelos testes unitários e da interface; o aplicativo
-  empacotado é testado no fim de cada pacote de trabalho, e o instalador foi executado uma vez. O Windows 11 e o
-  instalador arm64 não foram executados. **O macOS nunca foi compilado nem testado**: a configuração
+  empacotado é testado no fim de cada pacote de trabalho, e antes de cada versão se testa instalar, atualizar e
+  desinstalar. O Windows 11 e o instalador arm64 não foram executados. **O macOS nunca foi compilado nem testado**: a configuração
   existe, mas ninguém executou o aplicativo em um Mac ainda — espere problemas e, por favor, informe-os. No
   **Linux** ele só foi compilado (AppImage) no WSL2; os testes da interface não foram executados lá.
 - **Instaladores sem assinatura, sem atualizações automáticas.** O SmartScreen do Windows (e o Gatekeeper do
@@ -56,9 +62,9 @@ Leia isto antes de contar com o aplicativo para uma candidatura importante.
   currículo.
 - **Acessibilidade**: o uso pelo teclado e os rótulos para leitores de tela seguem as práticas usuais, mas o
   aplicativo não foi testado com um leitor de tela real (NVDA, Narrador, VoiceOver).
-- **Suas cópias são responsabilidade sua.** Tudo fica neste computador, inclusive os backups (na mesma pasta).
-  Guarde uma cópia em outro lugar com _Projeto completo (zip)_ em Configurações. Desinstalar o aplicativo não
-  apaga seus dados.
+- **Suas cópias são responsabilidade sua.** Tudo fica neste computador, inclusive as cópias de segurança (na
+  mesma pasta). Guarde uma cópia em outro lugar com _Projeto completo (zip)_ em Configurações. Desinstalar o
+  aplicativo não apaga seus dados.
 - **O prompt de IA do kit inicial**: o aplicativo não envia nada para lugar nenhum, mas um assistente de IA
   online recebe tudo o que você colar ou anexar nele.
 - **As fontes e os ícones que você adicionar** são usados sob as próprias licenças, que cabe a você respeitar;
@@ -95,7 +101,8 @@ o seu usuário sem permissões de administrador.
   abrir o aplicativo: [como atualizar o macOS](https://support.apple.com/en-us/108382).
 - **Linux** de 64 bits (x64; as versões ARM64 são compiladas em uma máquina ARM64) em um Ubuntu, Fedora ou Debian com suporte vigente. A AppImage precisa do
   FUSE: [como instalar](https://docs.appimage.org/user-guide/troubleshooting/fuse.html).
-- **Disco**: cerca de 400 MB para o aplicativo e cerca de 100 MB livres para o seu currículo, os backups e as
+- **Disco**: cerca de 400 MB para o aplicativo (a versão portátil precisa de uns 500 MB livres na pasta
+  temporária a cada abertura) e cerca de 100 MB livres para o seu currículo, as cópias de segurança e as
   exportações. Ao iniciar, o aplicativo confere se consegue salvar na pasta de dados, se há espaço livre e se os
   próprios arquivos estão completos; se não, diz o que fazer, no seu idioma.
 - **Para compilar a partir do código** (só desenvolvedores): Node.js 22.12 ou posterior e npm 10 ou posterior
@@ -107,8 +114,10 @@ Windows: baixe o instalador em [Releases](../../releases/latest). Os instaladore
 gere-os você mesmo, veja [Empacotamento](#empacotamento).
 
 - **Windows**: `CV-Builder-<version>-setup-x64.exe` (ou `-arm64`) instala para o usuário atual; ou execute
-  `CV-Builder-<version>-portable-x64.exe` sem instalar. Eles não têm assinatura: o SmartScreen pergunta uma vez
-  (_Mais informações → Executar assim mesmo_).
+  `CV-Builder-<version>-portable-x64.exe` sem instalar (ele se descompacta a cada vez: alguns segundos, com
+  uma barra em movimento). Eles não têm assinatura: o SmartScreen pergunta uma vez (_Mais informações →
+  Executar assim mesmo_). Para atualizar, execute o novo instalador: ele diz qual versão substitui, e seus
+  currículos, temas, fontes e cópias de segurança são mantidos.
 - **macOS** (ainda não testado, veja acima): abra o `.dmg` e arraste o aplicativo para Aplicativos. O macOS
   bloqueia aplicativos sem assinatura na primeira vez: permita em Ajustes do Sistema → Privacidade e Segurança →
   _Abrir Mesmo Assim_ (em versões anteriores, clique com o botão direito → _Abrir_).
@@ -131,14 +140,15 @@ Configurações → _Abrir pasta de dados_ abre a pasta de dados. Desinstalar o 
 
 ## Documentação
 
-| Documento                                                | Para                                                                 |
-| -------------------------------------------------------- | -------------------------------------------------------------------- |
-| [Manual do usuário](docs/manual/pt/README.md)            | Usar o aplicativo, passo a passo e com imagens                       |
-| [Criar um tema](docs/CREATING_THEMES.md)                 | Layouts novos sem código                                             |
-| [Estender o esquema](docs/EXTENDING_THE_SCHEMA.md)       | Seções e campos novos (interface), tipos de campo novos, migrações   |
-| [Empacotamento](docs/PACKAGING.md)                       | Instaladores por sistema, assinatura, testes do aplicativo instalado |
-| [Compatibilidade](docs/COMPATIBILITY.md)                 | Versões fixadas e por quê                                            |
-| [Backlog](docs/BACKLOG.md) · [Decisões (ADRs)](docs/adr) | Melhorias planejadas e os motivos do design                          |
+| Documento                                                               | Para                                                                     |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [Manual do usuário](docs/manual/pt/README.md)                           | Usar o aplicativo, passo a passo e com imagens                           |
+| [Criar um tema](docs/CREATING_THEMES.md)                                | Layouts novos sem código                                                 |
+| [Estender o esquema](docs/EXTENDING_THE_SCHEMA.md)                      | Seções e campos novos (interface), tipos de campo novos, migrações       |
+| [Empacotamento](docs/PACKAGING.md)                                      | Instaladores por sistema, assinatura, testes do aplicativo instalado     |
+| [Compatibilidade](docs/COMPATIBILITY.md)                                | Versões fixadas e por quê                                                |
+| [Segurança](SECURITY.md) · [Como é verificada](docs/security/README.md) | Relatar um problema em particular; auditorias e revisão de pull requests |
+| [Backlog](docs/BACKLOG.md) · [Decisões (ADRs)](docs/adr)                | Melhorias planejadas e os motivos do design                              |
 
 Esses documentos estão em inglês, exceto este README e o manual do usuário.
 
@@ -158,19 +168,21 @@ de dados do aplicativo. Os testes e exemplos usam `fixtures/cv-fixture.json` (da
 dados reais e falha se algum valor aparecer; `npm run check:privacy -- --history` faz o mesmo com todo o
 histórico do git.
 
-| Script                 | O que faz                                                                                                               |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`          | Executa o aplicativo em modo de desenvolvimento                                                                         |
-| `npm run build`        | Build de produção em `out/`                                                                                             |
-| `npm start`            | Executa o build de produção                                                                                             |
-| `npm run verify`       | **Verificação local completa**: privacidade, formatação, lint, tipos, testes unitários + cobertura, build, E2E + visual |
-| `npm test`             | Testes unitários (Vitest) com cobertura                                                                                 |
-| `npm run test:e2e`     | Testes E2E e visuais (Playwright + Electron) sobre `out/` (antes, `npm run build`)                                      |
-| `npm run check:compat` | Versões das ferramentas, suporte do Electron, `npm outdated`, `npm audit`, licenças do que é distribuído                |
-| `npm run notices`      | Regenera `THIRD_PARTY_NOTICES.md` (o `verify` falha se estiver desatualizado)                                           |
-| `npm run dist:win`     | Instaladores do Windows (NSIS x64 + arm64) e `.exe` portátil                                                            |
-| `npm run dist:mac`     | `dmg` + `zip` do macOS, universal (no macOS)                                                                            |
-| `npm run dist:linux`   | AppImage, `.deb`, `.rpm` do Linux (no Linux, WSL2 ou Docker)                                                            |
+| Script                  | O que faz                                                                                                               |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`           | Executa o aplicativo em modo de desenvolvimento                                                                         |
+| `npm run build`         | Build de produção em `out/`                                                                                             |
+| `npm start`             | Executa o build de produção                                                                                             |
+| `npm run verify`        | **Verificação local completa**: privacidade, formatação, lint, tipos, testes unitários + cobertura, build, E2E + visual |
+| `npm test`              | Testes unitários (Vitest) com cobertura                                                                                 |
+| `npm run test:e2e`      | Testes E2E e visuais (Playwright + Electron) sobre `out/` (antes, `npm run build`)                                      |
+| `npm run check:compat`  | Versões das ferramentas, suporte do Electron, `npm outdated`, `npm audit`, licenças do que é distribuído                |
+| `npm run check:update`  | Windows: instala, atualiza e desinstala uma cópia de teste e confere que os dados ficam                                 |
+| `npm run security:scan` | Sinais de alerta no branch de outra pessoa, antes de executar algo dele                                                 |
+| `npm run notices`       | Regenera `THIRD_PARTY_NOTICES.md` (o `verify` falha se estiver desatualizado)                                           |
+| `npm run dist:win`      | Instaladores do Windows (NSIS x64 + arm64) e `.exe` portátil                                                            |
+| `npm run dist:mac`      | `dmg` + `zip` do macOS, universal (no macOS)                                                                            |
+| `npm run dist:linux`    | AppImage, `.deb`, `.rpm` do Linux (no Linux, WSL2 ou Docker)                                                            |
 
 Arquitetura:
 

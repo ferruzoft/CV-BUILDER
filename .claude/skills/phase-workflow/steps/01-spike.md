@@ -1,11 +1,7 @@
 # Step 1 — Spike the risky parts
 
-Build only on behavior you have seen. A 15-minute experiment has repeatedly saved hours here:
-
-- printToPDF tagging survived pdf-lib's FULL rewrite, while an incremental save kept Chromium's
-  "Skia/PDF" fingerprint in the file → ADR 0008.
-- pdf.js 6 removed `isEvalSupported` and moved `destroy()` to the loading task.
-- `position: relative` bullets were painted last and scrambled the PDF reading order.
+Build only on behavior you have seen: libraries and Chromium have more than once behaved differently from their docs
+and from memory, and a short experiment costs less than a rewrite (the evidence is in the ADRs, e.g. 0008).
 
 How:
 

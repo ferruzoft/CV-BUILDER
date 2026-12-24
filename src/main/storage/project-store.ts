@@ -9,15 +9,16 @@
  */
 import { copyFile, mkdir, readdir, readFile, rename, rm, stat } from 'node:fs/promises';
 import { basename, join } from 'node:path';
-import { z } from 'zod';
-import { fromJsonResume, jsonResumeSchema, looksLikeJsonResume } from '@core/export/json-resume';
-import { migrateToCurrent } from '@core/migrations';
+import { MAX_EXPLAINED_BYTES, NO_PROBLEMS, sizeProblem, type ImportProblems } from '@core/import/problems';
+import { readProject } from '@core/import/read-project';
 import { createEmptyDocument } from '@core/project/empty';
-import type { CvDocument } from '@core/model/schema';
+import { CURRENT_SCHEMA_VERSION, MAX_DOCUMENT_BYTES, type CvDocument } from '@core/model/schema';
 import { parseDocument } from '@core/model/validate';
 import { atomicWriteFile, fileTimestamp, toPrettyJson } from './atomic-write';
+import { describeError } from '../error-text';
 
-export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+/** Largest project file imported: the same as a document over IPC (SA-20261223-11). */
+export const MAX_IMPORT_BYTES = MAX_DOCUMENT_BYTES;
 export const AUTO_BACKUP_EVERY_MS = 24 * 60 * 60 * 1000;
 export const AUTO_BACKUPS_KEPT = 20;
 
@@ -35,7 +36,14 @@ export interface BackupInfo {
 export type LoadResult =
   | { status: 'ready'; document: CvDocument; migratedFrom: number | null; backupFile: string | null }
   | { status: 'empty' }
-  | { status: 'error'; reason: 'corrupt' | 'invalid' | 'newerVersion' | 'io'; message: string };
+  | ImportFailure;
+
+/** Why a file could not be read, with what to fix in it when that is known (ADR 0040). */
+export type ImportFailure = {
+  status: 'error';
+  reason: 'tooLarge' | 'corrupt' | 'invalid' | 'newerVersion' | 'io';
+  message: string;
+} & ImportProblems;
 
 export type ImportResult =
   | {
@@ -46,10 +54,15 @@ export type ImportResult =
       format: 'cvBuilder' | 'jsonResume';
       backupFile: string | null;
     }
-  | { status: 'error'; reason: 'tooLarge' | 'corrupt' | 'invalid' | 'newerVersion' | 'io'; message: string };
+  | ImportFailure;
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+export function importFailure(
+  reason: ImportFailure['reason'],
+  message: string,
+  problems: ImportProblems = NO_PROBLEMS,
+): ImportFailure {
+  const { problems: list, problemCount } = problems;
+  return { status: 'error', reason, message, problems: list, problemCount };
 }
 
 async function exists(path: string): Promise<boolean> {
@@ -123,16 +136,9 @@ export class ProjectStore {
    */
   async restoreBackup(name: string): Promise<ImportResult> {
     if (basename(name) !== name || !BACKUP_NAME.test(name)) {
-      return { status: 'error', reason: 'invalid', message: 'Unknown backup.' };
+      return importFailure('invalid', 'Unknown backup.');
     }
-    const path = join(this.backupDir, name);
-    let json: unknown;
-    try {
-      json = JSON.parse((await readFile(path, 'utf8')).replace(/^\uFEFF/, ''));
-    } catch (error) {
-      return { status: 'error', reason: 'corrupt', message: errorMessage(error) };
-    }
-    return this.importJson(json, 'before-restore');
+    return this.importPath(join(this.backupDir, name), 'before-restore');
   }
 
   async load(): Promise<LoadResult> {
@@ -141,31 +147,19 @@ export class ProjectStore {
       raw = await readFile(this.cvPath, 'utf8');
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { status: 'empty' };
-      return { status: 'error', reason: 'io', message: errorMessage(error) };
+      return importFailure('io', describeError(error));
     }
 
-    let json: unknown;
-    try {
-      json = JSON.parse(raw.replace(/^\uFEFF/, ''));
-    } catch (error) {
-      return { status: 'error', reason: 'corrupt', message: errorMessage(error) };
-    }
-
-    const migrated = migrateToCurrent(json);
-    if (!migrated.ok) {
-      return {
-        status: 'error',
-        reason: migrated.error === 'newerVersion' ? 'newerVersion' : 'invalid',
-        message: migrated.message,
-      };
-    }
-    if (!migrated.migrated) {
-      return { status: 'ready', document: migrated.document, migratedFrom: null, backupFile: null };
+    const read = readProject(raw, { jsonResume: false });
+    if (!read.ok) return importFailure(read.reason, read.message, read);
+    const { document, fromVersion } = read;
+    if (fromVersion === CURRENT_SCHEMA_VERSION) {
+      return { status: 'ready', document, migratedFrom: null, backupFile: null };
     }
     // Keep the pre-migration file, then persist the migrated document.
-    const backupFile = await this.backupCurrent(`schema-v${migrated.fromVersion}`);
-    await this.save(migrated.document);
-    return { status: 'ready', document: migrated.document, migratedFrom: migrated.fromVersion, backupFile };
+    const backupFile = await this.backupCurrent(`schema-v${fromVersion}`);
+    await this.save(document);
+    return { status: 'ready', document, migratedFrom: fromVersion, backupFile };
   }
 
   /** Saves a document. Throws if it does not match the schema (the file is never left invalid). */
@@ -183,58 +177,37 @@ export class ProjectStore {
   /** Imports a seed (v1) or a project file (v2), migrating it. The current project is backed up first. */
   async importFile(filePath: string): Promise<ImportResult> {
     try {
-      const info = await stat(filePath);
-      if (info.size > MAX_IMPORT_BYTES) {
-        return {
-          status: 'error',
-          reason: 'tooLarge',
-          message: `File larger than ${MAX_IMPORT_BYTES} bytes.`,
-        };
+      const { size } = await stat(filePath);
+      if (size > MAX_IMPORT_BYTES) {
+        // Read only to say what weighs most in it, and not when it is out of all proportion.
+        const content = size > MAX_EXPLAINED_BYTES ? null : await readFile(filePath, 'utf8');
+        const message = `File larger than ${MAX_IMPORT_BYTES} bytes.`;
+        return importFailure('tooLarge', message, sizeProblem(size, content));
       }
     } catch (error) {
-      return { status: 'error', reason: 'io', message: errorMessage(error) };
+      return importFailure('io', describeError(error));
     }
-
-    let json: unknown;
-    try {
-      json = JSON.parse((await readFile(filePath, 'utf8')).replace(/^\uFEFF/, ''));
-    } catch (error) {
-      return { status: 'error', reason: 'corrupt', message: errorMessage(error) };
-    }
-
-    return this.importJson(json, 'before-import');
+    return this.importPath(filePath, 'before-import');
   }
 
-  /** Imports parsed JSON (CV Builder project, seed or JSON Resume) as the project, backing up the current one. */
-  async importJson(json: unknown, backupReason: string): Promise<ImportResult> {
-    if (looksLikeJsonResume(json)) {
-      const parsed = jsonResumeSchema.safeParse(json);
-      if (!parsed.success) {
-        return { status: 'error', reason: 'invalid', message: z.prettifyError(parsed.error) };
-      }
-      const { document } = fromJsonResume(parsed.data);
-      const backupFile = await this.backupCurrent(backupReason);
-      await this.save(document);
-      return { status: 'imported', document, fromVersion: 0, format: 'jsonResume', backupFile };
+  private async importPath(filePath: string, backupReason: string): Promise<ImportResult> {
+    let text: string;
+    try {
+      text = await readFile(filePath, 'utf8');
+    } catch (error) {
+      return importFailure('io', describeError(error));
     }
+    return this.importText(text, backupReason);
+  }
 
-    const migrated = migrateToCurrent(json);
-    if (!migrated.ok) {
-      return {
-        status: 'error',
-        reason: migrated.error === 'newerVersion' ? 'newerVersion' : 'invalid',
-        message: migrated.message,
-      };
-    }
+  /** Imports a file's text (CV Builder project, seed or JSON Resume) as the project, backing up the current one. */
+  async importText(text: string, backupReason: string): Promise<ImportResult> {
+    const read = readProject(text);
+    if (!read.ok) return importFailure(read.reason, read.message, read);
+    const { document, fromVersion, format } = read;
     const backupFile = await this.backupCurrent(backupReason);
-    await this.save(migrated.document);
-    return {
-      status: 'imported',
-      document: migrated.document,
-      fromVersion: migrated.fromVersion,
-      format: 'cvBuilder',
-      backupFile,
-    };
+    await this.save(document);
+    return { status: 'imported', document, fromVersion, format, backupFile };
   }
 
   /** Starts a blank project. An existing (possibly unreadable) cv.json is moved to backups/, never deleted. */

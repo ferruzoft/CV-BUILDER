@@ -3,6 +3,8 @@ export interface Shot {
   id: string;
   chapter: string;
   project?: boolean;
+  /** Turns the fixture's text into the damaged file to import (the picture of what to fix). */
+  mistakes?: (fixture: string) => string;
   annotate: { kind: 'frame' | 'arrow'; target: string; from?: 'left' | 'right' | 'above' | 'below' }[];
 }
 export interface Video {

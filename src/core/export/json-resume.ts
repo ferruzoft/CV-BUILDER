@@ -6,16 +6,27 @@
  */
 import { z } from 'zod';
 import { isPartialDate } from '../dates/partial-date';
-import { slugify, uniqueId } from '../model/ids';
+import { idAllocator } from '../model/ids';
 import { sectionPresets } from '../model/presets';
-import type { CvDocument, Section, SectionItem } from '../model/schema';
+import { MAX_SECTION_ITEMS, type CvDocument, type Section, type SectionItem } from '../model/schema';
 import { createEmptyDocument } from '../project/empty';
 import type { ResolvedCv, ResolvedItem, ResolvedSection } from '../resolver/types';
+import { clipText } from '../util/text';
 
 export const JSON_RESUME_SCHEMA_URL =
   'https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json';
 
 // ---------------------------------------------------------------- export
+
+/** Longest kind of project: the title of its section, which is written again in every project. */
+const MAX_PROJECT_TYPE_LENGTH = 500;
+
+/** `ana` in `https://example.com/ana/`: the user name JSON Resume asks for beside a profile's link. */
+function lastPathSegment(url: string): string {
+  let end = url.length;
+  while (url[end - 1] === '/') end--;
+  return url.slice(url.lastIndexOf('/', end - 1) + 1, end);
+}
 
 function dates(item: ResolvedItem): { startDate?: string; endDate?: string } {
   if (item.period) {
@@ -71,7 +82,7 @@ export function toJsonResume(cv: ResolvedCv): Record<string, unknown> {
       profiles: p.links.map((l) => ({
         network: l.label,
         url: l.url,
-        username: l.url.replace(/\/+$/, '').split('/').pop() ?? '',
+        username: lastPathSegment(l.url),
       })),
     },
     work,
@@ -102,7 +113,7 @@ export function toJsonResume(cv: ResolvedCv): Record<string, unknown> {
           ...(i.url ? { url: i.url.url } : {}),
           ...dates(i),
           keywords: i.tags.flatMap((t) => t.values),
-          type: s.title,
+          type: clipText(s.title, MAX_PROJECT_TYPE_LENGTH),
         })),
       ),
     meta: { language: cv.locale, ...(cv.metadata.generator ? { generator: cv.metadata.generator } : {}) },
@@ -113,6 +124,8 @@ export function toJsonResume(cv: ResolvedCv): Record<string, unknown> {
 
 const str = z.string().optional();
 const dateish = z.string().optional();
+/** Every list in a JSON Resume, capped like a section of the CV (SA-20261223-02). */
+const list = <T extends z.ZodType>(item: T) => z.array(item).max(MAX_SECTION_ITEMS);
 
 export const jsonResumeSchema = z.looseObject({
   basics: z
@@ -124,57 +137,47 @@ export const jsonResumeSchema = z.looseObject({
       url: str,
       summary: str,
       location: z.looseObject({ address: str, city: str, region: str, countryCode: str }).optional(),
-      profiles: z.array(z.looseObject({ network: str, url: str, username: str })).optional(),
+      profiles: list(z.looseObject({ network: str, url: str, username: str })).optional(),
     })
     .optional(),
-  work: z
-    .array(
-      z.looseObject({
-        name: str,
-        position: str,
-        location: str,
-        startDate: dateish,
-        endDate: dateish,
-        summary: str,
-        highlights: z.array(z.string()).optional(),
-      }),
-    )
-    .optional(),
-  volunteer: z
-    .array(
-      z.looseObject({
-        organization: str,
-        position: str,
-        startDate: dateish,
-        endDate: dateish,
-        summary: str,
-        highlights: z.array(z.string()).optional(),
-      }),
-    )
-    .optional(),
-  education: z
-    .array(
-      z.looseObject({ institution: str, area: str, studyType: str, startDate: dateish, endDate: dateish }),
-    )
-    .optional(),
-  skills: z
-    .array(z.looseObject({ name: str, level: str, keywords: z.array(z.string()).optional() }))
-    .optional(),
-  languages: z.array(z.looseObject({ language: str, fluency: str })).optional(),
-  certificates: z.array(z.looseObject({ name: str, issuer: str, date: dateish, url: str })).optional(),
-  awards: z.array(z.looseObject({ title: str, awarder: str, date: dateish, summary: str })).optional(),
-  projects: z
-    .array(
-      z.looseObject({
-        name: str,
-        description: str,
-        url: str,
-        startDate: dateish,
-        endDate: dateish,
-        highlights: z.array(z.string()).optional(),
-      }),
-    )
-    .optional(),
+  work: list(
+    z.looseObject({
+      name: str,
+      position: str,
+      location: str,
+      startDate: dateish,
+      endDate: dateish,
+      summary: str,
+      highlights: list(z.string()).optional(),
+    }),
+  ).optional(),
+  volunteer: list(
+    z.looseObject({
+      organization: str,
+      position: str,
+      startDate: dateish,
+      endDate: dateish,
+      summary: str,
+      highlights: list(z.string()).optional(),
+    }),
+  ).optional(),
+  education: list(
+    z.looseObject({ institution: str, area: str, studyType: str, startDate: dateish, endDate: dateish }),
+  ).optional(),
+  skills: list(z.looseObject({ name: str, level: str, keywords: list(z.string()).optional() })).optional(),
+  languages: list(z.looseObject({ language: str, fluency: str })).optional(),
+  certificates: list(z.looseObject({ name: str, issuer: str, date: dateish, url: str })).optional(),
+  awards: list(z.looseObject({ title: str, awarder: str, date: dateish, summary: str })).optional(),
+  projects: list(
+    z.looseObject({
+      name: str,
+      description: str,
+      url: str,
+      startDate: dateish,
+      endDate: dateish,
+      highlights: list(z.string()).optional(),
+    }),
+  ).optional(),
   meta: z.looseObject({ language: str }).optional(),
 });
 export type JsonResume = z.infer<typeof jsonResumeSchema>;
@@ -222,24 +225,18 @@ export function fromJsonResume(json: JsonResume): { document: CvDocument; skippe
     email: b.email?.trim() ?? '',
     links: [],
   };
-  const linkIds = new Set<string>();
+  const linkId = idAllocator();
   const addLink = (label: string, url: string | undefined) => {
     if (!url || url.trim() === '') return;
-    const id = uniqueId(slugify(label || 'link'), linkIds);
-    linkIds.add(id);
-    doc.profile.links.push({ id, label, url: url.trim() });
+    doc.profile.links.push({ id: linkId(label || 'link'), label, url: url.trim() });
   };
   if (b.url) addLink('Website', b.url);
   for (const prof of b.profiles ?? []) addLink(prof.network ?? 'Profile', prof.url);
   doc.metadata.author = doc.profile.name;
 
   const makeIds = () => {
-    const taken = new Set<string>();
-    return (text: string | undefined) => {
-      const id = uniqueId(slugify(text ?? 'item'), taken);
-      taken.add(id);
-      return id;
-    };
+    const next = idAllocator();
+    return (text: string | undefined) => next(text ?? 'item');
   };
   const range = (start: string | undefined, end: string | undefined) => {
     const s = toPartialDate(start);

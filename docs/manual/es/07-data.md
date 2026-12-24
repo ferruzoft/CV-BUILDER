@@ -9,12 +9,26 @@ Tu CV vive en esta computadora, en archivos legibles, con copias automáticas.
    **Exportar proyecto (.zip)…** para llevarlo a otra computadora o guardar una copia en otro lugar; **Importar
    proyecto (.zip)…** reemplaza el proyecto actual (antes se guarda una copia).
 3. **Copias de seguridad**: una copia cada día que usas la app (las últimas 20) y antes de importar o restaurar.
-   **Hacer copia ahora** crea una; **Restaurar** recupera una.
+   **Hacer copia ahora** crea una; **Restaurar** recupera una. Importar y restaurar preguntan antes.
+
+## Si un archivo se rechaza
+
+![Qué corregir: el lugar en el archivo (1), la línea (2) y la lista para copiar (3)](../images/es/import-problems.webp)
+
+Cuando un archivo JSON no se puede importar, la app dice qué corregir, y tu CV queda como estaba:
+
+1. La línea y la columna, y el lugar en el CV, con el nombre del elemento.
+2. Qué está mal, qué va ahí, y esa línea del archivo.
+3. **Copiar detalles** copia la lista, para corregir el archivo en un editor de texto o enviarla a quien lo hizo.
+   Contiene partes de tu archivo.
+
+Corrígelo, guarda el archivo y vuelve a importarlo. Una coma o una comilla fuera de lugar oculta lo demás, así que esos
+errores salen de uno en uno. Si el archivo es demasiado grande, la app dice qué parte ocupa más.
 
 ## Dónde se guardan tus datos
 
 **Abrir carpeta de datos** la muestra. En Windows es `%APPDATA%\CV Builder\data\`, en macOS
-`~/Library/Application Support/CV Builder/data/` y en Linux `~/.config/CV Builder/data/`. Desinstalar la app no la
-borra.
+`~/Library/Application Support/CV Builder/data/` y en Linux `~/.config/CV Builder/data/`. Actualizar o
+desinstalar la app no la toca.
 
 > Las copias de seguridad se quedan en esta computadora: guarda también el zip del proyecto en otro lugar.

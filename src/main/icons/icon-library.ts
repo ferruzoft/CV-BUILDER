@@ -11,6 +11,7 @@ import { uniqueId } from '@core/model/ids';
 import { IconSvgException, iconFromSvg, MAX_SVG_CHARS, type IconSvgError } from '@core/rating/icon-svg';
 import { ratingIconSchema, type RatingIcon } from '@core/rating/icon';
 import { atomicWriteFile, toPrettyJson } from '../storage/atomic-write';
+import { describeError } from '../error-text';
 
 /** An SVG file larger than this is refused before it is read. */
 export const MAX_SVG_FILE_BYTES = MAX_SVG_CHARS;
@@ -58,12 +59,7 @@ export async function loadUserIcons(dir: string): Promise<{ icons: RatingIcon[];
     } catch (error) {
       errors.push({
         file,
-        message:
-          error instanceof z.ZodError
-            ? z.prettifyError(error)
-            : error instanceof Error
-              ? error.message
-              : String(error),
+        message: error instanceof z.ZodError ? z.prettifyError(error) : describeError(error),
       });
     }
   }
@@ -101,7 +97,7 @@ export async function addIcon(
     geometry = iconFromSvg(svgText);
   } catch (error) {
     if (error instanceof IconSvgException) return fail(error.reason satisfies IconSvgError, error.message);
-    return fail('invalid', error instanceof Error ? error.message : String(error));
+    return fail('invalid', describeError(error));
   }
   const candidate = {
     schemaVersion: 1 as const,
@@ -115,7 +111,7 @@ export async function addIcon(
   try {
     return { status: 'added', icon: await store(dir, candidate, candidate.name) };
   } catch (error) {
-    return fail('io', error instanceof Error ? error.message : String(error));
+    return fail('io', describeError(error));
   }
 }
 

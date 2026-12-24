@@ -4,6 +4,9 @@ import { readPdfFacts } from '@core/ats/pdf-facts';
 import { readDocxMetadata } from '@core/export/docx-metadata';
 import { readPdfMetadata } from '@core/export/pdf-metadata';
 
+/** A reason of our own, already in the interface language. */
+class InspectRefusal extends Error {}
+
 type Rows = [string, string][];
 
 const MAX_BYTES = 30 * 1024 * 1024;
@@ -25,7 +28,7 @@ export function InspectFile() {
     setError(null);
     setName(file.name);
     try {
-      if (file.size > MAX_BYTES) throw new Error(t('inspect.tooLarge'));
+      if (file.size > MAX_BYTES) throw new InspectRefusal(t('inspect.tooLarge'));
       const bytes = new Uint8Array(await file.arrayBuffer());
       const head = new TextDecoder('latin1').decode(bytes.subarray(0, 5));
       if (head === '%PDF-') {
@@ -67,10 +70,12 @@ export function InspectFile() {
           ...m.customProperties.map((p): [string, string] => [p.key, p.value]),
         ]);
       } else {
-        throw new Error(t('inspect.unsupported'));
+        throw new InspectRefusal(t('inspect.unsupported'));
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      // The parsers' own messages are English and technical (one even carries a web address): the person gets
+      // one sentence in their language instead (SA-20261223-09).
+      setError(e instanceof InspectRefusal ? e.message : t('inspect.unreadable'));
     }
   };
 

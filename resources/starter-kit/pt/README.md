@@ -84,15 +84,16 @@ Os cinco erros mais comuns:
 - Uma data escrita de outro jeito: só `"2024"` ou `"2024-03"`, nunca `"03/2024"`.
 - Um `status` de certificação que não é `"completed"` nem `"inProgress"`.
 
-Se o aplicativo disser **O arquivo não é um JSON válido.**, procure a marca vermelha no editor. Se disser **O
-arquivo não tem o formato esperado**, a mensagem nomeia o campo — por exemplo `→ at experience[0].start` é a data
-de início do seu primeiro emprego (a contagem começa em 0).
+Se o aplicativo disser **O arquivo não é um JSON válido.** ou **O arquivo não tem o formato esperado.**, ele mostra o
+que corrigir: a linha e a coluna, o lugar (`experience → item 1 → start` é a data de início do seu primeiro emprego)
+e o que vai ali. Corrija, salve o arquivo e importe de novo; seu currículo no aplicativo fica como estava.
 
 ## Usar um assistente de IA
 
 Abra `AI-PROMPT.md`, copie o prompt no seu assistente, anexe seu currículo atual e este `cv-example.json`, e
 salve a resposta como arquivo `.json`. Depois importe-o e **confira cada data e cada dado**: assistentes podem
-errar.
+errar. Se o aplicativo recusar o arquivo, **Copiar detalhes** copia o que corrigir, pronto para colar de volta no
+assistente.
 
 **Privacidade**: o CV Builder não envia nada para lugar nenhum. Usar um assistente on-line significa enviar
 seu currículo para esse serviço; tire o que você não quiser compartilhar (por exemplo seu telefone ou

@@ -55,18 +55,168 @@
     "setupContinue": "Continuar"
   },
   "loadError": {
+    "tooLarge": "El archivo del proyecto es demasiado grande.",
     "corrupt": "El archivo del proyecto no es un JSON válido.",
     "invalid": "El archivo del proyecto no tiene el formato esperado.",
     "newerVersion": "El proyecto se creó con una versión más reciente de la aplicación.",
     "io": "No se pudo leer el archivo del proyecto."
   },
+  "error": {
+    "unexpected": "Algo salió mal: {{message}}",
+    "screen": {
+      "title": "Esta pantalla no se pudo mostrar.",
+      "body": "Algo en el CV lo impidió. No se cambió nada. Puedes deshacer el último cambio, o restaurar una copia de seguridad o importar un proyecto en Ajustes.",
+      "retry": "Intentar de nuevo",
+      "settings": "Abrir Ajustes"
+    }
+  },
+  "confirm": {
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "remove": "Quitar",
+    "export": "Exportar",
+    "restore": "Restaurar",
+    "exportFile": {
+      "title": "¿Exportar «{{file}}»?",
+      "body": "{{format}} de la variante «{{variant}}» en {{locale}}. A continuación eliges dónde guardarlo; el archivo se revisa después de escribirlo.",
+      "bodyAll": "{{format}} con todos tus datos, en todos los idiomas. A continuación eliges dónde guardarlo; el archivo se revisa después de escribirlo."
+    },
+    "batch": {
+      "title_one": "¿Exportar 1 archivo?",
+      "title_other": "¿Exportar {{count}} archivos?",
+      "body": "A continuación eliges una carpeta. Cada archivo se revisa después de escribirlo; los archivos con el mismo nombre en esa carpeta se reemplazan."
+    },
+    "removeItem": {
+      "title": "¿Eliminar «{{name}}»?",
+      "body": "Puedes deshacerlo justo después."
+    },
+    "removeSection": {
+      "title": "¿Eliminar la sección «{{name}}»?"
+    },
+    "removeField": {
+      "title": "¿Eliminar el campo «{{name}}»?"
+    },
+    "removeLanguage": {
+      "title": "¿Quitar {{locale}} de los idiomas del CV?",
+      "body": "Sus textos se conservan y reaparecen si vuelves a agregar el idioma."
+    },
+    "deleteVariant": {
+      "title": "¿Eliminar la variante «{{name}}»?",
+      "body": "Solo se elimina la variante: los datos de tu CV se quedan. Puedes deshacerlo justo después."
+    },
+    "deleteTheme": {
+      "title": "¿Eliminar el tema «{{name}}»?",
+      "body": "Su carpeta se envía a la papelera. Las variantes que lo usan pasan al tema predeterminado."
+    },
+    "deleteFont": {
+      "title": "¿Eliminar la fuente «{{family}}»?",
+      "body": "Sus archivos se envían a la papelera."
+    },
+    "deleteIcon": {
+      "title": "¿Eliminar el ícono «{{name}}»?",
+      "body": "Su archivo se envía a la papelera."
+    },
+    "restoreBackup": {
+      "title": "¿Restaurar la copia del {{date}}?",
+      "body": "Reemplaza tu CV actual, del que antes se guarda una copia para que puedas volver a él."
+    },
+    "importZip": {
+      "title": "¿Importar un proyecto zip?",
+      "body": "A continuación eliges el archivo. Reemplaza tu CV actual, del que antes se guarda una copia; los temas, fuentes e íconos del zip se agregan a los tuyos."
+    }
+  },
+  "done": {
+    "undo": "Deshacer",
+    "openFolder": "Mostrar en la carpeta",
+    "exported": "Se guardó «{{file}}».",
+    "exportedUnverified": "Se guardó «{{file}}», pero la revisión encontró diferencias: míralas abajo.",
+    "removed": "Se eliminó «{{name}}».",
+    "languageRemoved": "Se quitó {{locale}} de los idiomas del CV.",
+    "variantDeleted": "Se eliminó la variante «{{name}}».",
+    "themeDeleted": "El tema «{{name}}» se envió a la papelera.",
+    "batch_one": "Se guardó 1 archivo.",
+    "batch_other": "Se guardaron {{count}} archivos.",
+    "batchProblems": "Archivos guardados: {{count}}. Sin escribir: {{failed}}; con diferencias en la revisión: {{unverified}}. Míralos abajo."
+  },
+  "update": {
+    "updated": "CV Builder se actualizó a la versión {{to}}. Tus CV, temas, fuentes y copias de seguridad están como los dejaste.",
+    "updatedFrom": "CV Builder se actualizó de la versión {{from}} a la {{to}}. Tus CV, temas, fuentes y copias de seguridad están como los dejaste.",
+    "older": "Esta es la versión {{to}} de CV Builder, anterior a la que usabas ({{from}}). Tus CV, temas, fuentes y copias de seguridad siguen aquí.",
+    "portable": "La versión portable y la instalada usan los mismos datos."
+  },
   "importError": {
     "tooLarge": "El archivo es demasiado grande.",
     "corrupt": "El archivo no es un JSON válido.",
-    "invalid": "El archivo no tiene el formato esperado: {{message}}",
+    "invalid": "El archivo no tiene el formato esperado.",
+    "invalidWith": "El archivo no tiene el formato esperado: {{message}}",
     "newerVersion": "El archivo se creó con una versión más reciente de la aplicación.",
     "io": "No se pudo leer el archivo.",
     "noCandidate": "Ya no se encuentra el archivo de datos iniciales."
+  },
+  "importProblem": {
+    "title": "Qué corregir en el archivo",
+    "place": "Línea {{line}}, columna {{column}}",
+    "item": "elemento {{n}}",
+    "itemNamed": "elemento {{n}} ({{name}})",
+    "more_one": "Y 1 problema más.",
+    "more_other": "Y {{count}} problemas más.",
+    "oneAtATime": "Los errores de este tipo solo se pueden encontrar de uno en uno: corrígelo, guarda el archivo y vuelve a importarlo.",
+    "copy": "Copiar detalles",
+    "copied": "Copiado.",
+    "kind": {
+      "text": "un texto entre comillas",
+      "number": "un número",
+      "boolean": "true o false",
+      "list": "una lista, entre [ y ]",
+      "object": "un grupo, entre { y }",
+      "null": "null"
+    },
+    "code": {
+      "encoding": "El archivo no está guardado en UTF-8. Ábrelo en un editor de texto y vuelve a guardarlo eligiendo UTF-8.",
+      "textBefore": "El archivo tiene que empezar con {. Borra lo que hay antes: no es parte del JSON.",
+      "textAfter": "El JSON terminó justo antes de esto. Si no es parte del CV, bórralo; si lo es, más arriba sobra un } o un ].",
+      "truncated": "El archivo termina antes de tiempo: falta una comilla, un } o un ], o el archivo se cortó.",
+      "extraComma": "Sobra una coma justo antes de esto: el último elemento no lleva coma después.",
+      "missingComma": "Falta una coma antes de esto (o dos puntos, entre un nombre y su valor).",
+      "innerQuote": "El texto terminó justo antes de esto. Si lleva comillas adentro, escribe cada una como \\\".",
+      "quotes": "Los nombres y los textos van entre comillas dobles rectas (\"), no con estas.",
+      "comment": "Un archivo JSON no puede llevar comentarios: borra este.",
+      "lineBreak": "Falta la comilla de cierre en esta línea. Si está, el texto quedó partido en dos líneas: ponlo todo en una sola.",
+      "tab": "Aquí hay un tabulador u otro carácter invisible: cámbialo por un espacio.",
+      "backslash": "Una barra invertida dentro de un texto se escribe dos veces: \\\\",
+      "syntax": "Esto no se espera aquí. Revisa las comas, las comillas y los corchetes que hay alrededor.",
+      "version": "Falta \"schemaVersion\" o no es un número entero, así que la app no puede saber qué es el archivo. El ejemplo del kit de inicio muestra cómo se escribe.",
+      "newerVersion": "El archivo tiene la versión {{found}} del formato, y esta app lee hasta la versión {{max}}. Actualiza CV Builder para abrirlo.",
+      "missing": "Aquí falta \"{{value}}\".",
+      "type": "Esto debería ser {{expected}}, y es {{found}}.",
+      "whole": "Esto debería ser un número entero, y es {{value}}.",
+      "perLanguage": "Este texto va en un grupo, uno por idioma: { \"es\": \"…\" }",
+      "listPerLanguage": "Esto va en un grupo, con una lista por idioma: { \"es\": [\"…\", \"…\"] }",
+      "date": "\"{{value}}\" no es una fecha que la app lea. Escribe año y mes (2024-03) o solo el año (2024).",
+      "endDate": "\"{{value}}\" no es una fecha que la app lea. Escribe año y mes (2024-03) o solo el año (2024). Si todavía no termina, escribe null, sin comillas.",
+      "id": "\"{{value}}\" no puede ser un identificador: usa minúsculas sin acentos, dígitos y guiones, y empieza con una letra.",
+      "locale": "\"{{value}}\" no es un código de idioma, como es, en o pt-BR.",
+      "option": "\"{{value}}\" no es una de las opciones: {{options}}.",
+      "unknownKey": "La app no conoce \"{{value}}\" aquí. Revisa cómo está escrito, o bórralo.",
+      "empty": "Esto no puede estar vacío.",
+      "tooLong": "Este texto tiene {{count, number}} caracteres, y el máximo es {{max, number}}.",
+      "tooHigh": "{{value}} es demasiado: el máximo es {{max}}.",
+      "tooLow": "{{value}} es muy poco: el mínimo es {{min}}.",
+      "duplicate": "\"{{value}}\" está repetido, y cada uno debe ser distinto.",
+      "defaultLocale": "El idioma principal, \"{{value}}\", no está en la lista de idiomas.",
+      "notTranslatable": "Un campo de tipo \"{{value}}\" no se puede traducir: su \"translatable\" va con false.",
+      "noOptions": "Un campo de tipo \"select\" necesita al menos una opción.",
+      "needsField": "Esta sección necesita un campo de tipo \"{{value}}\".",
+      "tooFew": "Aquí tiene que haber al menos uno.",
+      "tooMany": "Aquí hay {{count, number}}, y el máximo es {{max, number}}.",
+      "tooManyLanguages": "Este texto está en {{count, number}} idiomas, y el máximo es {{max, number}}.",
+      "tooManyItems": "El CV tiene {{count, number}} elementos en total, y el máximo es {{max, number}}. Esta sección es la que más tiene: {{here, number}}.",
+      "tooManyValues": "El CV tiene más de {{max, number}} valores en total (sus elementos multiplicados por sus campos, y lo que contiene cada uno). Esta sección es la que más tiene.",
+      "tooDeep": "Aquí hay más de {{max, number}} grupos, uno dentro de otro.",
+      "tooLarge": "Ocupa {{size, number}} MB, y la app acepta hasta {{max, number}} MB.",
+      "tooLargeHere": "Ocupa {{size, number}} MB, y la app acepta hasta {{max, number}} MB. Esta parte es el {{percent, number}} % del archivo.",
+      "other": "Esto no es como se esperaba: {{value}}"
+    }
   },
   "notice": {
     "migrated": "Tu proyecto se actualizó desde el formato v{{from}}. Copia del original: backups/{{file}}",
@@ -92,7 +242,6 @@
     "cancel": "Cancelar",
     "makeDefault": "Usar como idioma principal",
     "removeLanguage": "Quitar idioma {{locale}}",
-    "removeLanguageConfirm": "¿Quitar «{{locale}}» de los idiomas del CV? Los textos se conservan y reaparecen si lo vuelves a agregar.",
     "localeError": {
       "invalidCode": "Código no válido. Usa por ejemplo fr, de o pt-BR.",
       "alreadyExists": "Ese idioma ya está en la lista.",
@@ -122,7 +271,6 @@
     "items": "Elementos",
     "addItem": "Agregar elemento",
     "removeItem": "Eliminar",
-    "removeItemConfirm": "¿Eliminar «{{name}}»? Esta acción no se puede deshacer todavía.",
     "moveUp": "Subir",
     "moveDown": "Bajar",
     "itemVisible": "Visible",
@@ -318,6 +466,7 @@
     "metaWarnings": "{{count}} por revisar"
   },
   "themes": {
+    "notDeleted": "No se pudo eliminar el tema «{{name}}».",
     "loading": "Cargando temas…",
     "available": "Temas disponibles",
     "source": {
@@ -368,7 +517,6 @@
     "create": "Crear tema",
     "discard": "Descartar cambios",
     "delete": "Eliminar tema",
-    "deleteConfirm": "¿Eliminar el tema «{{name}}»? Su carpeta se enviará a la papelera.",
     "saved": "Tema guardado.",
     "color": {
       "text": "Texto",
@@ -397,6 +545,7 @@
       "invalid": "No es un tema válido:",
       "notTheme": "Eso no es un tema: elige el .zip de un tema, o el manifest.json de la carpeta de un tema.",
       "remoteContent": "Se rechazó el tema: su hoja de estilos carga archivos de internet (@import o url()), lo que podría rastrear a quien abra tu CV.",
+      "hiddenText": "Se rechazó el tema: su hoja de estilos podría ocultar texto o agregar texto propio (por ejemplo, un color transparente o content:). Los sistemas de selección (ATS) leerían ese texto como parte de tu CV.",
       "io": "No se pudo leer o guardar el tema.",
       "fontUnavailable": "El tema necesita una fuente que no está disponible y no se pudo agregar:"
     },
@@ -503,7 +652,8 @@
     "pages": "Páginas",
     "fontsEmbedded": "Fuentes incluidas",
     "tooLarge": "El archivo es demasiado grande para inspeccionarlo (máx. 30 MB).",
-    "unsupported": "No es un archivo PDF ni DOCX."
+    "unsupported": "No es un archivo PDF ni DOCX.",
+    "unreadable": "No se pudo leer el archivo: está dañado o no es realmente un PDF o un DOCX."
   },
   "parser": {
     "title": "Lo que ve el parser",
@@ -735,7 +885,6 @@
     "duplicate": "Duplicar",
     "copyOf": "{{name}} (copia)",
     "delete": "Eliminar",
-    "deleteConfirm": "Eliminar «{{name}}»",
     "lastOne": "La última variante no se puede eliminar.",
     "tabs": "Variante",
     "tab": {
@@ -873,7 +1022,6 @@
     "why": "Motivo",
     "size": "Tamaño",
     "restore": "Restaurar",
-    "restoreConfirm": "Reemplazar el proyecto por esta copia",
     "restored": "Copia restaurada.",
     "reason": {
       "auto": "Copia diaria",
@@ -890,7 +1038,6 @@
     "hint": "Tus datos en todos los idiomas y tus temas, fuentes e íconos propios en un solo archivo: para llevar el CV a otra computadora o guardarlo a salvo.",
     "export": "Exportar proyecto (.zip)…",
     "import": "Importar proyecto (.zip)…",
-    "importConfirm": "Reemplazar el proyecto actual (se guarda una copia)",
     "saved": "Se guardó {{file}} (temas propios: {{themes}}).",
     "imported": "Proyecto importado. Temas agregados: {{themes}}; conservados como estaban: {{skipped}}.",
     "exportFailed": "No se pudo guardar el proyecto como zip: {{message}}",

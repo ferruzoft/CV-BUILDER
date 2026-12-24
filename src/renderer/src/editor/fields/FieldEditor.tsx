@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { DateRange } from '@core/dates/partial-date';
 import { missingLocalesForValue } from '@core/i18n/translation-status';
 import type { LocalizedList, LocalizedText } from '@core/i18n/locales';
+import { fittingValue } from '@core/model/field-values';
 import type { FieldDefinition } from '@core/model/schema';
 import { DEFAULT_RATING_MAX } from '@core/rating/rating';
 import { useLabel } from '../useLabel';
@@ -28,7 +29,8 @@ interface Props {
 /** Group-like inputs (with their own inner labels) use a fieldset/legend instead of <label for>. */
 const GROUP_TYPES = new Set<FieldDefinition['type']>(['dateRange', 'list']);
 
-export function FieldEditor({ field, value, domId, ctx, locales, onChange }: Props) {
+export function FieldEditor({ field, value: stored, domId, ctx, locales, onChange }: Props) {
+  const value = fittingValue(field, stored);
   const { t } = useTranslation();
   const label = useLabel();
   const missing =

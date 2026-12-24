@@ -1,17 +1,21 @@
 WEBVTT
 
 1
-00:00:00.300 --> 00:00:03.086
+00:00:00.300 --> 00:00:03.040
 Por lotes escribe muchos archivos a la vez.
 
 2
-00:00:09.912 --> 00:00:14.138
+00:00:09.979 --> 00:00:14.251
 Marca las variantes, los idiomas y los formatos que necesitas.
 
 3
-00:00:20.093 --> 00:00:23.727
+00:00:20.195 --> 00:00:23.759
 Antes de exportar muestra lo que todavía necesita atención.
 
 4
-00:00:26.861 --> 00:00:31.412
+00:00:26.871 --> 00:00:31.434
 Exportar archivos los escribe en una carpeta y verifica cada uno.
+
+5
+00:00:34.568 --> 00:00:38.504
+Primero pregunta, diciendo cuántos archivos va a escribir.

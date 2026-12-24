@@ -10,7 +10,14 @@ import {
   type AtsRuleId,
 } from '@core/ats/rules';
 import { themeResolveOptions } from '@core/export/formats';
-import { cvVocabulary, extractOfferTerms, matchOffer, rankVariants, showItems } from '@core/matching/offer';
+import {
+  cvVocabulary,
+  extractOfferTerms,
+  matchOffer,
+  rankVariants,
+  showItems,
+  variantCoverages,
+} from '@core/matching/offer';
 import { resolveCv } from '@core/resolver/resolve';
 import type { ThemeManifest } from '@core/themes/manifest';
 import { defaultVariant, type Variant } from '@core/variants/schema';
@@ -182,7 +189,10 @@ describe('job offer matching', () => {
     expect(withCobol.sections?.skills).toEqual({ visible: true, items: { 'hidden-skill': true } });
     expect(matchOffer(doc, withCobol, OFFER).terms.find((t) => t.term === 'cobol')?.status).toBe('present');
     doc.variants = [general, withCobol];
-    expect(rankVariants(doc, OFFER).map((r) => r.variantId)).toEqual(['cobol', 'general']);
+    expect(rankVariants([...variantCoverages(doc, OFFER)]).map((r) => r.variantId)).toEqual([
+      'cobol',
+      'general',
+    ]);
     // The base data is untouched.
     expect(
       doc.sections.find((s) => s.id === 'skills')?.items.find((i) => i.id === 'hidden-skill')?.visible,

@@ -9,12 +9,13 @@ import JSZip from 'jszip';
 import { readDocxMetadata } from '../../src/core/export/docx-metadata';
 import { readPdfMetadata } from '../../src/core/export/pdf-metadata';
 import {
+  confirmDialog,
   JSON_RESUME_FIXTURE_PATH,
   launchApp,
   launchWithFixtureProject,
+  openMetadata,
   ROOT,
   type LaunchedApp,
-  openMetadata,
 } from './helpers/launch';
 
 /** Text of a PDF in content order, as a parser (or ATS) would read it. */
@@ -40,6 +41,7 @@ async function exportAs(window: Page, options: { format: string; locale?: string
   await window.getByTestId(`export-format-${options.format}`).check();
   const fileName = (await window.getByTestId('export-filename').textContent()) ?? '';
   await window.getByTestId('export-run').click();
+  await confirmDialog(window);
   const result = window.getByTestId('export-result');
   await expect(result).toHaveAttribute('data-status', 'saved', { timeout: 30_000 });
   return { fileName, verified: await result.getAttribute('data-verified') };

@@ -25,6 +25,7 @@ import { replaceVariantTheme } from '@core/variants/operations';
 import { useProjectStore } from '../store/project-store';
 import { HelpTip } from '../help/HelpTip';
 import { FOLLOW_ACTIVE } from '../preview/preview-window';
+import { confirmAction, notifySuccess } from '../feedback/feedback-store';
 
 type Margin = 'top' | 'right' | 'bottom' | 'left';
 
@@ -488,16 +489,24 @@ export function ThemesScreen() {
               className="button button--danger"
               data-testid="theme-delete"
               onClick={() => {
-                if (window.confirm(t('themes.deleteConfirm', { name: name(selected.name) }))) {
-                  const deleted = selected.id;
-                  void settings.deleteTheme(deleted).then((ok) => {
-                    if (ok) {
-                      useProjectStore
-                        .getState()
-                        .apply((d) => replaceVariantTheme(d, deleted, DEFAULT_THEME_ID));
-                    }
+                const deleted = selected.id;
+                const shown = name(selected.name);
+                void (async () => {
+                  const ok = await confirmAction({
+                    title: t('confirm.deleteTheme.title', { name: shown }),
+                    body: t('confirm.deleteTheme.body'),
+                    confirmLabel: t('confirm.delete'),
+                    tone: 'danger',
                   });
-                }
+                  if (!ok) return;
+                  if (!(await settings.deleteTheme(deleted))) {
+                    setStatus(null);
+                    setError(t('themes.notDeleted', { name: shown }));
+                    return;
+                  }
+                  useProjectStore.getState().apply((d) => replaceVariantTheme(d, deleted, DEFAULT_THEME_ID));
+                  notifySuccess(t('done.themeDeleted', { name: shown }));
+                })();
               }}
             >
               {t('themes.delete')}

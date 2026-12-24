@@ -4,6 +4,17 @@ import type { CvApi } from '@shared/api';
 import { useOutputSettings } from '../store/output-settings';
 import { useProjectStore } from '../store/project-store';
 import { HelpTip } from '../help/HelpTip';
+import { errorText } from '../store/error-text';
+import { confirmAction } from '../feedback/feedback-store';
+import { ImportProblemList } from '../import/ImportProblemList';
+import { failureText, type ImportFailure } from '../import/problem-text';
+
+interface CardMessage {
+  kind: 'info' | 'error';
+  text: string;
+  /** A file that could not be read: what to fix in it is listed under the message. */
+  failure?: ImportFailure;
+}
 
 type Backup = Awaited<ReturnType<CvApi['listBackups']>>[number];
 
@@ -16,8 +27,7 @@ export function BackupsCard() {
   const { t, i18n } = useTranslation();
   const ids = useId();
   const [backups, setBackups] = useState<Backup[] | null>(null);
-  const [confirming, setConfirming] = useState<string | null>(null);
-  const [message, setMessage] = useState<{ kind: 'info' | 'error'; text: string } | null>(null);
+  const [message, setMessage] = useState<CardMessage | null>(null);
 
   // Bumped to reload the list after a backup or a restore.
   const [version, setVersion] = useState(0);
@@ -74,6 +84,7 @@ export function BackupsCard() {
           {message.text}
         </p>
       )}
+      {message?.failure && <ImportProblemList failure={message.failure} />}
       {backups?.length === 0 && <p className="muted">{t('backups.none')}</p>}
       {backups && backups.length > 0 && (
         <table className="meta-table backups-table" data-testid="backups-list">
@@ -94,47 +105,37 @@ export function BackupsCard() {
                 <td>{reason(b.reason)}</td>
                 <td>{size(b.size)}</td>
                 <td>
-                  {confirming === b.name ? (
-                    <button
-                      type="button"
-                      className="button button--small button--danger"
-                      data-testid="backup-restore-confirm"
-                      onClick={() => {
-                        setConfirming(null);
-                        void (async () => {
-                          await useProjectStore.getState().flush();
-                          const result = await window.cvApi.restoreBackup(b.name);
-                          if (result.status === 'imported') {
-                            useProjectStore.getState().openSaved(result.document, {
-                              kind: 'info',
-                              key: 'notice.restored',
-                              params: { file: result.backupFile ?? '' },
-                            });
-                            setMessage({ kind: 'info', text: t('backups.restored') });
-                          } else if (result.status === 'error') {
-                            setMessage({
-                              kind: 'error',
-                              text: t(`importError.${result.reason}`, { message: result.message }),
-                            });
-                          }
-                          refresh();
-                        })();
-                      }}
-                    >
-                      {t('backups.restoreConfirm')}
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="button button--small"
-                      data-testid="backup-restore"
-                      onClick={() => {
-                        setConfirming(b.name);
-                      }}
-                    >
-                      {t('backups.restore')}
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="button button--small"
+                    data-testid="backup-restore"
+                    onClick={() => {
+                      void (async () => {
+                        const ok = await confirmAction({
+                          title: t('confirm.restoreBackup.title', { date: date(b.createdAt) }),
+                          body: t('confirm.restoreBackup.body'),
+                          confirmLabel: t('confirm.restore'),
+                          tone: 'danger',
+                        });
+                        if (!ok) return;
+                        await useProjectStore.getState().flush();
+                        const result = await window.cvApi.restoreBackup(b.name);
+                        if (result.status === 'imported') {
+                          useProjectStore.getState().openSaved(result.document, {
+                            kind: 'info',
+                            key: 'notice.restored',
+                            params: { file: result.backupFile ?? '' },
+                          });
+                          setMessage({ kind: 'info', text: t('backups.restored') });
+                        } else if (result.status === 'error') {
+                          setMessage({ kind: 'error', text: failureText(t, result), failure: result });
+                        }
+                        refresh();
+                      })();
+                    }}
+                  >
+                    {t('backups.restore')}
+                  </button>
                 </td>
               </tr>
             ))}
@@ -149,8 +150,7 @@ export function BackupsCard() {
 export function ProjectZipCard() {
   const { t } = useTranslation();
   const ids = useId();
-  const [message, setMessage] = useState<{ kind: 'info' | 'error'; text: string } | null>(null);
-  const [confirmImport, setConfirmImport] = useState(false);
+  const [message, setMessage] = useState<CardMessage | null>(null);
   return (
     <section className="card" aria-labelledby={`${ids}-title`} data-testid="project-zip">
       <div className="label-with-help">
@@ -183,68 +183,66 @@ export function ProjectZipCard() {
         >
           {t('projectZip.export')}
         </button>
-        {confirmImport ? (
-          <button
-            type="button"
-            className="button button--danger"
-            data-testid="zip-import-confirm"
-            onClick={() => {
-              setConfirmImport(false);
-              void (async () => {
-                await useProjectStore.getState().flush();
-                const result = await window.cvApi.importProjectZip();
-                if (result.status === 'imported') {
-                  // New user themes: reload the list here and in main, or variants using them would
-                  // silently print with the default theme until the next start.
-                  if (
-                    result.themesImported.length > 0 ||
-                    result.fontsImported.length > 0 ||
-                    result.iconsImported.length > 0
-                  ) {
-                    await useOutputSettings.getState().loadThemes();
-                  }
-                  useProjectStore.getState().openSaved(result.document, {
-                    kind: 'info',
-                    key: 'notice.importedWithBackup',
-                    params: { file: result.backupFile ?? '' },
-                  });
-                  setMessage({
-                    kind: 'info',
-                    text:
-                      t('projectZip.imported', {
-                        themes: result.themesImported.join(', ') || '—',
-                        skipped: result.themesSkipped.join(', ') || '—',
-                      }) +
-                      (result.fontsImported.length > 0
-                        ? ` ${t('projectZip.fonts', { fonts: result.fontsImported.join(', ') })}`
-                        : '') +
-                      (result.iconsImported.length > 0
-                        ? ` ${t('projectZip.icons', { icons: result.iconsImported.join(', ') })}`
-                        : ''),
-                  });
-                } else if (result.status === 'error') {
-                  setMessage({
-                    kind: 'error',
-                    text: t(`importError.${result.reason}`, { message: result.message }),
-                  });
+        <button
+          type="button"
+          className="button"
+          data-testid="zip-import"
+          onClick={() => {
+            void (async () => {
+              const ok = await confirmAction({
+                title: t('confirm.importZip.title'),
+                body: t('confirm.importZip.body'),
+                confirmLabel: t('projectZip.import'),
+                tone: 'danger',
+              });
+              if (!ok) return;
+              await useProjectStore.getState().flush();
+              // A failure main did not foresee (a full disk, a rejected reply) still gets a message (SA-20261223-09).
+              const result = await window.cvApi.importProjectZip().catch((error: unknown) => {
+                setMessage({ kind: 'error', text: t('error.unexpected', { message: errorText(error) }) });
+                // It may have failed after the project was replaced (writing a theme or a font): show what is on
+                // disk, so the next autosave cannot put the old document back over it (found in review).
+                void useProjectStore.getState().init();
+                return null;
+              });
+              if (result === null) return;
+              if (result.status === 'imported') {
+                // New user themes: reload the list here and in main, or variants using them would
+                // silently print with the default theme until the next start.
+                if (
+                  result.themesImported.length > 0 ||
+                  result.fontsImported.length > 0 ||
+                  result.iconsImported.length > 0
+                ) {
+                  await useOutputSettings.getState().loadThemes();
                 }
-              })();
-            }}
-          >
-            {t('projectZip.importConfirm')}
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="button"
-            data-testid="zip-import"
-            onClick={() => {
-              setConfirmImport(true);
-            }}
-          >
-            {t('projectZip.import')}
-          </button>
-        )}
+                useProjectStore.getState().openSaved(result.document, {
+                  kind: 'info',
+                  key: 'notice.importedWithBackup',
+                  params: { file: result.backupFile ?? '' },
+                });
+                setMessage({
+                  kind: 'info',
+                  text:
+                    t('projectZip.imported', {
+                      themes: result.themesImported.join(', ') || '—',
+                      skipped: result.themesSkipped.join(', ') || '—',
+                    }) +
+                    (result.fontsImported.length > 0
+                      ? ` ${t('projectZip.fonts', { fonts: result.fontsImported.join(', ') })}`
+                      : '') +
+                    (result.iconsImported.length > 0
+                      ? ` ${t('projectZip.icons', { icons: result.iconsImported.join(', ') })}`
+                      : ''),
+                });
+              } else if (result.status === 'error') {
+                setMessage({ kind: 'error', text: failureText(t, result), failure: result });
+              }
+            })();
+          }}
+        >
+          {t('projectZip.import')}
+        </button>
       </div>
       {message && (
         <p
@@ -255,6 +253,7 @@ export function ProjectZipCard() {
           {message.text}
         </p>
       )}
+      {message?.failure && <ImportProblemList failure={message.failure} />}
     </section>
   );
 }

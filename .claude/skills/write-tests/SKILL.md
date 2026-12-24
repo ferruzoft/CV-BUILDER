@@ -18,7 +18,7 @@ and Node-only modules in `src/main` (storage, theme registry/store).
   `tests/unit/fixture.test.ts` enforces that; extend the fixture rather than inventing data inline.
 - Never read the private seed, `reference/` or the app's data folder from a test.
 
-## Unit (Vitest — `tests/unit/**/*.test.ts`)
+## Unit (Vitest — `tests/unit/**/*.test.ts`, and next to the code for `src/renderer`)
 
 - Helpers in `tests/unit/core/helpers.ts`: `fixtureDocument()` (migrated fixture, fresh copy),
   `rawFixture()`, `section(doc, id)`, `loadTheme(id)`, `builtinThemeIds()`.
@@ -32,6 +32,8 @@ and Node-only modules in `src/main` (storage, theme registry/store).
 - Launch only through `tests/e2e/helpers/launch.ts`: `launchApp()`, `launchWithFixtureProject()`
   (imports the fixture via the welcome screen), `waitForSaved()`, `readProject()`. Options: `userDataDir`
   (restart persistence), `seed` (`null` = none), `exportDir` (exports without the save dialog).
+- `mainPage(app)` waits for the main window (the first one is the loading screen); `confirmDialog(window)` and
+  `cancelDialog(window)` answer the app's confirmation; what an action reports is in `action-notice`.
 - Specs that share an app instance use `test.describe.configure({ mode: 'serial' })`.
 - Select elements by `data-testid`; field inputs have ids `f__<section>__<item>__<field>__-`
   (profile: `f__profile__-__<field>__-`; list entries append `__<index>`).

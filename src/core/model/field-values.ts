@@ -17,8 +17,9 @@
  * | select    | —                     | option id        |
  */
 import { z } from 'zod';
-import { dateSortKey } from '../dates/partial-date';
+import { asDateRange, dateSortKey } from '../dates/partial-date';
 import { DEFAULT_RATING_MAX, RATING_STEP } from '../rating/rating';
+import { isRecord } from '../util/text';
 import {
   dateRangeSchema,
   localizedListSchema,
@@ -59,6 +60,43 @@ export function fieldValueSchema(field: FieldDefinition): z.ZodType {
       const ids = (field.options ?? []).map((o) => o.id);
       return z.string().refine((v) => ids.includes(v), 'Unknown option');
     }
+  }
+}
+
+/**
+ * What of a value the field can show: the value itself when it has the shape of the table above, only the parts that
+ * have it otherwise, or undefined. A file may put anything in an item, and a screen that trusted it would fail; whether
+ * the value is right (a real date, a rating in range) is for the schema above to say.
+ */
+export function fittingValue(field: FieldDefinition, value: unknown): unknown {
+  const isText = (v: unknown): v is string => typeof v === 'string';
+  const texts = (list: unknown[]) => (list.every(isText) ? list : list.filter(isText));
+  const perLanguage = (record: Record<string, unknown>, fits: (v: unknown) => boolean) =>
+    Object.values(record).every(fits)
+      ? record
+      : Object.fromEntries(Object.entries(record).filter(([, v]) => fits(v)));
+  switch (field.type) {
+    case 'text':
+    case 'longText':
+      if (!field.translatable) return isText(value) ? value : undefined;
+      return isRecord(value) ? perLanguage(value, isText) : undefined;
+    case 'list':
+      if (!Array.isArray(value)) return undefined;
+      return field.translatable
+        ? value.map((entry: unknown) => (isRecord(entry) ? perLanguage(entry, isText) : {}))
+        : texts(value);
+    case 'tags':
+      if (!field.translatable) return Array.isArray(value) ? texts(value) : undefined;
+      return isRecord(value) ? perLanguage(value, (v) => Array.isArray(v) && v.every(isText)) : undefined;
+    case 'dateRange':
+      return asDateRange(value) ?? undefined;
+    case 'date':
+    case 'url':
+    case 'select':
+      return isText(value) ? value : undefined;
+    case 'number':
+    case 'rating':
+      return typeof value === 'number' ? value : undefined;
   }
 }
 

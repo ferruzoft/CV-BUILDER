@@ -1,6 +1,9 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HistoryButtons } from './editor/HistoryButtons';
+import { ConfirmDialog } from './feedback/ConfirmDialog';
+import { Notices } from './feedback/Notices';
+import { ScreenBoundary } from './feedback/ScreenBoundary';
 import { SaveIndicator } from './editor/SaveIndicator';
 import { EditorScreen } from './screens/EditorScreen';
 import { ExportScreen } from './screens/ExportScreen';
@@ -19,6 +22,9 @@ import { TourOffer } from './tour/TourOffer';
 import { TourOverlay } from './tour/TourOverlay';
 import { useTour } from './tour/tour-store';
 import { startPreviewWindowSync, usePreviewWindow } from './preview/preview-window';
+import { failedCallMessage } from './feedback/failed-call';
+import { useFeedback } from './feedback/feedback-store';
+import { versionNotice } from './feedback/version-notice';
 
 export function App() {
   const { t } = useTranslation();
@@ -51,6 +57,8 @@ export function App() {
     const stopPreviewSync = startPreviewWindowSync();
     // Edit → Undo / Redo (menu and its shortcuts) act on the project history.
     const stopHistory = window.cvApi.onHistoryCommand((command) => {
+      // Not while a confirmation is open: the change it asks about was computed from the document as it is.
+      if (useFeedback.getState().confirming) return;
       if (command === 'undo') useProjectStore.getState().undo();
       else useProjectStore.getState().redo();
     });
@@ -61,7 +69,7 @@ export function App() {
       const key = e.key.toLowerCase();
       const command =
         key === 'z' ? (e.shiftKey ? 'redo' : 'undo') : key === 'y' && !e.shiftKey ? 'redo' : null;
-      if (!command) return;
+      if (!command || useFeedback.getState().confirming) return;
       e.preventDefault();
       e.stopPropagation();
       if (command === 'undo') useProjectStore.getState().undo();
@@ -79,9 +87,36 @@ export function App() {
     };
   }, []);
 
+  // A call to main that failed and that its screen did not handle is still said (ADR 0036, SA-20261223-30).
+  useEffect(() => {
+    const onRejection = (e: PromiseRejectionEvent) => {
+      const message = failedCallMessage(e.reason);
+      if (message === null) return;
+      useFeedback.getState().notify({ kind: 'error', text: t('error.unexpected', { message }) });
+    };
+    window.addEventListener('unhandledrejection', onRejection);
+    return () => {
+      window.removeEventListener('unhandledrejection', onRejection);
+    };
+  }, [t]);
+
   useEffect(() => {
     if (phase === 'ready') adoptLegacyOutputSettings();
   }, [phase]);
+
+  // The first start of another version (ADR 0038): the CVs are still there. Said once, and until it is closed. Asked
+  // as soon as the start has an outcome, and said only when that is the person's CV: after one that cannot be opened,
+  // starting another CV must not end in "everything is as you left it".
+  useEffect(() => {
+    if (phase === 'loading') return;
+    void window.cvApi
+      .takeVersionChange()
+      .then((answer) => {
+        const text = phase === 'ready' ? versionNotice(answer, t) : null;
+        if (text !== null) useFeedback.getState().notify({ kind: 'success', text, stays: true });
+      })
+      .catch(() => undefined);
+  }, [phase, t]);
 
   // The first time a CV is open, offer the tour (once preferences are known).
   const tutorialDone = useTour((s) => s.tutorialDone);
@@ -89,7 +124,22 @@ export function App() {
     if (phase === 'ready' && tutorialDone === false) useTour.getState().offerIfNeeded();
   }, [phase, tutorialDone]);
 
-  if (phase !== 'ready') return <WelcomeScreen />;
+  // The confirmation dialog and the notices serve every screen, the welcome screen included (ADR 0036).
+  const feedback = (
+    <>
+      <ConfirmDialog />
+      <Notices />
+    </>
+  );
+
+  if (phase !== 'ready') {
+    return (
+      <>
+        <WelcomeScreen />
+        {feedback}
+      </>
+    );
+  }
 
   return (
     <div className="app-shell">
@@ -123,22 +173,25 @@ export function App() {
       <main className="app-main" id="main" tabIndex={-1}>
         <h1 className="app-main__title">{t(`nav.${active}`)}</h1>
         <NoticeBanner />
-        {active === 'home' ? (
-          <HomeScreen />
-        ) : active === 'editor' ? (
-          <EditorScreen />
-        ) : active === 'export' ? (
-          <ExportScreen />
-        ) : active === 'themes' ? (
-          <ThemesScreen />
-        ) : active === 'settings' ? (
-          <SettingsScreen />
-        ) : (
-          <VariantsScreen />
-        )}
+        <ScreenBoundary key={active}>
+          {active === 'home' ? (
+            <HomeScreen />
+          ) : active === 'editor' ? (
+            <EditorScreen />
+          ) : active === 'export' ? (
+            <ExportScreen />
+          ) : active === 'themes' ? (
+            <ThemesScreen />
+          ) : active === 'settings' ? (
+            <SettingsScreen />
+          ) : (
+            <VariantsScreen />
+          )}
+        </ScreenBoundary>
       </main>
       <TourOffer />
       <TourOverlay />
+      {feedback}
     </div>
   );
 }

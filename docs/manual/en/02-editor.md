@@ -39,4 +39,5 @@ celebrates 50, 80 and 100 % the first time.
 ## Undo
 
 Every change can be undone with Ctrl+Z and redone with Ctrl+Y (on macOS ⌘Z and ⇧⌘Z), or with the buttons at the
-bottom left.
+bottom left. Before deleting an item, a section, a field, a language or a variant, the app asks; the notice that
+follows has **Undo**.

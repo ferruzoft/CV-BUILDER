@@ -21,13 +21,16 @@ a picture is missing, orphaned or has no capture, when a chapter grows past 450 
    - **Bold is only for the app's labels**, copied from `src/renderer/src/i18n/locales/<lang>.json` or the native
      menu (`MENU_LABELS` in `src/main/menu.ts`), menus as `**Help → Tutorial**`. Emphasis is `_italic_`.
    - Keep it short: what the reader gets, then 3–6 numbered steps that match the numbers in the picture.
-   - Links: only to other chapters (`04-variants.md`) or `https://` pages.
+   - Links: only to other chapters (`04-variants.md`) or `https://` pages;
+     add a new address to `src/shared/manual-links.ts` too (the window opens no other).
 3. **Pictures.** Edit or add the entry in `scripts/manual/shots.mjs` (how to reach the screen, what to frame or
    point at, by `data-testid`; frames are numbered in the order listed, so list them top to bottom). Then:
    ```bash
    npm run build
    npm run manual:shots -- --only <id>[,<id>…]     # all three languages; add --lang es for one
    ```
+   Not sure which ones changed? Capture all to the scratchpad (`--out <dir>`, one process per `--lang`) and compare;
+   replace only those.
    **Look at every regenerated picture** with the Read tool: frames on the right element, numbers matching the text,
    nothing cut off. The script fails rather than frame something hidden.
 4. **Videos** (`VIDEOS` in `shots.mjs`; ADR 0030, 0032, 0033): a chapter shows a video where it has a paragraph that is

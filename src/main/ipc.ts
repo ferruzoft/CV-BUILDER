@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import { ipcContract, type IpcContract, type IpcResponse } from '@shared/ipc-contract';
 import type { IpcChannel } from '@shared/ipc-channels';
 import { isAppUrl } from '@shared/url-policy';
+import { describeError } from './error-text';
 
 type Handler<C extends IpcChannel> = (
   request: z.output<IpcContract[C]['request']>,
@@ -58,8 +59,20 @@ export function createIpcRegistrar(devServerUrl: string | undefined) {
       if (!parsed.success) {
         throw new IpcValidationError(`Invalid payload for IPC "${channel}"`);
       }
-      const result = await handler(parsed.data as z.output<IpcContract[C]['request']>, event);
-      return responseSchema.parse(result) as IpcResponse<C>;
+      let result: unknown;
+      try {
+        result = await handler(parsed.data as z.output<IpcContract[C]['request']>, event);
+      } catch (error) {
+        // Only the message crosses to the window, which may show it: without absolute paths (SA-20261223-09).
+        throw new Error(describeError(error), { cause: error });
+      }
+      const reply = responseSchema.safeParse(result);
+      if (!reply.success) {
+        // The window may show this: the validator's own output is for the log (SA-20261223-30).
+        console.error(`Invalid reply for IPC "${channel}"`, reply.error.issues.slice(0, 5));
+        throw new Error(`Invalid reply for IPC "${channel}"`);
+      }
+      return reply.data as IpcResponse<C>;
     });
   };
 }

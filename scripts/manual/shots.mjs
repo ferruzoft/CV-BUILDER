@@ -4,7 +4,8 @@
  * writes `docs/manual/images/<lang>/<id>.webp`. Targets are `data-testid`s (`testid:…`) or CSS selectors, so a
  * changed screen shows up here as a target that is no longer found.
  *
- * Annotations: `frame` draws a coloured box with a number (the steps in the text use the same numbers);
+ * Annotations: `frame` draws a coloured box with a number (the steps in the text use the same numbers), on its left
+ * corner or, with `from: 'right'`, on its right one;
  * `arrow` points at a control from the side given (`from`: left, right, above, below).
  */
 
@@ -34,6 +35,16 @@ async function openProperties(page) {
   if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
 }
 
+/** The fixture with mistakes people make by hand: a date the other way round and a rating written as a text. */
+function withMistakes(text) {
+  const damaged = text
+    .replace(/"start": "(\d{4})-(\d{2})"/, '"start": "$2/$1"')
+    .replace(/"rating": (\d(?:\.\d)?)/, '"rating": "$1"');
+  if (!/"start": "\d{2}\//.test(damaged) || !/"rating": "\d/.test(damaged))
+    throw new Error('The fixture no longer has the texts to damage.');
+  return damaged;
+}
+
 /** A title made of placeholders, the same in every language. */
 const TITLE_WITH_PLACEHOLDERS = '{nombre} · {titular}';
 
@@ -44,7 +55,7 @@ const OFFER = {
   pt: 'Engenheiro(a) de automação de QA. Procuramos experiência com Cypress, Playwright, testes de API (REST), CI/CD e SQL. Testes de acessibilidade e mentoria são um diferencial. Inglês C1.',
 };
 
-/** @type {{ id: string, chapter: string, project?: boolean, steps: (ctx: { page: import('@playwright/test').Page, lang: string }) => Promise<void>, annotate: { kind: 'frame' | 'arrow', target: string, from?: 'left' | 'right' | 'above' | 'below' }[] }[]} */
+/** @type {{ id: string, chapter: string, project?: boolean, mistakes?: (fixture: string) => string, steps: (ctx: { page: import('@playwright/test').Page, lang: string }) => Promise<void>, annotate: { kind: 'frame' | 'arrow', target: string, from?: 'left' | 'right' | 'above' | 'below' }[] }[]} */
 export const SHOTS = [
   {
     id: 'welcome',
@@ -207,7 +218,9 @@ export const SHOTS = [
     steps: async ({ page, exportDir }) => {
       await openProperties(page);
       await page.getByTestId('export-run').click();
+      await page.getByTestId('confirm-ok').click();
       const pdf = await exportedPdf(page, exportDir);
+      await page.getByTestId('action-notice-close').click(); // the export's own notice is not the subject
       await page.getByTestId('export-mode-inspect').click();
       await page.getByTestId('inspect-input').setInputFiles(pdf);
       await page.getByTestId('inspect-result').waitFor();
@@ -253,6 +266,21 @@ export const SHOTS = [
       { kind: 'frame', target: 'testid:ui-language' },
       { kind: 'frame', target: 'testid:project-zip' },
       { kind: 'frame', target: 'testid:backups' },
+    ],
+  },
+  {
+    id: 'import-problems',
+    chapter: '07-data',
+    project: false,
+    mistakes: withMistakes,
+    steps: async ({ page }) => {
+      await page.getByTestId('welcome-import-file').click();
+      await page.getByTestId('import-problems').waitFor();
+    },
+    annotate: [
+      { kind: 'frame', target: '[data-testid="import-problem"] .import-problems__place', from: 'right' },
+      { kind: 'frame', target: '[data-testid="import-problem"] code', from: 'right' },
+      { kind: 'frame', target: 'testid:import-problems-copy' },
     ],
   },
   {
@@ -392,6 +420,16 @@ export const VIDEOS = [
         es: 'Exportar PDF guarda el archivo y después lo vuelve a leer para verificarlo.',
         pt: 'Exportar PDF salva o arquivo e depois o lê de novo para verificá-lo.',
       },
+      confirm: {
+        en: 'It asks first, saying which file it will write.',
+        es: 'Primero pregunta, diciendo qué archivo va a escribir.',
+        pt: 'Primeiro pergunta, dizendo qual arquivo vai gravar.',
+      },
+      done: {
+        en: 'When it is done, a notice says so, with a button to show the file in its folder.',
+        es: 'Al terminar, un aviso lo dice, con un botón para mostrar el archivo en su carpeta.',
+        pt: 'Ao terminar, um aviso diz isso, com um botão para mostrar o arquivo na pasta.',
+      },
     },
     script: async ({ page, point, say }) => {
       await say('export');
@@ -412,6 +450,11 @@ export const VIDEOS = [
       await point('testid:export-tab-ats');
       await say('run');
       await point('testid:export-run');
+      await say('confirm');
+      await point('testid:confirm-ok');
+      await page.getByTestId('action-notice').waitFor();
+      await say('done');
+      await point('testid:action-notice', { click: false });
     },
   },
   {
@@ -438,6 +481,11 @@ export const VIDEOS = [
         es: 'Exportar archivos los escribe en una carpeta y verifica cada uno.',
         pt: 'Exportar arquivos grava todos em uma pasta e verifica cada um.',
       },
+      confirm: {
+        en: 'It asks first, saying how many files it will write.',
+        es: 'Primero pregunta, diciendo cuántos archivos va a escribir.',
+        pt: 'Primeiro pergunta, dizendo quantos arquivos vai gravar.',
+      },
     },
     script: async ({ page, point, say }) => {
       await say('batch');
@@ -450,6 +498,8 @@ export const VIDEOS = [
       await point('testid:batch-preflight', { click: false });
       await say('run');
       await point('testid:batch-run');
+      await say('confirm');
+      await point('testid:confirm-ok');
       await page.getByTestId('batch-results').waitFor();
       await point('testid:batch-results', { click: false });
     },
@@ -480,6 +530,7 @@ export const VIDEOS = [
       await point('testid:export-mode-single');
       await point('testid:export-format-pdf');
       await point('testid:export-run');
+      await point('testid:confirm-ok');
       const pdf = await exportedPdf(page, exportDir);
       await say('inspect');
       await point('testid:export-mode-inspect');

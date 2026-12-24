@@ -23,8 +23,11 @@ import { addFontFamily, MAX_FONT_FILE_BYTES } from '../fonts/font-library';
 import { adoptIcon, MAX_ICON_FILE_BYTES, removeIconFile } from '../icons/icon-library';
 import type { RatingIcon } from '@core/rating/icon';
 import { themeManifestSchema, type Theme, type ThemeManifest } from '@core/themes/manifest';
+import { firstStylesheetProblem, upgradeLegacyStylesheet } from '@core/themes/stylesheet-policy';
 import { atomicWriteFile, toPrettyJson } from '../storage/atomic-write';
+import { zipEntryCount } from '../storage/zip-entries';
 import { MAX_STYLESHEET_BYTES } from './theme-registry';
+import { describeError } from '../error-text';
 
 export const THEME_MARKER = 'cv-builder-theme.json';
 const MAX_ZIP_BYTES = 45 * 1024 * 1024; // up to four font files of 10 MB
@@ -42,6 +45,7 @@ export const THEME_IMPORT_ERRORS = [
   'invalid',
   'notTheme',
   'remoteContent',
+  'hiddenText',
   'fontUnavailable',
   'io',
 ] as const;
@@ -88,12 +92,6 @@ export interface UserFontsTarget {
 }
 
 class TooLarge extends Error {}
-
-/**
- * A stylesheet that loads anything from elsewhere (`@import`, `url(` other than `data:` or `#fragment`):
- * refused, because exported HTML would fetch it when opened — a tracker hidden in a shared theme.
- */
-const REMOTE_CSS = /@import|url\(\s*(?![\s'"]*(?:data:|#))/i;
 
 /** Longest id the manifest schema accepts. */
 const MAX_ID = 80;
@@ -179,9 +177,12 @@ function readEntryBytes(file: JSZip.JSZipObject, maxBytes: number): Promise<Buff
 
 async function readZip(path: string): Promise<ThemeFiles | ThemeImportError> {
   if ((await stat(path)).size > MAX_ZIP_BYTES) return error('tooLarge', 'The theme file is too large.');
+  const bytes = await readFile(path);
+  // Folders count as entries too, so this is only a first, generous limit (SA-20261223-33).
+  if ((zipEntryCount(bytes) ?? 0) > MAX_ENTRIES * 3) return error('invalid', 'Too many files for a theme.');
   let zip: JSZip;
   try {
-    zip = await JSZip.loadAsync(await readFile(path));
+    zip = await JSZip.loadAsync(bytes);
   } catch {
     return error('corrupt', 'Not a zip file.');
   }
@@ -228,7 +229,7 @@ async function readZip(path: string): Promise<ThemeFiles | ThemeImportError> {
     return { manifest, css, fonts, ...(icon !== undefined ? { icon } : {}) };
   } catch (e) {
     if (e instanceof TooLarge) return error('tooLarge', e.message);
-    return error('corrupt', e instanceof Error ? e.message : String(e));
+    return error('corrupt', describeError(e));
   }
 }
 
@@ -294,7 +295,7 @@ async function readFolder(manifestPath: string): Promise<ThemeFiles | ThemeImpor
     };
   } catch (e) {
     if (e instanceof TooLarge) return error('tooLarge', e.message);
-    return error('io', e instanceof Error ? e.message : String(e));
+    return error('io', describeError(e));
   }
 }
 
@@ -317,15 +318,12 @@ export async function importThemePackage(
   try {
     read = fileName === 'manifest.json' ? await readFolder(path) : await readZip(path);
   } catch (e) {
-    return error('io', e instanceof Error ? e.message : String(e));
+    return error('io', describeError(e));
   }
   if ('status' in read) return read;
-  if (REMOTE_CSS.test(read.css)) {
-    return error(
-      'remoteContent',
-      'The stylesheet loads files from elsewhere (@import or url()), which themes may not do.',
-    );
-  }
+  read.css = upgradeLegacyStylesheet(read.css);
+  const cssProblem = firstStylesheetProblem(read.css);
+  if (cssProblem) return error(cssProblem.code, `The stylesheet may not use ${cssProblem.detail}.`);
   // The theme's font: available already (bundled or the user's), or brought by the theme and added now.
   const fontError = (detail: string) =>
     ({ ...error('fontUnavailable', `${read.manifest.font}: ${detail}`), font: read.manifest.font }) as const;
@@ -417,7 +415,7 @@ async function install(
     }
     return error('invalid', `No free id for "${original}".`);
   } catch (e) {
-    return error('io', e instanceof Error ? e.message : String(e));
+    return error('io', describeError(e));
   } finally {
     if (staging !== null) await rm(staging, { recursive: true, force: true }).catch(() => undefined);
   }

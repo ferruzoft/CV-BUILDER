@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { launchApp, type LaunchedApp } from './helpers/launch';
+import { launchApp, recordExternalLinks, type LaunchedApp } from './helpers/launch';
 
 /** The illustrated user manual in its own window (ADR 0027). */
 
@@ -180,6 +180,45 @@ test('moves between chapters, searches, and switches language', async () => {
   await expect(manual.getByTestId('manual-content')).toHaveAttribute('data-chapter', '01-first-steps');
   await expect(manual.getByTestId('manual-captions').first()).toHaveAttribute('aria-pressed', 'true');
   expect((await captions()).mode).toBe('showing');
+});
+
+test('its https links open in the browser, with either mouse button', async () => {
+  const manual = await manualWindow();
+  const opened = await recordExternalLinks(ctx.app);
+  await manual.getByTestId('manual-chapter-05-themes').click();
+  const link = manual.locator('#manual-content a[href^="https://"]').first();
+  const href = await link.evaluate((a) => (a as HTMLAnchorElement).href);
+  await link.click();
+  await expect.poll(opened).toEqual([href]);
+  await link.click({ button: 'middle' });
+  await expect.poll(opened).toEqual([href, href]);
+  expect(manualWindows()).toHaveLength(1);
+});
+
+test('hands the browser no address that is not in its pages', async () => {
+  // The three windows share one bundle: if it were taken over, a link of the manual must not carry data out.
+  const manual = await manualWindow();
+  const opened = await recordExternalLinks(ctx.app);
+  const inPages = 'https://jsonresume.org/';
+  const answers = await manual.evaluate(async (link) => {
+    const api = (
+      window as unknown as { manualApi: { openExternal(url: string): Promise<{ opened: boolean }> } }
+    ).manualApi;
+    const results: boolean[] = [];
+    for (const url of [
+      'https://example.com/?data=1',
+      `${link}?data=1`,
+      `${link}#data`,
+      'mailto:a@example.com',
+    ]) {
+      window.open(url);
+      results.push((await api.openExternal(url)).opened);
+    }
+    results.push((await api.openExternal(link)).opened);
+    return results;
+  }, inPages);
+  expect(answers).toEqual([false, false, false, false, true]);
+  expect(await opened()).toEqual([inPages]);
 });
 
 test('Help → User Manual and the Home button reuse the window', async () => {

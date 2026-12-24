@@ -27,6 +27,8 @@ Fontes gratuitas: [Google Fonts](https://fonts.google.com) (use os arquivos da p
 
 ## Compartilhar um tema
 
-**Importar um tema…** adiciona um tema que alguém passou para você (nunca por cima de um que você já tem);
-**Exportar este tema…** salva o seu como zip, com a fonte e o ícone. Ainda não existe um catálogo de temas fora do
-aplicativo: os temas passam de uma pessoa para outra como esses arquivos zip.
+**Importar um tema…** adiciona um tema que alguém passou para você (nunca por cima de um que você já tem); **Exportar
+este tema…** salva o seu como zip, com a fonte e o ícone. Um tema que carregue algo da internet, ou que use os truques
+habituais para esconder ou acrescentar texto no seu currículo, é recusado com o motivo; mesmo assim, veja a
+pré-visualização antes de usá-lo. Ainda não existe um catálogo de temas fora do aplicativo: os temas passam de uma
+pessoa para outra como esses arquivos zip.

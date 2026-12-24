@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { itemValue } from '@core/model/item-value';
 import { moveItem, removeItem, setItemValue, setItemVisible } from '@core/model/operations';
 import type { Section, SectionItem } from '@core/model/schema';
 import { fieldDomId, useProjectStore } from '../store/project-store';
 import { FieldEditor } from './fields/FieldEditor';
 import { itemSummary } from './item-summary';
+import { confirmAction } from '../feedback/feedback-store';
+import { notifyUndoable } from '../feedback/undo-notice';
 
 interface Props {
   section: Section;
@@ -82,10 +85,20 @@ export function ItemCard({ section, item, index, count }: Props) {
             <button
               type="button"
               className="button button--small button--danger"
+              data-testid="item-remove"
               onClick={() => {
-                if (window.confirm(t('editor.removeItemConfirm', { name: summary }))) {
-                  apply((d) => removeItem(d, section.id, item.id));
-                }
+                void (async () => {
+                  const ok = await confirmAction({
+                    title: t('confirm.removeItem.title', { name: summary }),
+                    body: t('confirm.removeItem.body'),
+                    confirmLabel: t('confirm.delete'),
+                    tone: 'danger',
+                  });
+                  if (!ok) return;
+                  // Its own undo step, so the notice's Undo brings back exactly this item.
+                  apply((d) => removeItem(d, section.id, item.id), { checkpoint: true });
+                  notifyUndoable(t('done.removed', { name: summary }), t('done.undo'));
+                })();
               }}
             >
               {t('editor.removeItem')}
@@ -95,7 +108,7 @@ export function ItemCard({ section, item, index, count }: Props) {
             <FieldEditor
               key={field.id}
               field={field}
-              value={item.values[field.id]}
+              value={itemValue(item, field.id)}
               domId={fieldDomId({ sectionId: section.id, itemId: item.id, fieldId: field.id })}
               ctx={ctx}
               locales={locales.available}

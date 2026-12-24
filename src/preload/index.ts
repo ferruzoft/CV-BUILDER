@@ -9,9 +9,11 @@ import { IpcChannel, IpcEvent } from '@shared/ipc-channels';
 const api: CvApi = {
   getAppInfo: () => ipcRenderer.invoke(IpcChannel.AppGetInfo),
   getLegal: () => ipcRenderer.invoke(IpcChannel.AppGetLegal),
+  takeVersionChange: () => ipcRenderer.invoke(IpcChannel.AppTakeVersionChange),
   getPreferences: () => ipcRenderer.invoke(IpcChannel.PreferencesGet),
   setPreferences: (patch) => ipcRenderer.invoke(IpcChannel.PreferencesSet, patch),
-  openExternal: (url) => ipcRenderer.invoke(IpcChannel.ShellOpenExternal, { url }),
+
+  copyText: (text) => ipcRenderer.invoke(IpcChannel.ClipboardWriteText, { text }),
 
   loadProject: () => ipcRenderer.invoke(IpcChannel.ProjectLoad),
   saveProject: (document) => ipcRenderer.invoke(IpcChannel.ProjectSave, { document }),

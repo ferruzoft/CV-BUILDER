@@ -52,6 +52,13 @@ describe('IPC gate by window (ADR 0025)', () => {
     handle(IpcChannel.PreviewWindowCurrent, () => null, ['preview']);
   });
 
+  it("a reply that does not match its contract is a short message, not the validator's output (SA-20261223-30)", async () => {
+    createIpcRegistrar(undefined)(IpcChannel.PreviewWindowOpen, () => ({ ok: 'no' }) as never);
+    await expect(call(IpcChannel.PreviewWindowOpen, main)).rejects.toThrow(
+      /^Invalid reply for IPC "[\w:-]+"$/,
+    );
+  });
+
   it('serves each window only the channels it may use (by default the main window alone)', async () => {
     await expect(call(IpcChannel.PreviewWindowOpen, main)).resolves.toEqual({ ok: true });
     await expect(
@@ -78,5 +85,29 @@ describe('IPC gate by window (ADR 0025)', () => {
     await expect(
       call(IpcChannel.PreviewWindowOpen, main, `${APP_ORIGIN}/index.html`, { extra: 1 }),
     ).rejects.toThrow(/Invalid payload/);
+  });
+});
+
+describe('errors thrown by a handler (SA-20261223-09, found in review)', () => {
+  it('reach the window without absolute paths', async () => {
+    handlers.clear();
+    const main = contents(7);
+    assignWindowRole(main as unknown as Electron.WebContents, 'main');
+    const handle = createIpcRegistrar(undefined);
+    handle(IpcChannel.PreviewWindowOpen, () => {
+      throw Object.assign(
+        new Error(
+          "ENOENT: no such file or directory, rename 'C:\\Users\\someone\\AppData\\Roaming\\CV Builder\\data\\cv.json' -> 'C:\\Users\\someone\\AppData\\Roaming\\CV Builder\\data\\backups\\cv-before-new.json'",
+        ),
+        { code: 'ENOENT' },
+      );
+    });
+    const error = await call(IpcChannel.PreviewWindowOpen, main).then(
+      () => null,
+      (e: unknown) => e as Error,
+    );
+    expect(error?.message).toBe(
+      "ENOENT: no such file or directory, rename 'cv.json' -> 'cv-before-new.json'",
+    );
   });
 });

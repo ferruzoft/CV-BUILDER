@@ -37,6 +37,7 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
       'addFont',
       'addIcon',
       'cancelExportBatch',
+      'copyText',
       'createBackup',
       'createEmptyProject',
       'deleteFont',
@@ -60,7 +61,6 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
       'onFlushRequest',
       'onHistoryCommand',
       'onPreviewWindowState',
-      'openExternal',
       'openManual',
       'openPreviewWindow',
       'openThemesFolder',
@@ -73,6 +73,7 @@ test('renderer has no Node.js access and only the typed bridge', async () => {
       'saveStarterKit',
       'saveTheme',
       'setPreferences',
+      'takeVersionChange',
       'updateIcon',
     ],
   });
@@ -132,12 +133,12 @@ test('remote network requests are cancelled', async () => {
 test('IPC rejects invalid payloads and disallowed URLs', async () => {
   const outcome = await ctx.window.evaluate(async () => {
     const api = window.cvApi;
-    const fileUrl = await api.openExternal('file:///C:/Windows/System32/calc.exe');
-    const jsUrl = await api.openExternal('javascript:alert(1)');
+    // Opening links is the manual window's job alone (SA-20261223-13).
+    const noOpenExternal = !('openExternal' in api);
     let invalidPayload = 'accepted';
     try {
       // Bypass the TS signature on purpose to simulate a compromised renderer.
-      await (api.openExternal as unknown as (u: unknown) => Promise<unknown>)({ not: 'a string' });
+      await (api.setPreferences as unknown as (u: unknown) => Promise<unknown>)({ notAPreference: true });
     } catch {
       invalidPayload = 'rejected';
     }
@@ -177,8 +178,7 @@ test('IPC rejects invalid payloads and disallowed URLs', async () => {
       await prefsRejected({}),
     ];
     return {
-      fileUrl: fileUrl.opened,
-      jsUrl: jsUrl.opened,
+      noOpenExternal,
       invalidPayload,
       emptyBatch,
       badVariant,
@@ -187,8 +187,7 @@ test('IPC rejects invalid payloads and disallowed URLs', async () => {
     };
   });
   expect(outcome).toEqual({
-    fileUrl: false,
-    jsUrl: false,
+    noOpenExternal: true,
     invalidPayload: 'rejected',
     emptyBatch: 'rejected',
     badVariant: 'rejected',

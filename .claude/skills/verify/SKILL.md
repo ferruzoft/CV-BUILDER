@@ -1,7 +1,7 @@
 ---
 name: verify
-description: Prove a CV Builder change works before calling it done or committing — run the right check level (quick, full with the packaged app, visual with screenshots and exported PDFs) and show the evidence. Use this whenever you finish a change, before any commit, at the end of a phase, or when the user asks "¿funciona?", "verifica", "prueba", "compara con la referencia", "verifica que todo sigue funcionando antes de commitear", even if they did not ask for tests.
-when_to_use: After edits to src/, themes/, tests/ or build config; before commits; when output (PDF/HTML/UI) changed.
+description: Prove a CV Builder change works before calling it done or committing — run the right check level (quick, full with the packaged app, visual with screenshots and exported PDFs) and show the evidence. Use this whenever you finish a change, before its commits, at the end of a phase, or when the user asks "¿funciona?", "verifica", "prueba", "compara con la referencia", "verifica que todo sigue funcionando antes de commitear", even if they did not ask for tests.
+when_to_use: After edits to src/, themes/, tests/ or build config; before the commits of a change; when output (PDF/HTML/UI) changed.
 allowed-tools: Bash("${CLAUDE_SKILL_DIR}/scripts/package-e2e.sh" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/*" *)
 ---
 
@@ -13,10 +13,17 @@ say plainly what you did not verify (macOS/Linux packaging, for example).
 
 ## Levels
 
-**Quick — after each chunk of work and before every commit**
+**Quick — when a change is complete, before its commits** (one run covers the small commits it is split into)
 
 ```bash
-npm run verify        # check:privacy, format:check, lint, typecheck, unit + coverage, build, E2E (~2 min)
+npm run verify        # check:privacy, format:check, lint, typecheck, unit + coverage, build, E2E (~6 min)
+```
+
+The E2E half runs three times faster in parts, each with its own app and profile (what counts is that all three
+pass; keep heavy disk work out of the same moment, or timing-sensitive unit tests fail):
+
+```bash
+for i in 1 2 3; do npx playwright test --shard=$i/3 --output=<scratchpad>/res$i > <scratchpad>/part$i.log 2>&1 & done; wait; tail -n 4 <scratchpad>/part*.log
 ```
 
 While iterating, run the narrow piece first: `npx vitest run <file>`, `npm run typecheck`,
@@ -30,7 +37,7 @@ npm run build && npx playwright test tests/e2e/<spec>.ts
 **Full — end of a phase, or after touching packaging, resources (fonts/themes) or main-process paths**
 
 ```bash
-"${CLAUDE_SKILL_DIR}/scripts/package-e2e.sh" [playwright args]   # electron-builder --dir, E2E against the packaged exe, cleanup
+"${CLAUDE_SKILL_DIR}/scripts/package-e2e.sh" [playwright args]   # E2E against a packaged test build (~3 min, in three parts)
 ```
 
 Resources resolve differently when packaged (`process.resourcesPath`), so only this level proves fonts,
@@ -57,7 +64,10 @@ Comparing with the approved designs in `reference/` uses the user's real data: r
 
 ## Known traps (each one cost time before)
 
-- The hidden print window is a real `BrowserWindow`: never assume `app.windows().length === 1`.
+- The first window is the loading screen (ADR 0037) and the hidden print window is a window too: get the main one with
+  `mainPage(app)` from the launch helper, never `app.firstWindow()`.
+- Exports, deletions, imports and restores ask first (ADR 0036): `confirmDialog(window)` / `cancelDialog(window)`.
+- A release build (`--mode release`) ignores every `CV_BUILDER_E2E_*`: E2E needs `npm run build`.
 - Adding a method to `window.cvApi` breaks the exact key list in `tests/e2e/app-shell.spec.ts` — update it.
 - E2E launch env is set by `tests/e2e/helpers/launch.ts` (`CV_BUILDER_USER_DATA` for a temporary profile,
   `CV_BUILDER_E2E_IMPORT` for the file offered on the welcome screen, `CV_BUILDER_E2E_EXPORT_DIR` to skip the

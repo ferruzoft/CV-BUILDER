@@ -27,9 +27,11 @@ const alias = {
   '@shared': resolve(__dirname, 'src/shared'),
 };
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   main: {
     resolve: { alias },
+    // `npm run dist:*` builds with `--mode release`: the CV_BUILDER_E2E_* test hooks are off there (src/main/test-hooks.ts).
+    define: { __CV_TEST_HOOKS__: JSON.stringify(mode !== 'release') },
     build: {
       outDir: 'out/main',
       // Bundle docx, pdf-lib, jszip and zod into the main bundle (only the code used): the packaged app
@@ -66,4 +68,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

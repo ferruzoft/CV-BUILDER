@@ -1,9 +1,17 @@
 import { z } from 'zod';
 import { EXPORT_FORMATS } from '@core/export/formats';
-import { cvDocumentSchema, idSchema, localeCodeSchema, localizedTextSchema } from '@core/model/schema';
+import { PROBLEM_CODES } from '@core/import/problem-codes';
+import { MAX_PROBLEMS } from '@core/import/problems';
+import {
+  cvDocumentPayloadSchema,
+  idSchema,
+  localeCodeSchema,
+  localizedTextSchema,
+  variantPayloadSchema,
+} from '@core/model/schema';
 import { MAX_ICON_NAME, MAX_ICON_UNIT, ratingIconSchema } from '@core/rating/icon';
 import { LAYOUTS, themeManifestSchema, themePatchSchema } from '@core/themes/manifest';
-import { RATING_STYLES, variantSchema } from '@core/variants/schema';
+import { RATING_STYLES } from '@core/variants/schema';
 import { IpcChannel } from './ipc-channels';
 import { APPEARANCES, READINESS_MILESTONE_VALUES, UI_LANGUAGES } from './preferences';
 
@@ -34,10 +42,30 @@ const preferencesSchema = z.strictObject({
   readinessMilestone: z.union(READINESS_MILESTONE_VALUES.map((v) => z.literal(v))),
 });
 
+/** A problem of an imported file, as src/core/import/problems.ts describes it: words of the file, already clipped. */
+const importProblem = z.strictObject({
+  code: z.enum(PROBLEM_CODES),
+  params: z.record(z.string(), z.union([z.string().max(600), z.number()])),
+  where: z
+    .array(z.strictObject({ key: z.union([z.string(), z.number()]), name: z.string().optional() }))
+    .max(50),
+  line: z.number().optional(),
+  column: z.number().optional(),
+  excerpt: z.string().max(200).optional(),
+});
+
+/** Every response that says a file could not be read carries what to fix in it, when that is known (ADR 0040). */
+const importFailure = {
+  status: z.literal('error'),
+  message: z.string(),
+  problems: z.array(importProblem).max(MAX_PROBLEMS),
+  problemCount: z.number(),
+};
+
 const loadResponse = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('ready'),
-    document: cvDocumentSchema,
+    document: cvDocumentPayloadSchema,
     migratedFrom: z.number().nullable(),
     backupFile: z.string().nullable(),
   }),
@@ -47,9 +75,8 @@ const loadResponse = z.discriminatedUnion('status', [
     seedCandidate: z.object({ fileName: z.string() }).nullable(),
   }),
   z.object({
-    status: z.literal('error'),
-    reason: z.enum(['corrupt', 'invalid', 'newerVersion', 'io']),
-    message: z.string(),
+    ...importFailure,
+    reason: z.enum(['tooLarge', 'corrupt', 'invalid', 'newerVersion', 'io']),
     seedCandidate: z.object({ fileName: z.string() }).nullable(),
   }),
 ]);
@@ -57,16 +84,15 @@ const loadResponse = z.discriminatedUnion('status', [
 const importResponse = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('imported'),
-    document: cvDocumentSchema,
+    document: cvDocumentPayloadSchema,
     fromVersion: z.number(),
     format: z.enum(['cvBuilder', 'jsonResume']),
     backupFile: z.string().nullable(),
   }),
   z.object({ status: z.literal('cancelled') }),
   z.object({
-    status: z.literal('error'),
+    ...importFailure,
     reason: z.enum(['tooLarge', 'corrupt', 'invalid', 'newerVersion', 'io', 'noCandidate']),
-    message: z.string(),
   }),
 ]);
 
@@ -88,8 +114,8 @@ export const previewWindowContentSchema = z.strictObject({
     .array(
       z.strictObject({
         title: z.string().max(200),
-        document: cvDocumentSchema,
-        variant: variantSchema,
+        document: cvDocumentPayloadSchema,
+        variant: variantPayloadSchema,
         themePatch: themePatchSchema.optional(),
       }),
     )
@@ -106,7 +132,7 @@ const iconDetails = z.strictObject({
 const zipImportResponse = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('imported'),
-    document: cvDocumentSchema,
+    document: cvDocumentPayloadSchema,
     fromVersion: z.number(),
     format: z.enum(['cvBuilder', 'jsonResume']),
     backupFile: z.string().nullable(),
@@ -117,9 +143,8 @@ const zipImportResponse = z.discriminatedUnion('status', [
   }),
   z.object({ status: z.literal('cancelled') }),
   z.object({
-    status: z.literal('error'),
+    ...importFailure,
     reason: z.enum(['tooLarge', 'corrupt', 'invalid', 'newerVersion', 'io']),
-    message: z.string(),
   }),
 ]);
 
@@ -256,6 +281,20 @@ export const ipcContract = {
       notices: z.string().max(2_000_000).nullable(),
     }),
   },
+  [IpcChannel.AppTakeVersionChange]: {
+    request: z.undefined(),
+    response: z.strictObject({
+      change: z
+        .strictObject({
+          from: z.string().max(60).nullable(),
+          to: z.string().max(60),
+          kind: z.enum(['updated', 'older']),
+        })
+        .nullable(),
+      /** The portable: it shares its data with an installed CV Builder. */
+      portable: z.boolean(),
+    }),
+  },
   [IpcChannel.AppFlushDone]: {
     request: z.undefined(),
     response: z.object({ ok: z.literal(true) }),
@@ -264,12 +303,16 @@ export const ipcContract = {
     request: z.strictObject({ url: z.string().min(1).max(2048) }),
     response: z.object({ opened: z.boolean() }),
   },
+  [IpcChannel.ClipboardWriteText]: {
+    request: z.strictObject({ text: z.string().min(1).max(20_000) }),
+    response: z.object({ ok: z.boolean() }),
+  },
   [IpcChannel.ProjectLoad]: {
     request: z.undefined(),
     response: loadResponse,
   },
   [IpcChannel.ProjectSave]: {
-    request: z.strictObject({ document: cvDocumentSchema }),
+    request: z.strictObject({ document: cvDocumentPayloadSchema }),
     response: z.object({ savedAt: z.string() }),
   },
   [IpcChannel.StarterKitSave]: {
@@ -288,7 +331,7 @@ export const ipcContract = {
   },
   [IpcChannel.ProjectCreateEmpty]: {
     request: z.strictObject({ locales: z.array(localeCodeSchema).min(1).max(20).optional() }),
-    response: z.object({ document: cvDocumentSchema, backupFile: z.string().nullable() }),
+    response: z.object({ document: cvDocumentPayloadSchema, backupFile: z.string().nullable() }),
   },
   [IpcChannel.ProjectRevealDataFolder]: {
     request: z.undefined(),
@@ -337,7 +380,7 @@ export const ipcContract = {
   },
   [IpcChannel.ThemesSave]: {
     request: z.strictObject({
-      themeId: z.string(),
+      themeId: idSchema,
       patch: themePatchSchema,
       /** `update` only for user themes; built-in themes are saved as a new copy. */
       mode: z.enum(['update', 'new']),
@@ -349,7 +392,7 @@ export const ipcContract = {
     ]),
   },
   [IpcChannel.ThemesDelete]: {
-    request: z.strictObject({ themeId: z.string() }),
+    request: z.strictObject({ themeId: idSchema }),
     response: z.object({ ok: z.boolean() }),
   },
   [IpcChannel.ThemesImport]: {
@@ -375,6 +418,7 @@ export const ipcContract = {
           'invalid',
           'notTheme',
           'remoteContent',
+          'hiddenText',
           'fontUnavailable',
           'io',
         ]),
@@ -492,6 +536,7 @@ export const ipcContract = {
     request: z.strictObject({
       chapter: z
         .string()
+        .max(40)
         .regex(/^\d{2}-[a-z0-9-]+$/)
         .optional(),
     }),
@@ -503,8 +548,8 @@ export const ipcContract = {
   },
   [IpcChannel.PreviewRender]: {
     request: z.strictObject({
-      document: cvDocumentSchema,
-      variant: variantSchema,
+      document: cvDocumentPayloadSchema,
+      variant: variantPayloadSchema,
       /** Unsaved theme-editor changes applied on top of the variant's theme. */
       themePatch: themePatchSchema.optional(),
     }),
@@ -516,8 +561,8 @@ export const ipcContract = {
   },
   [IpcChannel.ExportRun]: {
     request: z.strictObject({
-      document: cvDocumentSchema,
-      variant: variantSchema,
+      document: cvDocumentPayloadSchema,
+      variant: variantPayloadSchema,
       format: z.enum(EXPORT_FORMATS),
       themePatch: themePatchSchema.optional(),
       /** A bare file name proposed by the renderer; main never accepts a directory from it. */
@@ -527,12 +572,12 @@ export const ipcContract = {
   },
   [IpcChannel.ExportBatch]: {
     request: z.strictObject({
-      document: cvDocumentSchema,
+      document: cvDocumentPayloadSchema,
       /** Each job: a variant (already in the language to export), a format and a bare file name. */
       jobs: z
         .array(
           z.strictObject({
-            variant: variantSchema,
+            variant: variantPayloadSchema,
             format: z.enum(EXPORT_FORMATS),
             fileName: z.string().min(1).max(255),
           }),
@@ -540,7 +585,7 @@ export const ipcContract = {
         .min(1)
         .max(200),
       /** Unsaved theme-editor changes, applied to the jobs that use that theme. */
-      themeDraft: z.strictObject({ themeId: z.string(), patch: themePatchSchema }).optional(),
+      themeDraft: z.strictObject({ themeId: idSchema, patch: themePatchSchema }).optional(),
     }),
     response: z.discriminatedUnion('status', [
       z.object({

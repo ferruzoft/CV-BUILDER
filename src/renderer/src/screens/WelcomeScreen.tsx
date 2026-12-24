@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProjectStore } from '../store/project-store';
+import { ImportProblemList } from '../import/ImportProblemList';
 import { useTour } from '../tour/tour-store';
 import { InterfacePreferences } from '../settings/InterfacePreferences';
 import { StarterKitLink } from '../settings/StarterKitLink';
@@ -59,11 +60,14 @@ export function WelcomeScreen() {
         {firstRun && <p className="muted welcome__step">{t('welcome.step', { current: 2, total: 2 })}</p>}
         <h1>{phase === 'error' ? t('welcome.errorTitle') : t('welcome.title')}</h1>
         {phase === 'error' && loadError ? (
-          <div className="notice notice--error" role="alert">
-            <p>{t(`loadError.${loadError.reason}`)}</p>
-            <p className="muted">{loadError.message}</p>
-            <p>{t('welcome.errorHint')}</p>
-          </div>
+          <>
+            <div className="notice notice--error" role="alert">
+              <p>{t(`loadError.${loadError.reason}`)}</p>
+              {loadError.problems.length === 0 && <p className="muted">{loadError.message}</p>}
+              <p>{t('welcome.errorHint')}</p>
+            </div>
+            <ImportProblemList failure={loadError} title={t(`loadError.${loadError.reason}`)} />
+          </>
         ) : (
           <p>{t('welcome.intro')}</p>
         )}

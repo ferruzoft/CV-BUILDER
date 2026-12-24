@@ -17,10 +17,21 @@ import { join } from 'node:path';
 import JSZip from 'jszip';
 import { sameFamily } from '@core/themes/fonts';
 import { themeManifestSchema } from '@core/themes/manifest';
+import { firstStylesheetProblem, upgradeLegacyStylesheet } from '@core/themes/stylesheet-policy';
+import { sizeProblem } from '@core/import/problems';
 import { addFontFamily, loadUserFonts, MAX_FONT_FILE_BYTES } from '../fonts/font-library';
 import { adoptIcon, loadUserIcons, MAX_ICON_FILE_BYTES } from '../icons/icon-library';
+import { MAX_STYLESHEET_BYTES } from '../themes/theme-registry';
 import { atomicWriteFile } from './atomic-write';
-import { MAX_IMPORT_BYTES, type ImportResult, type ProjectStore } from './project-store';
+import { zipEntryCount } from './zip-entries';
+import {
+  importFailure,
+  MAX_IMPORT_BYTES,
+  type ImportFailure,
+  type ImportResult,
+  type ProjectStore,
+} from './project-store';
+import { describeError } from '../error-text';
 
 export const ZIP_MARKER = 'cv-builder-project.json';
 export const MAX_ZIP_BYTES = 30 * 1024 * 1024;
@@ -104,7 +115,7 @@ export type ZipImportResult =
       /** Rating icons added to the user's icons (an icon id already there is kept). */
       iconsImported: string[];
     })
-  | { status: 'error'; reason: 'tooLarge' | 'corrupt' | 'invalid' | 'newerVersion' | 'io'; message: string };
+  | ImportFailure;
 
 class TooLarge extends Error {}
 
@@ -166,26 +177,33 @@ export async function importProjectZip(
   let bytes: Buffer;
   try {
     if ((await stat(zipPath)).size > MAX_ZIP_BYTES) {
-      return {
-        status: 'error',
-        reason: 'tooLarge',
-        message: `File larger than ${String(MAX_ZIP_BYTES)} bytes.`,
-      };
+      return importFailure('tooLarge', `File larger than ${String(MAX_ZIP_BYTES)} bytes.`);
     }
     bytes = await readFile(zipPath);
   } catch (error) {
-    return { status: 'error', reason: 'io', message: error instanceof Error ? error.message : String(error) };
+    return importFailure('io', describeError(error));
   }
 
+  if ((zipEntryCount(bytes) ?? 0) > MAX_ENTRIES) {
+    return importFailure('tooLarge', 'The archive has too many entries.');
+  }
   let zip: JSZip;
   try {
     zip = await JSZip.loadAsync(bytes);
   } catch {
-    return { status: 'error', reason: 'corrupt', message: 'Not a zip file.' };
+    return importFailure('corrupt', 'Not a zip file.');
+  }
+  // A name the zip library had to clean (`../../cv.json`) is refused, not read under its cleaned name (SA-20261223-15).
+  if (
+    Object.values(zip.files).some(
+      (f) => f.unsafeOriginalName !== undefined && f.unsafeOriginalName !== f.name,
+    )
+  ) {
+    return importFailure('invalid', 'The archive has an entry with an unsafe name.');
   }
   const files = Object.values(zip.files).filter((f) => !f.dir);
   if (files.length > MAX_ENTRIES || files.reduce((n, f) => n + uncompressedSize(f), 0) > MAX_UNZIPPED_BYTES) {
-    return { status: 'error', reason: 'tooLarge', message: 'The archive is too large once unpacked.' };
+    return importFailure('tooLarge', 'The archive is too large once unpacked.');
   }
   const allowed = (name: string) =>
     name === ZIP_MARKER ||
@@ -195,30 +213,23 @@ export async function importProjectZip(
     ICON_ENTRY.test(name);
   const unexpected = files.find((f) => !allowed(f.name));
   if (unexpected) {
-    return {
-      status: 'error',
-      reason: 'invalid',
-      message: `Unexpected file in the archive: ${unexpected.name}`,
-    };
+    return importFailure('invalid', `Unexpected file in the archive: ${unexpected.name}`);
   }
   const cv = zip.file('cv.json');
   if (!zip.file(ZIP_MARKER) || !cv) {
-    return { status: 'error', reason: 'invalid', message: 'Not a CV Builder project archive.' };
+    return importFailure('invalid', 'Not a CV Builder project archive.');
   }
 
   const budget = { left: MAX_UNZIPPED_BYTES };
-  const tooLarge = (error: TooLarge) =>
-    ({ status: 'error', reason: 'tooLarge', message: error.message }) as const;
-  let json: unknown;
+  const tooLarge = (error: TooLarge) => importFailure('tooLarge', error.message);
+  let cvText: string;
   try {
-    json = JSON.parse((await readEntry(cv, budget, MAX_IMPORT_BYTES)).replace(/^\uFEFF/, ''));
+    cvText = await readEntry(cv, budget, MAX_IMPORT_BYTES);
   } catch (error) {
-    if (error instanceof TooLarge) return tooLarge(error);
-    return {
-      status: 'error',
-      reason: 'corrupt',
-      message: error instanceof Error ? error.message : String(error),
-    };
+    if (!(error instanceof TooLarge)) return importFailure('corrupt', describeError(error));
+    // The size the archive declares: only to tell the person, the limit is on what really comes out.
+    const size = Math.max(uncompressedSize(cv), MAX_IMPORT_BYTES + 1);
+    return importFailure('tooLarge', error.message, sizeProblem(size));
   }
 
   // Themes first (validated); the project is only replaced if it is valid too.
@@ -263,11 +274,17 @@ export async function importProjectZip(
       continue;
     }
     try {
+      const cssText = upgradeLegacyStylesheet(await readEntry(css, budget, MAX_THEME_FILE));
+      // The same rules as a theme imported on its own, so the registry will load what is written (ADR 0035).
+      if (Buffer.byteLength(cssText) > MAX_STYLESHEET_BYTES || firstStylesheetProblem(cssText)) {
+        themesSkipped.push(id);
+        continue;
+      }
       toWrite.push({
         id,
         files: [
           ['manifest.json', await readEntry(manifestFile, budget, MAX_THEME_FILE)],
-          [parsed.data.stylesheet, await readEntry(css, budget, MAX_THEME_FILE)],
+          [parsed.data.stylesheet, cssText],
         ],
       });
     } catch (error) {
@@ -286,11 +303,7 @@ export async function importProjectZip(
       byFont.set(m[1], [...(byFont.get(m[1]) ?? []), { name: m[2], bytes }]);
     } catch (error) {
       if (error instanceof TooLarge) return tooLarge(error);
-      return {
-        status: 'error',
-        reason: 'corrupt',
-        message: error instanceof Error ? error.message : String(error),
-      };
+      return importFailure('corrupt', describeError(error));
     }
   }
 
@@ -306,7 +319,7 @@ export async function importProjectZip(
     }
   }
 
-  const result = await store.importJson(json, 'before-import-zip');
+  const result = await store.importText(cvText, 'before-import-zip');
   if (result.status === 'error') return result;
   const iconsImported: string[] = [];
   if (userIconsDir !== undefined) {

@@ -13,7 +13,7 @@ import {
   MAX_ICON_SHAPES,
   type IconShape,
 } from './icon-svg';
-import { bounds, MAX_SEGMENTS, parsePath, type Segment } from './svg-path';
+import { bounds, MAX_SEGMENTS, parsePath, serializePath, type Segment } from './svg-path';
 
 export const ICON_PATH_DATA = /^[MLCZ0-9 .-]+$/;
 export const MAX_ICON_NAME = 60;
@@ -81,7 +81,9 @@ export function iconUnit(icon: RatingIcon, locale: string): string {
 }
 
 export function resolveIcon(icon: RatingIcon, locale: string): ResolvedRatingIcon {
-  return { id: icon.id, width: icon.width, shapes: icon.shapes, unit: iconUnit(icon, locale) };
+  // Written again from what it draws: a shared icon may carry any amount of spaces and decimals (SA-20261223-25).
+  const shapes = icon.shapes.map(({ d, evenOdd }) => ({ d: serializePath(parsePath(d)), evenOdd }));
+  return { id: icon.id, width: icon.width, shapes, unit: iconUnit(icon, locale) };
 }
 
 /** Parsed shapes for drawing; the path data was validated by the schema. */

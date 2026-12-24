@@ -30,7 +30,7 @@ The schema is `src/core/themes/manifest.ts` (validated with Zod when the theme l
 | `schemaVersion`                        | `1`                                                                                                                                                                                                                                       |
 | `id`, `name`, `description`, `version` | Folder name (lowercase, digits, dashes); texts per language (`{ "en": …, "es": …, "pt": … }`)                                                                                                                                             |
 | `layout`                               | `single-column` · `banner-header` · `sidebar-left` · `sidebar-right`                                                                                                                                                                      |
-| `ratingStyle`                          | `stars` · `dots` · `bars` · `text` · `hidden` (a variant may override it)                                                                                                                                                                 |
+| `ratingStyle`                          | `stars` · `dots` · `bars` · `icon` (one of the user's icons, named by `ratingIcon`; ADR 0024) · `text` · `hidden` (a variant may override it)                                                                                             |
 | `font`                                 | A bundled family — `Arimo` (metrics of Arial), `Carlito` (Calibri), `Lato`, `PT Serif` — or one of the user's own fonts (Themes → _Add a font…_, ADR 0022)                                                                                |
 | `tokens.fontSize`, `tokens.lineHeight` | Body size in pt (7–16) and line height (1–2)                                                                                                                                                                                              |
 | `tokens.colors`                        | `text muted accent heading rule link star starEmpty`; for sidebars `sidebarBackground/Text/Accent`; for banners `bannerBackground/Text/Accent`                                                                                            |
@@ -65,9 +65,31 @@ themes):
 - **Never use `position:`** (absolute, relative, fixed, sticky). Positioned boxes are painted after the rest,
   so their text comes out of order in the PDF.
 - No text in images and no text the color of its background (the contrast check flags it as an error).
-- No resources from elsewhere: no `@import`, and `url(...)` only with `data:` or `#fragment`. The app's CSP
-  blocks them, exported HTML carries its own CSP, and _Import a theme…_ refuses such a stylesheet (it would let
-  a shared theme track who opens a CV). Fonts are the bundled ones.
+- No resources from elsewhere: no `@import`, no `@font-face`, no `image-set()`, `image()`, `cross-fade()`,
+  `element()` or `src()`, and `url(...)` only with `data:` or `#fragment`. The app's CSP blocks them, exported
+  HTML carries its own CSP, and the app refuses such a stylesheet (it would let a shared theme track who opens a
+  CV). Fonts come from the manifest.
+- No hidden or added text:
+  - **Added text:** no `content:` other than `none`/`""`, no list markers with text, no `@counter-style`.
+  - **Visibility:** no `opacity`, `visibility: hidden`, `transparent`, `filter`, `mix-blend-mode`, `clip`/`mask`,
+    `transform`, `scale`, `zoom`, `overflow: hidden`, `line-clamp` or negative `text-indent`.
+  - **Size:** fonts in `em`, `rem`, `%`, `px` or `pt`, none smaller than 0.5em, 50%, 6px or 5pt, no zero `line-height`, no zero size in the `font`
+    shorthand.
+  - **Colors:** text colors (`color:`) come only from the text tokens (`var(--cv-…)` except the `-bg` ones,
+    `inherit`, `currentColor`). Backgrounds come only from the `-bg` tokens, `none` or a `data:` image. No custom
+    properties of your own, so no token can be redefined. No color functions (`rgb()`, `color-mix()`…) and no colors
+    with transparency. Colors in the manifest are `#rgb` or `#rrggbb`.
+
+  Invisible text would still be in the PDF, where applicant tracking systems read it.
+
+- **At-rules:** only `@media`, `@page`, `@supports` and `@charset`. No `@layer`, `@container`, `@property`,
+  `@keyframes`…
+- **Spelling:** no CSS escapes (`\`), and no comment marks (`/*`, `*/`) inside a string or a `url(...)`. Every
+  `url(` needs its `)`, also one written in a comment. Comments themselves are ignored.
+- **Length:** no declaration or list of selectors longer than 20,000 characters, not counting `data:` files.
+
+The app applies these rules to every theme it loads: imported on its own, inside a project zip, or copied into
+the themes folder by hand (a theme that breaks them is listed with the reason on the Themes screen). See ADR 0035.
 
 ## Word (`docx` block)
 

@@ -31,6 +31,6 @@ Constraints already decided (re-check them, do not silently undo them):
 - `@types/node` matches the Node bundled in Electron (24.x for Electron 45).
 - `@cantoo/pdf-lib` instead of the unmaintained `pdf-lib` (ADR 0003).
 - `pdfjs-dist` is a devDependency (renderer bundle + tests; avoids packaging a native canvas).
-- electron-builder's moderate/high audit findings are dev-only and accepted with reasons in COMPATIBILITY.md.
+- electron-builder's audit findings are dev-only; each one and its decision is in `docs/security/advisories.md`.
 
 Target: $ARGUMENTS

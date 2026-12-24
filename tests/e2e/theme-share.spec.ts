@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { FIXTURE_PATH, launchWithFixtureProject } from './helpers/launch';
+import { confirmDialog, FIXTURE_PATH, launchWithFixtureProject } from './helpers/launch';
 
 /** Sharing themes: export one as a zip, import it (never replacing a theme), delete it (ADR 0021). */
 
@@ -33,7 +33,6 @@ test('importing it adds a copy (the id is taken), which can then be deleted', as
   const ctx = await launchWithFixtureProject({ openFile: zipPath });
   try {
     const { window } = ctx;
-    window.on('dialog', (d) => void d.accept());
     await window.getByTestId('nav-themes').click();
     await window.getByTestId('themes-import').click();
     const result = window.getByTestId('themes-import-result');
@@ -45,6 +44,7 @@ test('importing it adds a copy (the id is taken), which can then be deleted', as
     expect(readdirSync(join(ctx.userDataDir, 'themes'))).toEqual(['navy-executive-2']);
 
     await window.getByTestId('theme-delete').click();
+    await confirmDialog(window);
     await expect(window.getByTestId('theme-navy-executive-2')).toHaveCount(0);
     expect(readdirSync(join(ctx.userDataDir, 'themes'))).toEqual([]);
   } finally {

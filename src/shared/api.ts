@@ -18,9 +18,13 @@ export type IconDetails = IpcRequest<typeof IpcChannel.IconsAdd>;
 export interface CvApi {
   getAppInfo(): R<typeof IpcChannel.AppGetInfo>;
   getLegal(): R<typeof IpcChannel.AppGetLegal>;
+  /** The version change to tell the person about, once: later calls answer null. */
+  takeVersionChange(): R<typeof IpcChannel.AppTakeVersionChange>;
   getPreferences(): R<typeof IpcChannel.PreferencesGet>;
   setPreferences(patch: IpcRequest<typeof IpcChannel.PreferencesSet>): R<typeof IpcChannel.PreferencesSet>;
-  openExternal(url: string): R<typeof IpcChannel.ShellOpenExternal>;
+
+  /** Puts text on the clipboard; there is no way to read it. */
+  copyText(text: string): R<typeof IpcChannel.ClipboardWriteText>;
 
   loadProject(): R<typeof IpcChannel.ProjectLoad>;
   saveProject(document: CvDocument): R<typeof IpcChannel.ProjectSave>;

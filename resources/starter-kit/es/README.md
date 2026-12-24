@@ -84,15 +84,16 @@ Los cinco errores más comunes:
 - Una fecha escrita de otra forma: solo `"2024"` o `"2024-03"`, nunca `"03/2024"`.
 - Un `status` de certificación que no es `"completed"` ni `"inProgress"`.
 
-Si la app dice **El archivo no es un JSON válido.**, busca la marca roja en el editor. Si dice **El archivo no
-tiene el formato esperado**, el mensaje nombra el campo — por ejemplo `→ at experience[0].start` es la fecha de
-inicio de tu primer empleo (se cuenta desde 0).
+Si la app dice **El archivo no es un JSON válido.** o **El archivo no tiene el formato esperado.**, te muestra qué
+corregir: la línea y la columna, el lugar (`experience → elemento 1 → start` es la fecha de inicio de tu primer
+empleo) y qué va ahí. Corrígelo, guarda el archivo y vuelve a importarlo; tu CV en la app queda como estaba.
 
 ## Usar un asistente de IA
 
 Abre `AI-PROMPT.md`, copia el prompt en tu asistente, adjunta tu CV actual y este `cv-example.json`, y guarda
 la respuesta como archivo `.json`. Luego impórtalo y **revisa cada fecha y cada dato**: los asistentes se
-pueden equivocar.
+pueden equivocar. Si la app rechaza el archivo, **Copiar detalles** copia qué corregir, listo para pegárselo al
+asistente.
 
 **Privacidad**: CV Builder no envía nada a ningún lado. Usar un asistente en línea significa enviarle tu CV a
 ese servicio; quita lo que no quieras compartir (por ejemplo tu teléfono o tu dirección) antes de adjuntarlo.

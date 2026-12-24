@@ -5,13 +5,16 @@
  */
 import { z } from 'zod';
 import type { LocalizedText } from '../i18n/locales';
-import { slugify, uniqueId } from '../model/ids';
+import { ruleProblem } from '../import/problem-codes';
+import { idAllocator } from '../model/ids';
 import { sectionPresets } from '../model/presets';
 import {
   type dateRangeSchema,
+  fieldDefinitionSchema,
   localeCodeSchema,
   localizedListSchema,
   localizedTextSchema,
+  MAX_SECTION_ITEMS,
   partialDateSchema,
   type CvDocument,
   type Section,
@@ -32,7 +35,10 @@ const v1EntrySchema = z.looseObject({
   stack: z.array(z.string()).default([]),
 });
 
-export const seedV1Schema = z.looseObject({
+/** A list that becomes the items of a section, or a list of the document with the same limit. */
+const list = <T extends z.ZodType>(item: T) => z.array(item).max(MAX_SECTION_ITEMS);
+
+const seedV1Shape = z.looseObject({
   schemaVersion: z.literal(1),
   defaultLocale: localeCodeSchema,
   locales: z.array(localeCodeSchema).min(1),
@@ -42,7 +48,7 @@ export const seedV1Schema = z.looseObject({
     location: text.default({}),
     phone: z.string().default(''),
     email: z.string().default(''),
-    links: z.array(z.looseObject({ label: z.string(), url: z.string() })).default([]),
+    links: list(z.looseObject({ label: z.string(), url: z.string() })).default([]),
   }),
   summary: text.optional(),
   metadata: z
@@ -52,68 +58,73 @@ export const seedV1Schema = z.looseObject({
       author: z.string().default(''),
       keywords: localizedListSchema.default({}),
       description: text.default({}),
-      customProperties: z
-        .array(z.looseObject({ key: z.string().min(1), value: z.union([z.string(), text]) }))
-        .default([]),
+      customProperties: list(
+        z.looseObject({ key: z.string().min(1), value: z.union([z.string(), text]) }),
+      ).default([]),
     })
     .optional(),
-  skills: z
-    .array(
-      z.looseObject({
-        id: z.string(),
-        name: text,
-        rating: z.number(),
-        max: z.number().optional(),
-        visible: z.boolean().default(true),
-      }),
-    )
-    .default([]),
+  skills: list(
+    z.looseObject({
+      id: z.string(),
+      name: text,
+      rating: z.number(),
+      max: z.number().optional(),
+      visible: z.boolean().default(true),
+    }),
+  ).default([]),
   skillsExtra: text.optional(),
-  languages: z
-    .array(
-      z.looseObject({ id: z.string(), name: text, level: text.optional(), rating: z.number().optional() }),
-    )
-    .default([]),
-  experience: z.array(v1EntrySchema).default([]),
-  earlierExperience: z.array(v1EntrySchema).default([]),
-  education: z
-    .array(
-      z.looseObject({
-        id: z.string(),
-        institution: text,
-        degree: text.optional(),
-        location: text.optional(),
-        start: partialDateSchema.nullable().optional(),
-        end: partialDateSchema.nullable().optional(),
-      }),
-    )
-    .default([]),
-  certifications: z
-    .array(
-      z.looseObject({
-        id: z.string(),
-        title: text,
-        shortTitle: text.optional(),
-        issuer: z.string().optional(),
-        date: partialDateSchema.optional(),
-        start: partialDateSchema.nullable().optional(),
-        end: partialDateSchema.nullable().optional(),
-        status: z.enum(['completed', 'inProgress']).optional(),
-      }),
-    )
-    .default([]),
-  achievements: z.array(z.looseObject({ id: z.string(), text })).default([]),
+  languages: list(
+    z.looseObject({ id: z.string(), name: text, level: text.optional(), rating: z.number().optional() }),
+  ).default([]),
+  experience: list(v1EntrySchema).default([]),
+  earlierExperience: list(v1EntrySchema).default([]),
+  education: list(
+    z.looseObject({
+      id: z.string(),
+      institution: text,
+      degree: text.optional(),
+      location: text.optional(),
+      start: partialDateSchema.nullable().optional(),
+      end: partialDateSchema.nullable().optional(),
+    }),
+  ).default([]),
+  certifications: list(
+    z.looseObject({
+      id: z.string(),
+      title: text,
+      shortTitle: text.optional(),
+      issuer: z.string().optional(),
+      date: partialDateSchema.optional(),
+      start: partialDateSchema.nullable().optional(),
+      end: partialDateSchema.nullable().optional(),
+      status: z.enum(['completed', 'inProgress']).optional(),
+    }),
+  ).default([]),
+  achievements: list(z.looseObject({ id: z.string(), text })).default([]),
+});
+
+/**
+ * With the rules of the document it becomes that would otherwise be found only there, where nothing is called as in
+ * the file (ADR 0040). Only the first skill's `max` counts: the section takes it for all.
+ */
+export const seedV1Schema = seedV1Shape.superRefine((seed, ctx) => {
+  const max = fieldDefinitionSchema.shape.max.safeParse(seed.skills[0]?.max);
+  for (const issue of max.error?.issues ?? []) ctx.addIssue({ ...issue, path: ['skills', 0, 'max'] });
+  seed.locales.forEach((locale, i) => {
+    if (seed.locales.indexOf(locale) === i) return;
+    ctx.addIssue({
+      code: 'custom',
+      path: ['locales', i],
+      message: 'Duplicate locale',
+      params: ruleProblem('duplicate', { value: locale }),
+    });
+  });
 });
 export type SeedV1 = z.infer<typeof seedV1Schema>;
 
 /** Ids from the seed are kept when valid, otherwise slugified and de-duplicated. */
-function itemIdFactory() {
-  const taken = new Set<string>();
-  return (raw: string): string => {
-    const id = uniqueId(slugify(raw), taken);
-    taken.add(id);
-    return id;
-  };
+function itemIdFactory(): (raw: string) => string {
+  return idAllocator();
 }
 
 function compact(values: Record<string, unknown>): Record<string, unknown> {

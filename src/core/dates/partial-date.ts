@@ -3,6 +3,7 @@
  * Date ranges use `end: null` to mean "current / present".
  */
 import type { LocaleCode } from '../i18n/locales';
+import { isRecord } from '../util/text';
 
 export const PARTIAL_DATE_PATTERN = /^\d{4}(-(0[1-9]|1[0-2]))?$/;
 
@@ -20,8 +21,16 @@ export interface ParsedDate {
   month: number | null;
 }
 
-export function isPartialDate(value: string): boolean {
-  return PARTIAL_DATE_PATTERN.test(value);
+export function isPartialDate(value: unknown): boolean {
+  return typeof value === 'string' && PARTIAL_DATE_PATTERN.test(value);
+}
+
+/** The range in a value read from a file, or null when it is something else. */
+export function asDateRange(value: unknown): DateRange | null {
+  if (!isRecord(value)) return null;
+  const { start, end } = value;
+  const isEnd = (date: unknown): date is string | null => date === null || typeof date === 'string';
+  return isEnd(start) && isEnd(end) ? { start, end } : null;
 }
 
 export function parsePartialDate(value: string): ParsedDate | null {
@@ -56,15 +65,29 @@ function baseLanguage(locale: LocaleCode): string {
   return locale.split('-')[0] ?? locale;
 }
 
+/** The month names of the languages without a table, kept: asking `Intl` for one costs as much as for all. */
+const intlMonths = new Map<LocaleCode, readonly string[]>();
+
+function monthsFromIntl(locale: LocaleCode): readonly string[] {
+  const known = intlMonths.get(locale);
+  if (known) return known;
+  let format: Intl.DateTimeFormat;
+  try {
+    format = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' });
+  } catch {
+    // A code with the shape of one that no language has (`fr-12`).
+    format = new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' });
+  }
+  const names = Array.from({ length: 12 }, (_, month) =>
+    format.format(new Date(Date.UTC(2000, month, 1))).replace(/\.$/, ''),
+  );
+  intlMonths.set(locale, names);
+  return names;
+}
+
 /** Short month name. Fixed tables for en/es/pt (stable across ICU versions); Intl for other locales. */
 export function monthShortName(month: number, locale: LocaleCode): string {
-  const table = MONTHS[baseLanguage(locale)];
-  const fromTable = table?.[month - 1];
-  if (fromTable !== undefined) return fromTable;
-  const name = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(
-    new Date(Date.UTC(2000, month - 1, 1)),
-  );
-  return name.replace(/\.$/, '');
+  return (MONTHS[baseLanguage(locale)] ?? monthsFromIntl(locale))[month - 1] ?? '';
 }
 
 /** `2025-06` → `Jun 2025` (en) / `jun 2025` (es, pt); `2014` → `2014`. Invalid input is returned as-is. */

@@ -3,11 +3,13 @@
  * Each theme is a folder with manifest.json + stylesheet. Invalid folders are reported, not fatal.
  * Pure Node (no Electron) so it can be unit-tested.
  */
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { findFont } from '@core/themes/fonts';
 import { themeManifestSchema, type Theme } from '@core/themes/manifest';
+import { firstStylesheetProblem, upgradeLegacyStylesheet } from '@core/themes/stylesheet-policy';
+import { describeError } from '../error-text';
 
 export const MAX_STYLESHEET_BYTES = 256 * 1024;
 
@@ -33,7 +35,13 @@ async function loadThemeFolder(dir: string, source: Theme['source']): Promise<Th
   }
   const cssPath = join(dir, manifest.stylesheet);
   if ((await stat(cssPath)).size > MAX_STYLESHEET_BYTES) throw new Error('Stylesheet is too large.');
-  return { manifest, css: await readFile(cssPath, 'utf8'), source, dir };
+  const stored = await readFile(cssPath, 'utf8');
+  const css = upgradeLegacyStylesheet(stored);
+  if (css !== stored && source === 'user') await writeFile(cssPath, css).catch(() => undefined);
+  // Also themes copied into the folder by hand, or by an older version of the app (ADR 0035).
+  const problem = firstStylesheetProblem(css);
+  if (problem) throw new Error(`The stylesheet may not use ${problem.detail}.`);
+  return { manifest, css, source, dir };
 }
 
 async function listFolders(dir: string): Promise<string[]> {
@@ -62,7 +70,7 @@ export async function loadThemes(builtinDir: string, userDir: string): Promise<T
         }
         themes.push(theme);
       } catch (error) {
-        errors.push({ folder, message: error instanceof Error ? error.message : String(error) });
+        errors.push({ folder, message: describeError(error) });
       }
     }
   }

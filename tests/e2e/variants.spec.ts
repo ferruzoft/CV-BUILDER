@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -7,11 +7,12 @@ import { expect, test, type Page } from '@playwright/test';
 import { readDocxMetadata } from '../../src/core/export/docx-metadata';
 import { readPdfMetadata } from '../../src/core/export/pdf-metadata';
 import {
+  confirmDialog,
   launchWithFixtureProject,
+  openMetadata,
   ROOT,
   waitForSaved,
   type LaunchedApp,
-  openMetadata,
 } from './helpers/launch';
 
 /** Text of a PDF in content order (pdf.js legacy build, as in export.spec.ts). */
@@ -35,6 +36,7 @@ async function exportCurrent(window: Page, format: 'pdf' | 'docx'): Promise<stri
   await window.getByTestId(`export-format-${format}`).check();
   const fileName = (await window.getByTestId('export-filename').textContent()) ?? '';
   await window.getByTestId('export-run').click();
+  await confirmDialog(window);
   const result = window.getByTestId('export-result');
   await expect(result).toHaveAttribute('data-status', 'saved', { timeout: 30_000 });
   await expect(result).toHaveAttribute('data-verified', 'true');
@@ -211,7 +213,10 @@ test('inspects any exported file', async () => {
   const language = (await window.locator('html').getAttribute('lang')) ?? 'en';
   const ui = JSON.parse(
     readFileSync(join(__dirname, `../../src/renderer/src/i18n/locales/${language}.json`), 'utf8'),
-  ) as { inspect: { choose: string; producer: string }; export: { meta: { title: string } } };
+  ) as {
+    inspect: { choose: string; producer: string; unreadable: string };
+    export: { meta: { title: string } };
+  };
   const chooser = window.waitForEvent('filechooser');
   await expect(window.getByTestId('inspect-choose')).toHaveText(ui.inspect.choose);
   await window.getByTestId('inspect-choose').click();
@@ -222,6 +227,15 @@ test('inspects any exported file', async () => {
   // The PDF's rows are named in the interface language, like the Word rows.
   await expect(result.locator('tr th, tr td').first()).toHaveText(ui.export.meta.title);
   await expect(result).toContainText(ui.inspect.producer);
+
+  // A damaged file: one sentence in the interface language, not the parser's English (SA-20261223-09).
+  const damaged = join(exportDir, 'damaged.pdf');
+  writeFileSync(damaged, '%PDF-1.7\nnot really a PDF');
+  const again = window.waitForEvent('filechooser');
+  await window.getByTestId('inspect-choose').click();
+  await (await again).setFiles(damaged);
+  await expect(window.locator('.field-error[role="alert"]')).toHaveText(ui.inspect.unreadable);
+  rmSync(damaged);
 });
 
 test('exports variants × languages × formats in one batch, verifying every file', async () => {
@@ -236,6 +250,7 @@ test('exports variants × languages × formats in one batch, verifying every fil
   await expect(window.getByTestId(`batch-variant-${secondId}`)).toBeChecked();
   await expect(window.getByTestId('batch-run')).toContainText('8');
   await window.getByTestId('batch-run').click();
+  await confirmDialog(window);
 
   const results = window.getByTestId('batch-results');
   await expect(results).toHaveAttribute('data-count', '8', { timeout: 120_000 });

@@ -40,4 +40,5 @@ los puntos que cuentan. Un aviso celebra el 50, el 80 y el 100 % la primera vez.
 ## Deshacer
 
 Cada cambio se deshace con Ctrl+Z y se rehace con Ctrl+Y (en macOS ⌘Z y ⇧⌘Z), o con los botones de abajo a la
-izquierda.
+izquierda. Antes de eliminar un elemento, una sección, un campo, un idioma o una variante, la app pregunta; el aviso
+que sigue tiene **Deshacer**.

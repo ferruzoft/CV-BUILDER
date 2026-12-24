@@ -1,6 +1,17 @@
 import { app, session, shell, type WebContents } from 'electron';
 import { developmentCsp } from '@shared/csp';
-import { isAllowedExternalUrl, isAppUrl } from '@shared/url-policy';
+import { manualLink } from '@shared/manual-links';
+import { externalUrl, isAppUrl, isDevServerUrl } from '@shared/url-policy';
+
+/**
+ * Takes the network away from the whole app; call it before `ready`. Name lookups, connection hints, WebRTC and
+ * Chromium's own downloads (spelling dictionaries) do not pass through the session's request filter below
+ * (SA-20261223-22, -23). Every host fails to resolve, addresses such as 127.0.0.1 too, and no proxy is looked for.
+ */
+export function disconnectFromNetwork(): void {
+  app.commandLine.appendSwitch('host-resolver-rules', 'MAP * ~NOTFOUND');
+  app.commandLine.appendSwitch('no-proxy-server');
+}
 
 /**
  * Electron security baseline (https://www.electronjs.org/docs/latest/tutorial/security).
@@ -20,9 +31,8 @@ export function applySessionSecurity(devServerUrl: string | undefined): void {
   ses.webRequest.onBeforeRequest(
     { urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] },
     (details, callback) => {
-      const allowed =
-        devOrigin !== undefined &&
-        (details.url.startsWith(devOrigin) || details.url.startsWith(devOrigin.replace(/^http/, 'ws')));
+      // Compared as origins: `http://localhost:5173.example` is not the dev server (SA-20261223-17).
+      const allowed = devOrigin !== undefined && isDevServerUrl(details.url, devOrigin);
       callback({ cancel: !allowed });
     },
   );
@@ -42,9 +52,9 @@ export function applySessionSecurity(devServerUrl: string | undefined): void {
  * The webPreferences of every app window (main and preview, ADR 0025): one definition, so a second window can
  * never be weaker than the first.
  */
-export function secureWebPreferences(preload: string): Electron.WebPreferences {
+export function secureWebPreferences(preload?: string): Electron.WebPreferences {
   return {
-    preload,
+    ...(preload !== undefined ? { preload } : {}),
     contextIsolation: true,
     sandbox: true,
     nodeIntegration: false,
@@ -59,19 +69,35 @@ export function secureWebPreferences(preload: string): Electron.WebPreferences {
   };
 }
 
-/** Opens a URL in the OS only when it is `https:` or `mailto:`. */
+/** Opens a URL in the OS only when it is `https:` or a plain `mailto:`, as the parser normalized it. */
 export async function openExternalSafely(url: string): Promise<boolean> {
-  if (!isAllowedExternalUrl(url)) return false;
-  await shell.openExternal(url);
+  const href = externalUrl(url);
+  if (href === null) return false;
+  await shell.openExternal(href);
   return true;
 }
 
-function hardenWebContents(contents: WebContents, devServerUrl: string | undefined): void {
-  // Block `window.open` / target=_blank; allowed links go to the OS browser instead.
+/** Opens one of the addresses written in the manual; any other could carry data out (SA-20261223-13). */
+export async function openManualLink(url: string): Promise<boolean> {
+  const href = manualLink(url);
+  return href !== null && (await openExternalSafely(href));
+}
+
+/** For the manual window: a middle click on a link asks for a new window, and the browser opens it instead. */
+export function openManualLinksInBrowser(contents: WebContents): void {
   contents.setWindowOpenHandler(({ url }) => {
-    void openExternalSafely(url);
+    void openManualLink(url).catch(() => false);
     return { action: 'deny' };
   });
+}
+
+function hardenWebContents(contents: WebContents, devServerUrl: string | undefined): void {
+  // `window.open` and target=_blank open nothing, not even the browser: an address can carry the CV out
+  // (SA-20261223-13). The manual, the only window with links, adds its own handler (`openManualLinksInBrowser`).
+  contents.setWindowOpenHandler(() => ({ action: 'deny' }));
+
+  // WebRTC sends UDP to an address without a name lookup: without a proxy, this policy leaves it none.
+  contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
 
   const blockForeignNavigation = (event: Electron.Event, url: string): void => {
     if (!isAppUrl(url, devServerUrl)) event.preventDefault();

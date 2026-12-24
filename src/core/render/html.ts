@@ -5,11 +5,12 @@
  * Semantic structure (header, section/h2, ul/li, article) gives the tagged PDF a correct logical
  * structure and reading order. All user text is escaped; links are emitted only for https:/mailto:.
  */
+import { emailLink } from '../resolver/resolve';
 import type { ResolvedCv, ResolvedItem, ResolvedLink, ResolvedSection } from '../resolver/types';
 import { defaultDisplay, type DisplayMode, type Theme } from '../themes/manifest';
 import { BASE_CSS, PAGE_DIMENSIONS_MM, pageCss, tokenCss } from './base-css';
 import { cssIdent, esc } from './escape';
-import { RATING_DEFS, ratingMarkup } from './rating-graphics';
+import { ratingDefs, ratingMarkup } from './rating-graphics';
 
 export interface HtmlRenderOptions {
   /** @font-face CSS for the theme font (URLs differ for printing vs standalone HTML). */
@@ -47,8 +48,7 @@ function header(cv: ResolvedCv, theme: Theme): string {
   const contact = [
     p.location && esc(p.location),
     p.phone && esc(p.phone),
-    p.email &&
-      link({ label: 'email', url: `mailto:${p.email}`, display: p.email, safe: !/\s/.test(p.email) }),
+    p.email && link(emailLink(p.email)),
     ...p.links.map((l) => link(l)),
   ].filter((x): x is string => typeof x === 'string' && x !== '');
   const top =
@@ -283,6 +283,6 @@ export function renderHtml(cv: ResolvedCv, theme: Theme, options: HtmlRenderOpti
     // Everything inside <style> goes through safeCss: none of it may close the element.
     `<style>${safeCss(options.fontFaces)}\n${safeCss(tokenCss(m))}\n${pageCss(m, cv.pageSize)}\n${BASE_CSS}\n` +
     `@media screen{.cv-sheet{width:${width}mm}}\n${safeCss(theme.css)}\n${safeCss(options.extraCss ?? '')}</style>` +
-    `</head><body class="${classes.join(' ')}">${RATING_DEFS}<div class="cv-sheet">${body}</div></body></html>`
+    `</head><body class="${classes.join(' ')}">${ratingDefs(cv.ratingIcon)}<div class="cv-sheet">${body}</div></body></html>`
   );
 }

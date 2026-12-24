@@ -23,9 +23,11 @@ document + variant ──resolveCv──▶ ResolvedCv ──▶ renderHtml ─�
   Post-process with a **full rewrite** (not incremental) so Chromium's "Skia/PDF"/"Chromium" Info is gone.
   Keywords are one comma-separated string; reserved Info keys are skipped and reported; our own XMP packet.
 - **Verify after writing**: every export re-reads the file on disk and compares with what was meant to be
-  written (PDF metadata field by field, other formats by checksum). The UI shows the result.
+  written (PDF and DOCX metadata field by field, other formats by checksum). The UI shows the result.
 - **Reading order** is what an ATS sees: no positioned boxes in HTML/CSS, semantic tags, ratings as SVG
   with `aria-label` (never ★ glyphs in text). E2E checks order with `indexOf` on extracted text.
+- **Links**: `toLink()` and `emailLink()` (`src/core/resolver/resolve.ts`) decide what may be a link, for every
+  format; anything else is text. Markdown targets go through `markdownTarget()` (ADR 0035).
 - **File names**: the renderer proposes a bare name (`renderFilename` template); main reduces it with
   `safeFileName` and the folder comes from the native save dialog (or `CV_BUILDER_E2E_EXPORT_DIR` in tests).
 - **Unsaved theme edits** (`themePatch`) apply to preview and export alike.
