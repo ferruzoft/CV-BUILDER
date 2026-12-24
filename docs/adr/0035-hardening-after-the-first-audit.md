@@ -122,6 +122,26 @@ The independent review (`review` skill) found three important problems and two n
 Also from the review: a project-zip import that fails after replacing the project reloads the window from disk. That
 way the next autosave cannot put the old document back.
 
+## Completed by the second audit
+
+The [second audit](../security/audit-2026-12-23-b.md) (same day) tried every fix above again and found ten that
+covered the case reported and not its neighbours. All were finished, each with a test that failed first:
+
+- **Counts, not only sizes** (-25, after -02). A 3 MB project could still freeze the app at every start. A
+  document now holds at most 100 sections of 100 fields, 10,000 items in all, 50,000 values (items × fields, plus every
+  entry written inside a value), 500 variants and 2000 text overrides in each. The largest accepted document opens in
+  about two seconds. The resolver looks overrides up in an index instead of searching them for every field.
+- **The size of what is saved, not of the file** (-26, after -01 and -11). A file under 5 MB could become a document over
+  it once written again, which then never loaded. `parseDocument` now applies the limit, so nothing is accepted that
+  could not be read back. A variant sent on its own and theme ids are bounded too (-32).
+- **Comments in the stylesheet policy** (-27, after -04, -05 and -07). Comment marks inside a string or a `url()` hid
+  whole rules from the policy. It now reads strings and comments as a browser does and refuses a stylesheet where the
+  two could be confused. Of the at-rules, only `@media`, `@page` and `@supports` pass.
+- **Every fuse** (-31, after -03 and -18). A macOS universal binary has one fuse wire per architecture and only the first
+  was read. All are, and a fuse without a name here is printed.
+- **Theme zips count their entries first too** (-33, after -19).
+- **Messages** (-30, after -09): see ADR 0036.
+
 ## Alternatives considered
 
 - **Keep the inspector fuse and document it** (ADR 0005). Turning it off costs a second build only for tests.
@@ -138,6 +158,6 @@ way the next autosave cannot put the old document back.
   The packaged E2E keeps running on its own test build.
 - A theme that used escapes, remote resources, color functions or literal text colors is refused on import and
   reported by the Themes screen. `docs/CREATING_THEMES.md` lists the rules.
-- Documents over 5 MB, values nested past 32 levels and sections past 1000 items are refused, with the usual import
-  error.
+- Documents over 5 MB, values nested past 32 levels, sections past 1000 items and the counts above are refused, with
+  the usual import error.
 - Every `app://` request resolves symlinks first, a few microseconds each.

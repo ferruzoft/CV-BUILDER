@@ -91,6 +91,9 @@ The independent review found these problems, all fixed:
 
 ## Consequences
 
+- A call to main that fails and that no screen handles is a problem notice too, with a clean message
+  (`failedCallMessage`, an `unhandledrejection` listener in `App.tsx`), and so is a theme that could not be deleted.
+  The second security audit found both silent (SA-20261223-30).
 - Each new destructive or file-writing action calls `confirmAction` and reports with `notifySuccess` or
   `notifyUndoable`. E2E answer with `confirmDialog(window)` / `cancelDialog(window)` from `tests/e2e/helpers/launch.ts`.
 - The manual's export chapter and its videos (export PDF, batch, inspect a file) show the new step. The editor

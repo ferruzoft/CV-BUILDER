@@ -15,6 +15,7 @@ offline: it never connects to the internet, has no account and sends nothing any
 
 ## Audit reports
 
-| Date       | Version         | Report                                     |
-| ---------- | --------------- | ------------------------------------------ |
-| 2026-12-23 | 0.1.2 (in work) | [audit-2026-12-23.md](audit-2026-12-23.md) |
+| Date       | Version         | Report                                         |
+| ---------- | --------------- | ---------------------------------------------- |
+| 2026-12-23 | 0.1.2 (in work) | [audit-2026-12-23.md](audit-2026-12-23.md)     |
+| 2026-12-23 | 0.1.2 (in work) | [audit-2026-12-23-b.md](audit-2026-12-23-b.md) |

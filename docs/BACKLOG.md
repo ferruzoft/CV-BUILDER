@@ -45,6 +45,7 @@ Every item's definition of done includes its docs (README, the user manual in do
 | 31  | Hardening from the first audit                      | Not audited as a whole since the MVP                                 | Main (imports), core (exports), tests          | M–L    |
 | 32  | Confirm before acting, report when done             | Browser `confirm()` in 3 places; export and most deletes ask nothing | Renderer (dialog, notices), i18n, manual       | M      |
 | 33  | Say that an update keeps your CVs                   | The installer replaces an older version without saying a word        | Installer script (NSIS), main, i18n, docs      | M      |
+| 34  | Build the installers with a current NSIS            | electron-builder's default NSIS (3.0.4.1) has two published holes    | Build config, installer and portable scripts   | S–M    |
 
 Suggested order (each is a work package with its own review and commits):
 
@@ -1120,3 +1121,17 @@ CVs or anything else they created. In the system's language; English when it is 
 5. **Docs.** README (install and update section, three languages), manual chapter 1, release notes.
 
 **Impact.** Installer script, main (version marker), renderer (one notice), i18n, docs. **M.**
+
+## 34. Build the installers with a current NSIS
+
+**Status.** Proposed 2026-12-23 by the second security audit (SA-20261223-29); waits for the user's approval.
+
+**Today.** electron-builder 26.18 builds the Windows installers and the portable with its own copy of NSIS 3.0.4.1.
+CVE-2025-43715 and CVE-2023-37378 were fixed in 3.11 and 3.09. They matter only to an installer or uninstaller run
+with more rights than the person has ([advisories](security/advisories.md)).
+
+**Proposal.** `toolsets: { nsis: 1.2.1 }` (NSIS 3.12, marked beta by electron-builder), with the installer, the update
+(`npm run check:update`), the uninstaller, the wizard and the portable tried again. If something fails, wait until
+electron-builder makes it the default.
+
+**Impact.** Build configuration, `build/installer.nsh`, `build/portable.nsi`. **S–M.**
