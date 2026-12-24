@@ -10,6 +10,7 @@ import {
   configuredFuses,
   fuseProblems,
   readFuseWire,
+  unknownFuses,
 } from '../../scripts/lib/release-check.mjs';
 import { createTestHooks } from '../../src/main/test-hooks';
 
@@ -56,6 +57,20 @@ describe('release check', () => {
   it('refuses a binary with the inspector on', () => {
     const problems = fuseProblems(readFuseWire(binaryWith('01011100')), configuredFuses(yml));
     expect(problems.join('\n')).toMatch(/enableNodeCliInspectArguments is on/);
+  });
+
+  it('reads every fuse wire: a universal macOS binary has one per processor (SA-20261223-31)', () => {
+    const universal = Buffer.concat([binaryWith('01001100r'), binaryWith('01011100r')]);
+    expect(fuseProblems(readFuseWire(universal), configuredFuses(yml)).join('\n')).toMatch(
+      /enableNodeCliInspectArguments is on/,
+    );
+  });
+
+  it('names the fuses it does not know, so that a new one is looked at', () => {
+    expect(unknownFuses(readFuseWire(binaryWith('0100110001')), configuredFuses(yml))).toEqual([
+      'fuse8 is off',
+      'fuse9 is on',
+    ]);
   });
 
   it('refuses a configuration that turns the inspector back on', () => {

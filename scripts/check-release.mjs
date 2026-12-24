@@ -5,7 +5,13 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { bundleProblems, configuredFuses, fuseProblems, readFuseWire } from './lib/release-check.mjs';
+import {
+  bundleProblems,
+  configuredFuses,
+  fuseProblems,
+  readFuseWire,
+  unknownFuses,
+} from './lib/release-check.mjs';
 
 const root = process.cwd();
 const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
@@ -42,11 +48,12 @@ if (unpacked.length === 0) {
 let failed = false;
 for (const dir of unpacked) {
   const { binary, asar } = appFiles(dir);
-  const problems = [
-    ...fuseProblems(readFuseWire(readFileSync(binary)), configured),
-    ...bundleProblems(readFileSync(asar)),
-  ];
+  const wire = readFuseWire(readFileSync(binary));
+  const problems = [...fuseProblems(wire, configured), ...bundleProblems(readFileSync(asar))];
   const name = dir.slice(releaseDir.length + 1);
+  for (const fuse of unknownFuses(wire, configured)) {
+    console.log(`check-release: ${name} — ${fuse}, not in electron-builder.yml: see what it does.`);
+  }
   if (problems.length === 0) {
     console.log(`check-release: ${name} — fuses as configured (inspector off), test hooks off.`);
   } else {
