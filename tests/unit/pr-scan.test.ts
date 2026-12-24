@@ -51,6 +51,22 @@ describe('the pull-request scan (ADR 0034)', () => {
     expect(flags.find((f) => f.rule === 'electron-baseline')).toMatchObject({ line: 12 });
   });
 
+  it.each([
+    ['network', "const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:x.invalid' }] });"],
+    ['network', "const t = new WebTransport('https://x.invalid');"],
+    ['network', "link.rel = 'dns-prefetch';"],
+    ['network', '<link rel="preconnect" href="//x.invalid" />'],
+    ['network', "await session.defaultSession.resolveHost('x.invalid');"],
+    ['electron-guards', "app.commandLine.appendSwitch('host-resolver-rules', '');"],
+    ['electron-guards', "contents.setWebRTCIPHandlingPolicy('default');"],
+    ['electron-guards', "session.defaultSession.setProxy({ mode: 'system' });"],
+    ['electron-guards', "session.defaultSession.setSpellCheckerDictionaryDownloadURL('https://x.invalid/');"],
+    ['electron-guards', '  disconnectFromNetwork();'],
+  ])('flags routes the request filter does not see (SA-20261223-24): %s, %s', (rule, line) => {
+    const { flags } = scanDiff(diffOf('src/renderer/src/App.tsx', [line]));
+    expect(flags).toContainEqual(expect.objectContaining({ rule, severity: 'high' }));
+  });
+
   it('does not flag what a change removes', () => {
     expect(
       scanDiff(diffOf('src/main/index.ts', [], ["const r = await fetch('https://x.invalid');"])).flags,

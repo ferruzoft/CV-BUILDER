@@ -16,7 +16,7 @@ const LINE_RULES = [
   {
     rule: 'network',
     severity: 'high',
-    re: /\b(fetch\s*\(|XMLHttpRequest|WebSocket\s*\(|EventSource\s*\(|net\.request\s*\(|https?\.(request|get)\s*\(|require\(\s*['"](https?|net|dgram|tls)['"]\s*\)|from\s+['"](node:)?(https?|net|dgram|tls)['"]|axios|got\s*\(|navigator\.sendBeacon)/,
+    re: /\b(fetch\s*\(|XMLHttpRequest|WebSocket\s*\(|EventSource\s*\(|net\.request\s*\(|https?\.(request|get)\s*\(|require\(\s*['"](https?|net|dgram|tls)['"]\s*\)|from\s+['"](node:)?(https?|net|dgram|tls)['"]|axios|got\s*\(|navigator\.sendBeacon|RTCPeerConnection|WebTransport|dns-prefetch|preconnect|resolveHost)/,
     why: 'Network access: CV Builder never talks to the internet; any request could send the user’s data away.',
   },
   {
@@ -54,7 +54,7 @@ const LINE_RULES = [
   {
     rule: 'electron-guards',
     severity: 'high',
-    re: /\b(setPermissionRequestHandler|setPermissionCheckHandler|setWindowOpenHandler|will-navigate|will-attach-webview|onBeforeRequest|onHeadersReceived|registerSchemesAsPrivileged|protocol\.(handle|register\w*)|setContentProtection|ignoreCertificateErrors|certificate-error|setCertificateVerifyProc)\b/,
+    re: /\b(setPermissionRequestHandler|setPermissionCheckHandler|setWindowOpenHandler|will-navigate|will-attach-webview|onBeforeRequest|onHeadersReceived|registerSchemesAsPrivileged|protocol\.(handle|register\w*)|setContentProtection|ignoreCertificateErrors|certificate-error|setCertificateVerifyProc|appendSwitch|setWebRTCIPHandlingPolicy|setProxy|setSpellChecker\w*|disconnectFromNetwork)\b/,
     why: 'Touches a guard that decides what pages may do or load: read the whole function, not only the line.',
   },
   {
