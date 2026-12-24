@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { itemValue } from '@core/model/item-value';
 import { moveItem, removeItem, setItemValue, setItemVisible } from '@core/model/operations';
 import type { Section, SectionItem } from '@core/model/schema';
 import { fieldDomId, useProjectStore } from '../store/project-store';
@@ -107,7 +108,7 @@ export function ItemCard({ section, item, index, count }: Props) {
             <FieldEditor
               key={field.id}
               field={field}
-              value={item.values[field.id]}
+              value={itemValue(item, field.id)}
               domId={fieldDomId({ sectionId: section.id, itemId: item.id, fieldId: field.id })}
               ctx={ctx}
               locales={locales.available}

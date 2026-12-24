@@ -7,6 +7,7 @@
  */
 import type { z } from 'zod';
 import { hasValue, itemValuesSchema } from './field-values';
+import { itemValue } from './item-value';
 import { cvDocumentSchema, TOO_LARGE_MESSAGE, withinDocumentSize, type CvDocument } from './schema';
 
 export type IssueSeverity = 'error' | 'warning';
@@ -61,7 +62,8 @@ export function validateContent(doc: CvDocument): ValidationIssue[] {
     const schema = itemValuesSchema(section.fields);
     section.items.forEach((item, iIndex) => {
       const base = ['sections', sIndex, 'items', iIndex, 'values'];
-      const parsed = schema.safeParse(item.values);
+      // Without a prototype, or a field called `constructor` would never be empty (see `itemValue`).
+      const parsed = schema.safeParse(Object.assign(Object.create(null), item.values));
       if (!parsed.success) {
         for (const issue of parsed.error.issues) {
           const fieldId = typeof issue.path[0] === 'string' ? issue.path[0] : undefined;
@@ -76,7 +78,7 @@ export function validateContent(doc: CvDocument): ValidationIssue[] {
       }
       for (const field of section.fields) {
         if (!field.required) continue;
-        const value = item.values[field.id];
+        const value = itemValue(item, field.id);
         const locale = field.translatable ? defaultLocale : undefined;
         if (!hasValue(field, value, locale)) {
           issues.push({

@@ -12,11 +12,12 @@
  * Pure and immutable, like the rest of src/core.
  */
 import { isPartialDate, RANGE_SEPARATOR } from '../dates/partial-date';
-import type { LocaleCode, LocalizedText } from '../i18n/locales';
+import { LOCALE_CODE_PATTERN, type LocaleCode, type LocalizedText } from '../i18n/locales';
 import { normalizeRating } from '../rating/rating';
 import { orderedItems } from '../sorting/entries';
 import { omitKey } from '../util/object';
 import { newId, uniqueId } from './ids';
+import { itemValue } from './item-value';
 import {
   defaultFieldsForType,
   field as makeField,
@@ -393,9 +394,9 @@ export function duplicateField(
       ...s,
       fields,
       items: s.items.map((i) =>
-        i.values[fieldId] === undefined
+        itemValue(i, fieldId) === undefined
           ? i
-          : { ...i, values: { ...i.values, [id]: structuredClone(i.values[fieldId]) } },
+          : { ...i, values: { ...i.values, [id]: structuredClone(itemValue(i, fieldId)) } },
       ),
     })),
     fieldId: id,
@@ -406,7 +407,7 @@ export function planRemoveField(doc: Doc, sectionId: string, fieldId: string): {
   const section = doc.sections.find((s) => s.id === sectionId);
   const field = section?.fields.find((f) => f.id === fieldId);
   if (!section || !field) return { itemsWithValue: 0 };
-  return { itemsWithValue: section.items.filter((i) => !isEmptyValue(i.values[fieldId])).length };
+  return { itemsWithValue: section.items.filter((i) => !isEmptyValue(itemValue(i, fieldId))).length };
 }
 
 /** Removes a field and its values (the editor can undo it). Required: at least one field remains. */
@@ -449,6 +450,11 @@ function isEmptyValue(value: unknown): boolean {
   return false;
 }
 
+/** The texts of a value per language; what is not under a language code was never shown, and is left out. */
+function byLanguage(value: object): [string, unknown][] {
+  return Object.entries(value).filter(([l]) => LOCALE_CODE_PATTERN.test(l));
+}
+
 function decode(value: unknown, field: FieldDefinition): Neutral {
   // Scalars only: numbers and booleans become text; objects never reach here as values to print.
   const str = (v: unknown): string =>
@@ -457,26 +463,21 @@ function decode(value: unknown, field: FieldDefinition): Neutral {
     case 'text':
     case 'longText':
       return field.translatable && typeof value === 'object' && value !== null
-        ? Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([l, v]) => [l, [str(v)]]))
+        ? Object.fromEntries(byLanguage(value).map(([l, v]) => [l, [str(v)]]))
         : { [ANY]: [str(value)] };
     case 'list':
       if (!Array.isArray(value)) return {};
       if (!field.translatable) return { [ANY]: value.map(str) };
-      return value.reduce<Neutral>((acc, entry) => {
+      return value.reduce<Neutral>((acc, entry: unknown) => {
         if (typeof entry === 'object' && entry !== null) {
-          for (const [l, v] of Object.entries(entry as Record<string, unknown>)) (acc[l] ??= []).push(str(v));
+          for (const [l, v] of byLanguage(entry)) (acc[l] ??= []).push(str(v));
         }
         return acc;
       }, {});
     case 'tags':
       if (!field.translatable) return { [ANY]: Array.isArray(value) ? value.map(str) : [] };
       return typeof value === 'object' && value !== null
-        ? Object.fromEntries(
-            Object.entries(value as Record<string, unknown>).map(([l, v]) => [
-              l,
-              Array.isArray(v) ? v.map(str) : [],
-            ]),
-          )
+        ? Object.fromEntries(byLanguage(value).map(([l, v]) => [l, Array.isArray(v) ? v.map(str) : []]))
         : {};
     case 'dateRange': {
       const r = value as { start?: string | null; end?: string | null } | undefined;
@@ -534,16 +535,14 @@ function encode(
           .map((l) => l.trim())
           .filter((l) => l !== '');
       if (!to.translatable) return { value: split(pick(neutral, ctx.defaultLocale)), exact: monolingual };
-      const perLocale = forLocales(split) as Record<string, string[]>;
-      const length = Math.max(0, ...Object.values(perLocale).map((l) => l.length));
-      return {
-        value: Array.from({ length }, (_, i) =>
-          Object.fromEntries(
-            Object.entries(perLocale).flatMap(([l, list]) => (list[i] ? [[l, list[i]]] : [])),
-          ),
-        ),
-        exact: true,
-      };
+      // Language by language and not line by line: a text may have thousands of either (SA-20261223-25).
+      const entries: LocalizedText[] = [];
+      for (const [locale, list] of Object.entries(forLocales(split) as Record<string, string[]>)) {
+        list.forEach((line, i) => {
+          (entries[i] ??= {})[locale] = line;
+        });
+      }
+      return { value: entries, exact: true };
     }
     case 'tags': {
       const split = (lines: string[]) =>
@@ -610,7 +609,7 @@ function optionsFrom(
 ): FieldDefinition['options'] {
   const seen = new Map<string, LocalizedText>();
   for (const item of section.items) {
-    const neutral = decode(item.values[from.id], from);
+    const neutral = decode(itemValue(item, from.id), from);
     const key = pick(neutral, defaultLocale).join(' ').trim();
     if (key === '' || seen.has(key.toLowerCase())) continue;
     seen.set(
@@ -709,7 +708,7 @@ function convertField(
   const inexact: FieldChangeImpact['inexact'] = [];
   let withValue = 0;
   const converted = section.items.map((item) => {
-    const before = item.values[fieldId];
+    const before = itemValue(item, fieldId);
     if (isEmptyValue(before)) return { item, value: undefined };
     withValue++;
     const neutral = decode(before, from);
@@ -746,8 +745,8 @@ function convertField(
         const value = converted[i]?.value;
         const values =
           value === undefined ? omitKey(item.values, fieldId) : { ...item.values, [fieldId]: value };
-        if (backupId && !isEmptyValue(item.values[fieldId]))
-          values[backupId] = structuredClone(item.values[fieldId]);
+        const before = itemValue(item, fieldId);
+        if (backupId && !isEmptyValue(before)) values[backupId] = structuredClone(before);
         return { ...item, values };
       }),
     };

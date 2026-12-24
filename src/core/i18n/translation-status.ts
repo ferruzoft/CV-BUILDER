@@ -6,7 +6,8 @@
  *  - COMPLETE when every available locale has content,
  *  - MISSING  otherwise (reported as a gap listing the missing locales).
  */
-import { hasValue } from '../model/field-values';
+import { fittingValue, hasValue } from '../model/field-values';
+import { itemValue } from '../model/item-value';
 import type { CvDocument, FieldDefinition } from '../model/schema';
 import { isFilled, type LocaleCode, type LocalizedList, type LocalizedText } from './locales';
 
@@ -104,7 +105,7 @@ export function translationGaps(doc: CvDocument): TranslationGap[] {
     for (const item of section.items) {
       for (const field of section.fields) {
         if (!field.translatable) continue;
-        const value = item.values[field.id];
+        const value = fittingValue(field, itemValue(item, field.id));
         const target = { area: 'item', sectionId, itemId: item.id, fieldId: field.id } as const;
         if (field.type === 'list' && Array.isArray(value)) {
           value.forEach((entry: unknown, index) => {

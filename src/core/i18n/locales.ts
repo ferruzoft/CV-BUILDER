@@ -16,7 +16,7 @@ export type LocalizedText = Record<LocaleCode, string>;
 /** A list of strings per language, e.g. translated keywords: `{ en: ["QA"], es: ["QA"] }`. */
 export type LocalizedList = Record<LocaleCode, string[]>;
 
-export function isFilled(text: string | undefined | null): text is string {
+export function isFilled(text: unknown): text is string {
   return typeof text === 'string' && text.trim() !== '';
 }
 

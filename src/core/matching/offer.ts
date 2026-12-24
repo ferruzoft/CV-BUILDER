@@ -11,6 +11,7 @@ import { normalizeForMatch } from '../ats/rules';
 import type { CvDocument, Section, SectionItem, Variant } from '../model/schema';
 import { resolveCv } from '../resolver/resolve';
 import type { ResolvedCv } from '../resolver/types';
+import { clipText } from '../util/text';
 
 /** Function words and generic job-ad vocabulary in en/es/pt (normalized: lowercase, no accents). */
 const STOPWORDS = new Set(
@@ -39,11 +40,11 @@ conhecimento conhecimentos requisitos desejavel diferencial responsabilidades in
 beneficios salario ajudar garantir usando dominio`.split(/\s+/),
 );
 
-/** Tokens: words plus technical spellings (C#, C++, CI/CD, Node.js, .NET, ISO-27001). */
+/** Tokens: words plus technical spellings (C#, C++, CI/CD, Node.js, .NET, ISO-27001), never ending in `.`, `/` or `-`. */
 const TOKEN = /[\p{L}\p{N}][\p{L}\p{N}+#./-]*[\p{L}\p{N}+#]|[\p{L}\p{N}]/gu;
 
 function tokens(segment: string): string[] {
-  return (normalizeForMatch(segment).match(TOKEN) ?? []).map((t) => t.replace(/[./-]+$/, ''));
+  return normalizeForMatch(segment).match(TOKEN) ?? [];
 }
 
 function technical(token: string): boolean {
@@ -188,11 +189,15 @@ function itemLabel(section: Section, item: SectionItem, locale: string): string 
   return item.id;
 }
 
+/** Hidden items named for each term: once one of them is shown, the term is present. */
+const MAX_ITEMS_PER_TERM = 20;
+const MAX_ITEM_LABEL = 200;
+
 export type TermStatus = 'present' | 'hidden' | 'missing';
 
 export interface TermMatch extends OfferTerm {
   status: TermStatus;
-  /** For `hidden`: the items that contain the term but are not shown in this variant. */
+  /** For `hidden`: the first items that contain the term but are not shown in this variant. */
   items: { sectionId: string; itemId: string; label: string }[];
 }
 
@@ -202,35 +207,58 @@ export interface OfferMatch {
   coverage: number;
 }
 
+const isIn = (text: string, { term }: OfferTerm) => text.includes(` ${term} `);
+
+/** Share of the terms found in the text of a variant. */
+function coverageOf(terms: readonly OfferTerm[], shown: string): number {
+  return terms.length === 0 ? 0 : terms.filter((t) => isIn(shown, t)).length / terms.length;
+}
+
 export function matchOffer(doc: CvDocument, variant: Variant, offer: string, max = 30): OfferMatch {
   const terms = extractOfferTerms(offer, cvVocabulary(doc), max);
   const cv = resolveCv(doc, variant);
   const shown = resolvedText(cv);
   const visible = new Set(cv.sections.flatMap((s) => s.items.map((i) => `${s.id}/${i.id}`)));
+  // The text of each hidden item, read once and not once per term (SA-20261223-25).
+  const hidden = doc.sections.flatMap((section) =>
+    section.items
+      .filter((i) => !visible.has(`${section.id}/${i.id}`))
+      .map((item) => ({ section, item, text: itemText(item) })),
+  );
   const matches: TermMatch[] = terms.map((t) => {
-    const needle = ` ${t.term} `;
-    if (shown.includes(needle)) return { ...t, status: 'present', items: [] };
-    const hidden = doc.sections.flatMap((s) =>
-      s.items
-        .filter((i) => !visible.has(`${s.id}/${i.id}`) && itemText(i).includes(needle))
-        .map((i) => ({ sectionId: s.id, itemId: i.id, label: itemLabel(s, i, variant.locale) })),
-    );
-    return hidden.length > 0
-      ? { ...t, status: 'hidden', items: hidden }
-      : { ...t, status: 'missing', items: [] };
+    if (isIn(shown, t)) return { ...t, status: 'present', items: [] };
+    const items: TermMatch['items'] = [];
+    for (const { section, item, text } of hidden) {
+      if (items.length === MAX_ITEMS_PER_TERM) break;
+      if (!isIn(text, t)) continue;
+      const label = clipText(itemLabel(section, item, variant.locale), MAX_ITEM_LABEL);
+      items.push({ sectionId: section.id, itemId: item.id, label });
+    }
+    return { ...t, status: items.length > 0 ? 'hidden' : 'missing', items };
   });
-  const present = matches.filter((m) => m.status === 'present').length;
-  return { terms: matches, coverage: matches.length === 0 ? 0 : present / matches.length };
+  return { terms: matches, coverage: coverageOf(terms, shown) };
+}
+
+export interface VariantCoverage {
+  variantId: string;
+  name: string;
+  coverage: number;
+}
+
+/**
+ * How much of the offer each variant covers, one variant at a time: each one resolves the whole CV, so with many of
+ * them the window goes on working in between.
+ */
+export function* variantCoverages(doc: CvDocument, offer: string): Generator<VariantCoverage, void> {
+  const terms = extractOfferTerms(offer, cvVocabulary(doc));
+  for (const v of doc.variants) {
+    yield { variantId: v.id, name: v.name, coverage: coverageOf(terms, resolvedText(resolveCv(doc, v))) };
+  }
 }
 
 /** Variants ranked by how much of the offer they cover (best first). */
-export function rankVariants(
-  doc: CvDocument,
-  offer: string,
-): { variantId: string; name: string; coverage: number }[] {
-  return doc.variants
-    .map((v) => ({ variantId: v.id, name: v.name, coverage: matchOffer(doc, v, offer).coverage }))
-    .sort((a, b) => b.coverage - a.coverage);
+export function rankVariants(list: readonly VariantCoverage[]): VariantCoverage[] {
+  return [...list].sort((a, b) => b.coverage - a.coverage);
 }
 
 /** The variant with the given items made visible (the only change matching ever proposes). */

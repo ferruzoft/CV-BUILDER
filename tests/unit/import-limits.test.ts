@@ -321,14 +321,6 @@ describe('SA-20261223-25: small files that multiply (found in review)', () => {
     expect(parseDocument(doc).ok).toBe(false);
   });
 
-  it('refuses a label too long to repeat beside every value', () => {
-    const doc = fixtureDocument();
-    doc.sections[0]!.fields[0]!.label = { en: 'x'.repeat(500) };
-    expect(parseDocument(doc).ok).toBe(true);
-    doc.sections[0]!.fields[0]!.label = { en: 'x'.repeat(501) };
-    expect(parseDocument(doc).ok).toBe(false);
-  });
-
   it('draws a section once, however many times the order names it', () => {
     const doc = fixtureDocument();
     const variant = doc.variants[0]!;

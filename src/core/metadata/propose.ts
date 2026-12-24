@@ -104,18 +104,19 @@ export interface PlaceholderContext {
   date: string;
 }
 
-const PLACEHOLDERS: Record<string, keyof PlaceholderContext> = {
-  nombre: 'name',
-  name: 'name',
-  titular: 'headline',
-  headline: 'headline',
-  puesto_objetivo: 'targetRole',
-  target_role: 'targetRole',
-  idioma: 'locale',
-  language: 'locale',
-  fecha: 'date',
-  date: 'date',
-};
+/** A map and not an object, where `{constructor}` would find something too (SA-20261223-25). */
+const PLACEHOLDERS = new Map<string, keyof PlaceholderContext>([
+  ['nombre', 'name'],
+  ['name', 'name'],
+  ['titular', 'headline'],
+  ['headline', 'headline'],
+  ['puesto_objetivo', 'targetRole'],
+  ['target_role', 'targetRole'],
+  ['idioma', 'locale'],
+  ['language', 'locale'],
+  ['fecha', 'date'],
+  ['date', 'date'],
+]);
 
 /** Placeholder names users can type (Spanish names first, as in the UI help). */
 export const METADATA_PLACEHOLDERS = ['nombre', 'titular', 'puesto_objetivo', 'idioma', 'fecha'] as const;
@@ -129,7 +130,7 @@ const MAX_PLACEHOLDER_LENGTH = 500;
 export function expandPlaceholders(text: string, ctx: PlaceholderContext): string {
   const expanded = clipText(text, MAX_PROPERTY_LENGTH)
     .replace(/\{([a-z_]+)\}/gi, (whole, key: string) => {
-      const mapped = PLACEHOLDERS[key.toLowerCase()];
+      const mapped = PLACEHOLDERS.get(key.toLowerCase());
       return mapped === undefined ? whole : clipText(ctx[mapped], MAX_PLACEHOLDER_LENGTH);
     })
     .replace(/[ \t]{2,}/g, ' ')

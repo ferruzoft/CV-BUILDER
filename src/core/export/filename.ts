@@ -3,7 +3,7 @@
  * Safe on Windows, macOS and Linux: no reserved characters, no reserved device names
  * (CON, NUL, COM1…), no trailing dots/spaces, bounded length.
  */
-import { clipText } from '../util/text';
+import { clipText, trimEndOf } from '../util/text';
 
 export interface FilenameContext {
   name: string;
@@ -20,23 +20,30 @@ export interface FilenameOptions {
   maxLength?: number;
 }
 
-const PLACEHOLDERS: Record<string, keyof FilenameContext | 'date'> = {
-  nombre: 'name',
-  name: 'name',
-  variante: 'variant',
-  variant: 'variant',
-  idioma: 'locale',
-  locale: 'locale',
-  lang: 'locale',
-  tema: 'theme',
-  theme: 'theme',
-  fecha: 'date',
-  date: 'date',
-  ext: 'ext',
-};
+/** A map and not an object, where `{constructor}` would find something too. */
+const PLACEHOLDERS = new Map<string, keyof FilenameContext>([
+  ['nombre', 'name'],
+  ['name', 'name'],
+  ['variante', 'variant'],
+  ['variant', 'variant'],
+  ['idioma', 'locale'],
+  ['locale', 'locale'],
+  ['lang', 'locale'],
+  ['tema', 'theme'],
+  ['theme', 'theme'],
+  ['fecha', 'date'],
+  ['date', 'date'],
+  ['ext', 'ext'],
+]);
 
-/** More of a value than any file name keeps; without a limit, cleaning a very long one takes seconds. */
+/**
+ * More than any file name keeps, of one value and of the whole name. Hundreds of names are written at once (a batch,
+ * the export screen), so cleaning each one has to cost nothing (SA-20261223-25).
+ */
 const MAX_VALUE_LENGTH = 500;
+const MAX_NAME_LENGTH = 1000;
+/** What a name may not start or end with. */
+const EDGES = '._- ';
 
 const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/i;
 
@@ -79,25 +86,24 @@ export function renderFilename(
   const ext = sanitizeSegment(ctx.ext, true).replace(/^\.+/, '').toLowerCase() || 'txt';
 
   let name = template.replace(/\{([a-zA-Z]+)\}/g, (_m, key: string) => {
-    const mapped = PLACEHOLDERS[key.toLowerCase()];
+    const mapped = PLACEHOLDERS.get(key.toLowerCase());
     if (mapped === undefined) return '';
     if (mapped === 'date') return isoDate(ctx.date ?? new Date());
     if (mapped === 'ext') return ext;
     return sanitizeSegment(clipText(ctx[mapped], MAX_VALUE_LENGTH), ascii);
   });
-  name = sanitizeSegment(name, ascii).replace(/[{}]/g, '');
+  name = sanitizeSegment(clipText(name, MAX_NAME_LENGTH), ascii).replace(/[{}]/g, '');
 
   // Split off the extension, then clean the stem.
   if (name.toLowerCase().endsWith(`.${ext}`)) name = name.slice(0, -(ext.length + 1));
-  let stem = name
-    .replace(/[._\s-]+$/g, '')
+  let stem = trimEndOf(name, EDGES)
     .replace(/^[._\s-]+/g, '')
     .replace(/_+/g, '_')
     .replace(/\._|_\./g, '.');
   if (stem === '') stem = 'CV';
   if (WINDOWS_RESERVED.test(stem.split('.')[0] ?? '')) stem = `_${stem}`;
   const limit = Math.max(1, maxLength - ext.length - 1);
-  if (stem.length > limit) stem = stem.slice(0, limit).replace(/[._\s-]+$/g, '');
+  if (stem.length > limit) stem = trimEndOf(stem.slice(0, limit), EDGES);
   return `${stem}.${ext}`;
 }
 
