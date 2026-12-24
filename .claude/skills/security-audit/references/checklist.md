@@ -22,13 +22,13 @@ app's own surface ([threat model](threat-model.md)).
 
 ## B. IPC (ADR 0005, 0025; `ipc-channel` skill)
 
-| #   | Check                                                                                                                         | Where                                                      |
-| --- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| B1  | Every channel in `ipc-channels.ts` has a contract with request **and** response schemas (`strictObject` for requests).        | `src/shared/ipc-channels.ts`, `src/shared/ipc-contract.ts` |
-| B2  | Every handler is registered through `createIpcRegistrar` (sender frame checked, roles per channel); none with bare `ipcMain`. | `grep -rn "ipcMain\." src/main`                            |
-| B3  | No channel takes a file-system path from a page; files come from dialogs, known folders, or paths main produced itself.       | handlers in `src/main/**`                                  |
-| B4  | Size limits on payloads that carry documents or files (a page cannot make main hold gigabytes).                               | `ipc-contract.ts`                                          |
-| B5  | Errors the user sees return as `status: 'error'` with a message key — no stack traces or absolute paths shown.                | handlers, renderer notices                                 |
+| #   | Check                                                                                                                                                                                        | Where                                                      |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| B1  | Every channel in `ipc-channels.ts` has a contract with request **and** response schemas (`strictObject` for requests).                                                                       | `src/shared/ipc-channels.ts`, `src/shared/ipc-contract.ts` |
+| B2  | Every handler is registered through `createIpcRegistrar` (sender frame checked, roles per channel); none with bare `ipcMain`.                                                                | `grep -rn "ipcMain\." src/main`                            |
+| B3  | No channel takes a file-system path from a page; files come from dialogs, known folders, or paths main produced itself.                                                                      | handlers in `src/main/**`                                  |
+| B4  | Size limits on payloads that carry documents or files (a page cannot make main hold gigabytes). The clipboard channel only writes, from the main window, up to 20,000 characters (ADR 0040). | `ipc-contract.ts`                                          |
+| B5  | Errors the user sees return as `status: 'error'` with a message key — no stack traces or absolute paths shown.                                                                               | handlers, renderer notices                                 |
 
 ## C. Files the app reads (imports)
 

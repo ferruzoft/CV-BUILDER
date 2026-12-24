@@ -46,6 +46,8 @@ Every item's definition of done includes its docs (README, the user manual in do
 | 32  | Confirm before acting, report when done             | Browser `confirm()` in 3 places; export and most deletes ask nothing | Renderer (dialog, notices), i18n, manual       | M      |
 | 33  | Say that an update keeps your CVs                   | The installer replaces an older version without saying a word        | Installer script (NSIS), main, i18n, docs      | M      |
 | 34  | Build the installers with a current NSIS            | electron-builder's default NSIS (3.0.4.1) has two published holes    | Build config, installer and portable scripts   | S–M    |
+| 35  | An import error says which line to fix              | "Not the expected format" and one technical line in English          | Core (import), main, renderer, i18n, manual    | M      |
+| 36  | Say what an accepted file had that was not imported | A section whose name is misspelled is left out without a word        | Core (migrations), renderer, i18n, manual      | S–M    |
 
 Suggested order (each is a work package with its own review and commits):
 
@@ -106,7 +108,7 @@ All recommendations below were accepted by the user on 2026-12-19 (D14 and D15, 
 D16–D21 were accepted by the user on 2026-12-20. Packages 10–12 wait until the user asks to start them.
 D22–D27 were accepted by the user on 2026-12-21, with the order of packages 13–16.
 D33–D36 (version 0.1.2) were accepted by the user on 2026-12-23; D37 (item 33, requested the same day) was accepted
-by the user on 2026-12-23 too. D28 was accepted by the user on 2026-12-22; D29 is on hold; D30–D32 were accepted on 2026-12-22, D31 narrowed by the
+by the user on 2026-12-23 too. D38 (item 35) was asked for by the user the same day, for this version. D28 was accepted by the user on 2026-12-22; D29 is on hold; D30–D32 were accepted on 2026-12-22, D31 narrowed by the
 user to free voices only: Piper, or the voices built into Windows (no paid or cloud service).
 
 | Id  | Question                                                                                                | Recommendation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -147,6 +149,7 @@ user to free voices only: Piper, or the voices built into Windows (no paid or cl
 | D34 | What do the security skills (#30) cover?                                                                | **Three procedures written here** (nothing downloaded): `security-audit` (threat model of this app, checklist with evidence — Electron baseline, IPC, every file the app reads, every file it writes, dependencies through `npm audit`, the repository's own guards), `security-fix` (turn findings into fixes with tests and an ADR; third-party advisories into a `deps-upgrade` plan) and a PR-review mode of the audit for a branch someone else sends (new network access, code execution, install scripts, obfuscation, weakened CSP or guards, dependency changes).                                                                                                                                                                                                                                                                                                                                                                   |
 | D35 | What does hardening (#31) protect against?                                                              | **Files from outside and files the app makes**: every import (project JSON and zip, JSON Resume, themes, fonts, icons) rejects damaged or hostile input — wrong type, too large, zip bombs, paths that leave their folder — with a clear message in the interface language instead of a crash; exports never carry active content (no scripts or JavaScript actions in PDF, no macros or external links that run in Word, no unsafe links), checked on the written file.                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | D37 | How does an update say that the CVs are kept (#33)?                                                     | **The installer asks before replacing**: when an installed CV Builder is found (the uninstall entry the installer itself writes, with its version), a message in the system's language — Spanish or Portuguese when Windows is in one of them, English otherwise, as in ADR 0028 — says which version is there and which comes, that it will be replaced, and that CVs, themes, fonts and backups stay (they live in the user's data folder, which installing and uninstalling never touch). Continue or cancel; a silent install (/S) continues. The same version says it will be repaired; an older installer over a newer version warns that the newer one goes and suggests cancelling. The **portable** installs nothing: when its data was last opened by another version, the app says once, at start, that the data was kept and is shared with the installed app (in the interface language, or the system's when none was chosen). |
+| D38 | What does an import error say (#35)?                                                                    | **What to fix, where and how, in the person's language**: up to ten problems, each with its line and column, the way there with the file's own names, what is wrong and how to write it, and the line itself; a button copies the list for whoever made the file. JSON that does not parse gives its first error only. A file that is too large says its size, the limit and the part that takes the most. No repair on its own: the app would be guessing what a CV says.                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | D36 | Which actions ask first and which report success (#32)?                                                 | **One accessible dialog of the app** (not the browser's `confirm()`) before anything that deletes, replaces or writes files — export, batch export, deleting an item, section, field, language, variant, theme, font or icon, replacing the CV, restoring a backup — saying what will happen; and **one notice** after it worked (with _Open folder_ for exports and _Undo_ where the editor can undo). Cancelling changes nothing.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 ---
@@ -1135,3 +1138,33 @@ with more rights than the person has ([advisories](security/advisories.md)).
 electron-builder makes it the default.
 
 **Impact.** Build configuration, `build/installer.nsh`, `build/portable.nsi`. **S–M.**
+
+## 35. An import error says which line to fix
+
+**Status.** ✅ Done 2026-12-23 (ADR 0040), as proposed, for JSON files, JSON Resume, the project inside a zip, backups and the
+app's own file at start.
+
+**Request** (2026-12-23). When someone imports a CV and the app refuses it, for example because it is too large, it should
+show which line and which part of the file is affected, so the person knows exactly what to change.
+
+**Today.** "The file does not have the expected format" and one line in English with the schema's path. "The file is too
+large" gives no size, no limit and no place.
+
+**Proposal** (D38). Main finds the problems and their place in the text; the window says them in the interface language,
+with _Copy details_. Starter kit guides and manual chapter 7 explain it. Tests: every kind of problem has a text in the
+three languages, the place found agrees with `JSON.parse`, and hostile files are read in a moment.
+
+**Impact.** Core (`src/core/import`), main (reading files, one clipboard channel), renderer, i18n, docs. **M.**
+
+## 36. Say what an accepted file had that was not imported
+
+**Status.** Proposed 2026-12-23, found while checking item 35; waits for the user's approval.
+
+**Today.** The seed format takes keys it does not know and leaves them out: with `experiencia` instead of `experience`,
+the file is accepted and the CV has no experience. Nothing says so. It has been like this since 0.1.0.
+
+**Proposal.** After importing, the notice lists the keys that were not used, each with its line and, when one is close to
+a known name, that name ("Did you mean `experience`?"). The file is still accepted, since people keep notes of their own in
+it (`$comment`). The same for a JSON Resume.
+
+**Impact.** `src/core/migrations`, `src/core/import`, the notice, i18n, manual chapter 7. **S–M.**

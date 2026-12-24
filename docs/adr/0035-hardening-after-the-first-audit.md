@@ -96,8 +96,8 @@ The built-in themes pass; `teal-sidebar`'s sidebar footnote now uses its token c
   batches make names unique. Changing extensions touches templates, dialogs and batches for a usability nit; it
   goes to the backlog as an idea.
 - **SA-20261223-21** — one known match in the git history. Rewriting published history is the owner's decision.
-- **Technical details after a localized sentence** stay in English, for example the schema problem in an invalid
-  file. They tell someone fixing the file what is wrong; they carry no paths.
+- **Technical details after a localized sentence** stay in English. They tell someone what is wrong; they carry no
+  paths. (An imported JSON file now says it in the person's language: ADR 0040.)
 - **Hidden text the policy cannot see.** CSS has more ways to hide text than any list: a box of zero width with
   `overflow: hidden`, or a background painted in the text's own token color. The policy blocks the common ones, and
   contrast is checked between the manifest's colors. A check that compares the rendered page with the PDF's text
@@ -182,6 +182,6 @@ variants) can still take longer; it ends, and the project stays usable.
   The packaged E2E keeps running on its own test build.
 - A theme that used escapes, remote resources, color functions or literal text colors is refused on import and
   reported by the Themes screen. `docs/CREATING_THEMES.md` lists the rules.
-- Documents over 5 MB, values nested past 32 levels, sections past 1000 items and the counts above are refused, with
-  the usual import error.
+- Documents over 5 MB, values nested past 32 levels, sections past 1000 items and the counts above are refused; the
+  message says how many there are, the limit and where (ADR 0040).
 - Every `app://` request resolves symlinks first, a few microseconds each.
