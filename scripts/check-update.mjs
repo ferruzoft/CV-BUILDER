@@ -41,6 +41,13 @@ if (existsSync(data)) {
   process.exit(1);
 }
 
+/** Where electron-builder's installer copies itself, for apps that update themselves (backlog item 38). */
+const copyOfInstaller = join(
+  process.env.LOCALAPPDATA ?? tmpdir(),
+  'cv-builder-test-updater',
+  'installer.exe',
+);
+
 const work = mkdtempSync(join(tmpdir(), 'cv-builder-update-'));
 const target = join(work, 'installed');
 
@@ -167,9 +174,13 @@ try {
   install(current);
   check(`version ${NEW} replaced it`, installed()?.version === NEW);
   check('the data is the same after updating', snapshot(data) === before);
+  check('the installer left no copy of itself', !existsSync(dirname(copyOfInstaller)));
+  mkdirSync(dirname(copyOfInstaller), { recursive: true });
+  writeFileSync(copyOfInstaller, 'left by 0.1.2 or earlier');
   await uninstall();
   check('the app is gone after uninstalling', !existsSync(join(target, `${NAME}.exe`)));
   check('the data is the same after uninstalling', snapshot(data) === before);
+  check('a copy of the installer that was there is gone', !existsSync(dirname(copyOfInstaller)));
 
   // Uninstalling deletes the app's folder whole, so the app never goes into one that holds anything else.
   const ERROR_DIR_NOT_EMPTY = 145;
@@ -189,11 +200,7 @@ try {
 } finally {
   await uninstall().catch((error) => console.error(String(error)));
   rmSync(data, { recursive: true, force: true });
-  // electron-builder's installer leaves a copy of itself there (backlog item 38).
-  rmSync(join(process.env.LOCALAPPDATA ?? tmpdir(), 'cv-builder-test-updater'), {
-    recursive: true,
-    force: true,
-  });
+  rmSync(dirname(copyOfInstaller), { recursive: true, force: true });
   rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
 }
 process.exit(failed ? 1 : 0);

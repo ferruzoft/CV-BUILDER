@@ -111,6 +111,7 @@ Version 0.1.3 (approved 2026-12-24; branch `v0.1.3`), each package on its own fe
 29. **Linux with Docker** — #37 (branch `v0.1.3-linux`), first: an evaluation. ✅ Done 2026-12-24 (ADR 0041).
 30. **What was not imported** — #36 (branch `v0.1.3-unused-keys`). ✅ Done 2026-12-24 (ADR 0042).
 31. **A current NSIS** — #34 (branch `v0.1.3-nsis`), last: every installer check is repeated. ✅ Done 2026-12-24 (ADR 0043).
+32. **No copy of the installer** — #38 (branch `v0.1.3-installer-copy`), added by the user on 2026-12-24. ✅ Done the same day.
 
 ## Decisions
 
@@ -1207,7 +1208,7 @@ for wider letters, tests, READMEs, manual chapter 1, `docs/PACKAGING.md`. **M.**
 
 ## 38. Do not leave a copy of the installer behind
 
-**Status.** Proposed 2026-12-24, found while checking item 34. Waits for the user's decision.
+**Status.** ✅ Done 2026-12-24, as proposed. Found while checking item 34; approved by the user the same day for 0.1.3.
 
 **Today.** electron-builder's installer copies itself to `%LOCALAPPDATA%\cv-builder-updater\installer.exe`, so that an app
 that updates itself downloads only the difference. CV Builder does not update itself. The 142 MB stay there, also after
