@@ -120,7 +120,8 @@ async function annotate(page, annotations) {
           badge.textContent = String(n);
           Object.assign(badge.style, {
             position: 'absolute',
-            left: `${Math.max(2, box.x - pad - 14)}px`,
+            // On the right for a wide frame with text beside or above its other corner.
+            left: `${from === 'right' ? box.x + box.width + pad - 12 : Math.max(2, box.x - pad - 14)}px`,
             top: `${Math.max(2, box.y - pad - 14)}px`,
             width: '26px',
             height: '26px',
@@ -191,7 +192,7 @@ for (const lang of langs) {
   const dir = join(out, lang);
   mkdirSync(dir, { recursive: true });
   for (const shot of SHOTS.filter((s) => !only || only.includes(s.id))) {
-    const ctx = await launch(lang, { project: shot.project !== false });
+    const ctx = await launch(lang, { project: shot.project !== false, mistakes: shot.mistakes });
     try {
       await shot.steps({ page: ctx.page, lang, exportDir: ctx.exportDir });
       await settle(ctx.page);

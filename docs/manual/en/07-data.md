@@ -11,6 +11,20 @@ Your CV lives on this computer, in readable files, with automatic copies.
 3. **Backups**: a copy every day you use the app (the last 20) and before imports and restores. **Back up now**
    makes one; **Restore** brings one back. Importing and restoring ask first.
 
+## If a file is refused
+
+![What to fix: the place in the file (1), the line itself (2) and the list to copy (3)](../images/en/import-problems.webp)
+
+When a JSON file cannot be imported, the app says what to fix, and your CV stays as it was:
+
+1. The line and column, and the place in the CV, with the item's name.
+2. What is wrong, what goes there, and that line of the file.
+3. **Copy details** copies the list, to fix the file in a text editor or to send it to whoever made it. It contains
+   pieces of your file.
+
+Fix it, save the file and import it again. A comma or quotation mark out of place hides the rest, so those errors come
+one at a time. If the file is too large, the app says which part takes up the most.
+
 ## Where your data lives
 
 **Open data folder** shows it. On Windows it is `%APPDATA%\CV Builder\data\`, on macOS

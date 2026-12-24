@@ -4,7 +4,7 @@
  * fictitious fixture imported through the real "Import JSON file…" button. Never any other project: the
  * pictures are versioned, and the privacy check cannot read pictures.
  */
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -23,7 +23,8 @@ export function locate(page, target) {
   return target.startsWith('testid:') ? page.getByTestId(target.slice(7)) : page.locator(target);
 }
 
-export async function launch(lang, { project = true, video = null } = {}) {
+/** `mistakes`, when given, turns the fixture's text into the damaged file that the open dialog returns instead. */
+export async function launch(lang, { project = true, video = null, mistakes = null } = {}) {
   const userData = mkdtempSync(join(tmpdir(), 'cvb-manual-'));
   const exportDir = mkdtempSync(join(tmpdir(), 'cvb-manual-out-'));
   writeFileSync(
@@ -31,12 +32,17 @@ export async function launch(lang, { project = true, video = null } = {}) {
     // Milestones of the readiness score already seen: no note in the pictures (ADR 0029).
     JSON.stringify({ language: lang, appearance: 'light', tutorialDone: true, readinessMilestone: 100 }),
   );
+  let openFile = FIXTURE;
+  if (mistakes) {
+    openFile = join(exportDir, 'cv.json');
+    writeFileSync(openFile, mistakes(readFileSync(FIXTURE, 'utf8')));
+  }
   const env = {
     ...process.env,
     CV_BUILDER_USER_DATA: userData,
     CV_BUILDER_E2E_SKIP_INTRO: '1',
     CV_BUILDER_E2E_SCALE: '1',
-    CV_BUILDER_E2E_OPEN_FILE: FIXTURE,
+    CV_BUILDER_E2E_OPEN_FILE: openFile,
     CV_BUILDER_E2E_EXPORT_DIR: exportDir,
   };
   delete env.ELECTRON_RENDERER_URL;

@@ -83,15 +83,15 @@ The five usual mistakes:
 - A date written another way: only `"2024"` or `"2024-03"`, never `"03/2024"`.
 - A certification `status` other than `"completed"` or `"inProgress"`.
 
-If the app says **The file is not valid JSON.**, look for the red mark in the editor. If it says **The file does
-not have the expected format**, the message names the field — for example `→ at experience[0].start` is the start
-date of your first job (counting starts at 0).
+If the app says **The file is not valid JSON.** or **The file does not have the expected format.**, it lists what to
+fix: the line and column, the place (`experience → item 1 → start` is the start date of your first job) and what
+goes there. Fix it, save the file and import it again; your CV in the app stays as it was.
 
 ## Using an AI assistant
 
 Open `AI-PROMPT.md`, copy the prompt into your assistant, attach your current CV and this `cv-example.json`,
 and save the answer as a `.json` file. Then import it and **check every date and fact**: assistants can make
-mistakes.
+mistakes. If the app refuses the file, **Copy details** copies what to fix, ready to paste back to the assistant.
 
 **Privacy**: CV Builder sends nothing anywhere. Using an online assistant means sending your CV to that
 service; remove anything you do not want to share (for example your phone or address) before attaching it.
