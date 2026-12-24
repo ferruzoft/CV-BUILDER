@@ -121,7 +121,9 @@
   ; $0 = 1 when $INSTDIR is CV Builder's already, or can be: it does not exist or is empty, and is neither a whole
   ; drive nor where the app keeps the CVs. Changes $1 to $4.
   Function isOwnFolder
-    StrLen $1 $INSTDIR
+    StrCpy $3 $INSTDIR
+    System::Call 'kernel32::GetFullPathName(t r3, i ${NSIS_MAX_STRLEN}, t .r4, p 0)' ; "D:\.", "D:\x\.." are "D:\"
+    StrLen $1 $4
     ${If} $1 <= 3 ; "D:\"
       StrCpy $0 0
       Return
