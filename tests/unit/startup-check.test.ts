@@ -175,8 +175,14 @@ describe('the installers refuse what Electron 45 cannot run', () => {
     expect(nsh).toMatch(
       /\$\{If\} \$\{Silent\}\s+Call isOwnFolder\s+\$\{If\} \$0 = 0\s+SetErrorLevel 145\s+Quit/,
     );
-    expect(nsh).toContain('Page custom useOwnFolder');
-    for (const text of ['en su propia carpeta', 'em uma pasta própria', 'in a folder of its own:'])
+    // Not a page of its own: with one in between, the folder page's button says "Next" and starts installing.
+    expect(nsh).toContain('!define MUI_PAGE_CUSTOMFUNCTION_PRE useOwnFolder');
+    expect(nsh).not.toMatch(/^\s*Page custom/m);
+    for (const text of [
+      'necesita una carpeta propia',
+      'precisa de uma pasta própria',
+      'needs a folder of its own',
+    ])
       expect(nsh).toContain(text);
   });
 

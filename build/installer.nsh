@@ -115,12 +115,17 @@
   ${EndIf}
 !macroend
 
-; Between the page that asks for the folder and the installation. Only the installer has it, so the functions that
+; Before the installation, once the folder is chosen. Only the installer has it, so the functions that
 ; look at the folder are here too (one the uninstaller never calls would be a warning, and warnings stop the build).
 !macro customPageAfterChangeDir
-  ; $0 = 1 when $INSTDIR is CV Builder's already, or can be: it does not exist or is empty, and is not where the app
-  ; keeps the CVs. Changes $1 to $4.
+  ; $0 = 1 when $INSTDIR is CV Builder's already, or can be: it does not exist or is empty, and is neither a whole
+  ; drive nor where the app keeps the CVs. Changes $1 to $4.
   Function isOwnFolder
+    StrLen $1 $INSTDIR
+    ${If} $1 <= 3 ; "D:\"
+      StrCpy $0 0
+      Return
+    ${EndIf}
     StrCpy $0 1
     ${If} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
     ${OrIf} ${FileExists} "$INSTDIR\${UNINSTALL_FILENAME}"
@@ -159,14 +164,14 @@
     ${EndIf}
   FunctionEnd
 
-  Page custom useOwnFolder
+  ; Runs between the click on "Install" and the installation, in place of electron-builder's own function, which it
+  ; calls first. Not a page of its own: the folder page's button would say "Next" and then install.
+  !undef MUI_PAGE_CUSTOMFUNCTION_PRE
+  !define MUI_PAGE_CUSTOMFUNCTION_PRE useOwnFolder
 
-  ; Not a page: when the chosen folder has something in it, the app goes into its own folder inside, and says so.
+  ; When the chosen folder has something in it, the app goes into its own folder inside, and says so.
   Function useOwnFolder
-    ${StrContains} $0 "${APP_FILENAME}" $INSTDIR ; what electron-builder does right after this
-    ${If} $0 == ""
-      StrCpy $INSTDIR "$INSTDIR\${APP_FILENAME}"
-    ${EndIf}
+    Call instFilesPre
     StrCpy $5 $INSTDIR
     Call isOwnFolder
     ${If} $0 = 0
@@ -182,14 +187,13 @@
       System::Call 'kernel32::GetUserDefaultUILanguage() i .r0'
       IntOp $1 $0 & 0x3FF ; primary language: 0x0A Spanish, 0x16 Portuguese
       ${If} $1 = 0x0A
-        StrCpy $3 "La carpeta $5 ya tiene otros archivos.$\r$\n$\r$\nPara no mezclarlos con los de la app, CV Builder se instalará en su propia carpeta:$\r$\n$INSTDIR"
+        StrCpy $3 "La carpeta $5 no se puede usar tal cual.$\r$\n$\r$\nCV Builder necesita una carpeta propia, porque al actualizarlo o desinstalarlo se borra completa. Se instalará en:$\r$\n$INSTDIR"
       ${ElseIf} $1 = 0x16
-        StrCpy $3 "A pasta $5 já tem outros arquivos.$\r$\n$\r$\nPara não misturá-los com os do aplicativo, o CV Builder será instalado em uma pasta própria:$\r$\n$INSTDIR"
+        StrCpy $3 "A pasta $5 não pode ser usada como está.$\r$\n$\r$\nO CV Builder precisa de uma pasta própria, porque ela é apagada por inteiro ao atualizar ou desinstalar. Ele será instalado em:$\r$\n$INSTDIR"
       ${Else}
-        StrCpy $3 "The folder $5 already has other files in it.$\r$\n$\r$\nTo keep them apart from the app's, CV Builder will be installed in a folder of its own:$\r$\n$INSTDIR"
+        StrCpy $3 "The folder $5 cannot be used as it is.$\r$\n$\r$\nCV Builder needs a folder of its own, because updating or uninstalling it deletes that folder whole. It will be installed in:$\r$\n$INSTDIR"
       ${EndIf}
       MessageBox MB_OK|MB_ICONINFORMATION "$3" /SD IDOK
     ${EndIf}
-    Abort ; nothing to show: on to the installation
   FunctionEnd
 !macroend
